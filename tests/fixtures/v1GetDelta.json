@@ -1,0 +1,434 @@
+{
+  "meta": {
+    "delta_last_id": "11f1-f049-6050b1a0-87b9-49c5774c7327",
+    "affiliate_visibility_token": "enabled-e58a0874d7c63bd8",
+    "reset_required": true
+  },
+  "events": [
+    {
+      "event_id": "2122797058b29532f546258461ed0b33",
+      "event_uuid": "11f1-f9c1-c1c34400-8d57-112e959c0118",
+      "sport_id": 4,
+      "event_date": "2026-12-17T02:30:00Z",
+      "score": {
+        "event_id": "2122797058b29532f546258461ed0b33",
+        "event_status": "STATUS_SCHEDULED",
+        "winner_away": 0,
+        "winner_home": 0,
+        "score_away": 0,
+        "score_home": 0,
+        "score_away_by_period": [],
+        "score_home_by_period": [],
+        "venue_name": "Target Center",
+        "venue_location": "Minneapolis, MN",
+        "game_clock": 0,
+        "display_clock": "0.0",
+        "game_period": 0,
+        "broadcast": "ESPN",
+        "event_status_detail": "12/16 - 9:30 PM EST",
+        "updated_at": "2026-09-30T14:13:41Z"
+      },
+      "teams": [
+        {
+          "team_id": 2763636,
+          "team_normalized_id": 23,
+          "name": "LA Lakers",
+          "is_away": true,
+          "is_home": false
+        },
+        {
+          "team_id": 2763412,
+          "team_normalized_id": 17,
+          "name": "MIN Timberwolves",
+          "is_away": false,
+          "is_home": true
+        }
+      ],
+      "teams_normalized": [
+        {
+          "team_id": 23,
+          "name": "Los Angeles",
+          "mascot": "Lakers",
+          "abbreviation": "LAL",
+          "conference_id": 757,
+          "division_id": 19,
+          "ranking": 0,
+          "record": "17-5",
+          "is_away": true,
+          "is_home": false,
+          "conference": {
+            "conference_id": 757,
+            "sport_id": 4,
+            "name": "Western Conference"
+          },
+          "division": {
+            "division_id": 19,
+            "conference_id": 757,
+            "sport_id": 4,
+            "name": "Pacific"
+          }
+        },
+        {
+          "team_id": 17,
+          "name": "Minnesota",
+          "mascot": "Timberwolves",
+          "abbreviation": "MIN",
+          "conference_id": 757,
+          "division_id": 18,
+          "ranking": 0,
+          "record": "17-6",
+          "is_away": false,
+          "is_home": true,
+          "conference": {
+            "conference_id": 757,
+            "sport_id": 4,
+            "name": "Western Conference"
+          },
+          "division": {
+            "division_id": 18,
+            "conference_id": 757,
+            "sport_id": 4,
+            "name": "Northwest"
+          }
+        }
+      ],
+      "schedule": {
+        "league_name": "National Basketball Association",
+        "conference_competition": false,
+        "season_type": "Regular Season",
+        "season_year": 2027,
+        "event_name": "Los Angeles at Minnesota - 2026-12-17T02:30:00Z",
+        "attendance": "0"
+      },
+      "lines": {
+        "21": {
+          "line_id": 18829702,
+          "moneyline": {
+            "moneyline_away": 0.0001,
+            "moneyline_away_delta": 0.0001,
+            "moneyline_home": 0.0001,
+            "moneyline_home_delta": 0.0001,
+            "moneyline_draw": 0.0001,
+            "moneyline_draw_delta": 0.0001,
+            "line_id": 18829702,
+            "event_id": "2122797058b29532f546258461ed0b33",
+            "sport_id": 4,
+            "affiliate_id": 21,
+            "date_updated": "2026-12-05T01:15:36Z",
+            "format": "American"
+          },
+          "spread": {
+            "point_spread_away": 0.0001,
+            "point_spread_home": 0.0001,
+            "point_spread_away_delta": 0,
+            "point_spread_home_delta": 0,
+            "point_spread_away_money": 0.0001,
+            "point_spread_away_money_delta": 0,
+            "point_spread_home_money": 0.0001,
+            "point_spread_home_money_delta": 0,
+            "line_id": 18829702,
+            "event_id": "2122797058b29532f546258461ed0b33",
+            "sport_id": 4,
+            "affiliate_id": 21,
+            "date_updated": "2026-08-13T19:18:04.843963Z",
+            "format": "American"
+          },
+          "total": {
+            "total_over": 0.0001,
+            "total_over_delta": 0,
+            "total_under": 0.0001,
+            "total_under_delta": 0,
+            "total_over_money": 0.0001,
+            "total_over_money_delta": 0,
+            "total_under_money": 0.0001,
+            "total_under_money_delta": 0,
+            "line_id": 18829702,
+            "event_id": "2122797058b29532f546258461ed0b33",
+            "sport_id": 4,
+            "affiliate_id": 21,
+            "date_updated": "2026-08-13T19:18:04.843963Z",
+            "format": "American"
+          },
+          "affiliate": {
+            "affiliate_id": 21,
+            "affiliate_name": "Unibet",
+            "affiliate_url": "https://www.unibet.com/",
+            "status": "healthy"
+          }
+        },
+        "22": {
+          "line_id": 18830145,
+          "moneyline": {
+            "moneyline_away": 0.0001,
+            "moneyline_away_delta": 0.0001,
+            "moneyline_home": 0.0001,
+            "moneyline_home_delta": 0.0001,
+            "moneyline_draw": 0.0001,
+            "moneyline_draw_delta": 0.0001,
+            "line_id": 18830145,
+            "event_id": "2122797058b29532f546258461ed0b33",
+            "sport_id": 4,
+            "affiliate_id": 22,
+            "date_updated": "2026-12-05T01:15:36Z",
+            "format": "American"
+          },
+          "spread": {
+            "point_spread_away": 0.0001,
+            "point_spread_home": 0.0001,
+            "point_spread_away_delta": 0,
+            "point_spread_home_delta": 0,
+            "point_spread_away_money": 0.0001,
+            "point_spread_away_money_delta": 0,
+            "point_spread_home_money": 0.0001,
+            "point_spread_home_money_delta": 0,
+            "line_id": 18830145,
+            "event_id": "2122797058b29532f546258461ed0b33",
+            "sport_id": 4,
+            "affiliate_id": 22,
+            "date_updated": "2026-08-13T19:21:59.072668Z",
+            "format": "American"
+          },
+          "total": {
+            "total_over": 0.0001,
+            "total_over_delta": 0,
+            "total_under": 0.0001,
+            "total_under_delta": 0,
+            "total_over_money": 0.0001,
+            "total_over_money_delta": 0,
+            "total_under_money": 0.0001,
+            "total_under_money_delta": 0,
+            "line_id": 18830145,
+            "event_id": "2122797058b29532f546258461ed0b33",
+            "sport_id": 4,
+            "affiliate_id": 22,
+            "date_updated": "2026-08-13T19:21:59.072668Z",
+            "format": "American"
+          },
+          "affiliate": {
+            "affiliate_id": 22,
+            "affiliate_name": "BetMGM",
+            "affiliate_url": "https://mediaserver.betmgmpartners.com/renderBanner.do?zoneId=1721362",
+            "status": "healthy"
+          }
+        }
+      }
+    },
+    {
+      "event_id": "1a8bcd066bbf23306db3403ae621f279",
+      "event_uuid": "11f1-ef9f-8ecf8800-825f-d58c6402a980",
+      "sport_id": 4,
+      "event_date": "2026-12-05T00:00:00Z",
+      "rotation_number_away": 577,
+      "rotation_number_home": 578,
+      "score": {
+        "event_id": "1a8bcd066bbf23306db3403ae621f279",
+        "event_status": "STATUS_HALFTIME",
+        "winner_away": 0,
+        "winner_home": 0,
+        "score_away": 59,
+        "score_home": 51,
+        "score_away_by_period": [
+          28,
+          31
+        ],
+        "score_home_by_period": [
+          28,
+          23
+        ],
+        "venue_name": "State Farm Arena",
+        "venue_location": "Atlanta, GA",
+        "game_clock": 0,
+        "display_clock": "0.0",
+        "game_period": 2,
+        "broadcast": "Prime Video",
+        "event_status_detail": "Halftime",
+        "updated_at": "2026-12-05T01:13:45Z"
+      },
+      "teams": [
+        {
+          "team_id": 7712540,
+          "team_normalized_id": 4,
+          "name": "Philadelphia 76ers",
+          "is_away": true,
+          "is_home": false
+        },
+        {
+          "team_id": 7712545,
+          "team_normalized_id": 11,
+          "name": "Atlanta Hawks",
+          "is_away": false,
+          "is_home": true
+        }
+      ],
+      "teams_normalized": [
+        {
+          "team_id": 4,
+          "name": "Philadelphia",
+          "mascot": "76ers",
+          "abbreviation": "PHI",
+          "conference_id": 39,
+          "division_id": 15,
+          "ranking": 0,
+          "record": "18-5",
+          "is_away": true,
+          "is_home": false,
+          "conference": {
+            "conference_id": 39,
+            "sport_id": 4,
+            "name": "Eastern Conference"
+          },
+          "division": {
+            "division_id": 15,
+            "conference_id": 39,
+            "sport_id": 4,
+            "name": "Atlantic"
+          }
+        },
+        {
+          "team_id": 11,
+          "name": "Atlanta",
+          "mascot": "Hawks",
+          "abbreviation": "ATL",
+          "conference_id": 39,
+          "division_id": 17,
+          "ranking": 0,
+          "record": "13-8",
+          "is_away": false,
+          "is_home": true,
+          "conference": {
+            "conference_id": 39,
+            "sport_id": 4,
+            "name": "Eastern Conference"
+          },
+          "division": {
+            "division_id": 17,
+            "conference_id": 39,
+            "sport_id": 4,
+            "name": "Southeast"
+          }
+        }
+      ],
+      "schedule": {
+        "league_name": "National Basketball Association",
+        "conference_competition": false,
+        "season_type": "Regular Season",
+        "season_year": 2027,
+        "event_headline": "NBA Cup - Quarterfinals",
+        "event_name": "NBA Cup - Quarterfinals - Philadelphia at Atlanta - 2026-12-05T00:00:00Z",
+        "attendance": "0"
+      },
+      "lines": {
+        "33": {
+          "line_id": 19689710,
+          "moneyline": {
+            "moneyline_away": 0.0001,
+            "moneyline_away_delta": 113.0001,
+            "moneyline_home": 0.0001,
+            "moneyline_home_delta": -104.9999,
+            "moneyline_draw": 0.0001,
+            "moneyline_draw_delta": 0,
+            "line_id": 19689710,
+            "event_id": "1a8bcd066bbf23306db3403ae621f279",
+            "sport_id": 4,
+            "affiliate_id": 33,
+            "date_updated": "2026-12-05T00:12:52.229354Z",
+            "format": "American"
+          },
+          "spread": {
+            "point_spread_away": 0.0001,
+            "point_spread_home": 0.0001,
+            "point_spread_away_delta": 1.0001,
+            "point_spread_home_delta": -0.9999,
+            "point_spread_away_money": 0.0001,
+            "point_spread_away_money_delta": 108.0001,
+            "point_spread_home_money": 0.0001,
+            "point_spread_home_money_delta": -99.9999,
+            "line_id": 19689710,
+            "event_id": "1a8bcd066bbf23306db3403ae621f279",
+            "sport_id": 4,
+            "affiliate_id": 33,
+            "date_updated": "2026-12-05T00:12:52.290674Z",
+            "format": "American"
+          },
+          "total": {
+            "total_over": 0.0001,
+            "total_over_delta": -225.9999,
+            "total_under": 0.0001,
+            "total_under_delta": -225.9999,
+            "total_over_money": 0.0001,
+            "total_over_money_delta": 101.0001,
+            "total_under_money": 0.0001,
+            "total_under_money_delta": 111.0001,
+            "line_id": 19689710,
+            "event_id": "1a8bcd066bbf23306db3403ae621f279",
+            "sport_id": 4,
+            "affiliate_id": 33,
+            "date_updated": "2026-12-05T00:12:52.343051Z",
+            "format": "American"
+          },
+          "affiliate": {
+            "affiliate_id": 33,
+            "affiliate_name": "Bet105",
+            "affiliate_url": "https://bet105.ag/",
+            "status": "healthy"
+          }
+        },
+        "16": {
+          "line_id": 19689798,
+          "moneyline": {
+            "moneyline_away": -115,
+            "moneyline_away_delta": 0,
+            "moneyline_home": 108,
+            "moneyline_home_delta": 0,
+            "moneyline_draw": 0,
+            "moneyline_draw_delta": 0,
+            "line_id": 19689798,
+            "event_id": "1a8bcd066bbf23306db3403ae621f279",
+            "sport_id": 4,
+            "affiliate_id": 16,
+            "date_updated": "2026-12-05T00:12:48.502651Z",
+            "format": "American"
+          },
+          "spread": {
+            "point_spread_away": -1.5,
+            "point_spread_home": 1.5,
+            "point_spread_away_delta": 0,
+            "point_spread_home_delta": 0,
+            "point_spread_away_money": -110,
+            "point_spread_away_money_delta": 0,
+            "point_spread_home_money": -110,
+            "point_spread_home_money_delta": 0,
+            "line_id": 19689798,
+            "event_id": "1a8bcd066bbf23306db3403ae621f279",
+            "sport_id": 4,
+            "affiliate_id": 16,
+            "date_updated": "2026-12-05T00:11:49.449495Z",
+            "format": "American"
+          },
+          "total": {
+            "total_over": 226.5,
+            "total_over_delta": 0,
+            "total_under": 226.5,
+            "total_under_delta": 0,
+            "total_over_money": 102,
+            "total_over_money_delta": 0,
+            "total_under_money": -111,
+            "total_under_money_delta": 0,
+            "line_id": 19689798,
+            "event_id": "1a8bcd066bbf23306db3403ae621f279",
+            "sport_id": 4,
+            "affiliate_id": 16,
+            "date_updated": "2026-12-05T00:10:22.280302Z",
+            "format": "American"
+          },
+          "affiliate": {
+            "affiliate_id": 16,
+            "affiliate_name": "Matchbook",
+            "affiliate_url": "https://www.matchbook.com/",
+            "status": "healthy"
+          }
+        }
+      }
+    }
+  ]
+}

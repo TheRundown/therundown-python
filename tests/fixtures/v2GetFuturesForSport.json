@@ -1,0 +1,287 @@
+{
+  "meta": {
+    "delta_last_id": "8343459961",
+    "affiliate_visibility_token": "enabled-e58a0874d7c63bd8",
+    "count": 15,
+    "has_more": false,
+    "total": 15
+  },
+  "events": [
+    {
+      "event_id": "303a409012a750028f3e9d92f7f18c17",
+      "sport_id": 4,
+      "event_date": "2026-10-30T00:00:00Z",
+      "settle_by": "2026-12-19T00:00:00Z",
+      "event_status": "STATUS_SCHEDULED",
+      "settlement": {},
+      "schedule": {
+        "event_name": "NBA Cup (2026-27 Season)",
+        "season_year": 2026
+      },
+      "markets": [
+        {
+          "id": 6617676,
+          "market_id": 1141,
+          "period_id": 0,
+          "name": "tournament_winner",
+          "market_description": "Outright winner of the tournament.",
+          "participants": [
+            {
+              "id": 1,
+              "type": "TYPE_TEAM",
+              "name": "Boston Celtics",
+              "lines": [
+                {
+                  "id": "46fa6b0c279d31cc1db0cc11ee16a5bb",
+                  "prices": {
+                    "22": {
+                      "id": "734232652",
+                      "price": 450,
+                      "is_main_line": true,
+                      "updated_at": "2026-12-02T19:18:52Z"
+                    },
+                    "23": {
+                      "id": "734234668",
+                      "price": 400,
+                      "price_delta": 10,
+                      "is_main_line": true,
+                      "updated_at": "2026-12-05T00:30:10Z"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": 2,
+              "type": "TYPE_TEAM",
+              "name": "Brooklyn Nets",
+              "lines": [
+                {
+                  "id": "12970950718b4ecaf594115dad8535f5",
+                  "prices": {
+                    "26": {
+                      "id": "688636849",
+                      "price": 1900,
+                      "price_delta": -564,
+                      "is_main_line": true,
+                      "updated_at": "2026-11-28T05:04:07Z",
+                      "closed_at": "2026-11-28T05:04:07Z",
+                      "liquidity_usd": 503.29
+                    },
+                    "2": {
+                      "id": "688636057",
+                      "price": 460000,
+                      "price_delta": 410000,
+                      "is_main_line": true,
+                      "updated_at": "2026-11-23T07:26:11Z",
+                      "closed_at": "2026-11-23T07:26:11Z"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "event_id": "1da94b57076d8be167b7455e7a143be2",
+      "sport_id": 4,
+      "event_date": "2026-10-20T00:00:00Z",
+      "settle_by": "2027-04-19T00:00:00Z",
+      "event_status": "STATUS_SCHEDULED",
+      "settlement": {},
+      "schedule": {
+        "event_name": "NBA Regular Season (2026-27 Season)",
+        "season_year": 2026
+      },
+      "markets": [
+        {
+          "id": 6649927,
+          "market_id": 1440,
+          "period_id": 0,
+          "name": "win_total",
+          "market_description": "Team regular-season win total (Over/Under).",
+          "participants": [
+            {
+              "id": 1,
+              "type": "TYPE_TEAM",
+              "name": "Boston Celtics",
+              "lines": [
+                {
+                  "id": "56456b971b1685702f9241e3100e4764",
+                  "value": "Over 34.5",
+                  "prices": {
+                    "25": {
+                      "id": "691617649",
+                      "price": -5276,
+                      "is_main_line": false,
+                      "updated_at": "2026-11-01T03:42:16Z",
+                      "closed_at": "2026-11-01T03:42:16Z",
+                      "source_id": "KXNBAWINS-27BOS-35:yes"
+                    }
+                  }
+                },
+                {
+                  "id": "b88252a195bd64ba8c7dd27da5962103",
+                  "value": "Over 39.5",
+                  "prices": {
+                    "25": {
+                      "id": "689017605",
+                      "price": -5276,
+                      "is_main_line": false,
+                      "updated_at": "2026-12-04T06:39:24Z",
+                      "source_id": "KXNBAWINS-27BOS-40:yes",
+                      "deep_link": "https://kalshi.com/markets_by_ticker/KXNBAWINS-27BOS-40?orderSide=yes",
+                      "liquidity_usd": 3105.34
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": 2,
+              "type": "TYPE_TEAM",
+              "name": "Brooklyn Nets",
+              "lines": [
+                {
+                  "id": "79f0bbcb3a753d9c7fe22cb77dbafb09",
+                  "value": "Over 14.5",
+                  "prices": {
+                    "25": {
+                      "id": "689017595",
+                      "price": -3484,
+                      "price_delta": 1792,
+                      "is_main_line": false,
+                      "updated_at": "2026-12-01T20:20:38Z",
+                      "source_id": "KXNBAWINS-27BKN-15:yes",
+                      "deep_link": "https://kalshi.com/markets_by_ticker/KXNBAWINS-27BKN-15?orderSide=yes",
+                      "liquidity_usd": 3069.39
+                    }
+                  }
+                },
+                {
+                  "id": "449e378481ea26bb2a998e1de639a376",
+                  "value": "Over 19.5",
+                  "prices": {
+                    "25": {
+                      "id": "689017597",
+                      "price": -404,
+                      "price_delta": 26,
+                      "is_main_line": false,
+                      "updated_at": "2026-12-05T00:51:43Z",
+                      "source_id": "KXNBAWINS-27BKN-20:yes",
+                      "deep_link": "https://kalshi.com/markets_by_ticker/KXNBAWINS-27BKN-20?orderSide=yes",
+                      "liquidity_usd": 3848.67
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": 6649926,
+          "market_id": 1441,
+          "period_id": 0,
+          "name": "team_to_make_playoffs",
+          "market_description": "Whether a team qualifies for the playoffs.",
+          "participants": [
+            {
+              "id": 1,
+              "type": "TYPE_TEAM",
+              "name": "Boston Celtics",
+              "lines": [
+                {
+                  "id": "0c78c88acec3c9d6cbe11e6fbdb4e696",
+                  "value": "Yes",
+                  "prices": {
+                    "25": {
+                      "id": "689017579",
+                      "price": -2581,
+                      "price_delta": 903,
+                      "is_main_line": true,
+                      "updated_at": "2026-11-22T19:08:40Z",
+                      "source_id": "KXNBAPLAYOFF-27-BOS:yes",
+                      "deep_link": "https://kalshi.com/markets_by_ticker/KXNBAPLAYOFF-27-BOS?orderSide=yes",
+                      "liquidity_usd": 149943.69
+                    }
+                  }
+                },
+                {
+                  "id": "391d26cd279c537468464c7febb503a3",
+                  "value": "No",
+                  "prices": {
+                    "25": {
+                      "id": "689017580",
+                      "price": 1773,
+                      "price_delta": -469,
+                      "is_main_line": true,
+                      "updated_at": "2026-11-22T19:08:40Z",
+                      "source_id": "KXNBAPLAYOFF-27-BOS:no",
+                      "deep_link": "https://kalshi.com/markets_by_ticker/KXNBAPLAYOFF-27-BOS?orderSide=no",
+                      "liquidity_usd": 149943.69
+                    },
+                    "35": {
+                      "id": "734300156",
+                      "price": 2500,
+                      "is_main_line": true,
+                      "updated_at": "2026-12-05T00:10:04Z",
+                      "closed_at": "2026-12-05T00:10:04Z"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": 2,
+              "type": "TYPE_TEAM",
+              "name": "Brooklyn Nets",
+              "lines": [
+                {
+                  "id": "69d759b383adec9aa7f692dd76e1d84b",
+                  "value": "Yes",
+                  "prices": {
+                    "25": {
+                      "id": "689017581",
+                      "price": 2242,
+                      "price_delta": -773,
+                      "is_main_line": true,
+                      "updated_at": "2026-12-04T16:55:05Z",
+                      "source_id": "KXNBAPLAYOFF-27-BKN:yes",
+                      "deep_link": "https://kalshi.com/markets_by_ticker/KXNBAPLAYOFF-27-BKN?orderSide=yes",
+                      "liquidity_usd": 161862.05
+                    },
+                    "35": {
+                      "id": "734300120",
+                      "price": 7500,
+                      "is_main_line": true,
+                      "updated_at": "2026-12-05T00:10:04Z",
+                      "closed_at": "2026-12-05T00:10:04Z"
+                    }
+                  }
+                },
+                {
+                  "id": "da1f61184c81a4674548b8025b964d78",
+                  "value": "No",
+                  "prices": {
+                    "25": {
+                      "id": "689017582",
+                      "price": -3484,
+                      "price_delta": 1792,
+                      "is_main_line": true,
+                      "updated_at": "2026-12-04T14:55:13Z",
+                      "closed_at": "2026-12-04T14:55:13Z",
+                      "source_id": "KXNBAPLAYOFF-27-BKN:no",
+                      "liquidity_usd": 161070.26
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

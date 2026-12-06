@@ -1,0 +1,67 @@
+{
+  "meta": {},
+  "events": [
+    {
+      "event_id": "d730144a29858d46bdd8af7fa9bde790",
+      "event_uuid": "11f1-65c7-bed93800-8401-6faac5abec80",
+      "sport_id": 18,
+      "event_date": "2026-06-11T19:00:00Z",
+      "score": {
+        "event_id": "d730144a29858d46bdd8af7fa9bde790",
+        "event_status": "STATUS_FULL_TIME",
+        "team_id_away": 70503,
+        "team_id_home": 4547,
+        "winner_away": 0,
+        "winner_home": 1,
+        "score_away": 0,
+        "score_home": 2,
+        "score_away_by_period": [
+          0
+        ],
+        "score_home_by_period": [
+          1
+        ],
+        "venue_name": "Estadio Banorte",
+        "venue_location": "Mexico City",
+        "game_clock": 5400,
+        "display_clock": "90'+8'",
+        "game_period": 2,
+        "broadcast": "FOX",
+        "event_status_detail": "FT",
+        "updated_at": "2026-06-11T21:43:51Z"
+      },
+      "teams": [
+        {
+          "team_id": 70503,
+          "name": "South Africa",
+          "mascot": "",
+          "abbreviation": "RSA",
+          "conference_id": 0,
+          "record": "1-1-1",
+          "is_away": true,
+          "is_home": false
+        }
+      ],
+      "teams_normalized": [
+        {
+          "team_id": 70503,
+          "name": "South Africa",
+          "mascot": "",
+          "abbreviation": "RSA",
+          "conference_id": 0,
+          "record": "1-1-1",
+          "is_away": true,
+          "is_home": false
+        }
+      ],
+      "schedule": {
+        "conference_competition": false,
+        "season_type": "Group Stage",
+        "season_year": 2026,
+        "event_name": "South Africa at Mexico - 2026-06-11T19:00:00Z",
+        "attendance": "80824"
+      },
+      "markets": []
+    }
+  ]
+}

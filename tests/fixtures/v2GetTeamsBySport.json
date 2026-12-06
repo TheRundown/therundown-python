@@ -1,0 +1,29 @@
+{
+  "teams": [
+    {
+      "team_id": 2776,
+      "name": "Adelaide",
+      "mascot": "Adelaide 36ers",
+      "abbreviation": "ADE",
+      "record": "5-5-7"
+    },
+    {
+      "team_id": 11,
+      "name": "Atlanta",
+      "mascot": "Hawks",
+      "abbreviation": "ATL",
+      "record": "13-8",
+      "conference": {
+        "conference_id": 39,
+        "sport_id": 4,
+        "name": "Eastern Conference"
+      },
+      "division": {
+        "division_id": 17,
+        "conference_id": 39,
+        "sport_id": 4,
+        "name": "Southeast"
+      }
+    }
+  ]
+}

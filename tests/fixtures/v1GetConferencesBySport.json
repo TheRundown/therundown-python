@@ -1,0 +1,14 @@
+{
+  "conferences": [
+    {
+      "conference_id": 39,
+      "sport_id": 4,
+      "name": "Eastern Conference"
+    },
+    {
+      "conference_id": 757,
+      "sport_id": 4,
+      "name": "Western Conference"
+    }
+  ]
+}

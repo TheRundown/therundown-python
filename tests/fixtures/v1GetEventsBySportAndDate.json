@@ -1,0 +1,456 @@
+{
+  "meta": {
+    "delta_last_id": "11f1-f047-af7ca4f7-8c05-600f319825b4",
+    "affiliate_visibility_token": "enabled-e58a0874d7c63bd8"
+  },
+  "events": [
+    {
+      "event_id": "0cee9236b5436d45d3b83581e3536bff",
+      "event_uuid": "11f1-ef79-d6dbb400-8d76-2bbf01b74f35",
+      "sport_id": 4,
+      "event_date": "2026-12-04T00:30:00Z",
+      "rotation_number_away": 551,
+      "rotation_number_home": 552,
+      "score": {
+        "event_id": "0cee9236b5436d45d3b83581e3536bff",
+        "event_status": "STATUS_FINAL",
+        "winner_away": 0,
+        "winner_home": 1,
+        "score_away": 121,
+        "score_home": 125,
+        "score_away_by_period": [
+          25,
+          37
+        ],
+        "score_home_by_period": [
+          28,
+          23
+        ],
+        "venue_name": "Kaseya Center",
+        "venue_location": "Miami, FL",
+        "game_clock": 0,
+        "display_clock": "0.00",
+        "game_period": 4,
+        "broadcast": "MNMT",
+        "event_status_detail": "Final",
+        "updated_at": "2026-12-04T03:16:11Z"
+      },
+      "teams": [
+        {
+          "team_id": 2763414,
+          "team_normalized_id": 15,
+          "name": "WAS Wizards",
+          "is_away": true,
+          "is_home": false
+        },
+        {
+          "team_id": 2763724,
+          "team_normalized_id": 13,
+          "name": "MIA Heat",
+          "is_away": false,
+          "is_home": true
+        }
+      ],
+      "teams_normalized": [
+        {
+          "team_id": 15,
+          "name": "Washington",
+          "mascot": "Wizards",
+          "abbreviation": "WSH",
+          "conference_id": 39,
+          "division_id": 17,
+          "ranking": 0,
+          "record": "7-15",
+          "is_away": true,
+          "is_home": false,
+          "conference": {
+            "conference_id": 39,
+            "sport_id": 4,
+            "name": "Eastern Conference"
+          },
+          "division": {
+            "division_id": 17,
+            "conference_id": 39,
+            "sport_id": 4,
+            "name": "Southeast"
+          }
+        },
+        {
+          "team_id": 13,
+          "name": "Miami",
+          "mascot": "Heat",
+          "abbreviation": "MIA",
+          "conference_id": 39,
+          "division_id": 17,
+          "ranking": 0,
+          "record": "14-7",
+          "is_away": false,
+          "is_home": true,
+          "conference": {
+            "conference_id": 39,
+            "sport_id": 4,
+            "name": "Eastern Conference"
+          },
+          "division": {
+            "division_id": 17,
+            "conference_id": 39,
+            "sport_id": 4,
+            "name": "Southeast"
+          }
+        }
+      ],
+      "schedule": {
+        "league_name": "National Basketball Association",
+        "conference_competition": false,
+        "season_type": "Regular Season",
+        "season_year": 2027,
+        "event_name": "Washington at Miami - 2026-12-04T00:30:00Z",
+        "attendance": "19765"
+      },
+      "lines": {
+        "11": {
+          "line_id": 19688010,
+          "moneyline": {
+            "moneyline_away": 0.0001,
+            "moneyline_away_delta": -339.9999,
+            "moneyline_home": 0.0001,
+            "moneyline_home_delta": 420.0001,
+            "moneyline_draw": 0.0001,
+            "moneyline_draw_delta": 0,
+            "line_id": 19688010,
+            "event_id": "0cee9236b5436d45d3b83581e3536bff",
+            "sport_id": 4,
+            "affiliate_id": 11,
+            "date_updated": "2026-12-04T00:41:37.30902Z",
+            "format": "American"
+          },
+          "spread": {
+            "point_spread_away": 0.0001,
+            "point_spread_home": 0.0001,
+            "point_spread_away_delta": -9.4999,
+            "point_spread_home_delta": 9.5001,
+            "point_spread_away_money": 0.0001,
+            "point_spread_away_money_delta": 109.0001,
+            "point_spread_home_money": 0.0001,
+            "point_spread_home_money_delta": 103.0001,
+            "line_id": 19688010,
+            "event_id": "0cee9236b5436d45d3b83581e3536bff",
+            "sport_id": 4,
+            "affiliate_id": 11,
+            "date_updated": "2026-12-04T00:41:37.332107Z",
+            "format": "American"
+          },
+          "total": {
+            "total_over": 0.0001,
+            "total_over_delta": -230.9999,
+            "total_under": 0.0001,
+            "total_under_delta": -230.9999,
+            "total_over_money": 0.0001,
+            "total_over_money_delta": 107.0001,
+            "total_under_money": 0.0001,
+            "total_under_money_delta": 107.0001,
+            "line_id": 19688010,
+            "event_id": "0cee9236b5436d45d3b83581e3536bff",
+            "sport_id": 4,
+            "affiliate_id": 11,
+            "date_updated": "2026-12-04T00:41:37.343164Z",
+            "format": "American"
+          },
+          "affiliate": {
+            "affiliate_id": 11,
+            "affiliate_name": "Lowvig",
+            "affiliate_url": "https://sportsbook.lowvig.ag/",
+            "status": "healthy"
+          }
+        },
+        "4": {
+          "line_id": 19688011,
+          "moneyline": {
+            "moneyline_away": 0.0001,
+            "moneyline_away_delta": -333.9999,
+            "moneyline_home": 0.0001,
+            "moneyline_home_delta": 425.0001,
+            "moneyline_draw": 0.0001,
+            "moneyline_draw_delta": 0,
+            "line_id": 19688011,
+            "event_id": "0cee9236b5436d45d3b83581e3536bff",
+            "sport_id": 4,
+            "affiliate_id": 4,
+            "date_updated": "2026-12-04T00:41:37.539959Z",
+            "format": "American"
+          },
+          "spread": {
+            "point_spread_away": 0.0001,
+            "point_spread_home": 0.0001,
+            "point_spread_away_delta": -9.4999,
+            "point_spread_home_delta": 9.5001,
+            "point_spread_away_money": 0.0001,
+            "point_spread_away_money_delta": 113.0001,
+            "point_spread_home_money": 0.0001,
+            "point_spread_home_money_delta": 107.0001,
+            "line_id": 19688011,
+            "event_id": "0cee9236b5436d45d3b83581e3536bff",
+            "sport_id": 4,
+            "affiliate_id": 4,
+            "date_updated": "2026-12-04T00:41:37.559212Z",
+            "format": "American"
+          },
+          "total": {
+            "total_over": 0.0001,
+            "total_over_delta": -230.9999,
+            "total_under": 0.0001,
+            "total_under_delta": -230.9999,
+            "total_over_money": 0.0001,
+            "total_over_money_delta": 110.0001,
+            "total_under_money": 0.0001,
+            "total_under_money_delta": 110.0001,
+            "line_id": 19688011,
+            "event_id": "0cee9236b5436d45d3b83581e3536bff",
+            "sport_id": 4,
+            "affiliate_id": 4,
+            "date_updated": "2026-12-04T00:41:37.580061Z",
+            "format": "American"
+          },
+          "affiliate": {
+            "affiliate_id": 4,
+            "affiliate_name": "Sportsbetting",
+            "affiliate_url": "https://www.sportsbetting.ag/join?btag=8KfE-TdI6XUcWcOFhDNnKGNd7ZgqdRLk&affid=102915",
+            "status": "healthy"
+          }
+        }
+      },
+      "affiliate_deep_links": {
+        "11": "https://sports.lowvig.ag/sportsbook/basketball/nba/game/491197420",
+        "14": "https://sports.everygame.eu/"
+      },
+      "affiliate_deep_link_types": {
+        "14": "catalog",
+        "18": "catalog"
+      }
+    },
+    {
+      "event_id": "1cc9c045608178460986b881a6843706",
+      "event_uuid": "11f1-ef7e-07bde800-83c6-c97cdf7c94ed",
+      "sport_id": 4,
+      "event_date": "2026-12-04T01:00:00Z",
+      "rotation_number_away": 555,
+      "rotation_number_home": 556,
+      "score": {
+        "event_id": "1cc9c045608178460986b881a6843706",
+        "event_status": "STATUS_FINAL",
+        "winner_away": 1,
+        "winner_home": 0,
+        "score_away": 116,
+        "score_home": 104,
+        "score_away_by_period": [
+          26,
+          32
+        ],
+        "score_home_by_period": [
+          23,
+          31
+        ],
+        "venue_name": "United Center",
+        "venue_location": "Chicago, IL",
+        "game_clock": 0,
+        "display_clock": "0.00",
+        "game_period": 4,
+        "broadcast": "NBA TV",
+        "event_status_detail": "Final",
+        "updated_at": "2026-12-04T03:31:44Z"
+      },
+      "teams": [
+        {
+          "team_id": 2763425,
+          "team_normalized_id": 7,
+          "name": "CLE Cavaliers",
+          "is_away": true,
+          "is_home": false
+        },
+        {
+          "team_id": 2763417,
+          "team_normalized_id": 6,
+          "name": "CHI Bulls",
+          "is_away": false,
+          "is_home": true
+        }
+      ],
+      "teams_normalized": [
+        {
+          "team_id": 7,
+          "name": "Cleveland",
+          "mascot": "Cavaliers",
+          "abbreviation": "CLE",
+          "conference_id": 39,
+          "division_id": 16,
+          "ranking": 0,
+          "record": "10-12",
+          "is_away": true,
+          "is_home": false,
+          "conference": {
+            "conference_id": 39,
+            "sport_id": 4,
+            "name": "Eastern Conference"
+          },
+          "division": {
+            "division_id": 16,
+            "conference_id": 39,
+            "sport_id": 4,
+            "name": "Central"
+          }
+        },
+        {
+          "team_id": 6,
+          "name": "Chicago",
+          "mascot": "Bulls",
+          "abbreviation": "CHI",
+          "conference_id": 39,
+          "division_id": 16,
+          "ranking": 0,
+          "record": "8-13",
+          "is_away": false,
+          "is_home": true,
+          "conference": {
+            "conference_id": 39,
+            "sport_id": 4,
+            "name": "Eastern Conference"
+          },
+          "division": {
+            "division_id": 16,
+            "conference_id": 39,
+            "sport_id": 4,
+            "name": "Central"
+          }
+        }
+      ],
+      "schedule": {
+        "league_name": "National Basketball Association",
+        "conference_competition": false,
+        "season_type": "Regular Season",
+        "season_year": 2027,
+        "event_name": "Cleveland at Chicago - 2026-12-04T01:00:00Z",
+        "attendance": "18568"
+      },
+      "lines": {
+        "4": {
+          "line_id": 19689014,
+          "moneyline": {
+            "moneyline_away": 0.0001,
+            "moneyline_away_delta": 181.0001,
+            "moneyline_home": 0.0001,
+            "moneyline_home_delta": -157.9999,
+            "moneyline_draw": 0.0001,
+            "moneyline_draw_delta": 0,
+            "line_id": 19689014,
+            "event_id": "1cc9c045608178460986b881a6843706",
+            "sport_id": 4,
+            "affiliate_id": 4,
+            "date_updated": "2026-12-04T01:00:10.898779Z",
+            "format": "American"
+          },
+          "spread": {
+            "point_spread_away": 0.0001,
+            "point_spread_home": 0.0001,
+            "point_spread_away_delta": 4.0001,
+            "point_spread_home_delta": -3.9999,
+            "point_spread_away_money": 0.0001,
+            "point_spread_away_money_delta": 111.0001,
+            "point_spread_home_money": 0.0001,
+            "point_spread_home_money_delta": 109.0001,
+            "line_id": 19689014,
+            "event_id": "1cc9c045608178460986b881a6843706",
+            "sport_id": 4,
+            "affiliate_id": 4,
+            "date_updated": "2026-12-04T01:00:10.932794Z",
+            "format": "American"
+          },
+          "total": {
+            "total_over": 0.0001,
+            "total_over_delta": -235.4999,
+            "total_under": 0.0001,
+            "total_under_delta": -235.4999,
+            "total_over_money": 0.0001,
+            "total_over_money_delta": 110.0001,
+            "total_under_money": 0.0001,
+            "total_under_money_delta": 110.0001,
+            "line_id": 19689014,
+            "event_id": "1cc9c045608178460986b881a6843706",
+            "sport_id": 4,
+            "affiliate_id": 4,
+            "date_updated": "2026-12-04T01:00:10.972275Z",
+            "format": "American"
+          },
+          "affiliate": {
+            "affiliate_id": 4,
+            "affiliate_name": "Sportsbetting",
+            "affiliate_url": "https://www.sportsbetting.ag/join?btag=8KfE-TdI6XUcWcOFhDNnKGNd7ZgqdRLk&affid=102915",
+            "status": "healthy"
+          }
+        },
+        "33": {
+          "line_id": 19689027,
+          "moneyline": {
+            "moneyline_away": 0.0001,
+            "moneyline_away_delta": 174.0001,
+            "moneyline_home": 0.0001,
+            "moneyline_home_delta": -154.9999,
+            "moneyline_draw": 0.0001,
+            "moneyline_draw_delta": 0,
+            "line_id": 19689027,
+            "event_id": "1cc9c045608178460986b881a6843706",
+            "sport_id": 4,
+            "affiliate_id": 33,
+            "date_updated": "2026-12-04T01:10:34.014746Z",
+            "format": "American"
+          },
+          "spread": {
+            "point_spread_away": 0.0001,
+            "point_spread_home": 0.0001,
+            "point_spread_away_delta": 4.0001,
+            "point_spread_home_delta": -3.9999,
+            "point_spread_away_money": 0.0001,
+            "point_spread_away_money_delta": 109.0001,
+            "point_spread_home_money": 0.0001,
+            "point_spread_home_money_delta": 101.0001,
+            "line_id": 19689027,
+            "event_id": "1cc9c045608178460986b881a6843706",
+            "sport_id": 4,
+            "affiliate_id": 33,
+            "date_updated": "2026-12-04T01:10:34.049647Z",
+            "format": "American"
+          },
+          "total": {
+            "total_over": 0.0001,
+            "total_over_delta": -235.4999,
+            "total_under": 0.0001,
+            "total_under_delta": -235.4999,
+            "total_over_money": 0.0001,
+            "total_over_money_delta": 106.0001,
+            "total_under_money": 0.0001,
+            "total_under_money_delta": 106.0001,
+            "line_id": 19689027,
+            "event_id": "1cc9c045608178460986b881a6843706",
+            "sport_id": 4,
+            "affiliate_id": 33,
+            "date_updated": "2026-12-04T01:10:34.083067Z",
+            "format": "American"
+          },
+          "affiliate": {
+            "affiliate_id": 33,
+            "affiliate_name": "Bet105",
+            "affiliate_url": "https://bet105.ag/",
+            "status": "healthy"
+          }
+        }
+      },
+      "affiliate_deep_links": {
+        "11": "https://sports.lowvig.ag/sportsbook/basketball/nba/game/491197419",
+        "14": "https://sports.everygame.eu/"
+      },
+      "affiliate_deep_link_types": {
+        "14": "catalog",
+        "18": "catalog"
+      }
+    }
+  ]
+}

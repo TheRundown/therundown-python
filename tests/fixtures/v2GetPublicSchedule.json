@@ -1,0 +1,91 @@
+{
+  "meta": {
+    "sport_id": 4,
+    "as_of": "2026-12-05T01:00:00Z",
+    "from": "2026-11-27",
+    "to": "2026-12-10",
+    "timezone": "America/Chicago"
+  },
+  "upcoming": [
+    {
+      "event_id": "1a8bcd066bbf23306db3403ae621f279",
+      "sport_id": 4,
+      "event_date": "2026-12-05T00:00:00Z",
+      "score": {
+        "event_status": "STATUS_IN_PROGRESS",
+        "venue_name": "State Farm Arena",
+        "venue_location": "Atlanta, GA",
+        "broadcast": "Prime Video"
+      },
+      "teams_normalized": [
+        {
+          "team_id": 4,
+          "name": "Philadelphia",
+          "mascot": "76ers",
+          "abbreviation": "PHI",
+          "ranking": 99,
+          "record": "18-5",
+          "is_away": true,
+          "is_home": false,
+          "conference": {
+            "conference_id": 39,
+            "name": "Eastern Conference"
+          },
+          "division": {
+            "division_id": 15,
+            "name": "Atlantic"
+          }
+        }
+      ],
+      "schedule": {
+        "season_year": 2027,
+        "season_type": "Regular Season",
+        "event_name": "NBA Cup - Quarterfinals - Philadelphia at Atlanta - 2026-12-05T00:00:00Z",
+        "event_headline": "NBA Cup - Quarterfinals"
+      }
+    }
+  ],
+  "finals": [
+    {
+      "event_id": "99e2f509ea6bf3d3d859db03587e4da2",
+      "sport_id": 4,
+      "event_date": "2026-12-04T03:00:00Z",
+      "score": {
+        "event_status": "STATUS_FINAL",
+        "event_status_detail": "Final",
+        "venue_name": "Moda Center",
+        "venue_location": "Portland, OR",
+        "broadcast": "KUNP 16",
+        "score_away": 109,
+        "score_home": 118,
+        "winner_away": 0,
+        "winner_home": 1
+      },
+      "teams_normalized": [
+        {
+          "team_id": 20,
+          "name": "Utah",
+          "mascot": "Jazz",
+          "abbreviation": "UTAH",
+          "ranking": 99,
+          "record": "5-18",
+          "is_away": true,
+          "is_home": false,
+          "conference": {
+            "conference_id": 757,
+            "name": "Western Conference"
+          },
+          "division": {
+            "division_id": 18,
+            "name": "Northwest"
+          }
+        }
+      ],
+      "schedule": {
+        "season_year": 2027,
+        "season_type": "Regular Season",
+        "event_name": "Utah at Portland - 2026-12-04T03:00:00Z"
+      }
+    }
+  ]
+}

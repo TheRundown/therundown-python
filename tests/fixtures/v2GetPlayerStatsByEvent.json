@@ -1,0 +1,118 @@
+[
+  {
+    "player": {
+      "id": 16337,
+      "sport_id": 4,
+      "team_id": 15,
+      "updated_at": "2026-10-16T08:00:43Z",
+      "first_name": "Anthony",
+      "last_name": "Davis",
+      "display_name": "Anthony Davis",
+      "weight": 253,
+      "height": 82,
+      "display_weight": "253 lbs",
+      "display_height": "6' 10\"",
+      "age": 33,
+      "date_of_birth": "1993-03-11T08:00Z",
+      "slug": "anthony-davis",
+      "jersey": "23",
+      "position": "Forward",
+      "position_abbreviation": "F",
+      "birth_place_city": "Chicago",
+      "birth_place_country": "USA",
+      "experience_years": 0,
+      "active": true,
+      "status": "Active"
+    },
+    "meta": {
+      "complete": true,
+      "event_id": "0cee9236b5436d45d3b83581e3536bff"
+    },
+    "stats": [
+      {
+        "stat": {
+          "id": 621,
+          "name": "fieldGoalsMade-fieldGoalsAttempted",
+          "category": "general",
+          "display_name": "FG",
+          "abbreviation": "FG",
+          "description": "",
+          "sport_id": 4
+        },
+        "value": "8-18",
+        "updated_at": "2026-12-04T02:52:16Z"
+      },
+      {
+        "stat": {
+          "id": 622,
+          "name": "threePointFieldGoalsMade-threePointFieldGoalsAttempted",
+          "category": "general",
+          "display_name": "3PT",
+          "abbreviation": "3PT",
+          "description": "",
+          "sport_id": 4
+        },
+        "value": "0-1",
+        "updated_at": "2026-12-04T01:57:36Z"
+      }
+    ]
+  },
+  {
+    "player": {
+      "id": 16429,
+      "sport_id": 4,
+      "team_id": 13,
+      "updated_at": "2026-10-16T08:03:51Z",
+      "first_name": "Giannis",
+      "last_name": "Antetokounmpo",
+      "display_name": "Giannis Antetokounmpo",
+      "weight": 243,
+      "height": 83,
+      "display_weight": "243 lbs",
+      "display_height": "6' 11\"",
+      "age": 31,
+      "date_of_birth": "1994-12-06T08:00Z",
+      "slug": "giannis-antetokounmpo",
+      "jersey": "7",
+      "position": "Forward",
+      "position_abbreviation": "F",
+      "birth_place_city": "Athens",
+      "birth_place_country": "Greece",
+      "experience_years": 0,
+      "active": true,
+      "status": "Active"
+    },
+    "meta": {
+      "complete": true,
+      "event_id": "0cee9236b5436d45d3b83581e3536bff"
+    },
+    "stats": [
+      {
+        "stat": {
+          "id": 621,
+          "name": "fieldGoalsMade-fieldGoalsAttempted",
+          "category": "general",
+          "display_name": "FG",
+          "abbreviation": "FG",
+          "description": "",
+          "sport_id": 4
+        },
+        "value": "13-20",
+        "updated_at": "2026-12-04T02:41:27Z"
+      },
+      {
+        "stat": {
+          "id": 622,
+          "name": "threePointFieldGoalsMade-threePointFieldGoalsAttempted",
+          "category": "general",
+          "display_name": "3PT",
+          "abbreviation": "3PT",
+          "description": "",
+          "sport_id": 4
+        },
+        "value": "1-1",
+        "updated_at": "2026-12-04T01:57:56Z"
+      }
+    ]
+  }
+]

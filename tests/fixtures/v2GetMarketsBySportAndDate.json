@@ -1,0 +1,26 @@
+{
+  "4": [
+    {
+      "id": 99,
+      "name": "player_points_assists",
+      "line_value_is_participant": false,
+      "proposition": true,
+      "description": "Combined points and assists for a player.",
+      "short_description": "Points + Assists",
+      "period_id": 0,
+      "live_variant_id": 989,
+      "updated_at": "2026-04-12T15:56:20Z"
+    },
+    {
+      "id": 298,
+      "name": "player_rebounds_assists",
+      "line_value_is_participant": false,
+      "proposition": true,
+      "description": "Combined rebounds and assists for a player.",
+      "short_description": "Rebounds + Assists",
+      "period_id": 0,
+      "live_variant_id": 990,
+      "updated_at": "2026-04-12T15:56:20Z"
+    }
+  ]
+}

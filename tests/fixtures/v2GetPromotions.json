@@ -1,0 +1,39 @@
+{
+  "next_cursor": "eyJhZmZpbGlhdGVfaWQiOjI0LCJwcm9tb19pZCI6IjE3NzMwZjZmYTMzM2I1YWU3NWQxZTM1YjYxNWFmNWM4NTAwZDJlYWYyY2Y5Mjc5NDRkMWVlMGMwYWNhOThhYjAifQ",
+  "promotions": [
+    {
+      "promo_id": "0795c600dcd74ad417ed222d138ad9b4e9db66db2178b4ba1857c804ccbf25aa",
+      "affiliate_id": 24,
+      "event_id": "a813d031f47a70c565d593fc47273a14",
+      "sport_id": 2,
+      "type": "boost",
+      "title": "DAL Cowboys To Win Each Half",
+      "legs": [],
+      "boosted_price": 900,
+      "original_price": null,
+      "max_stake": null,
+      "starts_at": "2026-12-08T01:15:00Z",
+      "expires_at": null,
+      "first_seen": "2026-12-04T16:17:28.894041Z",
+      "last_seen": "2026-12-04T17:47:52.23694Z",
+      "status": "active"
+    },
+    {
+      "promo_id": "16c91d89f4bdd05538a7203a15bf3733be438f76073a43068938098331bc3731",
+      "affiliate_id": 24,
+      "event_id": "a813d031f47a70c565d593fc47273a14",
+      "sport_id": 2,
+      "type": "boost",
+      "title": "A Field Goal To Be Made In Each Quarter",
+      "legs": [],
+      "boosted_price": 550,
+      "original_price": null,
+      "max_stake": null,
+      "starts_at": "2026-12-08T01:15:00Z",
+      "expires_at": null,
+      "first_seen": "2026-12-04T16:17:28.894041Z",
+      "last_seen": "2026-12-04T17:47:52.23694Z",
+      "status": "active"
+    }
+  ]
+}

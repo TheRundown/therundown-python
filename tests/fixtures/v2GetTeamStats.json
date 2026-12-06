@@ -1,0 +1,42 @@
+[
+  {
+    "team_id": 15,
+    "stat_id": 1242,
+    "stat": {
+      "id": 1242,
+      "name": "avgRebounds",
+      "category": "general",
+      "display_name": "Rebounds Per Game",
+      "abbreviation": "REB",
+      "description": "The average rebounds per game.",
+      "sport_id": 4
+    },
+    "season_year": 2026,
+    "season_type": 2,
+    "season_type_name": "Regular Season",
+    "value": 41.9024,
+    "display_value": "41.9",
+    "updated_at": "2026-10-15T22:47:45.708413Z"
+  },
+  {
+    "team_id": 15,
+    "stat_id": 1243,
+    "stat": {
+      "id": 1243,
+      "name": "assistTurnoverRatio",
+      "category": "general",
+      "display_name": "Assist To Turnover Ratio",
+      "abbreviation": "AST/TO",
+      "description": "The average number of assists a player or team records per turnover",
+      "sport_id": 4
+    },
+    "season_year": 2026,
+    "season_type": 2,
+    "season_type_name": "Regular Season",
+    "value": 1.6538,
+    "display_value": "1.7",
+    "per_game_value": 1.6667,
+    "per_game_display_value": "1.667",
+    "updated_at": "2026-10-15T22:47:45.714557Z"
+  }
+]

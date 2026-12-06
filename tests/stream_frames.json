@@ -1,0 +1,2310 @@
+{
+ "captured": "2026-12-06",
+ "frames": [
+  {
+   "name": "subscribed",
+   "stream": "multiplexed",
+   "kind": "subscribed",
+   "frame": {
+    "type": "subscribed",
+    "id": "plays-1",
+    "message": "subscribed to plays",
+    "sequence": 1
+   }
+  },
+  {
+   "name": "unsubscribed_1",
+   "stream": "multiplexed",
+   "kind": "unsubscribed",
+   "frame": {
+    "type": "unsubscribed",
+    "id": "plays-1",
+    "message": "subscription removed"
+   }
+  },
+  {
+   "name": "unsubscribed_2",
+   "stream": "multiplexed",
+   "kind": "unsubscribed",
+   "frame": {
+    "type": "unsubscribed",
+    "id": "plays-3",
+    "message": "subscription removed: initial snapshot failed"
+   }
+  },
+  {
+   "name": "snapshot_events",
+   "stream": "multiplexed",
+   "kind": "snapshot.events",
+   "frame": {
+    "type": "snapshot",
+    "id": "scores-1",
+    "sequence": 8,
+    "channel": "scores",
+    "snapshot_type": "events",
+    "delta_last_id": "8568710665",
+    "scope": {
+     "sport_ids": [
+      "4"
+     ],
+     "date": "2026-12-06",
+     "score_only": true
+    },
+    "data": {
+     "events": [
+      {
+       "affiliate_deep_link_types": {
+        "14": "catalog",
+        "18": "catalog",
+        "21": "catalog"
+       },
+       "affiliate_deep_links": {
+        "11": "https://sports.lowvig.ag/sportsbook/basketball/nba/game/491196055",
+        "14": "https://sports.everygame.eu/",
+        "16": "https://www.matchbook.com/events/34992707038600002"
+       },
+       "affiliate_source_ids": {
+        "11": "491196055",
+        "14": "6293383",
+        "16": "34992707038600002"
+       },
+       "event_date": "2026-12-06T00:30:00Z",
+       "event_id": "cb4897fb4aa56f220358d1af214f1fec",
+       "event_uuid": "11f1-f068-b9394800-8a68-7b5a28a14cbb",
+       "markets": [],
+       "rotation_number_away": 581,
+       "rotation_number_home": 582,
+       "schedule": {
+        "attendance": "19033",
+        "conference_competition": false,
+        "event_headline": "NBA Cup - Quarterfinals",
+        "event_name": "NBA Cup - Quarterfinals - Boston at Detroit - 2026-12-06T00:30:00Z",
+        "league_name": "National Basketball Association",
+        "season_type": "Regular Season",
+        "season_year": 2027
+       },
+       "score": {
+        "broadcast": "Prime Video",
+        "display_clock": "0.00",
+        "event_id": "cb4897fb4aa56f220358d1af214f1fec",
+        "event_status": "STATUS_FINAL",
+        "event_status_detail": "Final",
+        "game_clock": 0,
+        "game_period": 4,
+        "is_clock_running": false,
+        "score_away": 117,
+        "score_away_by_period": [
+         25,
+         26,
+         38,
+         28
+        ],
+        "score_home": 103,
+        "score_home_by_period": [
+         28,
+         31,
+         23,
+         21
+        ],
+        "team_id_away": 1,
+        "team_id_home": 8,
+        "updated_at": "2026-12-06T03:09:56Z",
+        "venue_location": "Detroit, MI",
+        "venue_name": "Little Caesars Arena",
+        "winner_away": 1,
+        "winner_home": 0
+       },
+       "sport_id": 4,
+       "teams": [
+        {
+         "abbreviation": "BOS",
+         "conference": {
+          "conference_id": 39,
+          "name": "Eastern Conference",
+          "sport_id": 4
+         },
+         "conference_id": 39,
+         "division": {
+          "conference_id": 39,
+          "division_id": 15,
+          "name": "Atlantic",
+          "sport_id": 4
+         },
+         "division_id": 15,
+         "is_away": true,
+         "is_home": false,
+         "mascot": "Celtics",
+         "name": "Boston",
+         "ranking": 0,
+         "record": "15-8",
+         "team_id": 1
+        },
+        {
+         "abbreviation": "DET",
+         "conference": {
+          "conference_id": 39,
+          "name": "Eastern Conference",
+          "sport_id": 4
+         },
+         "conference_id": 39,
+         "division": {
+          "conference_id": 39,
+          "division_id": 16,
+          "name": "Central",
+          "sport_id": 4
+         },
+         "division_id": 16,
+         "is_away": false,
+         "is_home": true,
+         "mascot": "Pistons",
+         "name": "Detroit",
+         "ranking": 0,
+         "record": "14-8",
+         "team_id": 8
+        }
+       ],
+       "teams_normalized": [
+        {
+         "abbreviation": "BOS",
+         "conference": {
+          "conference_id": 39,
+          "name": "Eastern Conference",
+          "sport_id": 4
+         },
+         "conference_id": 39,
+         "division": {
+          "conference_id": 39,
+          "division_id": 15,
+          "name": "Atlantic",
+          "sport_id": 4
+         },
+         "division_id": 15,
+         "is_away": true,
+         "is_home": false,
+         "mascot": "Celtics",
+         "name": "Boston",
+         "ranking": 0,
+         "record": "15-8",
+         "team_id": 1
+        },
+        {
+         "abbreviation": "DET",
+         "conference": {
+          "conference_id": 39,
+          "name": "Eastern Conference",
+          "sport_id": 4
+         },
+         "conference_id": 39,
+         "division": {
+          "conference_id": 39,
+          "division_id": 16,
+          "name": "Central",
+          "sport_id": 4
+         },
+         "division_id": 16,
+         "is_away": false,
+         "is_home": true,
+         "mascot": "Pistons",
+         "name": "Detroit",
+         "ranking": 0,
+         "record": "14-8",
+         "team_id": 8
+        }
+       ]
+      },
+      {
+       "affiliate_deep_link_types": {
+        "14": "catalog",
+        "18": "catalog",
+        "21": "catalog"
+       },
+       "affiliate_deep_links": {
+        "11": "https://sports.lowvig.ag/sportsbook/basketball/nba/game/491196056",
+        "14": "https://sports.everygame.eu/",
+        "16": "https://www.matchbook.com/events/34992707724700002"
+       },
+       "affiliate_source_ids": {
+        "11": "491196056",
+        "14": "6293385",
+        "16": "34992707724700002"
+       },
+       "event_date": "2026-12-06T03:00:00Z",
+       "event_id": "a6dc885bd8d93a3a81f94f9758567235",
+       "event_uuid": "11f1-f068-b9394800-805e-9bc09e6c0649",
+       "markets": [],
+       "rotation_number_away": 583,
+       "rotation_number_home": 584,
+       "schedule": {
+        "attendance": "20096",
+        "conference_competition": false,
+        "event_headline": "NBA Cup - Quarterfinals",
+        "event_name": "NBA Cup - Quarterfinals - Memphis at Portland - 2026-12-06T03:00:00Z",
+        "league_name": "National Basketball Association",
+        "season_type": "Regular Season",
+        "season_year": 2027
+       },
+       "score": {
+        "broadcast": "Prime Video",
+        "display_clock": "0.00",
+        "event_id": "a6dc885bd8d93a3a81f94f9758567235",
+        "event_status": "STATUS_FINAL",
+        "event_status_detail": "Final",
+        "game_clock": 0,
+        "game_period": 4,
+        "is_clock_running": false,
+        "score_away": 102,
+        "score_away_by_period": [
+         19,
+         32,
+         23,
+         28
+        ],
+        "score_home": 88,
+        "score_home_by_period": [
+         23,
+         19,
+         18,
+         28
+        ],
+        "team_id_away": 28,
+        "team_id_home": 19,
+        "updated_at": "2026-12-06T05:21:26Z",
+        "venue_location": "Portland, OR",
+        "venue_name": "Moda Center",
+        "winner_away": 1,
+        "winner_home": 0
+       },
+       "sport_id": 4,
+       "teams": [
+        {
+         "abbreviation": "MEM",
+         "conference": {
+          "conference_id": 757,
+          "name": "Western Conference",
+          "sport_id": 4
+         },
+         "conference_id": 757,
+         "division": {
+          "conference_id": 757,
+          "division_id": 20,
+          "name": "Southwest",
+          "sport_id": 4
+         },
+         "division_id": 20,
+         "is_away": true,
+         "is_home": false,
+         "mascot": "Grizzlies",
+         "name": "Memphis",
+         "ranking": 0,
+         "record": "16-8",
+         "team_id": 28
+        },
+        {
+         "abbreviation": "POR",
+         "conference": {
+          "conference_id": 757,
+          "name": "Western Conference",
+          "sport_id": 4
+         },
+         "conference_id": 757,
+         "division": {
+          "conference_id": 757,
+          "division_id": 18,
+          "name": "Northwest",
+          "sport_id": 4
+         },
+         "division_id": 18,
+         "is_away": false,
+         "is_home": true,
+         "mascot": "Trailblazers",
+         "name": "Portland",
+         "ranking": 0,
+         "record": "15-8",
+         "team_id": 19
+        }
+       ],
+       "teams_normalized": [
+        {
+         "abbreviation": "MEM",
+         "conference": {
+          "conference_id": 757,
+          "name": "Western Conference",
+          "sport_id": 4
+         },
+         "conference_id": 757,
+         "division": {
+          "conference_id": 757,
+          "division_id": 20,
+          "name": "Southwest",
+          "sport_id": 4
+         },
+         "division_id": 20,
+         "is_away": true,
+         "is_home": false,
+         "mascot": "Grizzlies",
+         "name": "Memphis",
+         "ranking": 0,
+         "record": "16-8",
+         "team_id": 28
+        },
+        {
+         "abbreviation": "POR",
+         "conference": {
+          "conference_id": 757,
+          "name": "Western Conference",
+          "sport_id": 4
+         },
+         "conference_id": 757,
+         "division": {
+          "conference_id": 757,
+          "division_id": 18,
+          "name": "Northwest",
+          "sport_id": 4
+         },
+         "division_id": 18,
+         "is_away": false,
+         "is_home": true,
+         "mascot": "Trailblazers",
+         "name": "Portland",
+         "ranking": 0,
+         "record": "15-8",
+         "team_id": 19
+        }
+       ]
+      }
+     ],
+     "meta": {
+      "affiliate_visibility_token": "enabled-e58a0874d7c63bd8",
+      "delta_last_id": "8568710665"
+     }
+    }
+   }
+  },
+  {
+   "name": "snapshot_plays_1",
+   "stream": "multiplexed",
+   "kind": "snapshot.plays",
+   "frame": {
+    "type": "snapshot",
+    "id": "plays-1",
+    "sequence": 2,
+    "channel": "plays",
+    "snapshot_type": "plays",
+    "delta_last_id": "8568710041",
+    "scope": {
+     "event_ids": [
+      "cb4897fb4aa56f220358d1af214f1fec"
+     ],
+     "limit": 5
+    },
+    "cursor": {
+     "count": 5,
+     "oldest_sequence": 937,
+     "newest_sequence": 941
+    },
+    "data": {
+     "event_id": "cb4897fb4aa56f220358d1af214f1fec",
+     "sport_id": 4,
+     "sport": "nba",
+     "plays": [
+      {
+       "play_id": 13848348,
+       "sequence": 937,
+       "team_id": 1,
+       "period": 4,
+       "type": "substitution",
+       "description": "Sub: Ron Harper Jr. in for Paul George",
+       "scoring_play": false,
+       "score_away_after": 117,
+       "score_home_after": 103,
+       "display_clock": "31.5",
+       "occurred_at": "2026-12-06T03:07:47Z",
+       "participants": [
+        {
+         "player_id": 16798,
+         "name": "Ron Harper Jr.",
+         "team_id": 1,
+         "role": "subin",
+         "position": "G"
+        },
+        {
+         "player_id": 16292,
+         "name": "Paul George",
+         "team_id": 1,
+         "role": "subout",
+         "position": "F"
+        }
+       ]
+      },
+      {
+       "play_id": 13848376,
+       "sequence": 938,
+       "team_id": 8,
+       "period": 4,
+       "type": "step_back_jump_shot",
+       "description": "Chaz Lanier misses a 24-foot three-pointer (step-back)",
+       "scoring_play": false,
+       "score_away_after": 117,
+       "score_home_after": 103,
+       "display_clock": "12.2",
+       "occurred_at": "2026-12-06T03:09:05Z",
+       "participants": [
+        {
+         "player_id": 14676716,
+         "name": "Chaz Lanier",
+         "team_id": 8,
+         "role": "3pt-misser",
+         "position": "G"
+        }
+       ]
+      },
+      {
+       "play_id": 13848377,
+       "sequence": 939,
+       "team_id": 1,
+       "period": 4,
+       "type": "defensive_rebound",
+       "description": "Jordan Walsh grabs the defensive rebound",
+       "scoring_play": false,
+       "score_away_after": 117,
+       "score_home_after": 103,
+       "display_clock": "12.2",
+       "occurred_at": "2026-12-06T03:09:07Z",
+       "participants": [
+        {
+         "player_id": 11440144,
+         "name": "Jordan Walsh",
+         "team_id": 1,
+         "role": "rebounder",
+         "position": "G"
+        }
+       ]
+      },
+      {
+       "play_id": 13848386,
+       "sequence": 940,
+       "period": 4,
+       "type": "end_period",
+       "description": "Period over - 4th Quarter",
+       "scoring_play": false,
+       "score_away_after": 117,
+       "score_home_after": 103,
+       "display_clock": "0.0",
+       "occurred_at": "2026-12-06T03:09:17Z"
+      }
+     ],
+     "latest_sequence": 0,
+     "latest_play_id": 0
+    }
+   }
+  },
+  {
+   "name": "snapshot_plays_2",
+   "stream": "multiplexed",
+   "kind": "snapshot.plays",
+   "frame": {
+    "type": "snapshot",
+    "id": "plays-1",
+    "sequence": 21,
+    "channel": "plays",
+    "snapshot_type": "plays",
+    "delta_last_id": "8568715867",
+    "scope": {
+     "event_ids": [
+      "cb4897fb4aa56f220358d1af214f1fec"
+     ],
+     "limit": 3,
+     "before_sequence": 100
+    },
+    "cursor": {
+     "count": 3,
+     "oldest_sequence": 25,
+     "newest_sequence": 27
+    },
+    "data": {
+     "event_id": "cb4897fb4aa56f220358d1af214f1fec",
+     "sport_id": 4,
+     "sport": "nba",
+     "plays": [
+      {
+       "play_id": 13836975,
+       "sequence": 25,
+       "team_id": 1,
+       "period": 1,
+       "type": "shooting_foul",
+       "description": "Foul: Neemias Queta (shooting)",
+       "scoring_play": false,
+       "score_away_after": 10,
+       "score_home_after": 7,
+       "display_clock": "8:05",
+       "occurred_at": "2026-12-06T00:48:56Z",
+       "participants": [
+        {
+         "player_id": 16751,
+         "name": "Neemias Queta",
+         "team_id": 1,
+         "role": "fouler",
+         "position": "C"
+        }
+       ]
+      },
+      {
+       "play_id": 13836976,
+       "sequence": 26,
+       "team_id": 8,
+       "period": 1,
+       "type": "free_throw_1_of_2",
+       "description": "John Collins's free throw 1 of 2 misses",
+       "scoring_play": false,
+       "score_away_after": 10,
+       "score_home_after": 7,
+       "display_clock": "8:05",
+       "occurred_at": "2026-12-06T00:49:33.219Z",
+       "participants": [
+        {
+         "player_id": 15870,
+         "name": "John Collins",
+         "team_id": 8,
+         "role": "ft-misser",
+         "position": "F"
+        }
+       ]
+      },
+      {
+       "play_id": 13836984,
+       "sequence": 27,
+       "team_id": 8,
+       "period": 1,
+       "type": "offensive_rebound",
+       "description": "Pistons grab the offensive team rebound",
+       "scoring_play": false,
+       "score_away_after": 10,
+       "score_home_after": 7,
+       "display_clock": "8:05",
+       "occurred_at": "2026-12-06T00:49:33.219Z"
+      }
+     ],
+     "latest_sequence": 0,
+     "latest_play_id": 0
+    }
+   }
+  },
+  {
+   "name": "snapshot_futures",
+   "stream": "multiplexed",
+   "kind": "snapshot.futures",
+   "frame": {
+    "type": "snapshot",
+    "id": "futures-1",
+    "sequence": 5,
+    "channel": "futures",
+    "snapshot_type": "futures",
+    "delta_last_id": "8568710344",
+    "scope": {
+     "sport_ids": [
+      "2"
+     ],
+     "returned_market_ids": [
+      51,
+      52,
+      53,
+      57,
+      1141,
+      1401,
+      1405,
+      1406,
+      1407,
+      1426,
+      1427,
+      1428,
+      1429,
+      1440,
+      1441,
+      1606
+     ],
+     "uses_default_market_ids": true
+    },
+    "data": {
+     "meta": {
+      "delta_last_id": "8568710344",
+      "affiliate_visibility_token": "enabled-e58a0874d7c63bd8",
+      "count": 20,
+      "has_more": false,
+      "total": 20
+     },
+     "events": [
+      {
+       "event_id": "c2350a6f0a576fe0eb0bc905738ebbc9",
+       "sport_id": 2,
+       "event_date": "2026-09-10T00:00:00Z",
+       "settle_by": "2027-01-11T00:00:00Z",
+       "event_status": "STATUS_SCHEDULED",
+       "settlement": {},
+       "schedule": {
+        "event_name": "NFL Most Regular Season Rookie Receiving Yards (2026 Season)",
+        "season_year": 2026
+       },
+       "markets": [
+        {
+         "id": 5269248,
+         "market_id": 1428,
+         "period_id": 0,
+         "name": "nfl_rookie_receiving_yards",
+         "market_description": "Rookie with the most receiving yards in the NFL regular season.",
+         "participants": [
+          {
+           "id": 21083550,
+           "type": "TYPE_PLAYER",
+           "name": "Jeremiyah Love",
+           "lines": [
+            {
+             "id": "a436bd7d49ceb9cfc46e9cd3f123a181",
+             "prices": {
+              "23": {
+               "id": "669611610",
+               "price": 11000,
+               "is_main_line": true,
+               "updated_at": "2026-10-20T21:43:27Z",
+               "closed_at": "2026-10-20T21:43:27Z"
+              }
+             }
+            }
+           ]
+          },
+          {
+           "id": 21083556,
+           "type": "TYPE_PLAYER",
+           "name": "Carnell Tate",
+           "lines": [
+            {
+             "id": "1bd0aeba0b180e39237295601bd12908",
+             "prices": {
+              "23": {
+               "id": "669611613",
+               "price": 160,
+               "price_delta": -10,
+               "is_main_line": true,
+               "updated_at": "2026-10-20T21:43:27Z",
+               "closed_at": "2026-10-20T21:43:27Z"
+              }
+             }
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "event_id": "0ed7041993d6e467b1dc73bca2f2bd7c",
+       "sport_id": 2,
+       "event_date": "2026-09-10T00:00:00Z",
+       "settle_by": "2027-01-15T00:00:00Z",
+       "event_status": "STATUS_SCHEDULED",
+       "settlement": {},
+       "schedule": {
+        "event_name": "NFL AFC East Winner (2026 Season)",
+        "season_year": 2026
+       },
+       "markets": [
+        {
+         "id": 5162023,
+         "market_id": 1141,
+         "period_id": 0,
+         "name": "tournament_winner",
+         "market_description": "Outright winner of the tournament.",
+         "participants": [
+          {
+           "id": 61,
+           "type": "TYPE_TEAM",
+           "name": "Buffalo Bills",
+           "lines": [
+            {
+             "id": "34d18a84be1af7d48cabbd4b38be2edc",
+             "prices": {
+              "3": {
+               "id": "668062374",
+               "price": -268,
+               "is_main_line": true,
+               "updated_at": "2026-11-08T18:41:33Z",
+               "closed_at": "2026-11-08T18:41:33Z",
+               "liquidity_usd": 500
+              },
+              "14": {
+               "id": "668500139",
+               "price": -20000,
+               "price_delta": -10000,
+               "is_main_line": true,
+               "updated_at": "2026-11-23T13:40:11Z"
+              },
+              "26": {
+               "id": "668509130",
+               "price": -4900,
+               "price_delta": -238,
+               "is_main_line": true,
+               "updated_at": "2026-11-25T04:55:37Z",
+               "liquidity_usd": 6946.08
+              }
+             }
+            }
+           ]
+          },
+          {
+           "id": 62,
+           "type": "TYPE_TEAM",
+           "name": "Miami Dolphins",
+           "lines": [
+            {
+             "id": "994c735744a0521aff1988f144877de6",
+             "prices": {
+              "3": {
+               "id": "668062375",
+               "price": 15313,
+               "is_main_line": true,
+               "updated_at": "2026-11-08T18:41:33Z",
+               "closed_at": "2026-11-08T18:41:33Z",
+               "liquidity_usd": 500
+              },
+              "6": {
+               "id": "668673437",
+               "price": 50000,
+               "price_delta": 25000,
+               "is_main_line": true,
+               "updated_at": "2026-11-15T21:46:41Z",
+               "closed_at": "2026-11-15T21:46:41Z"
+              },
+              "11": {
+               "id": "668677897",
+               "price": 50000,
+               "is_main_line": true,
+               "updated_at": "2026-11-22T18:32:12Z",
+               "closed_at": "2026-11-22T18:32:12Z"
+              }
+             }
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "snapshot_complete",
+   "stream": "multiplexed",
+   "kind": "snapshot_complete",
+   "frame": {
+    "type": "snapshot_complete",
+    "id": "plays-1",
+    "sequence": 3,
+    "channel": "plays",
+    "delta_last_id": "8568710041",
+    "message": "snapshot complete"
+   }
+  },
+  {
+   "name": "snapshot_error",
+   "stream": "multiplexed",
+   "kind": "snapshot_error",
+   "frame": {
+    "type": "snapshot_error",
+    "id": "plays-3",
+    "code": "missing_snapshot_params",
+    "message": "play snapshots require event_ids",
+    "sequence": 46
+   }
+  },
+  {
+   "name": "resync_ack",
+   "stream": "multiplexed",
+   "kind": "resync_ack",
+   "frame": {
+    "type": "resync_ack",
+    "id": "scores-1",
+    "message": "resync snapshot delivered, delta stream continues",
+    "sequence": 29
+   }
+  },
+  {
+   "name": "resume_complete",
+   "stream": "multiplexed",
+   "kind": "resume_complete",
+   "frame": {
+    "type": "resume_complete",
+    "id": "plays-2",
+    "sequence": 39,
+    "cursors": {
+     "cb4897fb4aa56f220358d1af214f1fec": 941
+    }
+   }
+  },
+  {
+   "name": "error_subscription_limit",
+   "stream": "multiplexed",
+   "kind": "error",
+   "frame": {
+    "type": "error",
+    "id": "markets-x",
+    "code": "subscription_limit",
+    "message": "maximum 3 subscriptions reached, upgrade for more"
+   }
+  },
+  {
+   "name": "error_duplicate_id",
+   "stream": "multiplexed",
+   "kind": "error",
+   "frame": {
+    "type": "error",
+    "id": "plays-1",
+    "code": "duplicate_id",
+    "message": "subscription plays-1 already exists"
+   }
+  },
+  {
+   "name": "error_not_found",
+   "stream": "multiplexed",
+   "kind": "error",
+   "frame": {
+    "type": "error",
+    "id": "nope",
+    "code": "not_found",
+    "message": "subscription nope not found"
+   }
+  },
+  {
+   "name": "error_unknown_action",
+   "stream": "multiplexed",
+   "kind": "error",
+   "frame": {
+    "type": "error",
+    "code": "unknown_action",
+    "message": "unknown action: bogus"
+   }
+  },
+  {
+   "name": "error_invalid_channel",
+   "stream": "multiplexed",
+   "kind": "error",
+   "frame": {
+    "type": "error",
+    "id": "bad-channel",
+    "code": "invalid_channel",
+    "message": "unknown channel: nope"
+   }
+  },
+  {
+   "name": "usage",
+   "stream": "multiplexed",
+   "kind": "usage",
+   "frame": {
+    "meta": {
+     "type": "usage"
+    },
+    "data": {
+     "used": 12500,
+     "remaining": 987500,
+     "limit": 1000000,
+     "period": "monthly",
+     "reset": "2027-01-01T00:00:00Z",
+     "connection_datapoints": 25
+    }
+   }
+  },
+  {
+   "name": "heartbeat",
+   "stream": "multiplexed",
+   "kind": "heartbeat",
+   "frame": {
+    "meta": {
+     "type": "heartbeat"
+    },
+    "data": {
+     "now": "2026-12-06T17:46:29Z"
+    }
+   }
+  },
+  {
+   "name": "delta_market_price_main_line",
+   "stream": "multiplexed",
+   "kind": "delta.market_price",
+   "frame": {
+    "type": "delta",
+    "id": "markets-nfl",
+    "sequence": 4,
+    "sub_sequence": 1,
+    "delta_last_id": "8569554933",
+    "data": {
+     "meta": {
+      "type": "market_price",
+      "version": "v2",
+      "timestamp": 1796579775
+     },
+     "data": {
+      "id": 723881597,
+      "event_id": "a98eb4957ee1709e9edc53edda0540cf",
+      "affiliate_id": 31,
+      "market_participant_id": 39159535,
+      "market_id": 1,
+      "line": "Cleveland Browns",
+      "price": "+300",
+      "previous_price": "+300",
+      "is_main_line": true,
+      "normalized_market_participant_id": 67,
+      "normalized_market_participant_type": 1,
+      "sport_id": 2,
+      "period_id": 0,
+      "updated_at": "2026-12-06T17:56:15.273722992Z",
+      "liquidity_usd": 79005.27
+     }
+    }
+   }
+  },
+  {
+   "name": "delta_market_price_alternate",
+   "stream": "multiplexed",
+   "kind": "delta.market_price",
+   "frame": {
+    "type": "delta",
+    "id": "futures-1",
+    "sequence": 31,
+    "sub_sequence": 17,
+    "delta_last_id": "8568722080",
+    "data": {
+     "meta": {
+      "type": "market_price",
+      "version": "v2",
+      "timestamp": 1796579185
+     },
+     "data": {
+      "id": 677366983,
+      "event_id": "db49e2376142c26983e6320e52614337",
+      "affiliate_id": 25,
+      "market_participant_id": 29507402,
+      "market_id": 1440,
+      "line": "Under 11.5",
+      "price": "-2581",
+      "previous_price": "-2046",
+      "price_delta": -535.0,
+      "is_main_line": false,
+      "normalized_market_participant_id": 90,
+      "normalized_market_participant_type": 1,
+      "sport_id": 2,
+      "period_id": 0,
+      "updated_at": "2026-12-06T17:46:25.288Z",
+      "liquidity_usd": 54646.68
+     }
+    }
+   }
+  },
+  {
+   "name": "delta_market_price_closed",
+   "stream": "multiplexed",
+   "kind": "delta.market_price",
+   "frame": {
+    "type": "delta",
+    "id": "markets-nfl",
+    "sequence": 1494,
+    "sub_sequence": 1491,
+    "delta_last_id": "8569647840",
+    "data": {
+     "meta": {
+      "type": "market_price",
+      "version": "v2",
+      "timestamp": 1796579853
+     },
+     "data": {
+      "id": 737483689,
+      "event_id": "598278dae0b996d55034541e569649c7",
+      "affiliate_id": 11,
+      "market_participant_id": 41349117,
+      "market_id": 42,
+      "line": "-3.5",
+      "price": "-120",
+      "is_main_line": true,
+      "normalized_market_participant_id": 80,
+      "normalized_market_participant_type": 1,
+      "sport_id": 2,
+      "period_id": 7,
+      "updated_at": "2026-12-06T17:57:33.640351502Z",
+      "closed_at": "2026-12-06T17:57:33.640351502Z"
+     }
+    }
+   }
+  },
+  {
+   "name": "delta_market_price_with_liquidity",
+   "stream": "multiplexed",
+   "kind": "delta.market_price",
+   "frame": {
+    "type": "delta",
+    "id": "markets-nfl",
+    "sequence": 4,
+    "sub_sequence": 1,
+    "delta_last_id": "8569554933",
+    "data": {
+     "meta": {
+      "type": "market_price",
+      "version": "v2",
+      "timestamp": 1796579775
+     },
+     "data": {
+      "id": 723881597,
+      "event_id": "a98eb4957ee1709e9edc53edda0540cf",
+      "affiliate_id": 31,
+      "market_participant_id": 39159535,
+      "market_id": 1,
+      "line": "Cleveland Browns",
+      "price": "+300",
+      "previous_price": "+300",
+      "is_main_line": true,
+      "normalized_market_participant_id": 67,
+      "normalized_market_participant_type": 1,
+      "sport_id": 2,
+      "period_id": 0,
+      "updated_at": "2026-12-06T17:56:15.273722992Z",
+      "liquidity_usd": 79005.27
+     }
+    }
+   }
+  },
+  {
+   "name": "delta_score_sport_11",
+   "stream": "multiplexed",
+   "kind": "delta.score",
+   "frame": {
+    "type": "delta",
+    "id": "live-1",
+    "sequence": 99,
+    "sub_sequence": 1,
+    "delta_last_id": "8564552882",
+    "data": {
+     "data": {
+      "broadcast": "NBC",
+      "display_clock": "29:35",
+      "event_id": "6b05e6bee808c6820aac59525c5fe92a",
+      "event_status": "STATUS_FIRST_HALF",
+      "event_status_detail": "29:36",
+      "game_clock": 1775,
+      "game_period": 1,
+      "is_clock_running": true,
+      "live_game_state": {
+       "event_id": "6b05e6bee808c6820aac59525c5fe92a",
+       "sport_id": 11,
+       "sport": "soccer",
+       "period": 1,
+       "display_clock": "29:35",
+       "clock_seconds": 1775,
+       "clock_running": true,
+       "clock_as_of": "2026-12-06T17:00:21.215223Z",
+       "last_play": {
+        "play_id": 13853970,
+        "sequence": 24,
+        "type": "card",
+        "result": "yellow_card",
+        "description": "Yellow Card - James Maddison, 28'",
+        "display_clock": "28'",
+        "team_id": 3452,
+        "scoring_play": false,
+        "occurred_at": "2026-12-06T16:58:11Z",
+        "participants": [
+         {
+          "player_id": 5024153,
+          "name": "James Maddison",
+          "team_id": 3452,
+          "position": "M"
+         }
+        ]
+       },
+       "updated_at": "2026-12-06T17:00:21Z",
+       "soccer": {
+        "home_yellow_cards": 1,
+        "away_yellow_cards": 0,
+        "home_red_cards": 0,
+        "away_red_cards": 0,
+        "home_possession_pct": 36.7,
+        "away_possession_pct": 63.3,
+        "home_shots": 1,
+        "away_shots": 3,
+        "home_shots_on_target": 1,
+        "away_shots_on_target": 1,
+        "home_corners": 1,
+        "away_corners": 1
+       }
+      },
+      "score_away": 0,
+      "score_away_by_period": [
+       0,
+       0
+      ],
+      "score_home": 0,
+      "score_home_by_period": [
+       0,
+       0
+      ],
+      "sport_id": 11,
+      "team_id_away": 3436,
+      "team_id_home": 3452,
+      "updated_at": "2026-12-06T17:00:22Z",
+      "venue_location": "London",
+      "venue_name": "Tottenham Hotspur Stadium",
+      "winner_away": 0,
+      "winner_home": 0
+     },
+     "meta": {
+      "type": "score",
+      "version": "v2",
+      "timestamp": 1796576422
+     }
+    }
+   }
+  },
+  {
+   "name": "delta_score_sport_14",
+   "stream": "multiplexed",
+   "kind": "delta.score",
+   "frame": {
+    "type": "delta",
+    "id": "live-1",
+    "sequence": 109,
+    "sub_sequence": 2,
+    "delta_last_id": "8564553174",
+    "data": {
+     "data": {
+      "broadcast": "ESPN Deportes",
+      "display_clock": "82:38",
+      "event_id": "d2fab33bf7ff617905a7dbad5359b4d9",
+      "event_status": "STATUS_SECOND_HALF",
+      "event_status_detail": "82:39",
+      "game_clock": 4958,
+      "game_period": 2,
+      "is_clock_running": true,
+      "live_game_state": {
+       "event_id": "d2fab33bf7ff617905a7dbad5359b4d9",
+       "sport_id": 14,
+       "sport": "soccer",
+       "period": 2,
+       "display_clock": "82:38",
+       "clock_seconds": 4958,
+       "clock_running": true,
+       "clock_as_of": "2026-12-06T17:00:21.255531Z",
+       "last_play": {
+        "play_id": 13853974,
+        "sequence": 102,
+        "type": "free_kick_won",
+        "description": "Free kick won - Denzel Dumfries, 82'",
+        "display_clock": "82'",
+        "team_id": 3949,
+        "scoring_play": false,
+        "occurred_at": "2026-12-06T17:00:03.279Z",
+        "participants": [
+         {
+          "player_id": 21104874,
+          "name": "Denzel Dumfries",
+          "team_id": 3949,
+          "role": "primary",
+          "position": "D"
+         }
+        ]
+       },
+       "updated_at": "2026-12-06T17:00:21Z",
+       "soccer": {
+        "home_yellow_cards": 5,
+        "away_yellow_cards": 2,
+        "home_red_cards": 0,
+        "away_red_cards": 1,
+        "home_possession_pct": 58.2,
+        "away_possession_pct": 41.8,
+        "home_shots": 15,
+        "away_shots": 6,
+        "home_shots_on_target": 4,
+        "away_shots_on_target": 2,
+        "home_corners": 6,
+        "away_corners": 4
+       }
+      },
+      "score_away": 1,
+      "score_away_by_period": [
+       0,
+       1
+      ],
+      "score_home": 1,
+      "score_home_by_period": [
+       0,
+       1
+      ],
+      "sport_id": 14,
+      "team_id_away": 3949,
+      "team_id_home": 4130,
+      "updated_at": "2026-12-06T17:00:22Z",
+      "venue_location": "Bilbao",
+      "venue_name": "San Mam\u00e9s",
+      "winner_away": 0,
+      "winner_home": 0
+     },
+     "meta": {
+      "type": "score",
+      "version": "v2",
+      "timestamp": 1796576422
+     }
+    }
+   }
+  },
+  {
+   "name": "delta_score_sport_12",
+   "stream": "multiplexed",
+   "kind": "delta.score",
+   "frame": {
+    "type": "delta",
+    "id": "live-1",
+    "sequence": 115,
+    "sub_sequence": 3,
+    "delta_last_id": "8564553174",
+    "data": {
+     "data": {
+      "broadcast": "",
+      "display_clock": "45:07",
+      "event_id": "57a946512b013445acb0ef790ea4bf33",
+      "event_status": "STATUS_FIRST_HALF",
+      "event_status_detail": "45:08",
+      "game_clock": 2707,
+      "game_period": 1,
+      "is_clock_running": true,
+      "live_game_state": {
+       "event_id": "57a946512b013445acb0ef790ea4bf33",
+       "sport_id": 12,
+       "sport": "soccer",
+       "period": 1,
+       "display_clock": "45:07",
+       "clock_seconds": 2707,
+       "clock_running": true,
+       "clock_as_of": "2026-12-06T17:00:21.182946Z",
+       "last_play": {
+        "play_id": 13853976,
+        "sequence": 30,
+        "type": "foul",
+        "description": "Foul - Kamory Doumbia, 44'",
+        "display_clock": "44'",
+        "team_id": 3568,
+        "scoring_play": false,
+        "occurred_at": "2026-12-06T17:00:12.688Z",
+        "participants": [
+         {
+          "player_id": 46103,
+          "name": "Kamory Doumbia",
+          "team_id": 3568,
+          "role": "primary",
+          "position": "M"
+         },
+         {
+          "player_id": 13876810,
+          "name": "Charlie Cresswell",
+          "team_id": 3567,
+          "role": "foul_drawn",
+          "position": "D"
+         }
+        ]
+       },
+       "updated_at": "2026-12-06T17:00:21Z",
+       "soccer": {
+        "home_yellow_cards": 0,
+        "away_yellow_cards": 0,
+        "home_red_cards": 0,
+        "away_red_cards": 0,
+        "home_possession_pct": 73.4,
+        "away_possession_pct": 26.6,
+        "home_shots": 9,
+        "away_shots": 3,
+        "home_shots_on_target": 2,
+        "away_shots_on_target": 1,
+        "home_corners": 2,
+        "away_corners": 0
+       }
+      },
+      "score_away": 1,
+      "score_away_by_period": [
+       1,
+       0
+      ],
+      "score_home": 2,
+      "score_home_by_period": [
+       2,
+       0
+      ],
+      "sport_id": 12,
+      "team_id_away": 3568,
+      "team_id_home": 3567,
+      "updated_at": "2026-12-06T17:00:22Z",
+      "venue_location": "Rennes",
+      "venue_name": "Roazhon Park",
+      "winner_away": 0,
+      "winner_home": 0
+     },
+     "meta": {
+      "type": "score",
+      "version": "v2",
+      "timestamp": 1796576422
+     }
+    }
+   }
+  },
+  {
+   "name": "delta_score_with_transition",
+   "stream": "multiplexed",
+   "kind": "delta.score",
+   "frame": {
+    "type": "delta",
+    "id": "live-nfl",
+    "sequence": 17513,
+    "sub_sequence": 149,
+    "delta_last_id": "8570733429",
+    "data": {
+     "data": {
+      "broadcast": "CBS",
+      "display_clock": "14:35",
+      "event_id": "a98eb4957ee1709e9edc53edda0540cf",
+      "event_status": "STATUS_IN_PROGRESS",
+      "event_status_detail": "14:47 - 1st Quarter",
+      "game_clock": 875,
+      "game_period": 1,
+      "is_clock_running": true,
+      "live_game_state": {
+       "event_id": "a98eb4957ee1709e9edc53edda0540cf",
+       "sport_id": 2,
+       "sport": "nfl",
+       "period": 1,
+       "display_clock": "14:35",
+       "clock_seconds": 875,
+       "clock_running": true,
+       "clock_as_of": "2026-12-06T18:03:50.74824534Z",
+       "last_play": {
+        "play_id": 13855107,
+        "sequence": 4,
+        "type": "pass_reception",
+        "description": "from shotgun, J. Burrow throws short right to J. Chase - to CIN 33 for 6 yards (tackles: C. Schwesinger, D. Ward)",
+        "display_clock": "14:53",
+        "team_id": 66,
+        "scoring_play": false,
+        "occurred_at": "2026-12-06T18:03:24Z",
+        "participants": [
+         {
+          "player_id": 7654,
+          "name": "Ja'Marr Chase",
+          "team_id": 66,
+          "role": "receiver",
+          "position": "WR"
+         },
+         {
+          "player_id": 7642,
+          "name": "Joe Burrow",
+          "team_id": 66,
+          "role": "passer",
+          "position": "QB"
+         }
+        ]
+       },
+       "updated_at": "2026-12-06T18:03:51Z",
+       "football": {
+        "possession_team_id": 66,
+        "down": 2,
+        "distance": 4,
+        "yard_line": 67,
+        "down_distance_text": "2nd & 4 at CIN 33",
+        "short_down_distance_text": "2nd & 4",
+        "possession_text": "CIN 33",
+        "is_red_zone": false,
+        "home_timeouts": 3,
+        "away_timeouts": 3
+       }
+      },
+      "score_away": 0,
+      "score_away_by_period": [
+       0
+      ],
+      "score_home": 0,
+      "score_home_by_period": [
+       0
+      ],
+      "sport_id": 2,
+      "team_id_away": 66,
+      "team_id_home": 67,
+      "transition": {
+       "type": "clock_start",
+       "period": 1
+      },
+      "updated_at": "2026-12-06T18:03:50Z",
+      "venue_location": "Cleveland, OH",
+      "venue_name": "Huntington Bank Field",
+      "winner_away": 0,
+      "winner_home": 0
+     },
+     "meta": {
+      "type": "score",
+      "version": "v2",
+      "timestamp": 1796580230
+     }
+    }
+   }
+  },
+  {
+   "name": "delta_play_football",
+   "stream": "multiplexed",
+   "kind": "delta.play",
+   "frame": {
+    "type": "delta",
+    "id": "live-nfl",
+    "sequence": 12238,
+    "sub_sequence": 8,
+    "delta_last_id": "8570323462",
+    "data": {
+     "data": {
+      "type": "coin_toss",
+      "sport": "nfl",
+      "period": 1,
+      "play_id": 13855041,
+      "team_id": 82,
+      "event_id": "4085771b5f3b7ada0609054fc017a3c3",
+      "football": {
+       "stat_yardage": 0,
+       "end_yard_line": 0,
+       "start_yard_line": 0
+      },
+      "sequence": 2,
+      "sport_id": 2,
+      "description": "Game underway",
+      "occurred_at": "2026-12-06T18:02:45.295Z",
+      "scoring_play": false,
+      "score_away_after": 0,
+      "score_home_after": 0
+     },
+     "meta": {
+      "type": "play",
+      "version": "v2",
+      "timestamp": 1796580165
+     }
+    }
+   }
+  },
+  {
+   "name": "delta_play_sport_13",
+   "stream": "multiplexed",
+   "kind": "delta.play",
+   "frame": {
+    "type": "delta",
+    "id": "plays-1",
+    "sequence": 568,
+    "sub_sequence": 1,
+    "delta_last_id": "8564556062",
+    "data": {
+     "data": {
+      "type": "free_kick_won",
+      "sport": "soccer",
+      "period": 1,
+      "play_id": 13853977,
+      "team_id": 133326,
+      "event_id": "00fb7167d2e491e930c696932c05f398",
+      "sequence": 22,
+      "sport_id": 13,
+      "description": "Free kick won - Lukasz Poreba, 28'",
+      "occurred_at": "2026-12-06T17:00:24.304Z",
+      "participants": [
+       {
+        "name": "Lukasz Poreba",
+        "role": "primary",
+        "team_id": 133326,
+        "position": "M",
+        "player_id": 14691356
+       }
+      ],
+      "scoring_play": false,
+      "display_clock": "28'",
+      "score_away_after": 0,
+      "score_home_after": 2
+     },
+     "meta": {
+      "type": "play",
+      "version": "v2",
+      "timestamp": 1796576424
+     }
+    }
+   }
+  },
+  {
+   "name": "delta_play_sport_39",
+   "stream": "multiplexed",
+   "kind": "delta.play",
+   "frame": {
+    "type": "delta",
+    "id": "live-1",
+    "sequence": 4742,
+    "sub_sequence": 83,
+    "delta_last_id": "8564578363",
+    "data": {
+     "data": {
+      "type": "games_progressed",
+      "sport": "tennis",
+      "period": 3,
+      "play_id": 13853981,
+      "event_id": "a09255670a2b0b7b30f6ebcf70de1c69",
+      "sequence": 51,
+      "sport_id": 39,
+      "description": "Set 3: 0-0",
+      "occurred_at": "2026-12-06T17:00:41.18351653Z",
+      "scoring_play": false,
+      "display_clock": "0-0",
+      "score_away_after": 1,
+      "score_home_after": 1
+     },
+     "meta": {
+      "type": "play",
+      "version": "v2",
+      "timestamp": 1796576441
+     }
+    }
+   }
+  },
+  {
+   "name": "delta_play_sport_11",
+   "stream": "multiplexed",
+   "kind": "delta.play",
+   "frame": {
+    "type": "delta",
+    "id": "plays-1",
+    "sequence": 9874,
+    "sub_sequence": 8,
+    "delta_last_id": "8564606984",
+    "data": {
+     "data": {
+      "type": "offside",
+      "sport": "soccer",
+      "period": 1,
+      "play_id": 13853982,
+      "team_id": 3436,
+      "event_id": "6b05e6bee808c6820aac59525c5fe92a",
+      "sequence": 25,
+      "sport_id": 11,
+      "description": "Offside - Kai Havertz, 30'",
+      "occurred_at": "2026-12-06T17:01:03.582Z",
+      "participants": [
+       {
+        "name": "Kai Havertz",
+        "role": "primary",
+        "team_id": 3436,
+        "position": "F",
+        "player_id": 12445760
+       }
+      ],
+      "scoring_play": false,
+      "display_clock": "30'",
+      "score_away_after": 0,
+      "score_home_after": 0
+     },
+     "meta": {
+      "type": "play",
+      "version": "v2",
+      "timestamp": 1796576463
+     }
+    }
+   }
+  },
+  {
+   "name": "delta_play_sport_5",
+   "stream": "multiplexed",
+   "kind": "delta.play",
+   "frame": {
+    "type": "delta",
+    "id": "plays-1",
+    "sequence": 16247,
+    "sub_sequence": 10,
+    "delta_last_id": "8564651584",
+    "data": {
+     "data": {
+      "type": "made_two",
+      "sport": "ncaab",
+      "period": 1,
+      "play_id": 13853984,
+      "team_id": 1636,
+      "event_id": "db227f20f11ae42a817b32375e0f6c50",
+      "sequence": 1,
+      "sport_id": 5,
+      "description": "Vermont makes a two-pointer",
+      "occurred_at": "2026-12-06T17:01:30.9799848Z",
+      "provisional": true,
+      "score_value": 2,
+      "scoring_play": true,
+      "display_clock": "19:55"
+     },
+     "meta": {
+      "type": "play",
+      "version": "v2",
+      "timestamp": 1796576490
+     }
+    }
+   }
+  },
+  {
+   "name": "delta_play_sport_4",
+   "stream": "multiplexed",
+   "kind": "delta.play",
+   "frame": {
+    "type": "delta",
+    "id": "plays-2",
+    "sequence": 33,
+    "sub_sequence": 1,
+    "delta_last_id": "8568722804",
+    "data": {
+     "meta": {
+      "type": "play",
+      "version": "v2",
+      "timestamp": 1796579185
+     },
+     "data": {
+      "event_id": "cb4897fb4aa56f220358d1af214f1fec",
+      "play_id": 13848343,
+      "sequence": 936,
+      "sport": "nba",
+      "sport_id": 4,
+      "team_id": 1,
+      "period": 4,
+      "type": "substitution",
+      "description": "Sub: Hugo Gonzalez in for Derrick White",
+      "display_clock": "31.5",
+      "scoring_play": false,
+      "score_away_after": 117,
+      "score_home_after": 103,
+      "occurred_at": "2026-12-06T03:07:47Z",
+      "participants": [
+       {
+        "player_id": 14673858,
+        "name": "Hugo Gonzalez",
+        "team_id": 1,
+        "role": "subin",
+        "position": "G"
+       },
+       {
+        "player_id": 15932,
+        "name": "Derrick White",
+        "team_id": 1,
+        "role": "subout",
+        "position": "G"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "name": "delta_play_revised",
+   "stream": "multiplexed",
+   "kind": "delta.play",
+   "frame": {
+    "type": "delta",
+    "id": "plays-1",
+    "sequence": 3150,
+    "sub_sequence": 5,
+    "delta_last_id": "8564569949",
+    "data": {
+     "data": {
+      "type": "free_kick_won",
+      "sport": "soccer",
+      "period": 1,
+      "play_id": 13853977,
+      "revised": true,
+      "team_id": 133326,
+      "event_id": "00fb7167d2e491e930c696932c05f398",
+      "sequence": 22,
+      "sport_id": 13,
+      "description": "Free kick won - Lukasz Poreba, 28'",
+      "occurred_at": "2026-12-06T17:00:24.304Z",
+      "participants": [
+       {
+        "name": "Lukasz Poreba",
+        "role": "primary",
+        "team_id": 133326,
+        "position": "M",
+        "player_id": 14691356
+       },
+       {
+        "name": "Grischa Pr\u00f6mel",
+        "role": "foul_committer",
+        "team_id": 3930,
+        "position": "M",
+        "player_id": 46616
+       }
+      ],
+      "scoring_play": false,
+      "display_clock": "28'",
+      "score_away_after": 0,
+      "score_home_after": 2
+     },
+     "meta": {
+      "type": "play",
+      "version": "v2",
+      "timestamp": 1796576434
+     }
+    }
+   }
+  },
+  {
+   "name": "delta_play_retracted",
+   "stream": "multiplexed",
+   "kind": "delta.play",
+   "frame": {
+    "type": "delta",
+    "id": "live-nfl",
+    "sequence": 14289,
+    "sub_sequence": 66,
+    "delta_last_id": "8570488761",
+    "data": {
+     "data": {
+      "type": "kickoff",
+      "sport": "nfl",
+      "period": 1,
+      "play_id": 13855038,
+      "team_id": 82,
+      "event_id": "4085771b5f3b7ada0609054fc017a3c3",
+      "sequence": 1,
+      "sport_id": 2,
+      "retracted": true,
+      "description": "ATL kicks off, returned to the DET 27",
+      "occurred_at": "2026-12-06T18:02:40.699Z",
+      "provisional": true,
+      "scoring_play": false,
+      "display_clock": "15:00"
+     },
+     "meta": {
+      "type": "play",
+      "version": "v2",
+      "timestamp": 1796580189
+     }
+    }
+   }
+  },
+  {
+   "name": "delta_game_stats",
+   "stream": "multiplexed",
+   "kind": "delta.game_stats",
+   "frame": {
+    "type": "delta",
+    "id": "stats-nfl",
+    "sequence": 17307,
+    "sub_sequence": 17,
+    "delta_last_id": "8570724505",
+    "data": {
+     "meta": {
+      "type": "game_stats",
+      "version": "v2",
+      "timestamp": 1796580229
+     },
+     "data": {
+      "event_id": "196dbdff95bc0c8df21d3cfb8c4f5ce8",
+      "sport": "nfl",
+      "sport_id": 2,
+      "complete": false,
+      "updated_at": "2026-12-06T18:03:49.484533041Z",
+      "team_stats": [
+       {
+        "team": {
+         "team_id": 87,
+         "name": "New Orleans",
+         "mascot": "Saints",
+         "abbreviation": "NO",
+         "conference_id": 34,
+         "division_id": 13,
+         "ranking": 0,
+         "record": "3-8",
+         "is_away": false,
+         "is_home": true
+        },
+        "meta": {
+         "complete": false,
+         "event_id": "196dbdff95bc0c8df21d3cfb8c4f5ce8"
+        },
+        "stats": [
+         {
+          "team_id": 87,
+          "stat_id": 1976,
+          "stat": {
+           "id": 1976,
+           "name": "totalDrives",
+           "display_name": "Total Drives",
+           "category": "miscellaneous",
+           "abbreviation": "DRV",
+           "description": "Total number of drives.",
+           "sport_id": 2
+          },
+          "value": "0"
+         }
+        ]
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "name": "markets_price_main_line",
+   "stream": "markets",
+   "kind": "market_price",
+   "frame": {
+    "meta": {
+     "type": "market_price",
+     "version": "v2",
+     "timestamp": 1796580492
+    },
+    "data": {
+     "id": 731143903,
+     "event_id": "d39ea9817b8691aaff6898acc08e3f44",
+     "affiliate_id": 31,
+     "market_participant_id": 40304019,
+     "market_id": 1,
+     "line": "Cincinnati Bengals",
+     "price": "+111",
+     "previous_price": "+111",
+     "is_main_line": true,
+     "normalized_market_participant_id": 66,
+     "normalized_market_participant_type": 1,
+     "sport_id": 2,
+     "period_id": 0,
+     "updated_at": "2026-12-06T18:08:12.953593166Z",
+     "liquidity_usd": 0.95
+    }
+   }
+  },
+  {
+   "name": "markets_price_alternate",
+   "stream": "markets",
+   "kind": "market_price",
+   "frame": {
+    "meta": {
+     "type": "market_price",
+     "version": "v2",
+     "timestamp": 1796580492
+    },
+    "data": {
+     "id": 733206732,
+     "event_id": "447a8c3a7e75cfcb5fa78da3f64f5ae1",
+     "affiliate_id": 31,
+     "market_participant_id": 40668445,
+     "market_id": 2,
+     "line": "-4.5",
+     "price": "239",
+     "previous_price": "239",
+     "is_main_line": false,
+     "normalized_market_participant_id": 87,
+     "normalized_market_participant_type": 1,
+     "sport_id": 2,
+     "period_id": 0,
+     "updated_at": "2026-12-06T18:08:12.823014Z",
+     "liquidity_usd": 127.74
+    }
+   }
+  },
+  {
+   "name": "markets_price_live_period",
+   "stream": "markets",
+   "kind": "market_price",
+   "frame": {
+    "meta": {
+     "type": "market_price",
+     "version": "v2",
+     "timestamp": 1796580493
+    },
+    "data": {
+     "id": 737522064,
+     "event_id": "598278dae0b996d55034541e569649c7",
+     "affiliate_id": 36,
+     "market_participant_id": 41355412,
+     "market_id": 43,
+     "line": "45.5",
+     "price": "140",
+     "previous_price": "138",
+     "is_main_line": false,
+     "normalized_market_participant_id": 10,
+     "normalized_market_participant_type": 3,
+     "sport_id": 2,
+     "period_id": 7,
+     "updated_at": "2026-12-06T18:08:13Z"
+    }
+   }
+  },
+  {
+   "name": "markets_usage",
+   "stream": "markets",
+   "kind": "usage",
+   "frame": {
+    "meta": {
+     "type": "usage"
+    },
+    "data": {
+     "used": 12500,
+     "remaining": 987500,
+     "limit": 1000000,
+     "period": "monthly",
+     "reset": "2027-01-01T00:00:00Z",
+     "connection_datapoints": 0
+    }
+   }
+  },
+  {
+   "name": "markets_heartbeat",
+   "stream": "markets",
+   "kind": "heartbeat",
+   "frame": {
+    "meta": {
+     "type": "heartbeat"
+    },
+    "data": {
+     "now": "2026-12-06T17:46:29Z"
+    }
+   }
+  },
+  {
+   "name": "v1_moneyline",
+   "stream": "v1",
+   "kind": "v1_line",
+   "frame": {
+    "meta": {
+     "type": "moneyline"
+    },
+    "data": {
+     "moneyline_away": -107,
+     "moneyline_away_delta": -4,
+     "moneyline_home": -148,
+     "moneyline_home_delta": 0,
+     "moneyline_draw": 0,
+     "moneyline_draw_delta": 0,
+     "line_id": 19695058,
+     "event_id": "aa5789f5a8559546df7a0fc75451d4fb",
+     "sport_id": 1,
+     "affiliate_id": 25,
+     "date_updated": "2026-12-06T18:30:36.565242Z",
+     "format": "American",
+     "period_id": 0
+    }
+   }
+  },
+  {
+   "name": "v1_spread",
+   "stream": "v1",
+   "kind": "v1_line",
+   "frame": {
+    "meta": {
+     "type": "spread"
+    },
+    "data": {
+     "point_spread_away": -1.5,
+     "point_spread_home": 1.5,
+     "point_spread_away_delta": 0,
+     "point_spread_home_delta": 0,
+     "point_spread_away_money": 144,
+     "point_spread_away_money_delta": 6,
+     "point_spread_home_money": -669,
+     "point_spread_home_money_delta": 0,
+     "extended_spreads_fingerprint": null,
+     "line_id": 19690279,
+     "event_id": "23fb3c169c27933aa987b9181fb748ca",
+     "sport_id": 6,
+     "affiliate_id": 31,
+     "date_updated": "2026-12-06T18:30:36.558089623Z",
+     "event_date": "2026-12-09T00:00:00Z",
+     "format": "American",
+     "period_id": 0
+    }
+   }
+  },
+  {
+   "name": "v1_total",
+   "stream": "v1",
+   "kind": "v1_line",
+   "frame": {
+    "meta": {
+     "type": "total"
+    },
+    "data": {
+     "total_over": 3.5,
+     "total_over_delta": 0,
+     "total_under": 3.5,
+     "total_under_delta": 0,
+     "total_over_money": 133,
+     "total_over_money_delta": 0,
+     "total_under_money": -144,
+     "total_under_money_delta": -6,
+     "extended_totals_fingerprint": null,
+     "line_id": 19689614,
+     "event_id": "0b59a954d98cf22a7e92a9408c563777",
+     "sport_id": 15,
+     "affiliate_id": 31,
+     "date_updated": "2026-12-06T18:30:35.838791846Z",
+     "event_date": "2026-12-11T19:45:00Z",
+     "format": "American",
+     "period_id": 0
+    }
+   }
+  },
+  {
+   "name": "v1_moneyline_live",
+   "stream": "v1",
+   "kind": "v1_line",
+   "frame": {
+    "meta": {
+     "type": "moneyline_live"
+    },
+    "data": {
+     "moneyline_away": 953,
+     "moneyline_away_delta": -58,
+     "moneyline_home": -953,
+     "moneyline_home_delta": 58,
+     "moneyline_draw": 0,
+     "moneyline_draw_delta": 0,
+     "line_id": 19671997,
+     "event_id": "fdd3b37e0c7abee5d4b3842e6c40aaf2",
+     "sport_id": 5,
+     "affiliate_id": 26,
+     "date_updated": "2026-12-06T18:30:35.707867Z",
+     "format": "American",
+     "period_id": 7
+    }
+   }
+  },
+  {
+   "name": "v1_spread_live",
+   "stream": "v1",
+   "kind": "v1_line",
+   "frame": {
+    "meta": {
+     "type": "spread_live"
+    },
+    "data": {
+     "point_spread_away": 0.25,
+     "point_spread_home": -0.25,
+     "point_spread_away_delta": 0,
+     "point_spread_home_delta": 0,
+     "point_spread_away_money": -150,
+     "point_spread_away_money_delta": -7,
+     "point_spread_home_money": 125,
+     "point_spread_home_money_delta": 7,
+     "extended_spreads_fingerprint": null,
+     "line_id": 19684643,
+     "event_id": "122ff8db59a0fa5e74f9f2dc026045cf",
+     "sport_id": 10,
+     "affiliate_id": 2,
+     "date_updated": "2026-12-06T18:30:35.815399375Z",
+     "event_date": "2026-12-06T17:00:00Z",
+     "format": "American",
+     "period_id": 7
+    }
+   }
+  },
+  {
+   "name": "v1_total_first_half_live",
+   "stream": "v1",
+   "kind": "v1_line",
+   "frame": {
+    "meta": {
+     "type": "total_first_half_live"
+    },
+    "data": {
+     "total_over": 17,
+     "total_over_delta": 16.9999,
+     "total_under": 17,
+     "total_under_delta": 16.9999,
+     "total_over_money": -105,
+     "total_over_money_delta": -105.0001,
+     "total_under_money": -125,
+     "total_under_money_delta": -125.0001,
+     "extended_totals_fingerprint": null,
+     "line_id": 19681987,
+     "event_id": "4083a6fb90cf567de8d61f37771a7911",
+     "sport_id": 2,
+     "affiliate_id": 2,
+     "date_updated": "2026-12-06T18:30:36.61904343Z",
+     "event_date": "2026-12-06T18:00:00Z",
+     "format": "American",
+     "period_id": 13
+    }
+   }
+  },
+  {
+   "name": "v1_spread_live_third_period",
+   "stream": "v1",
+   "kind": "v1_line",
+   "frame": {
+    "meta": {
+     "type": "spread_live_third_period"
+    },
+    "data": {
+     "point_spread_away": 1.5,
+     "point_spread_home": -1.5,
+     "point_spread_away_delta": 0,
+     "point_spread_home_delta": 0,
+     "point_spread_away_money": -106,
+     "point_spread_away_money_delta": 1,
+     "point_spread_home_money": -114,
+     "point_spread_home_money_delta": 0,
+     "extended_spreads_fingerprint": null,
+     "line_id": 19681695,
+     "event_id": "4083a6fb90cf567de8d61f37771a7911",
+     "sport_id": 2,
+     "affiliate_id": 3,
+     "rotation_number_away": 106,
+     "rotation_number_home": 107,
+     "date_updated": "2026-12-06T18:30:35.930787Z",
+     "format": "American",
+     "period_id": 17
+    }
+   }
+  },
+  {
+   "name": "v1_score_soccer",
+   "stream": "v1",
+   "kind": "score",
+   "frame": {
+    "meta": {
+     "type": "score"
+    },
+    "data": {
+     "sport_id": 15,
+     "event_id": "13e25f031ba45b8304c917bd2320b164",
+     "event_status": "STATUS_SECOND_HALF",
+     "team_id_away": 3961,
+     "team_id_home": 3965,
+     "score_away": 0,
+     "score_home": 2,
+     "winner_away": 0,
+     "winner_home": 0,
+     "score_home_by_period": [
+      1,
+      1
+     ],
+     "score_away_by_period": [
+      0,
+      0
+     ],
+     "venue_name": "Allianz Stadium",
+     "venue_location": "Torino",
+     "game_clock": 4396,
+     "display_clock": "73:16",
+     "game_period": 2,
+     "broadcast": "Paramount+",
+     "event_status_detail": "73:16",
+     "live_game_state": {
+      "event_id": "13e25f031ba45b8304c917bd2320b164",
+      "sport_id": 15,
+      "sport": "soccer",
+      "period": 2,
+      "display_clock": "73:15",
+      "clock_seconds": 4395,
+      "clock_running": true,
+      "clock_as_of": "2026-12-06T18:30:35.181769Z",
+      "last_play": {
+       "play_id": 13856740,
+       "sequence": 63,
+       "type": "substitution",
+       "description": "Sub: Nico Gonz\u00e1lez on for Francisco Concei\u00e7\u00e3o, 70'",
+       "display_clock": "70'",
+       "team_id": 3965,
+       "scoring_play": false,
+       "occurred_at": "2026-12-06T18:27:51.797Z",
+       "participants": [
+        {
+         "player_id": 47628,
+         "name": "Nico Gonz\u00e1lez",
+         "team_id": 3965,
+         "role": "primary",
+         "position": "F"
+        },
+        {
+         "player_id": 13877176,
+         "name": "Francisco Concei\u00e7\u00e3o",
+         "team_id": 3965,
+         "role": "replaced",
+         "position": "F"
+        }
+       ]
+      },
+      "updated_at": "2026-12-06T18:30:35Z",
+      "soccer": {
+       "home_yellow_cards": 0,
+       "away_yellow_cards": 2,
+       "home_red_cards": 0,
+       "away_red_cards": 0,
+       "home_possession_pct": 52.6,
+       "away_possession_pct": 47.4,
+       "home_shots": 13,
+       "away_shots": 3,
+       "home_shots_on_target": 4,
+       "away_shots_on_target": 0,
+       "home_corners": 9,
+       "away_corners": 0
+      }
+     },
+     "updated_at": "2026-12-06T18:30:36Z"
+    }
+   }
+  },
+  {
+   "name": "v1_market_price",
+   "stream": "v1",
+   "kind": "market_price",
+   "frame": {
+    "meta": {
+     "type": "market_price",
+     "version": "v2",
+     "timestamp": 1796580505
+    },
+    "data": {
+     "id": 737271960,
+     "event_id": "c9469a871d2636899deef1b090b6bf8b",
+     "affiliate_id": 30,
+     "market_participant_id": 40943013,
+     "market_id": 3,
+     "line": "27.5",
+     "price": "+160",
+     "previous_price": "+156",
+     "price_delta": 4.0,
+     "is_main_line": false,
+     "normalized_market_participant_id": 10,
+     "normalized_market_participant_type": 3,
+     "sport_id": 1,
+     "period_id": 0,
+     "updated_at": "2026-12-06T18:08:25.923Z",
+     "liquidity_usd": 904.183
+    }
+   }
+  },
+  {
+   "name": "v1_usage",
+   "stream": "v1",
+   "kind": "usage",
+   "frame": {
+    "meta": {
+     "type": "usage"
+    },
+    "data": {
+     "used": 12500,
+     "remaining": 987500,
+     "limit": 1000000,
+     "period": "monthly",
+     "reset": "2027-01-01T00:00:00Z",
+     "connection_datapoints": 0
+    }
+   }
+  },
+  {
+   "name": "v1_heartbeat",
+   "stream": "v1",
+   "kind": "heartbeat",
+   "frame": {
+    "meta": {
+     "type": "heartbeat"
+    },
+    "data": {
+     "now": "2026-12-06T18:30:50Z"
+    }
+   }
+  }
+ ]
+}

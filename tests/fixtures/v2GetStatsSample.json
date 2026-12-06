@@ -1,0 +1,237 @@
+{
+  "sample": true,
+  "description": "Fixed historical MLB box-score sample for schema evaluation. This response does not update and does not establish coverage or production access. The team_stats and player_stats arrays follow the corresponding event stats response shapes.",
+  "event": {
+    "event_id": "e241d4b4967e3bc003cdc2f77666bb82",
+    "sport_id": 3,
+    "season_year": 2026,
+    "date_event": "2026-09-06T00:10:00Z",
+    "event_status": "STATUS_FINAL"
+  },
+  "team_stats": [
+    {
+      "team": {
+        "name": "St. Louis",
+        "mascot": "Cardinals",
+        "record": "72-72",
+        "ranking": 0,
+        "team_id": 40,
+        "division_id": 25,
+        "abbreviation": "STL",
+        "conference_id": 38,
+        "is_away": true,
+        "is_home": false
+      },
+      "meta": {
+        "complete": true,
+        "event_id": "e241d4b4967e3bc003cdc2f77666bb82"
+      },
+      "stats": [
+        {
+          "stat": {
+            "id": 269,
+            "name": "teamGamesPlayed",
+            "category": "batting",
+            "sport_id": 3,
+            "description": "The number of games played by a team.",
+            "abbreviation": "G",
+            "display_name": "The number of games played by a team."
+          },
+          "value": "1",
+          "stat_id": 269,
+          "team_id": 40,
+          "event_id": "e241d4b4967e3bc003cdc2f77666bb82"
+        },
+        {
+          "stat": {
+            "id": 270,
+            "name": "atBats",
+            "category": "batting",
+            "sport_id": 3,
+            "description": "The number of times a batter comes up to bat not counting walks and sacrifices.",
+            "abbreviation": "AB",
+            "display_name": "At Bats"
+          },
+          "value": "38",
+          "stat_id": 270,
+          "team_id": 40,
+          "event_id": "e241d4b4967e3bc003cdc2f77666bb82"
+        }
+      ]
+    },
+    {
+      "team": {
+        "name": "Colorado",
+        "mascot": "Rockies",
+        "record": "55-88",
+        "ranking": 0,
+        "team_id": 42,
+        "division_id": 26,
+        "abbreviation": "COL",
+        "conference_id": 38,
+        "is_away": false,
+        "is_home": true
+      },
+      "meta": {
+        "complete": true,
+        "event_id": "e241d4b4967e3bc003cdc2f77666bb82"
+      },
+      "stats": [
+        {
+          "stat": {
+            "id": 269,
+            "name": "teamGamesPlayed",
+            "category": "batting",
+            "sport_id": 3,
+            "description": "The number of games played by a team.",
+            "abbreviation": "G",
+            "display_name": "The number of games played by a team."
+          },
+          "value": "1",
+          "stat_id": 269,
+          "team_id": 42,
+          "event_id": "e241d4b4967e3bc003cdc2f77666bb82"
+        },
+        {
+          "stat": {
+            "id": 270,
+            "name": "atBats",
+            "category": "batting",
+            "sport_id": 3,
+            "description": "The number of times a batter comes up to bat not counting walks and sacrifices.",
+            "abbreviation": "AB",
+            "display_name": "At Bats"
+          },
+          "value": "33",
+          "stat_id": 270,
+          "team_id": 42,
+          "event_id": "e241d4b4967e3bc003cdc2f77666bb82"
+        }
+      ]
+    }
+  ],
+  "player_stats": [
+    {
+      "player": {
+        "id": 247,
+        "age": 26,
+        "bats": "Right",
+        "slug": "connor-norby",
+        "active": true,
+        "height": 70.0,
+        "jersey": "35",
+        "status": "Active",
+        "throws": "Right",
+        "weight": 180.0,
+        "team_id": 42,
+        "position": "Second Baseman",
+        "sport_id": 3,
+        "last_name": "Norby",
+        "debut_year": 2024,
+        "first_name": "Connor",
+        "updated_at": "2026-08-18T15:03:37.000000Z",
+        "display_name": "Connor Norby",
+        "date_of_birth": "2000-06-08T07:00Z",
+        "display_height": "5' 10\"",
+        "display_weight": "180 lbs",
+        "birth_place_city": "Brooklyn Park",
+        "experience_years": 3,
+        "birth_place_country": "United States",
+        "position_abbreviation": "2B"
+      },
+      "meta": {
+        "complete": true,
+        "event_id": "e241d4b4967e3bc003cdc2f77666bb82"
+      },
+      "stats": [
+        {
+          "stat": {
+            "id": 270,
+            "name": "atBats",
+            "category": "batting",
+            "sport_id": 3,
+            "description": "The number of times a batter comes up to bat not counting walks and sacrifices.",
+            "abbreviation": "AB",
+            "display_name": "At Bats"
+          },
+          "value": "2",
+          "updated_at": "2026-09-06T03:22:21.000000Z"
+        },
+        {
+          "stat": {
+            "id": 271,
+            "name": "hits",
+            "category": "batting",
+            "sport_id": 3,
+            "description": "The number of hits.",
+            "abbreviation": "H",
+            "display_name": "Hits"
+          },
+          "value": "1",
+          "updated_at": "2026-09-06T03:22:21.000000Z"
+        }
+      ]
+    },
+    {
+      "player": {
+        "id": 257,
+        "age": 29,
+        "bats": "Left",
+        "slug": "jake-mccarthy",
+        "active": true,
+        "height": 72.0,
+        "jersey": "31",
+        "status": "Active",
+        "throws": "Left",
+        "weight": 213.0,
+        "team_id": 42,
+        "position": "Left Fielder",
+        "sport_id": 3,
+        "last_name": "McCarthy",
+        "debut_year": 2021,
+        "first_name": "Jake",
+        "updated_at": "2026-08-12T18:58:16.000000Z",
+        "display_name": "Jake McCarthy",
+        "date_of_birth": "1997-07-30T07:00Z",
+        "display_height": "6' 0\"",
+        "display_weight": "213 lbs",
+        "birth_place_city": "Scranton",
+        "experience_years": 6,
+        "birth_place_country": "United States",
+        "position_abbreviation": "LF"
+      },
+      "meta": {
+        "complete": true,
+        "event_id": "e241d4b4967e3bc003cdc2f77666bb82"
+      },
+      "stats": [
+        {
+          "stat": {
+            "id": 270,
+            "name": "atBats",
+            "category": "batting",
+            "sport_id": 3,
+            "description": "The number of times a batter comes up to bat not counting walks and sacrifices.",
+            "abbreviation": "AB",
+            "display_name": "At Bats"
+          },
+          "value": "3",
+          "updated_at": "2026-09-06T03:22:21.000000Z"
+        },
+        {
+          "stat": {
+            "id": 271,
+            "name": "hits",
+            "category": "batting",
+            "sport_id": 3,
+            "description": "The number of hits.",
+            "abbreviation": "H",
+            "display_name": "Hits"
+          },
+          "value": "1",
+          "updated_at": "2026-09-06T03:22:21.000000Z"
+        }
+      ]
+    }
+  ]
+}

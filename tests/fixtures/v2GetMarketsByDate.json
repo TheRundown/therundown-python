@@ -1,0 +1,48 @@
+{
+  "1": [
+    {
+      "id": 68,
+      "name": "passing_touchdowns_in_play",
+      "line_value_is_participant": false,
+      "proposition": true,
+      "description": "Live over/under on passing touchdowns by a player.",
+      "short_description": "Passing Touchdowns (Live)",
+      "period_id": 7,
+      "updated_at": "2026-04-12T15:56:22Z"
+    },
+    {
+      "id": 82,
+      "name": "passing_yards_in_play",
+      "line_value_is_participant": false,
+      "proposition": true,
+      "description": "Live over/under on passing yards by a player.",
+      "short_description": "Passing Yards (Live)",
+      "period_id": 7,
+      "updated_at": "2026-04-12T15:56:22Z"
+    }
+  ],
+  "12": [
+    {
+      "id": 4,
+      "name": "moneyline_first_half",
+      "line_value_is_participant": true,
+      "proposition": true,
+      "description": "Moneyline for the first half.",
+      "short_description": "1st Half Moneyline",
+      "period_id": 1,
+      "live_variant_id": 1024,
+      "updated_at": "2026-04-12T15:56:17Z"
+    },
+    {
+      "id": 2,
+      "name": "handicap",
+      "line_value_is_participant": false,
+      "proposition": true,
+      "description": "Win or lose by a specified margin.",
+      "short_description": "Spread",
+      "period_id": 0,
+      "live_variant_id": 42,
+      "updated_at": "2026-04-12T15:56:16Z"
+    }
+  ]
+}

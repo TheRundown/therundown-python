@@ -1,0 +1,2167 @@
+# Generated from the OpenAPI file by codegen/generate.py. Change the generator or naming.yaml, not this file.
+"""Derived odds views: best price, consensus, steamers, outliers and same-book parlay prices."""
+
+from __future__ import annotations
+
+from typing import Any, Mapping, Optional, Union
+
+from .. import _query as q
+from .._query import DateInput, IdList
+from .._resource import AsyncResource, SyncResource, path
+from .._response import APIResult
+from .._types import RequestOptions
+from ..models import (
+    BestPriceResponse,
+    BestPricesResponse,
+    BulkConsensusResponse,
+    ConsensusResponse,
+    OutlierResponse,
+    ParlayBookRequest,
+    ParlayBookResponse,
+    SteamerResponse,
+)
+from ..types import (
+    DevigMethod,
+    OddsFormat,
+    TotalSide,
+)
+
+__all__ = ["Odds", "AsyncOdds"]
+
+
+class Odds(SyncResource):
+    """Derived odds views: best price, consensus, steamers, outliers and same-book parlay
+    prices.
+
+    Reach it as `client.odds`.
+    """
+
+    def best_line(
+        self,
+        *,
+        event_id: str,
+        market_id: int,
+        odds_format: Optional[OddsFormat] = None,
+        period_id: Optional[int] = None,
+        participant_id: Optional[int] = None,
+        participant_type: Optional[int] = None,
+        market_participant_id: Optional[int] = None,
+        side: Optional[TotalSide] = None,
+        line: Optional[Union[int, str]] = None,
+        include_alternates: Optional[bool] = None,
+        affiliate_ids: Optional[IdList] = None,
+        limit: Optional[int] = None,
+        include_live: Optional[bool] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+    ) -> APIResult[BestPriceResponse]:
+        """Get best price.
+
+        Find the best currently open price and ranked matching prices for one event
+        market. Authenticate with X-TheRundown-Key (recommended) or key=. Returned
+        books, player props, live periods and data delay respect the subscription. API
+        Starter+ best-lines access is required; an ineligible plan receives
+        {"error":"Best lines require Starter plan or
+        higher","upgrade_url":"/pricing/api"}. Each entry in all costs one data point;
+        best is not charged a second time.
+
+        `GET /api/v2/odds/best-line`
+
+        Args:
+            event_id: The unique event ID.
+            market_id: Market ID to price.
+            odds_format: Odds representation for REST prices. Absent or american
+                preserves the existing response. Fractional odds are reduced ratio
+                strings; decimal and probability retain each source field's
+                number/string type. Probability is a 0..1 fraction. Off-board
+                placeholders (including 0 and 0.0001), nulls and nonnumeric sentinel
+                strings stay unchanged. Numeric values with absolute value below 100 are
+                not converted. Default: american.
+            period_id: Initial/exact period ID, default 0 (full game). Presence is
+                authoritative: supplying period_id=0, an empty value, or an invalid
+                value prevents live-twin fallback; empty/invalid input retains the
+                existing parser default 0. Only when this parameter is omitted,
+                include_live is not literal false, and the fully filtered original
+                result is empty may the handler retry a declared live-market twin.
+            participant_id: Participant to price.
+            participant_type: Participant type identifier.
+            market_participant_id: Exact market participant row to price.
+            side: Use over or under to rank total-style markets by bettor-favorable line
+                before price.
+            line: Exact line to match. Omit to allow main-line ranking.
+            include_alternates: Include alternate and extended lines. Default: false.
+            affiliate_ids: Sportsbook affiliate IDs to include.
+            limit: Maximum ranked prices to return. Default: 25.
+            include_live: After the requested market/period yields no eligible prices,
+                allow an automatic retry against its catalog-declared live market twin
+                only when period_id is entirely absent. Only literal false disables this
+                retry. Does not combine base and live prices, replace a nonempty base
+                result, or bypass sportsbook, participant, alternate-line, delay, prop
+                or live-odds entitlements. Default: true.
+            timeout: Seconds allowed for each attempt of this call.
+            max_retries: How many times this call is tried again after a failure.
+            extra_headers: Extra request headers for this call.
+
+        Returns:
+            An `APIResult`: `data` is the parsed body and `response` has the status,
+            headers and usage.
+        """
+        return self._client._request(
+            "GET",
+            "/api/v2/odds/best-line",
+            query=[
+                ("event_id", q.text(event_id)),
+                ("market_id", q.text(market_id)),
+                ("odds_format", q.text(odds_format)),
+                ("period_id", q.text(period_id)),
+                ("participant_id", q.text(participant_id)),
+                ("participant_type", q.text(participant_type)),
+                ("market_participant_id", q.text(market_participant_id)),
+                ("side", q.text(side)),
+                ("line", q.text(line)),
+                ("include_alternates", q.boolean(include_alternates)),
+                ("affiliate_ids", q.csv(affiliate_ids)),
+                ("limit", q.text(limit)),
+                ("include_live", q.boolean(include_live)),
+            ],
+            response_type=BestPriceResponse,
+            operation_id="v2GetBestOdds",
+            options=RequestOptions(timeout, max_retries, extra_headers),
+        )
+
+    def best_line_for_event(
+        self,
+        event_id: str,
+        *,
+        market_id: int,
+        odds_format: Optional[OddsFormat] = None,
+        period_id: Optional[int] = None,
+        participant_id: Optional[int] = None,
+        participant_type: Optional[int] = None,
+        market_participant_id: Optional[int] = None,
+        side: Optional[TotalSide] = None,
+        line: Optional[Union[int, str]] = None,
+        include_alternates: Optional[bool] = None,
+        affiliate_ids: Optional[IdList] = None,
+        limit: Optional[int] = None,
+        include_live: Optional[bool] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+    ) -> APIResult[BestPriceResponse]:
+        """Get best price for an event.
+
+        Find the best currently open price and ranked matching prices for one event
+        market. Authenticate with X-TheRundown-Key (recommended) or key=. Returned
+        books, player props, live periods and data delay respect the subscription. API
+        Starter+ best-lines access is required; an ineligible plan receives
+        {"error":"Best lines require Starter plan or
+        higher","upgrade_url":"/pricing/api"}. Each entry in all costs one data point;
+        best is not charged a second time.
+
+        `GET /api/v2/events/{eventID}/odds/best-line`
+
+        Args:
+            event_id: The unique event ID.
+            market_id: Market ID to price.
+            odds_format: Odds representation for REST prices. Absent or american
+                preserves the existing response. Fractional odds are reduced ratio
+                strings; decimal and probability retain each source field's
+                number/string type. Probability is a 0..1 fraction. Off-board
+                placeholders (including 0 and 0.0001), nulls and nonnumeric sentinel
+                strings stay unchanged. Numeric values with absolute value below 100 are
+                not converted. Default: american.
+            period_id: Initial/exact period ID, default 0 (full game). Presence is
+                authoritative: supplying period_id=0, an empty value, or an invalid
+                value prevents live-twin fallback; empty/invalid input retains the
+                existing parser default 0. Only when this parameter is omitted,
+                include_live is not literal false, and the fully filtered original
+                result is empty may the handler retry a declared live-market twin.
+            participant_id: Participant to price.
+            participant_type: Participant type identifier.
+            market_participant_id: Exact market participant row to price.
+            side: Use over or under to rank total-style markets by bettor-favorable line
+                before price.
+            line: Exact line to match. Omit to allow main-line ranking.
+            include_alternates: Include alternate and extended lines. Default: false.
+            affiliate_ids: Sportsbook affiliate IDs to include.
+            limit: Maximum ranked prices to return. Default: 25.
+            include_live: After the requested market/period yields no eligible prices,
+                allow an automatic retry against its catalog-declared live market twin
+                only when period_id is entirely absent. Only literal false disables this
+                retry. Does not combine base and live prices, replace a nonempty base
+                result, or bypass sportsbook, participant, alternate-line, delay, prop
+                or live-odds entitlements. Default: true.
+            timeout: Seconds allowed for each attempt of this call.
+            max_retries: How many times this call is tried again after a failure.
+            extra_headers: Extra request headers for this call.
+
+        Returns:
+            An `APIResult`: `data` is the parsed body and `response` has the status,
+            headers and usage.
+        """
+        return self._client._request(
+            "GET",
+            path("/api/v2/events/{}/odds/best-line", event_id),
+            query=[
+                ("market_id", q.text(market_id)),
+                ("odds_format", q.text(odds_format)),
+                ("period_id", q.text(period_id)),
+                ("participant_id", q.text(participant_id)),
+                ("participant_type", q.text(participant_type)),
+                ("market_participant_id", q.text(market_participant_id)),
+                ("side", q.text(side)),
+                ("line", q.text(line)),
+                ("include_alternates", q.boolean(include_alternates)),
+                ("affiliate_ids", q.csv(affiliate_ids)),
+                ("limit", q.text(limit)),
+                ("include_live", q.boolean(include_live)),
+            ],
+            response_type=BestPriceResponse,
+            operation_id="v2GetBestOddsByEvent",
+            options=RequestOptions(timeout, max_retries, extra_headers),
+        )
+
+    def best_lines(
+        self,
+        sport_id: int,
+        date: DateInput,
+        *,
+        market_id: int,
+        odds_format: Optional[OddsFormat] = None,
+        period_id: Optional[int] = None,
+        participant_id: Optional[int] = None,
+        participant_type: Optional[int] = None,
+        market_participant_id: Optional[int] = None,
+        side: Optional[TotalSide] = None,
+        line: Optional[Union[int, str]] = None,
+        include_alternates: Optional[bool] = None,
+        affiliate_ids: Optional[IdList] = None,
+        include_all: Optional[bool] = None,
+        all_limit: Optional[int] = None,
+        sample_limit: Optional[int] = None,
+        limit: Optional[int] = None,
+        offset: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+    ) -> APIResult[BestPricesResponse]:
+        """Get best prices by sport and date.
+
+        Get one best open price per event/market/period/participant group on a sport
+        date, with optional ranked alternatives. Authenticate with X-TheRundown-Key
+        (recommended) or key=. Returned books, player props, live periods and data delay
+        respect the subscription. API Starter+ best-lines access is required;
+        history-window restrictions also apply to dated reads. X-Datapoints is the
+        number of returned result rows; repeated prices nested within a bulk best-line
+        row are not counted again.
+
+        `GET /api/v2/sports/{sportID}/odds/best-lines/{date}`
+
+        Args:
+            sport_id: Sport ID, such as 2 for NFL, 4 for NBA or 6 for NHL. The sports
+                list returns every ID.
+            date: Event date in YYYY-MM-DD format or Unix epoch timestamp.
+            market_id: Market ID to price.
+            odds_format: Odds representation for REST prices. Absent or american
+                preserves the existing response. Fractional odds are reduced ratio
+                strings; decimal and probability retain each source field's
+                number/string type. Probability is a 0..1 fraction. Off-board
+                placeholders (including 0 and 0.0001), nulls and nonnumeric sentinel
+                strings stay unchanged. Numeric values with absolute value below 100 are
+                not converted. Default: american.
+            period_id: Market period. Defaults to the full-game period.
+            participant_id: Optional participant to price across all events on the date.
+            participant_type: Participant type identifier.
+            market_participant_id: Exact market participant row to price.
+            side: Use over or under to rank total-style markets by bettor-favorable line
+                before price.
+            line: Exact line to match. Omit to rank main lines by bettor-favorable line,
+                then price.
+            include_alternates: Include alternate and extended lines in the ranking
+                pool. Default: false.
+            affiliate_ids: Sportsbook affiliate IDs to include.
+            include_all: Include ranked matching prices under each best-line row.
+                Default: false.
+            all_limit: Maximum ranked prices per best-line row when include_all=true.
+                Default: 5.
+            sample_limit: Maximum raw price rows to inspect before grouping. Default:
+                10000.
+            limit: Maximum best-line rows to return. Default: 250.
+            offset: Minutes from UTC used to interpret the requested date; defaults to
+                0.
+            timeout: Seconds allowed for each attempt of this call.
+            max_retries: How many times this call is tried again after a failure.
+            extra_headers: Extra request headers for this call.
+
+        Returns:
+            An `APIResult`: `data` is the parsed body and `response` has the status,
+            headers and usage.
+        """
+        return self._client._request(
+            "GET",
+            path("/api/v2/sports/{}/odds/best-lines/{}", sport_id, q.date(date)),
+            query=[
+                ("market_id", q.text(market_id)),
+                ("odds_format", q.text(odds_format)),
+                ("period_id", q.text(period_id)),
+                ("participant_id", q.text(participant_id)),
+                ("participant_type", q.text(participant_type)),
+                ("market_participant_id", q.text(market_participant_id)),
+                ("side", q.text(side)),
+                ("line", q.text(line)),
+                ("include_alternates", q.boolean(include_alternates)),
+                ("affiliate_ids", q.csv(affiliate_ids)),
+                ("include_all", q.boolean(include_all)),
+                ("all_limit", q.text(all_limit)),
+                ("sample_limit", q.text(sample_limit)),
+                ("limit", q.text(limit)),
+                ("offset", q.text(offset)),
+            ],
+            response_type=BestPricesResponse,
+            operation_id="v2GetBestOddsBySportAndDate",
+            options=RequestOptions(timeout, max_retries, extra_headers),
+        )
+
+    def consensus(
+        self,
+        *,
+        event_id: str,
+        odds_format: Optional[OddsFormat] = None,
+        market_id: Optional[int] = None,
+        period_id: Optional[int] = None,
+        line: Optional[Union[int, str]] = None,
+        include_alternates: Optional[bool] = None,
+        affiliate_ids: Optional[IdList] = None,
+        devig: Optional[DevigMethod] = None,
+        min_books: Optional[int] = None,
+        include_books: Optional[bool] = None,
+        include_exchanges: Optional[bool] = None,
+        participant_id: Optional[int] = None,
+        participant_type: Optional[int] = None,
+        market_participant_id: Optional[int] = None,
+        side: Optional[TotalSide] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+    ) -> APIResult[ConsensusResponse]:
+        """Get fair-value consensus.
+
+        Get de-vigged fair-value sportsbook consensus and exchange-price cross-checks
+        for prematch two-way markets. Authenticate with X-TheRundown-Key (recommended)
+        or key=. Returned books, player props, live periods and data delay respect the
+        subscription. Requires Ultra+ API access (Ultra, Super, Mega, Max or
+        Enterprise); the web product separately requires Pro+. API denial is
+        {"error":"Fair-value consensus requires Ultra plan or
+        higher","upgrade_url":"/pricing/api"}; web denial uses Pro and /pricing/plans.
+
+        `GET /api/v2/odds/consensus`
+
+        Args:
+            event_id: Required event identifier.
+            odds_format: Odds representation for REST prices. Absent or american
+                preserves the existing response. Fractional odds are reduced ratio
+                strings; decimal and probability retain each source field's
+                number/string type. Probability is a 0..1 fraction. Off-board
+                placeholders (including 0 and 0.0001), nulls and nonnumeric sentinel
+                strings stay unchanged. Numeric values with absolute value below 100 are
+                not converted. Default: american.
+            market_id: Prematch two-way market ID. Defaults to 1 (moneyline); a live
+                market is rejected.
+            period_id: Period ID; omitted or malformed uses 0 (full game). Default: 0.
+            line: Exact stored line string to match, after whitespace trimming.
+            include_alternates: Consider alternate/extended lines when no exact line is
+                specified; malformed values use false. Default: false.
+            affiliate_ids: Positive affiliate IDs, intersected with the caller's allowed
+                books. Invalid or blank list entries are ignored.
+            devig: Method to remove sportsbook margin. Unsupported values return 400.
+                Default: power.
+            min_books: Minimum independent books. Missing/invalid/below 3 uses 3; values
+                above 20 are capped at 20. Default: 3.
+            include_books: Include accepted book contributions and excluded-book
+                reasons. Default: true.
+            include_exchanges: Include exchange-price dislocation cross-checks;
+                exchanges do not vote in the sportsbook core. Default: true.
+            participant_id: Parsed by the shared query helper but ignored for consensus;
+                both opposing sides must be retained. Do not use this as a consensus
+                selector.
+            participant_type: Parsed by the shared query helper but ignored for
+                consensus; both opposing sides must be retained. Do not use this as a
+                consensus selector.
+            market_participant_id: Parsed by the shared query helper but ignored for
+                consensus; both opposing sides must be retained. Do not use this as a
+                consensus selector.
+            side: Parsed by the shared query helper but ignored for consensus; both
+                opposing sides must be retained. Do not use this as a consensus
+                selector.
+            timeout: Seconds allowed for each attempt of this call.
+            max_retries: How many times this call is tried again after a failure.
+            extra_headers: Extra request headers for this call.
+
+        Returns:
+            An `APIResult`: `data` is the parsed body and `response` has the status,
+            headers and usage.
+        """
+        return self._client._request(
+            "GET",
+            "/api/v2/odds/consensus",
+            query=[
+                ("event_id", q.text(event_id)),
+                ("odds_format", q.text(odds_format)),
+                ("market_id", q.text(market_id)),
+                ("period_id", q.text(period_id)),
+                ("line", q.text(line)),
+                ("include_alternates", q.boolean(include_alternates)),
+                ("affiliate_ids", q.csv(affiliate_ids)),
+                ("devig", q.text(devig)),
+                ("min_books", q.text(min_books)),
+                ("include_books", q.boolean(include_books)),
+                ("include_exchanges", q.boolean(include_exchanges)),
+                ("participant_id", q.text(participant_id)),
+                ("participant_type", q.text(participant_type)),
+                ("market_participant_id", q.text(market_participant_id)),
+                ("side", q.text(side)),
+            ],
+            response_type=ConsensusResponse,
+            operation_id="v2GetConsensus",
+            options=RequestOptions(timeout, max_retries, extra_headers),
+        )
+
+    def consensus_for_event(
+        self,
+        event_id: str,
+        *,
+        odds_format: Optional[OddsFormat] = None,
+        market_id: Optional[int] = None,
+        period_id: Optional[int] = None,
+        line: Optional[Union[int, str]] = None,
+        include_alternates: Optional[bool] = None,
+        affiliate_ids: Optional[IdList] = None,
+        devig: Optional[DevigMethod] = None,
+        min_books: Optional[int] = None,
+        include_books: Optional[bool] = None,
+        include_exchanges: Optional[bool] = None,
+        participant_id: Optional[int] = None,
+        participant_type: Optional[int] = None,
+        market_participant_id: Optional[int] = None,
+        side: Optional[TotalSide] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+    ) -> APIResult[ConsensusResponse]:
+        """Get event fair-value consensus.
+
+        Get de-vigged fair-value sportsbook consensus and exchange-price cross-checks
+        for prematch two-way markets. Authenticate with X-TheRundown-Key (recommended)
+        or key=. Returned books, player props, live periods and data delay respect the
+        subscription. Requires Ultra+ API access (Ultra, Super, Mega, Max or
+        Enterprise); the web product separately requires Pro+. API denial is
+        {"error":"Fair-value consensus requires Ultra plan or
+        higher","upgrade_url":"/pricing/api"}; web denial uses Pro and /pricing/plans.
+
+        `GET /api/v2/events/{eventID}/odds/consensus`
+
+        Args:
+            event_id: Event identifier.
+            odds_format: Odds representation for REST prices. Absent or american
+                preserves the existing response. Fractional odds are reduced ratio
+                strings; decimal and probability retain each source field's
+                number/string type. Probability is a 0..1 fraction. Off-board
+                placeholders (including 0 and 0.0001), nulls and nonnumeric sentinel
+                strings stay unchanged. Numeric values with absolute value below 100 are
+                not converted. Default: american.
+            market_id: Prematch two-way market ID. Defaults to 1 (moneyline); a live
+                market is rejected.
+            period_id: Period ID; omitted or malformed uses 0 (full game). Default: 0.
+            line: Exact stored line string to match, after whitespace trimming.
+            include_alternates: Consider alternate/extended lines when no exact line is
+                specified; malformed values use false. Default: false.
+            affiliate_ids: Positive affiliate IDs, intersected with the caller's allowed
+                books. Invalid or blank list entries are ignored.
+            devig: Method to remove sportsbook margin. Unsupported values return 400.
+                Default: power.
+            min_books: Minimum independent books. Missing/invalid/below 3 uses 3; values
+                above 20 are capped at 20. Default: 3.
+            include_books: Include accepted book contributions and excluded-book
+                reasons. Default: true.
+            include_exchanges: Include exchange-price dislocation cross-checks;
+                exchanges do not vote in the sportsbook core. Default: true.
+            participant_id: Parsed by the shared query helper but ignored for consensus;
+                both opposing sides must be retained. Do not use this as a consensus
+                selector.
+            participant_type: Parsed by the shared query helper but ignored for
+                consensus; both opposing sides must be retained. Do not use this as a
+                consensus selector.
+            market_participant_id: Parsed by the shared query helper but ignored for
+                consensus; both opposing sides must be retained. Do not use this as a
+                consensus selector.
+            side: Parsed by the shared query helper but ignored for consensus; both
+                opposing sides must be retained. Do not use this as a consensus
+                selector.
+            timeout: Seconds allowed for each attempt of this call.
+            max_retries: How many times this call is tried again after a failure.
+            extra_headers: Extra request headers for this call.
+
+        Returns:
+            An `APIResult`: `data` is the parsed body and `response` has the status,
+            headers and usage.
+        """
+        return self._client._request(
+            "GET",
+            path("/api/v2/events/{}/odds/consensus", event_id),
+            query=[
+                ("odds_format", q.text(odds_format)),
+                ("market_id", q.text(market_id)),
+                ("period_id", q.text(period_id)),
+                ("line", q.text(line)),
+                ("include_alternates", q.boolean(include_alternates)),
+                ("affiliate_ids", q.csv(affiliate_ids)),
+                ("devig", q.text(devig)),
+                ("min_books", q.text(min_books)),
+                ("include_books", q.boolean(include_books)),
+                ("include_exchanges", q.boolean(include_exchanges)),
+                ("participant_id", q.text(participant_id)),
+                ("participant_type", q.text(participant_type)),
+                ("market_participant_id", q.text(market_participant_id)),
+                ("side", q.text(side)),
+            ],
+            response_type=ConsensusResponse,
+            operation_id="v2GetConsensusByEvent",
+            options=RequestOptions(timeout, max_retries, extra_headers),
+        )
+
+    def consensus_by_date(
+        self,
+        sport_id: int,
+        date: DateInput,
+        *,
+        odds_format: Optional[OddsFormat] = None,
+        offset: Optional[int] = None,
+        market_id: Optional[int] = None,
+        period_id: Optional[int] = None,
+        line: Optional[Union[int, str]] = None,
+        include_alternates: Optional[bool] = None,
+        affiliate_ids: Optional[IdList] = None,
+        devig: Optional[DevigMethod] = None,
+        min_books: Optional[int] = None,
+        include_books: Optional[bool] = None,
+        include_exchanges: Optional[bool] = None,
+        participant_id: Optional[int] = None,
+        participant_type: Optional[int] = None,
+        market_participant_id: Optional[int] = None,
+        side: Optional[TotalSide] = None,
+        sample_limit: Optional[int] = None,
+        limit: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+    ) -> APIResult[BulkConsensusResponse]:
+        """Get fair-value consensus by sport and date.
+
+        Get de-vigged fair-value sportsbook consensus and exchange-price cross-checks
+        for prematch two-way markets. Authenticate with X-TheRundown-Key (recommended)
+        or key=. Returned books, player props, live periods and data delay respect the
+        subscription. Requires Ultra+ API access (Ultra, Super, Mega, Max or
+        Enterprise); the web product separately requires Pro+. API denial is
+        {"error":"Fair-value consensus requires Ultra plan or
+        higher","upgrade_url":"/pricing/api"}; web denial uses Pro and /pricing/plans.
+
+        `GET /api/v2/sports/{sportID}/odds/consensus/{date}`
+
+        Args:
+            sport_id: Sport ID, such as 2 for NFL, 4 for NBA or 6 for NHL. The sports
+                list returns every ID.
+            date: Event date as YYYY-MM-DD or Unix epoch timestamp.
+            odds_format: Odds representation for REST prices. Absent or american
+                preserves the existing response. Fractional odds are reduced ratio
+                strings; decimal and probability retain each source field's
+                number/string type. Probability is a 0..1 fraction. Off-board
+                placeholders (including 0 and 0.0001), nulls and nonnumeric sentinel
+                strings stay unchanged. Numeric values with absolute value below 100 are
+                not converted. Default: american.
+            offset: Minutes from UTC used to interpret the requested date; defaults to
+                0.
+            market_id: Prematch two-way market ID. Defaults to 1 (moneyline); a live
+                market is rejected.
+            period_id: Period ID; omitted or malformed uses 0 (full game). Default: 0.
+            line: Exact stored line string to match, after whitespace trimming.
+            include_alternates: Consider alternate/extended lines when no exact line is
+                specified; malformed values use false. Default: false.
+            affiliate_ids: Positive affiliate IDs, intersected with the caller's allowed
+                books. Invalid or blank list entries are ignored.
+            devig: Method to remove sportsbook margin. Unsupported values return 400.
+                Default: power.
+            min_books: Minimum independent books. Missing/invalid/below 3 uses 3; values
+                above 20 are capped at 20. Default: 3.
+            include_books: Include accepted book contributions and excluded-book
+                reasons. Default: false.
+            include_exchanges: Include exchange-price dislocation cross-checks;
+                exchanges do not vote in the sportsbook core. Default: true.
+            participant_id: Parsed by the shared query helper but ignored for consensus;
+                both opposing sides must be retained. Do not use this as a consensus
+                selector.
+            participant_type: Parsed by the shared query helper but ignored for
+                consensus; both opposing sides must be retained. Do not use this as a
+                consensus selector.
+            market_participant_id: Parsed by the shared query helper but ignored for
+                consensus; both opposing sides must be retained. Do not use this as a
+                consensus selector.
+            side: Parsed by the shared query helper but ignored for consensus; both
+                opposing sides must be retained. Do not use this as a consensus
+                selector.
+            sample_limit: Raw candidate read cap. Missing/invalid/below 1 uses 10000;
+                capped at 20000. Default: 10000.
+            limit: Maximum consensus rows. Missing/invalid/below 1 uses 250; capped at
+                1000. Default: 250.
+            timeout: Seconds allowed for each attempt of this call.
+            max_retries: How many times this call is tried again after a failure.
+            extra_headers: Extra request headers for this call.
+
+        Returns:
+            An `APIResult`: `data` is the parsed body and `response` has the status,
+            headers and usage.
+        """
+        return self._client._request(
+            "GET",
+            path("/api/v2/sports/{}/odds/consensus/{}", sport_id, q.date(date)),
+            query=[
+                ("odds_format", q.text(odds_format)),
+                ("offset", q.text(offset)),
+                ("market_id", q.text(market_id)),
+                ("period_id", q.text(period_id)),
+                ("line", q.text(line)),
+                ("include_alternates", q.boolean(include_alternates)),
+                ("affiliate_ids", q.csv(affiliate_ids)),
+                ("devig", q.text(devig)),
+                ("min_books", q.text(min_books)),
+                ("include_books", q.boolean(include_books)),
+                ("include_exchanges", q.boolean(include_exchanges)),
+                ("participant_id", q.text(participant_id)),
+                ("participant_type", q.text(participant_type)),
+                ("market_participant_id", q.text(market_participant_id)),
+                ("side", q.text(side)),
+                ("sample_limit", q.text(sample_limit)),
+                ("limit", q.text(limit)),
+            ],
+            response_type=BulkConsensusResponse,
+            operation_id="v2GetConsensusBySportAndDate",
+            options=RequestOptions(timeout, max_retries, extra_headers),
+        )
+
+    def steamers(
+        self,
+        *,
+        sport_id: int,
+        odds_format: Optional[OddsFormat] = None,
+        date: Optional[str] = None,
+        offset: Optional[int] = None,
+        window_minutes: Optional[int] = None,
+        affiliate_ids: Optional[IdList] = None,
+        limit: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+    ) -> APIResult[SteamerResponse]:
+        """Get steamers.
+
+        Find open prices with the largest absolute implied-probability movements in a
+        bounded recent window. Authenticate with X-TheRundown-Key (recommended) or key=.
+        Returned books, player props, live periods and data delay respect the
+        subscription. No extra product-tier gate applies beyond the subscription's
+        allowed data. X-Datapoints is the number of returned result rows; repeated
+        prices nested within a bulk best-line row are not counted again. Results are
+        ordered by move_bps descending, then updated_at descending.
+
+        `GET /api/v2/odds/steamers`
+
+        Args:
+            sport_id: Required positive sport or league ID.
+            odds_format: Odds representation for REST prices. Absent or american
+                preserves the existing response. Fractional odds are reduced ratio
+                strings; decimal and probability retain each source field's
+                number/string type. Probability is a 0..1 fraction. Off-board
+                placeholders (including 0 and 0.0001), nulls and nonnumeric sentinel
+                strings stay unchanged. Numeric values with absolute value below 100 are
+                not converted. Default: american.
+            date: Event date as YYYY-MM-DD or Unix epoch timestamp. Omit for today,
+                interpreted with offset.
+            offset: Minutes from UTC used to interpret the requested date; defaults to
+                0.
+            window_minutes: Lookback in minutes. Omitted, malformed or below 1 uses 5;
+                values above 120 are capped at 120. Default: 5.
+            affiliate_ids: Positive affiliate IDs, intersected with the caller's allowed
+                books. Invalid or blank list entries are ignored.
+            limit: Maximum returned rows. Omitted, malformed or below 1 uses 25; values
+                above 100 are capped at 100. Default: 25.
+            timeout: Seconds allowed for each attempt of this call.
+            max_retries: How many times this call is tried again after a failure.
+            extra_headers: Extra request headers for this call.
+
+        Returns:
+            An `APIResult`: `data` is the parsed body and `response` has the status,
+            headers and usage.
+        """
+        return self._client._request(
+            "GET",
+            "/api/v2/odds/steamers",
+            query=[
+                ("sport_id", q.text(sport_id)),
+                ("odds_format", q.text(odds_format)),
+                ("date", q.text(date)),
+                ("offset", q.text(offset)),
+                ("window_minutes", q.text(window_minutes)),
+                ("affiliate_ids", q.csv(affiliate_ids)),
+                ("limit", q.text(limit)),
+            ],
+            response_type=SteamerResponse,
+            operation_id="v2GetSteamers",
+            options=RequestOptions(timeout, max_retries, extra_headers),
+        )
+
+    def steamers_by_date(
+        self,
+        sport_id: int,
+        date: DateInput,
+        *,
+        odds_format: Optional[OddsFormat] = None,
+        offset: Optional[int] = None,
+        window_minutes: Optional[int] = None,
+        affiliate_ids: Optional[IdList] = None,
+        limit: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+    ) -> APIResult[SteamerResponse]:
+        """Get steamers by sport and date.
+
+        Find open prices with the largest absolute implied-probability movements in a
+        bounded recent window. Authenticate with X-TheRundown-Key (recommended) or key=.
+        Returned books, player props, live periods and data delay respect the
+        subscription. No extra product-tier gate applies beyond the subscription's
+        allowed data. X-Datapoints is the number of returned result rows; repeated
+        prices nested within a bulk best-line row are not counted again. Results are
+        ordered by move_bps descending, then updated_at descending.
+
+        `GET /api/v2/sports/{sportID}/odds/steamers/{date}`
+
+        Args:
+            sport_id: Sport ID, such as 2 for NFL, 4 for NBA or 6 for NHL. The sports
+                list returns every ID.
+            date: Event date as YYYY-MM-DD or Unix epoch timestamp.
+            odds_format: Odds representation for REST prices. Absent or american
+                preserves the existing response. Fractional odds are reduced ratio
+                strings; decimal and probability retain each source field's
+                number/string type. Probability is a 0..1 fraction. Off-board
+                placeholders (including 0 and 0.0001), nulls and nonnumeric sentinel
+                strings stay unchanged. Numeric values with absolute value below 100 are
+                not converted. Default: american.
+            offset: Minutes from UTC used to interpret the requested date; defaults to
+                0.
+            window_minutes: Lookback in minutes. Omitted, malformed or below 1 uses 5;
+                values above 120 are capped at 120. Default: 5.
+            affiliate_ids: Positive affiliate IDs, intersected with the caller's allowed
+                books. Invalid or blank list entries are ignored.
+            limit: Maximum returned rows. Omitted, malformed or below 1 uses 25; values
+                above 100 are capped at 100. Default: 25.
+            timeout: Seconds allowed for each attempt of this call.
+            max_retries: How many times this call is tried again after a failure.
+            extra_headers: Extra request headers for this call.
+
+        Returns:
+            An `APIResult`: `data` is the parsed body and `response` has the status,
+            headers and usage.
+        """
+        return self._client._request(
+            "GET",
+            path("/api/v2/sports/{}/odds/steamers/{}", sport_id, q.date(date)),
+            query=[
+                ("odds_format", q.text(odds_format)),
+                ("offset", q.text(offset)),
+                ("window_minutes", q.text(window_minutes)),
+                ("affiliate_ids", q.csv(affiliate_ids)),
+                ("limit", q.text(limit)),
+            ],
+            response_type=SteamerResponse,
+            operation_id="v2GetSteamersBySportAndDate",
+            options=RequestOptions(timeout, max_retries, extra_headers),
+        )
+
+    def outliers(
+        self,
+        *,
+        sport_id: int,
+        affiliate_id: int,
+        odds_format: Optional[OddsFormat] = None,
+        date: Optional[str] = None,
+        offset: Optional[int] = None,
+        market_id: Optional[int] = None,
+        period_id: Optional[int] = None,
+        participant_id: Optional[int] = None,
+        participant_type: Optional[int] = None,
+        market_participant_id: Optional[int] = None,
+        side: Optional[TotalSide] = None,
+        line: Optional[Union[int, str]] = None,
+        include_alternates: Optional[bool] = None,
+        affiliate_ids: Optional[IdList] = None,
+        min_peers: Optional[int] = None,
+        sample_limit: Optional[int] = None,
+        limit: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+    ) -> APIResult[OutlierResponse]:
+        """Get outliers.
+
+        Compare one book's open prices against matching prices at other eligible books.
+        Authenticate with X-TheRundown-Key (recommended) or key=. Returned books, player
+        props, live periods and data delay respect the subscription. No extra
+        product-tier gate applies beyond the subscription's allowed data and date
+        window. X-Datapoints is the number of returned result rows; repeated prices
+        nested within a bulk best-line row are not counted again.
+
+        `GET /api/v2/odds/outliers`
+
+        Args:
+            sport_id: Required positive sport or league ID.
+            affiliate_id: Required positive affiliate ID of the target book to compare
+                with its peers.
+            odds_format: Odds representation for REST prices. Absent or american
+                preserves the existing response. Fractional odds are reduced ratio
+                strings; decimal and probability retain each source field's
+                number/string type. Probability is a 0..1 fraction. Off-board
+                placeholders (including 0 and 0.0001), nulls and nonnumeric sentinel
+                strings stay unchanged. Numeric values with absolute value below 100 are
+                not converted. Default: american.
+            date: Event date as YYYY-MM-DD or Unix epoch timestamp. Omit for today,
+                interpreted with offset.
+            offset: Minutes from UTC used to interpret the requested date; defaults to
+                0.
+            market_id: Optional positive market ID. When supplied,
+                period/participant/line/side/include_alternates filters below apply.
+            period_id: Period ID; omitted or malformed uses 0 (full game). Applied only
+                when market_id is supplied. Default: 0.
+            participant_id: Optional exact participant ID. 0 or omission does not
+                restrict participant. Applied only when market_id is supplied.
+            participant_type: Optional numeric participant type. 0 or omission does not
+                restrict type. Applied only when market_id is supplied.
+            market_participant_id: Optional exact market participant ID. Applied only
+                when market_id is supplied.
+            side: Use over or under to rank total lines from the bettor's perspective;
+                omit for price-only selection. Applied only when market_id is supplied.
+            line: Exact stored line string to match, after whitespace trimming. Applied
+                only when market_id is supplied.
+            include_alternates: Consider alternate/extended lines when no exact line is
+                specified; malformed values use false. Applied only when market_id is
+                supplied. Default: false.
+            affiliate_ids: Positive affiliate IDs, intersected with the caller's allowed
+                books. Invalid or blank list entries are ignored.
+            min_peers: Minimum eligible peer prices. Omitted, malformed or below 1 uses
+                2. Default: 2.
+            sample_limit: Maximum target-book candidates read before ranking. Omitted,
+                malformed or below 1 uses 1000; capped at 5000. Default: 1000.
+            limit: Maximum returned rows. Omitted, malformed or below 1 uses 25; values
+                above 100 are capped at 100. Default: 25.
+            timeout: Seconds allowed for each attempt of this call.
+            max_retries: How many times this call is tried again after a failure.
+            extra_headers: Extra request headers for this call.
+
+        Returns:
+            An `APIResult`: `data` is the parsed body and `response` has the status,
+            headers and usage.
+        """
+        return self._client._request(
+            "GET",
+            "/api/v2/odds/outliers",
+            query=[
+                ("sport_id", q.text(sport_id)),
+                ("affiliate_id", q.text(affiliate_id)),
+                ("odds_format", q.text(odds_format)),
+                ("date", q.text(date)),
+                ("offset", q.text(offset)),
+                ("market_id", q.text(market_id)),
+                ("period_id", q.text(period_id)),
+                ("participant_id", q.text(participant_id)),
+                ("participant_type", q.text(participant_type)),
+                ("market_participant_id", q.text(market_participant_id)),
+                ("side", q.text(side)),
+                ("line", q.text(line)),
+                ("include_alternates", q.boolean(include_alternates)),
+                ("affiliate_ids", q.csv(affiliate_ids)),
+                ("min_peers", q.text(min_peers)),
+                ("sample_limit", q.text(sample_limit)),
+                ("limit", q.text(limit)),
+            ],
+            response_type=OutlierResponse,
+            operation_id="v2GetOutliers",
+            options=RequestOptions(timeout, max_retries, extra_headers),
+        )
+
+    def outliers_by_date(
+        self,
+        sport_id: int,
+        date: DateInput,
+        *,
+        affiliate_id: int,
+        odds_format: Optional[OddsFormat] = None,
+        offset: Optional[int] = None,
+        market_id: Optional[int] = None,
+        period_id: Optional[int] = None,
+        participant_id: Optional[int] = None,
+        participant_type: Optional[int] = None,
+        market_participant_id: Optional[int] = None,
+        side: Optional[TotalSide] = None,
+        line: Optional[Union[int, str]] = None,
+        include_alternates: Optional[bool] = None,
+        affiliate_ids: Optional[IdList] = None,
+        min_peers: Optional[int] = None,
+        sample_limit: Optional[int] = None,
+        limit: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+    ) -> APIResult[OutlierResponse]:
+        """Get outliers by sport and date.
+
+        Compare one book's open prices against matching prices at other eligible books.
+        Authenticate with X-TheRundown-Key (recommended) or key=. Returned books, player
+        props, live periods and data delay respect the subscription. No extra
+        product-tier gate applies beyond the subscription's allowed data and date
+        window. X-Datapoints is the number of returned result rows; repeated prices
+        nested within a bulk best-line row are not counted again.
+
+        `GET /api/v2/sports/{sportID}/odds/outliers/{date}`
+
+        Args:
+            sport_id: Sport ID, such as 2 for NFL, 4 for NBA or 6 for NHL. The sports
+                list returns every ID.
+            date: Event date as YYYY-MM-DD or Unix epoch timestamp.
+            affiliate_id: Required positive affiliate ID of the target book to compare
+                with its peers.
+            odds_format: Odds representation for REST prices. Absent or american
+                preserves the existing response. Fractional odds are reduced ratio
+                strings; decimal and probability retain each source field's
+                number/string type. Probability is a 0..1 fraction. Off-board
+                placeholders (including 0 and 0.0001), nulls and nonnumeric sentinel
+                strings stay unchanged. Numeric values with absolute value below 100 are
+                not converted. Default: american.
+            offset: Minutes from UTC used to interpret the requested date; defaults to
+                0.
+            market_id: Optional positive market ID. When supplied,
+                period/participant/line/side/include_alternates filters below apply.
+            period_id: Period ID; omitted or malformed uses 0 (full game). Applied only
+                when market_id is supplied. Default: 0.
+            participant_id: Optional exact participant ID. 0 or omission does not
+                restrict participant. Applied only when market_id is supplied.
+            participant_type: Optional numeric participant type. 0 or omission does not
+                restrict type. Applied only when market_id is supplied.
+            market_participant_id: Optional exact market participant ID. Applied only
+                when market_id is supplied.
+            side: Use over or under to rank total lines from the bettor's perspective;
+                omit for price-only selection. Applied only when market_id is supplied.
+            line: Exact stored line string to match, after whitespace trimming. Applied
+                only when market_id is supplied.
+            include_alternates: Consider alternate/extended lines when no exact line is
+                specified; malformed values use false. Applied only when market_id is
+                supplied. Default: false.
+            affiliate_ids: Positive affiliate IDs, intersected with the caller's allowed
+                books. Invalid or blank list entries are ignored.
+            min_peers: Minimum eligible peer prices. Omitted, malformed or below 1 uses
+                2. Default: 2.
+            sample_limit: Maximum target-book candidates read before ranking. Omitted,
+                malformed or below 1 uses 1000; capped at 5000. Default: 1000.
+            limit: Maximum returned rows. Omitted, malformed or below 1 uses 25; values
+                above 100 are capped at 100. Default: 25.
+            timeout: Seconds allowed for each attempt of this call.
+            max_retries: How many times this call is tried again after a failure.
+            extra_headers: Extra request headers for this call.
+
+        Returns:
+            An `APIResult`: `data` is the parsed body and `response` has the status,
+            headers and usage.
+        """
+        return self._client._request(
+            "GET",
+            path("/api/v2/sports/{}/odds/outliers/{}", sport_id, q.date(date)),
+            query=[
+                ("affiliate_id", q.text(affiliate_id)),
+                ("odds_format", q.text(odds_format)),
+                ("offset", q.text(offset)),
+                ("market_id", q.text(market_id)),
+                ("period_id", q.text(period_id)),
+                ("participant_id", q.text(participant_id)),
+                ("participant_type", q.text(participant_type)),
+                ("market_participant_id", q.text(market_participant_id)),
+                ("side", q.text(side)),
+                ("line", q.text(line)),
+                ("include_alternates", q.boolean(include_alternates)),
+                ("affiliate_ids", q.csv(affiliate_ids)),
+                ("min_peers", q.text(min_peers)),
+                ("sample_limit", q.text(sample_limit)),
+                ("limit", q.text(limit)),
+            ],
+            response_type=OutlierResponse,
+            operation_id="v2GetOutliersBySportAndDate",
+            options=RequestOptions(timeout, max_retries, extra_headers),
+        )
+
+    def parlay_book(
+        self,
+        body: Union[ParlayBookRequest, Mapping[str, Any]],
+        *,
+        affiliate_ids: Optional[IdList] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+    ) -> APIResult[ParlayBookResponse]:
+        """Find a same-book parlay price.
+
+        Compare the mathematical combined price across books that currently have every
+        requested leg open. This is a read-only calculation and does not place a bet.
+        Authenticate with X-TheRundown-Key (recommended) or key=. Returned books, player
+        props, live periods and data delay respect the subscription. No separate Pro
+        gate applies; ordinary plan data/period/prop restrictions still apply. A request
+        needs 2 to 25 legs. Each returned book costs one data point. The two routes are
+        aliases of the same handler.
+
+        `POST /api/v2/odds/parlay-book`
+
+        Args:
+            body: The request body: the model, or a plain dict of the same shape.
+            affiliate_ids: Additional comma-separated affiliate filter read by the
+                shared access filter. Intersects body affiliate_ids and plan-allowed
+                books; omit to use only body/plan filters.
+            timeout: Seconds allowed for each attempt of this call.
+            max_retries: How many times this call is tried again after a failure.
+            extra_headers: Extra request headers for this call.
+
+        Returns:
+            An `APIResult`: `data` is the parsed body and `response` has the status,
+            headers and usage.
+        """
+        return self._client._request(
+            "POST",
+            "/api/v2/odds/parlay-book",
+            query=[
+                ("affiliate_ids", q.csv(affiliate_ids)),
+            ],
+            body=body,
+            response_type=ParlayBookResponse,
+            operation_id="v2GetParlayBook",
+            options=RequestOptions(timeout, max_retries, extra_headers),
+        )
+
+    def best_parlay_book(
+        self,
+        body: Union[ParlayBookRequest, Mapping[str, Any]],
+        *,
+        affiliate_ids: Optional[IdList] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+    ) -> APIResult[ParlayBookResponse]:
+        """Find a same-book parlay price (alias).
+
+        Compare the mathematical combined price across books that currently have every
+        requested leg open. This is a read-only calculation and does not place a bet.
+        Authenticate with X-TheRundown-Key (recommended) or key=. Returned books, player
+        props, live periods and data delay respect the subscription. No separate Pro
+        gate applies; ordinary plan data/period/prop restrictions still apply. A request
+        needs 2 to 25 legs. Each returned book costs one data point. The two routes are
+        aliases of the same handler.
+
+        `POST /api/v2/parlays/best-book`
+
+        Args:
+            body: The request body: the model, or a plain dict of the same shape.
+            affiliate_ids: Additional comma-separated affiliate filter read by the
+                shared access filter. Intersects body affiliate_ids and plan-allowed
+                books; omit to use only body/plan filters.
+            timeout: Seconds allowed for each attempt of this call.
+            max_retries: How many times this call is tried again after a failure.
+            extra_headers: Extra request headers for this call.
+
+        Returns:
+            An `APIResult`: `data` is the parsed body and `response` has the status,
+            headers and usage.
+        """
+        return self._client._request(
+            "POST",
+            "/api/v2/parlays/best-book",
+            query=[
+                ("affiliate_ids", q.csv(affiliate_ids)),
+            ],
+            body=body,
+            response_type=ParlayBookResponse,
+            operation_id="v2GetBestParlayBook",
+            options=RequestOptions(timeout, max_retries, extra_headers),
+        )
+
+
+class AsyncOdds(AsyncResource):
+    """Derived odds views: best price, consensus, steamers, outliers and same-book parlay
+    prices.
+
+    Reach it as `client.odds` on an `AsyncTheRundown`.
+    """
+
+    async def best_line(
+        self,
+        *,
+        event_id: str,
+        market_id: int,
+        odds_format: Optional[OddsFormat] = None,
+        period_id: Optional[int] = None,
+        participant_id: Optional[int] = None,
+        participant_type: Optional[int] = None,
+        market_participant_id: Optional[int] = None,
+        side: Optional[TotalSide] = None,
+        line: Optional[Union[int, str]] = None,
+        include_alternates: Optional[bool] = None,
+        affiliate_ids: Optional[IdList] = None,
+        limit: Optional[int] = None,
+        include_live: Optional[bool] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+    ) -> APIResult[BestPriceResponse]:
+        """Get best price.
+
+        Find the best currently open price and ranked matching prices for one event
+        market. Authenticate with X-TheRundown-Key (recommended) or key=. Returned
+        books, player props, live periods and data delay respect the subscription. API
+        Starter+ best-lines access is required; an ineligible plan receives
+        {"error":"Best lines require Starter plan or
+        higher","upgrade_url":"/pricing/api"}. Each entry in all costs one data point;
+        best is not charged a second time.
+
+        `GET /api/v2/odds/best-line`
+
+        Args:
+            event_id: The unique event ID.
+            market_id: Market ID to price.
+            odds_format: Odds representation for REST prices. Absent or american
+                preserves the existing response. Fractional odds are reduced ratio
+                strings; decimal and probability retain each source field's
+                number/string type. Probability is a 0..1 fraction. Off-board
+                placeholders (including 0 and 0.0001), nulls and nonnumeric sentinel
+                strings stay unchanged. Numeric values with absolute value below 100 are
+                not converted. Default: american.
+            period_id: Initial/exact period ID, default 0 (full game). Presence is
+                authoritative: supplying period_id=0, an empty value, or an invalid
+                value prevents live-twin fallback; empty/invalid input retains the
+                existing parser default 0. Only when this parameter is omitted,
+                include_live is not literal false, and the fully filtered original
+                result is empty may the handler retry a declared live-market twin.
+            participant_id: Participant to price.
+            participant_type: Participant type identifier.
+            market_participant_id: Exact market participant row to price.
+            side: Use over or under to rank total-style markets by bettor-favorable line
+                before price.
+            line: Exact line to match. Omit to allow main-line ranking.
+            include_alternates: Include alternate and extended lines. Default: false.
+            affiliate_ids: Sportsbook affiliate IDs to include.
+            limit: Maximum ranked prices to return. Default: 25.
+            include_live: After the requested market/period yields no eligible prices,
+                allow an automatic retry against its catalog-declared live market twin
+                only when period_id is entirely absent. Only literal false disables this
+                retry. Does not combine base and live prices, replace a nonempty base
+                result, or bypass sportsbook, participant, alternate-line, delay, prop
+                or live-odds entitlements. Default: true.
+            timeout: Seconds allowed for each attempt of this call.
+            max_retries: How many times this call is tried again after a failure.
+            extra_headers: Extra request headers for this call.
+
+        Returns:
+            An `APIResult`: `data` is the parsed body and `response` has the status,
+            headers and usage.
+        """
+        return await self._client._request(
+            "GET",
+            "/api/v2/odds/best-line",
+            query=[
+                ("event_id", q.text(event_id)),
+                ("market_id", q.text(market_id)),
+                ("odds_format", q.text(odds_format)),
+                ("period_id", q.text(period_id)),
+                ("participant_id", q.text(participant_id)),
+                ("participant_type", q.text(participant_type)),
+                ("market_participant_id", q.text(market_participant_id)),
+                ("side", q.text(side)),
+                ("line", q.text(line)),
+                ("include_alternates", q.boolean(include_alternates)),
+                ("affiliate_ids", q.csv(affiliate_ids)),
+                ("limit", q.text(limit)),
+                ("include_live", q.boolean(include_live)),
+            ],
+            response_type=BestPriceResponse,
+            operation_id="v2GetBestOdds",
+            options=RequestOptions(timeout, max_retries, extra_headers),
+        )
+
+    async def best_line_for_event(
+        self,
+        event_id: str,
+        *,
+        market_id: int,
+        odds_format: Optional[OddsFormat] = None,
+        period_id: Optional[int] = None,
+        participant_id: Optional[int] = None,
+        participant_type: Optional[int] = None,
+        market_participant_id: Optional[int] = None,
+        side: Optional[TotalSide] = None,
+        line: Optional[Union[int, str]] = None,
+        include_alternates: Optional[bool] = None,
+        affiliate_ids: Optional[IdList] = None,
+        limit: Optional[int] = None,
+        include_live: Optional[bool] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+    ) -> APIResult[BestPriceResponse]:
+        """Get best price for an event.
+
+        Find the best currently open price and ranked matching prices for one event
+        market. Authenticate with X-TheRundown-Key (recommended) or key=. Returned
+        books, player props, live periods and data delay respect the subscription. API
+        Starter+ best-lines access is required; an ineligible plan receives
+        {"error":"Best lines require Starter plan or
+        higher","upgrade_url":"/pricing/api"}. Each entry in all costs one data point;
+        best is not charged a second time.
+
+        `GET /api/v2/events/{eventID}/odds/best-line`
+
+        Args:
+            event_id: The unique event ID.
+            market_id: Market ID to price.
+            odds_format: Odds representation for REST prices. Absent or american
+                preserves the existing response. Fractional odds are reduced ratio
+                strings; decimal and probability retain each source field's
+                number/string type. Probability is a 0..1 fraction. Off-board
+                placeholders (including 0 and 0.0001), nulls and nonnumeric sentinel
+                strings stay unchanged. Numeric values with absolute value below 100 are
+                not converted. Default: american.
+            period_id: Initial/exact period ID, default 0 (full game). Presence is
+                authoritative: supplying period_id=0, an empty value, or an invalid
+                value prevents live-twin fallback; empty/invalid input retains the
+                existing parser default 0. Only when this parameter is omitted,
+                include_live is not literal false, and the fully filtered original
+                result is empty may the handler retry a declared live-market twin.
+            participant_id: Participant to price.
+            participant_type: Participant type identifier.
+            market_participant_id: Exact market participant row to price.
+            side: Use over or under to rank total-style markets by bettor-favorable line
+                before price.
+            line: Exact line to match. Omit to allow main-line ranking.
+            include_alternates: Include alternate and extended lines. Default: false.
+            affiliate_ids: Sportsbook affiliate IDs to include.
+            limit: Maximum ranked prices to return. Default: 25.
+            include_live: After the requested market/period yields no eligible prices,
+                allow an automatic retry against its catalog-declared live market twin
+                only when period_id is entirely absent. Only literal false disables this
+                retry. Does not combine base and live prices, replace a nonempty base
+                result, or bypass sportsbook, participant, alternate-line, delay, prop
+                or live-odds entitlements. Default: true.
+            timeout: Seconds allowed for each attempt of this call.
+            max_retries: How many times this call is tried again after a failure.
+            extra_headers: Extra request headers for this call.
+
+        Returns:
+            An `APIResult`: `data` is the parsed body and `response` has the status,
+            headers and usage.
+        """
+        return await self._client._request(
+            "GET",
+            path("/api/v2/events/{}/odds/best-line", event_id),
+            query=[
+                ("market_id", q.text(market_id)),
+                ("odds_format", q.text(odds_format)),
+                ("period_id", q.text(period_id)),
+                ("participant_id", q.text(participant_id)),
+                ("participant_type", q.text(participant_type)),
+                ("market_participant_id", q.text(market_participant_id)),
+                ("side", q.text(side)),
+                ("line", q.text(line)),
+                ("include_alternates", q.boolean(include_alternates)),
+                ("affiliate_ids", q.csv(affiliate_ids)),
+                ("limit", q.text(limit)),
+                ("include_live", q.boolean(include_live)),
+            ],
+            response_type=BestPriceResponse,
+            operation_id="v2GetBestOddsByEvent",
+            options=RequestOptions(timeout, max_retries, extra_headers),
+        )
+
+    async def best_lines(
+        self,
+        sport_id: int,
+        date: DateInput,
+        *,
+        market_id: int,
+        odds_format: Optional[OddsFormat] = None,
+        period_id: Optional[int] = None,
+        participant_id: Optional[int] = None,
+        participant_type: Optional[int] = None,
+        market_participant_id: Optional[int] = None,
+        side: Optional[TotalSide] = None,
+        line: Optional[Union[int, str]] = None,
+        include_alternates: Optional[bool] = None,
+        affiliate_ids: Optional[IdList] = None,
+        include_all: Optional[bool] = None,
+        all_limit: Optional[int] = None,
+        sample_limit: Optional[int] = None,
+        limit: Optional[int] = None,
+        offset: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+    ) -> APIResult[BestPricesResponse]:
+        """Get best prices by sport and date.
+
+        Get one best open price per event/market/period/participant group on a sport
+        date, with optional ranked alternatives. Authenticate with X-TheRundown-Key
+        (recommended) or key=. Returned books, player props, live periods and data delay
+        respect the subscription. API Starter+ best-lines access is required;
+        history-window restrictions also apply to dated reads. X-Datapoints is the
+        number of returned result rows; repeated prices nested within a bulk best-line
+        row are not counted again.
+
+        `GET /api/v2/sports/{sportID}/odds/best-lines/{date}`
+
+        Args:
+            sport_id: Sport ID, such as 2 for NFL, 4 for NBA or 6 for NHL. The sports
+                list returns every ID.
+            date: Event date in YYYY-MM-DD format or Unix epoch timestamp.
+            market_id: Market ID to price.
+            odds_format: Odds representation for REST prices. Absent or american
+                preserves the existing response. Fractional odds are reduced ratio
+                strings; decimal and probability retain each source field's
+                number/string type. Probability is a 0..1 fraction. Off-board
+                placeholders (including 0 and 0.0001), nulls and nonnumeric sentinel
+                strings stay unchanged. Numeric values with absolute value below 100 are
+                not converted. Default: american.
+            period_id: Market period. Defaults to the full-game period.
+            participant_id: Optional participant to price across all events on the date.
+            participant_type: Participant type identifier.
+            market_participant_id: Exact market participant row to price.
+            side: Use over or under to rank total-style markets by bettor-favorable line
+                before price.
+            line: Exact line to match. Omit to rank main lines by bettor-favorable line,
+                then price.
+            include_alternates: Include alternate and extended lines in the ranking
+                pool. Default: false.
+            affiliate_ids: Sportsbook affiliate IDs to include.
+            include_all: Include ranked matching prices under each best-line row.
+                Default: false.
+            all_limit: Maximum ranked prices per best-line row when include_all=true.
+                Default: 5.
+            sample_limit: Maximum raw price rows to inspect before grouping. Default:
+                10000.
+            limit: Maximum best-line rows to return. Default: 250.
+            offset: Minutes from UTC used to interpret the requested date; defaults to
+                0.
+            timeout: Seconds allowed for each attempt of this call.
+            max_retries: How many times this call is tried again after a failure.
+            extra_headers: Extra request headers for this call.
+
+        Returns:
+            An `APIResult`: `data` is the parsed body and `response` has the status,
+            headers and usage.
+        """
+        return await self._client._request(
+            "GET",
+            path("/api/v2/sports/{}/odds/best-lines/{}", sport_id, q.date(date)),
+            query=[
+                ("market_id", q.text(market_id)),
+                ("odds_format", q.text(odds_format)),
+                ("period_id", q.text(period_id)),
+                ("participant_id", q.text(participant_id)),
+                ("participant_type", q.text(participant_type)),
+                ("market_participant_id", q.text(market_participant_id)),
+                ("side", q.text(side)),
+                ("line", q.text(line)),
+                ("include_alternates", q.boolean(include_alternates)),
+                ("affiliate_ids", q.csv(affiliate_ids)),
+                ("include_all", q.boolean(include_all)),
+                ("all_limit", q.text(all_limit)),
+                ("sample_limit", q.text(sample_limit)),
+                ("limit", q.text(limit)),
+                ("offset", q.text(offset)),
+            ],
+            response_type=BestPricesResponse,
+            operation_id="v2GetBestOddsBySportAndDate",
+            options=RequestOptions(timeout, max_retries, extra_headers),
+        )
+
+    async def consensus(
+        self,
+        *,
+        event_id: str,
+        odds_format: Optional[OddsFormat] = None,
+        market_id: Optional[int] = None,
+        period_id: Optional[int] = None,
+        line: Optional[Union[int, str]] = None,
+        include_alternates: Optional[bool] = None,
+        affiliate_ids: Optional[IdList] = None,
+        devig: Optional[DevigMethod] = None,
+        min_books: Optional[int] = None,
+        include_books: Optional[bool] = None,
+        include_exchanges: Optional[bool] = None,
+        participant_id: Optional[int] = None,
+        participant_type: Optional[int] = None,
+        market_participant_id: Optional[int] = None,
+        side: Optional[TotalSide] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+    ) -> APIResult[ConsensusResponse]:
+        """Get fair-value consensus.
+
+        Get de-vigged fair-value sportsbook consensus and exchange-price cross-checks
+        for prematch two-way markets. Authenticate with X-TheRundown-Key (recommended)
+        or key=. Returned books, player props, live periods and data delay respect the
+        subscription. Requires Ultra+ API access (Ultra, Super, Mega, Max or
+        Enterprise); the web product separately requires Pro+. API denial is
+        {"error":"Fair-value consensus requires Ultra plan or
+        higher","upgrade_url":"/pricing/api"}; web denial uses Pro and /pricing/plans.
+
+        `GET /api/v2/odds/consensus`
+
+        Args:
+            event_id: Required event identifier.
+            odds_format: Odds representation for REST prices. Absent or american
+                preserves the existing response. Fractional odds are reduced ratio
+                strings; decimal and probability retain each source field's
+                number/string type. Probability is a 0..1 fraction. Off-board
+                placeholders (including 0 and 0.0001), nulls and nonnumeric sentinel
+                strings stay unchanged. Numeric values with absolute value below 100 are
+                not converted. Default: american.
+            market_id: Prematch two-way market ID. Defaults to 1 (moneyline); a live
+                market is rejected.
+            period_id: Period ID; omitted or malformed uses 0 (full game). Default: 0.
+            line: Exact stored line string to match, after whitespace trimming.
+            include_alternates: Consider alternate/extended lines when no exact line is
+                specified; malformed values use false. Default: false.
+            affiliate_ids: Positive affiliate IDs, intersected with the caller's allowed
+                books. Invalid or blank list entries are ignored.
+            devig: Method to remove sportsbook margin. Unsupported values return 400.
+                Default: power.
+            min_books: Minimum independent books. Missing/invalid/below 3 uses 3; values
+                above 20 are capped at 20. Default: 3.
+            include_books: Include accepted book contributions and excluded-book
+                reasons. Default: true.
+            include_exchanges: Include exchange-price dislocation cross-checks;
+                exchanges do not vote in the sportsbook core. Default: true.
+            participant_id: Parsed by the shared query helper but ignored for consensus;
+                both opposing sides must be retained. Do not use this as a consensus
+                selector.
+            participant_type: Parsed by the shared query helper but ignored for
+                consensus; both opposing sides must be retained. Do not use this as a
+                consensus selector.
+            market_participant_id: Parsed by the shared query helper but ignored for
+                consensus; both opposing sides must be retained. Do not use this as a
+                consensus selector.
+            side: Parsed by the shared query helper but ignored for consensus; both
+                opposing sides must be retained. Do not use this as a consensus
+                selector.
+            timeout: Seconds allowed for each attempt of this call.
+            max_retries: How many times this call is tried again after a failure.
+            extra_headers: Extra request headers for this call.
+
+        Returns:
+            An `APIResult`: `data` is the parsed body and `response` has the status,
+            headers and usage.
+        """
+        return await self._client._request(
+            "GET",
+            "/api/v2/odds/consensus",
+            query=[
+                ("event_id", q.text(event_id)),
+                ("odds_format", q.text(odds_format)),
+                ("market_id", q.text(market_id)),
+                ("period_id", q.text(period_id)),
+                ("line", q.text(line)),
+                ("include_alternates", q.boolean(include_alternates)),
+                ("affiliate_ids", q.csv(affiliate_ids)),
+                ("devig", q.text(devig)),
+                ("min_books", q.text(min_books)),
+                ("include_books", q.boolean(include_books)),
+                ("include_exchanges", q.boolean(include_exchanges)),
+                ("participant_id", q.text(participant_id)),
+                ("participant_type", q.text(participant_type)),
+                ("market_participant_id", q.text(market_participant_id)),
+                ("side", q.text(side)),
+            ],
+            response_type=ConsensusResponse,
+            operation_id="v2GetConsensus",
+            options=RequestOptions(timeout, max_retries, extra_headers),
+        )
+
+    async def consensus_for_event(
+        self,
+        event_id: str,
+        *,
+        odds_format: Optional[OddsFormat] = None,
+        market_id: Optional[int] = None,
+        period_id: Optional[int] = None,
+        line: Optional[Union[int, str]] = None,
+        include_alternates: Optional[bool] = None,
+        affiliate_ids: Optional[IdList] = None,
+        devig: Optional[DevigMethod] = None,
+        min_books: Optional[int] = None,
+        include_books: Optional[bool] = None,
+        include_exchanges: Optional[bool] = None,
+        participant_id: Optional[int] = None,
+        participant_type: Optional[int] = None,
+        market_participant_id: Optional[int] = None,
+        side: Optional[TotalSide] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+    ) -> APIResult[ConsensusResponse]:
+        """Get event fair-value consensus.
+
+        Get de-vigged fair-value sportsbook consensus and exchange-price cross-checks
+        for prematch two-way markets. Authenticate with X-TheRundown-Key (recommended)
+        or key=. Returned books, player props, live periods and data delay respect the
+        subscription. Requires Ultra+ API access (Ultra, Super, Mega, Max or
+        Enterprise); the web product separately requires Pro+. API denial is
+        {"error":"Fair-value consensus requires Ultra plan or
+        higher","upgrade_url":"/pricing/api"}; web denial uses Pro and /pricing/plans.
+
+        `GET /api/v2/events/{eventID}/odds/consensus`
+
+        Args:
+            event_id: Event identifier.
+            odds_format: Odds representation for REST prices. Absent or american
+                preserves the existing response. Fractional odds are reduced ratio
+                strings; decimal and probability retain each source field's
+                number/string type. Probability is a 0..1 fraction. Off-board
+                placeholders (including 0 and 0.0001), nulls and nonnumeric sentinel
+                strings stay unchanged. Numeric values with absolute value below 100 are
+                not converted. Default: american.
+            market_id: Prematch two-way market ID. Defaults to 1 (moneyline); a live
+                market is rejected.
+            period_id: Period ID; omitted or malformed uses 0 (full game). Default: 0.
+            line: Exact stored line string to match, after whitespace trimming.
+            include_alternates: Consider alternate/extended lines when no exact line is
+                specified; malformed values use false. Default: false.
+            affiliate_ids: Positive affiliate IDs, intersected with the caller's allowed
+                books. Invalid or blank list entries are ignored.
+            devig: Method to remove sportsbook margin. Unsupported values return 400.
+                Default: power.
+            min_books: Minimum independent books. Missing/invalid/below 3 uses 3; values
+                above 20 are capped at 20. Default: 3.
+            include_books: Include accepted book contributions and excluded-book
+                reasons. Default: true.
+            include_exchanges: Include exchange-price dislocation cross-checks;
+                exchanges do not vote in the sportsbook core. Default: true.
+            participant_id: Parsed by the shared query helper but ignored for consensus;
+                both opposing sides must be retained. Do not use this as a consensus
+                selector.
+            participant_type: Parsed by the shared query helper but ignored for
+                consensus; both opposing sides must be retained. Do not use this as a
+                consensus selector.
+            market_participant_id: Parsed by the shared query helper but ignored for
+                consensus; both opposing sides must be retained. Do not use this as a
+                consensus selector.
+            side: Parsed by the shared query helper but ignored for consensus; both
+                opposing sides must be retained. Do not use this as a consensus
+                selector.
+            timeout: Seconds allowed for each attempt of this call.
+            max_retries: How many times this call is tried again after a failure.
+            extra_headers: Extra request headers for this call.
+
+        Returns:
+            An `APIResult`: `data` is the parsed body and `response` has the status,
+            headers and usage.
+        """
+        return await self._client._request(
+            "GET",
+            path("/api/v2/events/{}/odds/consensus", event_id),
+            query=[
+                ("odds_format", q.text(odds_format)),
+                ("market_id", q.text(market_id)),
+                ("period_id", q.text(period_id)),
+                ("line", q.text(line)),
+                ("include_alternates", q.boolean(include_alternates)),
+                ("affiliate_ids", q.csv(affiliate_ids)),
+                ("devig", q.text(devig)),
+                ("min_books", q.text(min_books)),
+                ("include_books", q.boolean(include_books)),
+                ("include_exchanges", q.boolean(include_exchanges)),
+                ("participant_id", q.text(participant_id)),
+                ("participant_type", q.text(participant_type)),
+                ("market_participant_id", q.text(market_participant_id)),
+                ("side", q.text(side)),
+            ],
+            response_type=ConsensusResponse,
+            operation_id="v2GetConsensusByEvent",
+            options=RequestOptions(timeout, max_retries, extra_headers),
+        )
+
+    async def consensus_by_date(
+        self,
+        sport_id: int,
+        date: DateInput,
+        *,
+        odds_format: Optional[OddsFormat] = None,
+        offset: Optional[int] = None,
+        market_id: Optional[int] = None,
+        period_id: Optional[int] = None,
+        line: Optional[Union[int, str]] = None,
+        include_alternates: Optional[bool] = None,
+        affiliate_ids: Optional[IdList] = None,
+        devig: Optional[DevigMethod] = None,
+        min_books: Optional[int] = None,
+        include_books: Optional[bool] = None,
+        include_exchanges: Optional[bool] = None,
+        participant_id: Optional[int] = None,
+        participant_type: Optional[int] = None,
+        market_participant_id: Optional[int] = None,
+        side: Optional[TotalSide] = None,
+        sample_limit: Optional[int] = None,
+        limit: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+    ) -> APIResult[BulkConsensusResponse]:
+        """Get fair-value consensus by sport and date.
+
+        Get de-vigged fair-value sportsbook consensus and exchange-price cross-checks
+        for prematch two-way markets. Authenticate with X-TheRundown-Key (recommended)
+        or key=. Returned books, player props, live periods and data delay respect the
+        subscription. Requires Ultra+ API access (Ultra, Super, Mega, Max or
+        Enterprise); the web product separately requires Pro+. API denial is
+        {"error":"Fair-value consensus requires Ultra plan or
+        higher","upgrade_url":"/pricing/api"}; web denial uses Pro and /pricing/plans.
+
+        `GET /api/v2/sports/{sportID}/odds/consensus/{date}`
+
+        Args:
+            sport_id: Sport ID, such as 2 for NFL, 4 for NBA or 6 for NHL. The sports
+                list returns every ID.
+            date: Event date as YYYY-MM-DD or Unix epoch timestamp.
+            odds_format: Odds representation for REST prices. Absent or american
+                preserves the existing response. Fractional odds are reduced ratio
+                strings; decimal and probability retain each source field's
+                number/string type. Probability is a 0..1 fraction. Off-board
+                placeholders (including 0 and 0.0001), nulls and nonnumeric sentinel
+                strings stay unchanged. Numeric values with absolute value below 100 are
+                not converted. Default: american.
+            offset: Minutes from UTC used to interpret the requested date; defaults to
+                0.
+            market_id: Prematch two-way market ID. Defaults to 1 (moneyline); a live
+                market is rejected.
+            period_id: Period ID; omitted or malformed uses 0 (full game). Default: 0.
+            line: Exact stored line string to match, after whitespace trimming.
+            include_alternates: Consider alternate/extended lines when no exact line is
+                specified; malformed values use false. Default: false.
+            affiliate_ids: Positive affiliate IDs, intersected with the caller's allowed
+                books. Invalid or blank list entries are ignored.
+            devig: Method to remove sportsbook margin. Unsupported values return 400.
+                Default: power.
+            min_books: Minimum independent books. Missing/invalid/below 3 uses 3; values
+                above 20 are capped at 20. Default: 3.
+            include_books: Include accepted book contributions and excluded-book
+                reasons. Default: false.
+            include_exchanges: Include exchange-price dislocation cross-checks;
+                exchanges do not vote in the sportsbook core. Default: true.
+            participant_id: Parsed by the shared query helper but ignored for consensus;
+                both opposing sides must be retained. Do not use this as a consensus
+                selector.
+            participant_type: Parsed by the shared query helper but ignored for
+                consensus; both opposing sides must be retained. Do not use this as a
+                consensus selector.
+            market_participant_id: Parsed by the shared query helper but ignored for
+                consensus; both opposing sides must be retained. Do not use this as a
+                consensus selector.
+            side: Parsed by the shared query helper but ignored for consensus; both
+                opposing sides must be retained. Do not use this as a consensus
+                selector.
+            sample_limit: Raw candidate read cap. Missing/invalid/below 1 uses 10000;
+                capped at 20000. Default: 10000.
+            limit: Maximum consensus rows. Missing/invalid/below 1 uses 250; capped at
+                1000. Default: 250.
+            timeout: Seconds allowed for each attempt of this call.
+            max_retries: How many times this call is tried again after a failure.
+            extra_headers: Extra request headers for this call.
+
+        Returns:
+            An `APIResult`: `data` is the parsed body and `response` has the status,
+            headers and usage.
+        """
+        return await self._client._request(
+            "GET",
+            path("/api/v2/sports/{}/odds/consensus/{}", sport_id, q.date(date)),
+            query=[
+                ("odds_format", q.text(odds_format)),
+                ("offset", q.text(offset)),
+                ("market_id", q.text(market_id)),
+                ("period_id", q.text(period_id)),
+                ("line", q.text(line)),
+                ("include_alternates", q.boolean(include_alternates)),
+                ("affiliate_ids", q.csv(affiliate_ids)),
+                ("devig", q.text(devig)),
+                ("min_books", q.text(min_books)),
+                ("include_books", q.boolean(include_books)),
+                ("include_exchanges", q.boolean(include_exchanges)),
+                ("participant_id", q.text(participant_id)),
+                ("participant_type", q.text(participant_type)),
+                ("market_participant_id", q.text(market_participant_id)),
+                ("side", q.text(side)),
+                ("sample_limit", q.text(sample_limit)),
+                ("limit", q.text(limit)),
+            ],
+            response_type=BulkConsensusResponse,
+            operation_id="v2GetConsensusBySportAndDate",
+            options=RequestOptions(timeout, max_retries, extra_headers),
+        )
+
+    async def steamers(
+        self,
+        *,
+        sport_id: int,
+        odds_format: Optional[OddsFormat] = None,
+        date: Optional[str] = None,
+        offset: Optional[int] = None,
+        window_minutes: Optional[int] = None,
+        affiliate_ids: Optional[IdList] = None,
+        limit: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+    ) -> APIResult[SteamerResponse]:
+        """Get steamers.
+
+        Find open prices with the largest absolute implied-probability movements in a
+        bounded recent window. Authenticate with X-TheRundown-Key (recommended) or key=.
+        Returned books, player props, live periods and data delay respect the
+        subscription. No extra product-tier gate applies beyond the subscription's
+        allowed data. X-Datapoints is the number of returned result rows; repeated
+        prices nested within a bulk best-line row are not counted again. Results are
+        ordered by move_bps descending, then updated_at descending.
+
+        `GET /api/v2/odds/steamers`
+
+        Args:
+            sport_id: Required positive sport or league ID.
+            odds_format: Odds representation for REST prices. Absent or american
+                preserves the existing response. Fractional odds are reduced ratio
+                strings; decimal and probability retain each source field's
+                number/string type. Probability is a 0..1 fraction. Off-board
+                placeholders (including 0 and 0.0001), nulls and nonnumeric sentinel
+                strings stay unchanged. Numeric values with absolute value below 100 are
+                not converted. Default: american.
+            date: Event date as YYYY-MM-DD or Unix epoch timestamp. Omit for today,
+                interpreted with offset.
+            offset: Minutes from UTC used to interpret the requested date; defaults to
+                0.
+            window_minutes: Lookback in minutes. Omitted, malformed or below 1 uses 5;
+                values above 120 are capped at 120. Default: 5.
+            affiliate_ids: Positive affiliate IDs, intersected with the caller's allowed
+                books. Invalid or blank list entries are ignored.
+            limit: Maximum returned rows. Omitted, malformed or below 1 uses 25; values
+                above 100 are capped at 100. Default: 25.
+            timeout: Seconds allowed for each attempt of this call.
+            max_retries: How many times this call is tried again after a failure.
+            extra_headers: Extra request headers for this call.
+
+        Returns:
+            An `APIResult`: `data` is the parsed body and `response` has the status,
+            headers and usage.
+        """
+        return await self._client._request(
+            "GET",
+            "/api/v2/odds/steamers",
+            query=[
+                ("sport_id", q.text(sport_id)),
+                ("odds_format", q.text(odds_format)),
+                ("date", q.text(date)),
+                ("offset", q.text(offset)),
+                ("window_minutes", q.text(window_minutes)),
+                ("affiliate_ids", q.csv(affiliate_ids)),
+                ("limit", q.text(limit)),
+            ],
+            response_type=SteamerResponse,
+            operation_id="v2GetSteamers",
+            options=RequestOptions(timeout, max_retries, extra_headers),
+        )
+
+    async def steamers_by_date(
+        self,
+        sport_id: int,
+        date: DateInput,
+        *,
+        odds_format: Optional[OddsFormat] = None,
+        offset: Optional[int] = None,
+        window_minutes: Optional[int] = None,
+        affiliate_ids: Optional[IdList] = None,
+        limit: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+    ) -> APIResult[SteamerResponse]:
+        """Get steamers by sport and date.
+
+        Find open prices with the largest absolute implied-probability movements in a
+        bounded recent window. Authenticate with X-TheRundown-Key (recommended) or key=.
+        Returned books, player props, live periods and data delay respect the
+        subscription. No extra product-tier gate applies beyond the subscription's
+        allowed data. X-Datapoints is the number of returned result rows; repeated
+        prices nested within a bulk best-line row are not counted again. Results are
+        ordered by move_bps descending, then updated_at descending.
+
+        `GET /api/v2/sports/{sportID}/odds/steamers/{date}`
+
+        Args:
+            sport_id: Sport ID, such as 2 for NFL, 4 for NBA or 6 for NHL. The sports
+                list returns every ID.
+            date: Event date as YYYY-MM-DD or Unix epoch timestamp.
+            odds_format: Odds representation for REST prices. Absent or american
+                preserves the existing response. Fractional odds are reduced ratio
+                strings; decimal and probability retain each source field's
+                number/string type. Probability is a 0..1 fraction. Off-board
+                placeholders (including 0 and 0.0001), nulls and nonnumeric sentinel
+                strings stay unchanged. Numeric values with absolute value below 100 are
+                not converted. Default: american.
+            offset: Minutes from UTC used to interpret the requested date; defaults to
+                0.
+            window_minutes: Lookback in minutes. Omitted, malformed or below 1 uses 5;
+                values above 120 are capped at 120. Default: 5.
+            affiliate_ids: Positive affiliate IDs, intersected with the caller's allowed
+                books. Invalid or blank list entries are ignored.
+            limit: Maximum returned rows. Omitted, malformed or below 1 uses 25; values
+                above 100 are capped at 100. Default: 25.
+            timeout: Seconds allowed for each attempt of this call.
+            max_retries: How many times this call is tried again after a failure.
+            extra_headers: Extra request headers for this call.
+
+        Returns:
+            An `APIResult`: `data` is the parsed body and `response` has the status,
+            headers and usage.
+        """
+        return await self._client._request(
+            "GET",
+            path("/api/v2/sports/{}/odds/steamers/{}", sport_id, q.date(date)),
+            query=[
+                ("odds_format", q.text(odds_format)),
+                ("offset", q.text(offset)),
+                ("window_minutes", q.text(window_minutes)),
+                ("affiliate_ids", q.csv(affiliate_ids)),
+                ("limit", q.text(limit)),
+            ],
+            response_type=SteamerResponse,
+            operation_id="v2GetSteamersBySportAndDate",
+            options=RequestOptions(timeout, max_retries, extra_headers),
+        )
+
+    async def outliers(
+        self,
+        *,
+        sport_id: int,
+        affiliate_id: int,
+        odds_format: Optional[OddsFormat] = None,
+        date: Optional[str] = None,
+        offset: Optional[int] = None,
+        market_id: Optional[int] = None,
+        period_id: Optional[int] = None,
+        participant_id: Optional[int] = None,
+        participant_type: Optional[int] = None,
+        market_participant_id: Optional[int] = None,
+        side: Optional[TotalSide] = None,
+        line: Optional[Union[int, str]] = None,
+        include_alternates: Optional[bool] = None,
+        affiliate_ids: Optional[IdList] = None,
+        min_peers: Optional[int] = None,
+        sample_limit: Optional[int] = None,
+        limit: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+    ) -> APIResult[OutlierResponse]:
+        """Get outliers.
+
+        Compare one book's open prices against matching prices at other eligible books.
+        Authenticate with X-TheRundown-Key (recommended) or key=. Returned books, player
+        props, live periods and data delay respect the subscription. No extra
+        product-tier gate applies beyond the subscription's allowed data and date
+        window. X-Datapoints is the number of returned result rows; repeated prices
+        nested within a bulk best-line row are not counted again.
+
+        `GET /api/v2/odds/outliers`
+
+        Args:
+            sport_id: Required positive sport or league ID.
+            affiliate_id: Required positive affiliate ID of the target book to compare
+                with its peers.
+            odds_format: Odds representation for REST prices. Absent or american
+                preserves the existing response. Fractional odds are reduced ratio
+                strings; decimal and probability retain each source field's
+                number/string type. Probability is a 0..1 fraction. Off-board
+                placeholders (including 0 and 0.0001), nulls and nonnumeric sentinel
+                strings stay unchanged. Numeric values with absolute value below 100 are
+                not converted. Default: american.
+            date: Event date as YYYY-MM-DD or Unix epoch timestamp. Omit for today,
+                interpreted with offset.
+            offset: Minutes from UTC used to interpret the requested date; defaults to
+                0.
+            market_id: Optional positive market ID. When supplied,
+                period/participant/line/side/include_alternates filters below apply.
+            period_id: Period ID; omitted or malformed uses 0 (full game). Applied only
+                when market_id is supplied. Default: 0.
+            participant_id: Optional exact participant ID. 0 or omission does not
+                restrict participant. Applied only when market_id is supplied.
+            participant_type: Optional numeric participant type. 0 or omission does not
+                restrict type. Applied only when market_id is supplied.
+            market_participant_id: Optional exact market participant ID. Applied only
+                when market_id is supplied.
+            side: Use over or under to rank total lines from the bettor's perspective;
+                omit for price-only selection. Applied only when market_id is supplied.
+            line: Exact stored line string to match, after whitespace trimming. Applied
+                only when market_id is supplied.
+            include_alternates: Consider alternate/extended lines when no exact line is
+                specified; malformed values use false. Applied only when market_id is
+                supplied. Default: false.
+            affiliate_ids: Positive affiliate IDs, intersected with the caller's allowed
+                books. Invalid or blank list entries are ignored.
+            min_peers: Minimum eligible peer prices. Omitted, malformed or below 1 uses
+                2. Default: 2.
+            sample_limit: Maximum target-book candidates read before ranking. Omitted,
+                malformed or below 1 uses 1000; capped at 5000. Default: 1000.
+            limit: Maximum returned rows. Omitted, malformed or below 1 uses 25; values
+                above 100 are capped at 100. Default: 25.
+            timeout: Seconds allowed for each attempt of this call.
+            max_retries: How many times this call is tried again after a failure.
+            extra_headers: Extra request headers for this call.
+
+        Returns:
+            An `APIResult`: `data` is the parsed body and `response` has the status,
+            headers and usage.
+        """
+        return await self._client._request(
+            "GET",
+            "/api/v2/odds/outliers",
+            query=[
+                ("sport_id", q.text(sport_id)),
+                ("affiliate_id", q.text(affiliate_id)),
+                ("odds_format", q.text(odds_format)),
+                ("date", q.text(date)),
+                ("offset", q.text(offset)),
+                ("market_id", q.text(market_id)),
+                ("period_id", q.text(period_id)),
+                ("participant_id", q.text(participant_id)),
+                ("participant_type", q.text(participant_type)),
+                ("market_participant_id", q.text(market_participant_id)),
+                ("side", q.text(side)),
+                ("line", q.text(line)),
+                ("include_alternates", q.boolean(include_alternates)),
+                ("affiliate_ids", q.csv(affiliate_ids)),
+                ("min_peers", q.text(min_peers)),
+                ("sample_limit", q.text(sample_limit)),
+                ("limit", q.text(limit)),
+            ],
+            response_type=OutlierResponse,
+            operation_id="v2GetOutliers",
+            options=RequestOptions(timeout, max_retries, extra_headers),
+        )
+
+    async def outliers_by_date(
+        self,
+        sport_id: int,
+        date: DateInput,
+        *,
+        affiliate_id: int,
+        odds_format: Optional[OddsFormat] = None,
+        offset: Optional[int] = None,
+        market_id: Optional[int] = None,
+        period_id: Optional[int] = None,
+        participant_id: Optional[int] = None,
+        participant_type: Optional[int] = None,
+        market_participant_id: Optional[int] = None,
+        side: Optional[TotalSide] = None,
+        line: Optional[Union[int, str]] = None,
+        include_alternates: Optional[bool] = None,
+        affiliate_ids: Optional[IdList] = None,
+        min_peers: Optional[int] = None,
+        sample_limit: Optional[int] = None,
+        limit: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+    ) -> APIResult[OutlierResponse]:
+        """Get outliers by sport and date.
+
+        Compare one book's open prices against matching prices at other eligible books.
+        Authenticate with X-TheRundown-Key (recommended) or key=. Returned books, player
+        props, live periods and data delay respect the subscription. No extra
+        product-tier gate applies beyond the subscription's allowed data and date
+        window. X-Datapoints is the number of returned result rows; repeated prices
+        nested within a bulk best-line row are not counted again.
+
+        `GET /api/v2/sports/{sportID}/odds/outliers/{date}`
+
+        Args:
+            sport_id: Sport ID, such as 2 for NFL, 4 for NBA or 6 for NHL. The sports
+                list returns every ID.
+            date: Event date as YYYY-MM-DD or Unix epoch timestamp.
+            affiliate_id: Required positive affiliate ID of the target book to compare
+                with its peers.
+            odds_format: Odds representation for REST prices. Absent or american
+                preserves the existing response. Fractional odds are reduced ratio
+                strings; decimal and probability retain each source field's
+                number/string type. Probability is a 0..1 fraction. Off-board
+                placeholders (including 0 and 0.0001), nulls and nonnumeric sentinel
+                strings stay unchanged. Numeric values with absolute value below 100 are
+                not converted. Default: american.
+            offset: Minutes from UTC used to interpret the requested date; defaults to
+                0.
+            market_id: Optional positive market ID. When supplied,
+                period/participant/line/side/include_alternates filters below apply.
+            period_id: Period ID; omitted or malformed uses 0 (full game). Applied only
+                when market_id is supplied. Default: 0.
+            participant_id: Optional exact participant ID. 0 or omission does not
+                restrict participant. Applied only when market_id is supplied.
+            participant_type: Optional numeric participant type. 0 or omission does not
+                restrict type. Applied only when market_id is supplied.
+            market_participant_id: Optional exact market participant ID. Applied only
+                when market_id is supplied.
+            side: Use over or under to rank total lines from the bettor's perspective;
+                omit for price-only selection. Applied only when market_id is supplied.
+            line: Exact stored line string to match, after whitespace trimming. Applied
+                only when market_id is supplied.
+            include_alternates: Consider alternate/extended lines when no exact line is
+                specified; malformed values use false. Applied only when market_id is
+                supplied. Default: false.
+            affiliate_ids: Positive affiliate IDs, intersected with the caller's allowed
+                books. Invalid or blank list entries are ignored.
+            min_peers: Minimum eligible peer prices. Omitted, malformed or below 1 uses
+                2. Default: 2.
+            sample_limit: Maximum target-book candidates read before ranking. Omitted,
+                malformed or below 1 uses 1000; capped at 5000. Default: 1000.
+            limit: Maximum returned rows. Omitted, malformed or below 1 uses 25; values
+                above 100 are capped at 100. Default: 25.
+            timeout: Seconds allowed for each attempt of this call.
+            max_retries: How many times this call is tried again after a failure.
+            extra_headers: Extra request headers for this call.
+
+        Returns:
+            An `APIResult`: `data` is the parsed body and `response` has the status,
+            headers and usage.
+        """
+        return await self._client._request(
+            "GET",
+            path("/api/v2/sports/{}/odds/outliers/{}", sport_id, q.date(date)),
+            query=[
+                ("affiliate_id", q.text(affiliate_id)),
+                ("odds_format", q.text(odds_format)),
+                ("offset", q.text(offset)),
+                ("market_id", q.text(market_id)),
+                ("period_id", q.text(period_id)),
+                ("participant_id", q.text(participant_id)),
+                ("participant_type", q.text(participant_type)),
+                ("market_participant_id", q.text(market_participant_id)),
+                ("side", q.text(side)),
+                ("line", q.text(line)),
+                ("include_alternates", q.boolean(include_alternates)),
+                ("affiliate_ids", q.csv(affiliate_ids)),
+                ("min_peers", q.text(min_peers)),
+                ("sample_limit", q.text(sample_limit)),
+                ("limit", q.text(limit)),
+            ],
+            response_type=OutlierResponse,
+            operation_id="v2GetOutliersBySportAndDate",
+            options=RequestOptions(timeout, max_retries, extra_headers),
+        )
+
+    async def parlay_book(
+        self,
+        body: Union[ParlayBookRequest, Mapping[str, Any]],
+        *,
+        affiliate_ids: Optional[IdList] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+    ) -> APIResult[ParlayBookResponse]:
+        """Find a same-book parlay price.
+
+        Compare the mathematical combined price across books that currently have every
+        requested leg open. This is a read-only calculation and does not place a bet.
+        Authenticate with X-TheRundown-Key (recommended) or key=. Returned books, player
+        props, live periods and data delay respect the subscription. No separate Pro
+        gate applies; ordinary plan data/period/prop restrictions still apply. A request
+        needs 2 to 25 legs. Each returned book costs one data point. The two routes are
+        aliases of the same handler.
+
+        `POST /api/v2/odds/parlay-book`
+
+        Args:
+            body: The request body: the model, or a plain dict of the same shape.
+            affiliate_ids: Additional comma-separated affiliate filter read by the
+                shared access filter. Intersects body affiliate_ids and plan-allowed
+                books; omit to use only body/plan filters.
+            timeout: Seconds allowed for each attempt of this call.
+            max_retries: How many times this call is tried again after a failure.
+            extra_headers: Extra request headers for this call.
+
+        Returns:
+            An `APIResult`: `data` is the parsed body and `response` has the status,
+            headers and usage.
+        """
+        return await self._client._request(
+            "POST",
+            "/api/v2/odds/parlay-book",
+            query=[
+                ("affiliate_ids", q.csv(affiliate_ids)),
+            ],
+            body=body,
+            response_type=ParlayBookResponse,
+            operation_id="v2GetParlayBook",
+            options=RequestOptions(timeout, max_retries, extra_headers),
+        )
+
+    async def best_parlay_book(
+        self,
+        body: Union[ParlayBookRequest, Mapping[str, Any]],
+        *,
+        affiliate_ids: Optional[IdList] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+    ) -> APIResult[ParlayBookResponse]:
+        """Find a same-book parlay price (alias).
+
+        Compare the mathematical combined price across books that currently have every
+        requested leg open. This is a read-only calculation and does not place a bet.
+        Authenticate with X-TheRundown-Key (recommended) or key=. Returned books, player
+        props, live periods and data delay respect the subscription. No separate Pro
+        gate applies; ordinary plan data/period/prop restrictions still apply. A request
+        needs 2 to 25 legs. Each returned book costs one data point. The two routes are
+        aliases of the same handler.
+
+        `POST /api/v2/parlays/best-book`
+
+        Args:
+            body: The request body: the model, or a plain dict of the same shape.
+            affiliate_ids: Additional comma-separated affiliate filter read by the
+                shared access filter. Intersects body affiliate_ids and plan-allowed
+                books; omit to use only body/plan filters.
+            timeout: Seconds allowed for each attempt of this call.
+            max_retries: How many times this call is tried again after a failure.
+            extra_headers: Extra request headers for this call.
+
+        Returns:
+            An `APIResult`: `data` is the parsed body and `response` has the status,
+            headers and usage.
+        """
+        return await self._client._request(
+            "POST",
+            "/api/v2/parlays/best-book",
+            query=[
+                ("affiliate_ids", q.csv(affiliate_ids)),
+            ],
+            body=body,
+            response_type=ParlayBookResponse,
+            operation_id="v2GetBestParlayBook",
+            options=RequestOptions(timeout, max_retries, extra_headers),
+        )

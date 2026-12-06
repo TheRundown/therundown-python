@@ -1,0 +1,38 @@
+{
+  "meta": {
+    "count": 36
+  },
+  "history": [
+    {
+      "id": 8333714382,
+      "market_line_price_id": 729892685,
+      "event_id": "1a8bcd066bbf23306db3403ae621f279",
+      "sport_id": 4,
+      "affiliate_id": 19,
+      "market_participant_id": 40117379,
+      "market_id": 1,
+      "line": "Philadelphia 76ers",
+      "price": "-115.0000",
+      "previous_price": "-115.0000",
+      "closed_at": "2026-12-05T00:12:49Z",
+      "change_type": "close",
+      "is_main_line": true,
+      "updated_at": "2026-12-05T00:12:49Z"
+    },
+    {
+      "id": 8329920275,
+      "market_line_price_id": 729892685,
+      "event_id": "1a8bcd066bbf23306db3403ae621f279",
+      "sport_id": 4,
+      "affiliate_id": 19,
+      "market_participant_id": 40117379,
+      "market_id": 1,
+      "line": "Philadelphia 76ers",
+      "price": "-115.0000",
+      "previous_price": "-110.0000",
+      "change_type": "price",
+      "is_main_line": true,
+      "updated_at": "2026-12-04T23:42:06Z"
+    }
+  ]
+}

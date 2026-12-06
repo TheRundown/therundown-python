@@ -1,0 +1,26 @@
+{
+  "meta": {
+    "event_id": "0cee9236b5436d45d3b83581e3536bff",
+    "market_id": 1,
+    "market_name": "moneyline"
+  },
+  "series": {
+    "19": {
+      "affiliate_name": "Affiliate 19",
+      "data": [
+        {
+          "t": "2026-12-02T23:42:52Z",
+          "p": "-478.0000",
+          "l": "Miami Heat",
+          "m": true
+        },
+        {
+          "t": "2026-12-02T23:42:52Z",
+          "p": "368.0000",
+          "l": "Washington Wizards",
+          "m": true
+        }
+      ]
+    }
+  }
+}

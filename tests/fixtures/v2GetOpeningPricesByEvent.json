@@ -1,0 +1,64 @@
+{
+  "meta": {
+    "event_id": "0cee9236b5436d45d3b83581e3536bff",
+    "count": 2714
+  },
+  "markets": {
+    "1": {
+      "market_id": 1,
+      "market_name": "moneyline",
+      "lines": {
+        "38738637:Washington Wizards": {
+          "participant_id": 15,
+          "participant_type": "TYPE_TEAM",
+          "participant_name": "Washington Wizards",
+          "prices": {
+            "31": {
+              "price": "-900.0000",
+              "timestamp": "2026-11-19T05:12:04.075Z"
+            }
+          }
+        },
+        "38738638:Miami Heat": {
+          "participant_id": 13,
+          "participant_type": "TYPE_TEAM",
+          "participant_name": "Miami Heat",
+          "prices": {
+            "31": {
+              "price": "-900.0000",
+              "timestamp": "2026-11-19T05:12:04.075Z"
+            }
+          }
+        }
+      }
+    },
+    "2": {
+      "market_id": 2,
+      "market_name": "handicap",
+      "lines": {
+        "40805377:+10.5": {
+          "participant_id": 15,
+          "participant_type": "TYPE_TEAM",
+          "participant_name": "Washington Wizards",
+          "prices": {
+            "11": {
+              "price": "-106.0000",
+              "timestamp": "2026-12-02T19:37:25.866Z"
+            }
+          }
+        },
+        "40805377:+11": {
+          "participant_id": 15,
+          "participant_type": "TYPE_TEAM",
+          "participant_name": "Washington Wizards",
+          "prices": {
+            "11": {
+              "price": "-106.0000",
+              "timestamp": "2026-12-02T21:08:47.168Z"
+            }
+          }
+        }
+      }
+    }
+  }
+}

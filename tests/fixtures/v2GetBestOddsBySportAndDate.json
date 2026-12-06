@@ -1,0 +1,78 @@
+{
+  "meta": {
+    "source": "db",
+    "as_of": "2026-12-05T01:04:00Z",
+    "count": 2,
+    "sport_id": 4,
+    "date": "2026-12-05",
+    "date_from": "2026-12-05T00:00:00Z",
+    "date_to": "2026-12-05T23:59:59.999999999Z"
+  },
+  "best_lines": [
+    {
+      "event_id": "a2f69589bbb5da7ebccd57c2a5acae39",
+      "sport_id": 4,
+      "market_id": 1,
+      "market_participant_id": 40539835,
+      "participant_id": 26,
+      "participant_type": 1,
+      "period_id": 0,
+      "line": "Dallas Mavericks",
+      "best": {
+        "id": 732500694,
+        "event_id": "a2f69589bbb5da7ebccd57c2a5acae39",
+        "sport_id": 4,
+        "affiliate_id": 30,
+        "affiliate_name": "Novig",
+        "market_id": 1,
+        "market_participant_id": 40539835,
+        "participant_id": 26,
+        "participant_type": 1,
+        "period_id": 0,
+        "line": "Dallas Mavericks",
+        "price": "292.0000",
+        "previous_price": "285.0000",
+        "implied_probability": 0.25510204081632654,
+        "move_bps": 46,
+        "is_main_line": true,
+        "updated_at": "2026-12-04T21:13:52Z",
+        "indexed_at": "2026-12-04T21:13:52Z",
+        "liquidity_usd": 188979.42
+      },
+      "book_count": 26,
+      "price_count": 26
+    },
+    {
+      "event_id": "a2f69589bbb5da7ebccd57c2a5acae39",
+      "sport_id": 4,
+      "market_id": 1,
+      "market_participant_id": 40987995,
+      "participant_id": 30,
+      "participant_type": 1,
+      "period_id": 0,
+      "line": "San Antonio Spurs",
+      "best": {
+        "id": 735414042,
+        "event_id": "a2f69589bbb5da7ebccd57c2a5acae39",
+        "sport_id": 4,
+        "affiliate_id": 16,
+        "affiliate_name": "Matchbook",
+        "market_id": 1,
+        "market_participant_id": 40987995,
+        "participant_id": 30,
+        "participant_type": 1,
+        "period_id": 0,
+        "line": "San Antonio Spurs",
+        "price": "-286.0000",
+        "previous_price": "-294.0000",
+        "implied_probability": 0.7409326424870466,
+        "move_bps": 53,
+        "is_main_line": true,
+        "updated_at": "2026-12-05T01:02:43Z",
+        "indexed_at": "2026-12-05T01:02:43Z"
+      },
+      "book_count": 26,
+      "price_count": 26
+    }
+  ]
+}

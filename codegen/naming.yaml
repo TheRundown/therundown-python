@@ -1,0 +1,251 @@
+# How the SDKs name things. The OpenAPI file says what exists; this file says what to call it.
+#
+# operations: one entry per operationId.
+#   resource   where the method lives, for example events or v1.lines
+#   method     snake_case method name; each language applies its own casing
+#   paginate   present when the endpoint pages: the request parameter that takes the cursor,
+#              the response path that holds the next cursor, and the field holding the items
+#
+# A new operation in the spec with no entry here stops the generator, on purpose.
+
+resource_order:
+  - sports
+  - events
+  - markets
+  - odds
+  - futures
+  - promotions
+  - teams
+  - players
+  - stats
+  - reference
+  - public
+  - v1.sports
+  - v1.events
+  - v1.lines
+  - v1.reference
+
+resource_docs:
+  sports: Sports, the dates that have events, and each sport's teams, divisions and conferences.
+  events: Events with their markets and prices, opening and closing lines, play-by-play and event deltas.
+  markets: Market definitions, the markets available for a date or an event, price history and market deltas.
+  odds: "Derived odds views: best price, consensus, steamers, outliers and same-book parlay prices."
+  futures: Futures and outright competitions such as championship and tournament winners.
+  promotions: Sportsbook promotions such as boosts.
+  teams: A team, its players and its season statistics.
+  players: Players.
+  stats: Statistic definitions and box-score statistics for an event.
+  reference: "Reference data: sportsbooks and season types."
+  public: Keyless, delayed odds and schedules. These calls need no API key.
+  v1.sports: Legacy V1 sports, dates and schedules.
+  v1.events: Legacy V1 events with line-based odds, and V1 deltas.
+  v1.lines: Legacy V1 line history and best lines.
+  v1.reference: Legacy V1 reference data.
+
+websocket_operations:
+  - v2WebSocketMarkets
+  - v2WebSocketMultiplexed
+  - v1WebSocket
+
+operations:
+  # ---- V2 sports
+  v2GetSports: { resource: sports, method: list }
+  v2GetDatesBySportID: { resource: sports, method: dates }
+  v2GetDatesBySportIDs: { resource: sports, method: dates_for_sports }
+  v2GetTeamsBySport: { resource: sports, method: teams }
+  v2GetDivisionsBySport: { resource: sports, method: divisions }
+  v2GetConferencesBySport: { resource: sports, method: conferences }
+
+  # ---- V2 events
+  v2GetEventsBySportAndDate: { resource: events, method: list }
+  v2GetEventsByDate: { resource: events, method: list_by_date }
+  v2GetEventByID: { resource: events, method: get }
+  v2GetOpenersBySportAndDate: { resource: events, method: openers }
+  v2GetClosingBySportAndDate: { resource: events, method: closing }
+  v2GetEventOpeners: { resource: events, method: openers_for_event }
+  v2GetEventClosing: { resource: events, method: closing_for_event }
+  v2GetBestLineByEvent: { resource: events, method: best_line }
+  v2GetPlaysByEvent: { resource: events, method: plays }
+  v2GetDelta: { resource: events, method: delta }
+
+  # ---- V2 markets
+  v2GetAllMarkets: { resource: markets, method: list }
+  v2GetMarketsBySportAndDate: { resource: markets, method: available }
+  v2GetMarketsByDate: { resource: markets, method: available_by_date }
+  v2GetAvailableMarketsByEvent: { resource: markets, method: for_event }
+  v2GetMarketHistoryByEvent: { resource: markets, method: history }
+  v2GetOpeningPricesByEvent: { resource: markets, method: opening }
+  v2GetMarketLineHistoryByEvent: { resource: markets, method: line_history }
+  v2GetMarketLinePriceHistory: { resource: markets, method: price_history }
+  v2GetMarketsParticipants: { resource: markets, method: participants }
+  v2GetMarketsDelta: { resource: markets, method: delta }
+
+  # ---- V2 odds
+  v2GetBestOdds: { resource: odds, method: best_line }
+  v2GetBestOddsByEvent: { resource: odds, method: best_line_for_event }
+  v2GetBestOddsBySportAndDate: { resource: odds, method: best_lines }
+  v2GetConsensus: { resource: odds, method: consensus }
+  v2GetConsensusByEvent: { resource: odds, method: consensus_for_event }
+  v2GetConsensusBySportAndDate: { resource: odds, method: consensus_by_date }
+  v2GetSteamers: { resource: odds, method: steamers }
+  v2GetSteamersBySportAndDate: { resource: odds, method: steamers_by_date }
+  v2GetOutliers: { resource: odds, method: outliers }
+  v2GetOutliersBySportAndDate: { resource: odds, method: outliers_by_date }
+  v2GetParlayBook: { resource: odds, method: parlay_book }
+  v2GetBestParlayBook: { resource: odds, method: best_parlay_book }
+
+  # ---- V2 futures, promotions
+  v2GetFuturesForSport:
+    resource: futures
+    method: list
+    paginate: { kind: cursor, param: cursor, next: meta.next_cursor, items: events }
+  v2GetFuturesEventByID: { resource: futures, method: get }
+  v2GetPromotions:
+    resource: promotions
+    method: list
+    paginate: { kind: cursor, param: cursor, next: next_cursor, items: promotions }
+
+  # ---- V2 teams, players, stats
+  v2GetTeamByID: { resource: teams, method: get }
+  v2GetPlayersByTeam: { resource: teams, method: players }
+  v2GetTeamStats: { resource: teams, method: stats }
+  v2GetPlayerStatsByTeam: { resource: teams, method: player_stats }
+  v2GetPlayerByID: { resource: players, method: get }
+  v2GetAllStats: { resource: stats, method: list }
+  v2GetStatsSample: { resource: stats, method: sample }
+  v2GetStatsByEvent: { resource: stats, method: for_event }
+  v2GetPlayerStatsByEvent: { resource: stats, method: players_for_event }
+
+  # ---- V2 reference
+  v2GetAffiliates: { resource: reference, method: affiliates }
+  v2GetSportsbooks: { resource: reference, method: sportsbooks }
+  v2GetSeasonTypes: { resource: reference, method: season_types }
+
+  # ---- V2 public (keyless)
+  v2GetPublicOdds: { resource: public, method: odds }
+  v2GetPublicSchedule: { resource: public, method: schedule }
+  v2GetPublicScheduleEvent: { resource: public, method: schedule_event }
+  v2GetPublicTournament: { resource: public, method: tournament }
+
+  # ---- V1 (legacy)
+  v1GetSports: { resource: v1.sports, method: list }
+  v1GetDatesBySport: { resource: v1.sports, method: dates }
+  v1GetTeamsBySport: { resource: v1.sports, method: teams }
+  v1GetDivisionsBySport: { resource: v1.sports, method: divisions }
+  v1GetConferencesBySport: { resource: v1.sports, method: conferences }
+  v1GetScheduleBySport:
+    resource: v1.sports
+    method: schedule
+    paginate: { kind: last_item, param: last_event_uuid, next: event_uuid, items: schedules }
+  v1GetEventsBySportAndDate: { resource: v1.events, method: list }
+  v1GetEventByID: { resource: v1.events, method: get }
+  v1GetByLineID: { resource: v1.events, method: get_by_line }
+  v1GetOpenersBySportAndDate: { resource: v1.events, method: openers }
+  v1GetClosingBySportAndDate: { resource: v1.events, method: closing }
+  v1GetDelta: { resource: v1.events, method: delta }
+  v1GetDeltaV2: { resource: v1.events, method: delta_v2 }
+  v1GetBestLineMulti: { resource: v1.lines, method: best }
+  v1GetMoneylines: { resource: v1.lines, method: moneyline }
+  v1GetSpreads: { resource: v1.lines, method: spread }
+  v1GetTotals: { resource: v1.lines, method: total }
+  v1GetTeamTotals: { resource: v1.lines, method: team_total }
+  v1GetAffiliates: { resource: v1.reference, method: affiliates }
+  v1GetSportsbooks: { resource: v1.reference, method: sportsbooks }
+  v1GetSeasonTypes: { resource: v1.reference, method: season_types }
+
+# Spec schema name -> SDK type name. Anything not listed keeps its name, minus a "RestNew" prefix.
+schema_renames:
+  EventV2: Event
+  EventsV2Response: EventsResponse
+  RestNewBestLineResponse: BestPriceResponse
+  RestNewBulkBestLineResponse: BestPricesResponse
+  RestNewBulkBestLineRow: BestPricesRow
+  Meta: DeltaMeta
+
+# Names for parameter enums, keyed by parameter name (or "operationId.param" for one operation).
+param_enums:
+  odds_format: OddsFormat
+  participant_type: ParticipantType
+  format: DateFormat
+  line_scope: LineScope
+  period: Period
+  side: TotalSide
+  devig: DevigMethod
+  sort: SortOrder
+  v2GetPromotions.type: PromotionType
+  v2GetPromotions.status: PromotionStatusFilter
+  "include:regions,sports": AffiliateInclude
+  "include:teams,all_periods": EventInclude
+  "include:all_periods,teams": V1EventsInclude
+  "include:all_periods,teams,scores,score": V1EventInclude
+  "include:teams": ScheduleInclude
+  "include:all_periods": LineInclude
+
+# Parameter kinds the spec cannot express. Keys are a parameter name or "operationId.param".
+param_kinds:
+  season_type: int_or_string
+  line: int_or_string
+  # The API hands this cursor out as text (`meta.delta_last_id`, and `delta_last_id` on stream
+  # frames), so the call takes it back as it came.
+  v2GetMarketsDelta.last_id: int_or_string
+  v2GetFuturesForSport.from: string
+  v2GetFuturesForSport.to: string
+  v1GetMoneylines.include: enum
+  v1GetSpreads.include: enum
+  v1GetTotals.include: enum
+  v1GetTeamTotals.include: enum
+
+# Shorter descriptions for parameters whose spec text is too long for a doc comment. Keys are
+# "path:name", "query:name" or "operationId.name".
+param_docs:
+  "path:sportID": Sport ID, such as 2 for NFL, 4 for NBA or 6 for NHL. The sports list returns every ID.
+  "path:id": Line ID (`line_id`) from a V1 event response. Each line ID belongs to one sportsbook.
+
+# Request fields the spec marks required that the live API accepts without (see SPEC-GAPS.md).
+request_optional:
+  - ParlayLegRequest.period_id
+
+# Descriptions for types the spec leaves undescribed.
+model_docs:
+  SportDates: The dates on which one sport has events.
+  AvailableMarket: A market definition with the number of events that offer it.
+  EventMarket: A market definition with the number of sportsbooks that price it for the event.
+  BestLinePeriod: The best moneyline, spread and total for one period of an event.
+  ChartSeriesPoint: One point of a price history series. The short keys keep long series small.
+  OutlierPrice: A price that sits away from the consensus for its line, with what it was compared against.
+  OpeningPricesPrice: The first price one sportsbook recorded for a line.
+  MoneylineHistoryResponse: Moneyline history for one V1 line.
+  SpreadHistoryResponse: Spread history for one V1 line.
+  TotalHistoryResponse: Total history for one V1 line.
+  TeamTotalHistoryResponse: Team total history for one V1 line.
+
+# Singular forms the generator cannot guess, used when naming an object after the property that holds it.
+singular:
+  teams_normalized: normalized_team
+  data: point
+  upcoming: upcoming_event
+  finals: final_event
+  series: series
+
+# Names for objects the spec declares inline, keyed by where they sit in the spec. Anything not
+# listed is named after its root type and the property that holds it.
+inline_names:
+  "op:v2GetDatesBySportIDs:200{}": SportDates
+  "op:v2GetDatesBySportID:200": SportDates
+  "op:v1GetDatesBySport:200": SportDates
+  "op:v2GetMarketsByDate:200{}[]": AvailableMarket
+  "op:v2GetMarketsBySportAndDate:200{}[]": AvailableMarket
+  "op:v2GetAvailableMarketsByEvent:200[]": EventMarket
+  "op:v2GetStatsSample:200": StatsSampleResponse
+  "op:v1GetMoneylines:200": MoneylineHistoryResponse
+  "op:v1GetSpreads:200": SpreadHistoryResponse
+  "op:v1GetTotals:200": TotalHistoryResponse
+  "op:v1GetTeamTotals:200": TeamTotalHistoryResponse
+  "#/components/schemas/DeltasResponse.deltas[]": EventDelta
+  "#/components/schemas/PlayUpdate.mlb": PlayMlb
+  "#/components/schemas/PlayUpdate.football": PlayFootball
+  "#/components/schemas/ScoreUpdate.transition": ScoreTransition
+  "#/components/schemas/RestNewPublicScheduleEventResponse.event": PublicScheduleEventDetail
+  "#/components/schemas/RestNewPublicScheduleResponse.upcoming[].schedule": PublicScheduleUpcomingEventSchedule
+  "#/components/schemas/RestNewPublicScheduleResponse.finals[].schedule": PublicScheduleFinalEventSchedule
+  "#/components/schemas/DeltasResponse.deltas[].meta": EventDeltaMeta

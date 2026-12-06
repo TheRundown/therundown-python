@@ -1,0 +1,563 @@
+{
+  "meta": {
+    "delta_last_id": "8359352012",
+    "affiliate_visibility_token": "enabled-e58a0874d7c63bd8"
+  },
+  "events": [
+    {
+      "event_id": "4c988a5997af2a51b533ac6831bd9aa1",
+      "event_uuid": "11f1-ef80-202f0200-89ed-63d6c382a53c",
+      "sport_id": 2,
+      "event_date": "2026-12-04T01:15:00Z",
+      "rotation_number_away": 301,
+      "rotation_number_home": 302,
+      "score": {
+        "event_id": "4c988a5997af2a51b533ac6831bd9aa1",
+        "event_status": "STATUS_FINAL",
+        "team_id_away": 74,
+        "team_id_home": 90,
+        "winner_away": 1,
+        "winner_home": 0,
+        "score_away": 17,
+        "score_home": 10,
+        "score_away_by_period": [
+          0,
+          9
+        ],
+        "score_home_by_period": [
+          0,
+          7
+        ],
+        "venue_name": "SoFi Stadium",
+        "venue_location": "Inglewood, CA",
+        "game_clock": 0,
+        "display_clock": "0:00",
+        "game_period": 4,
+        "is_clock_running": false,
+        "broadcast": "Prime Video",
+        "event_status_detail": "Final",
+        "updated_at": "2026-12-04T04:05:11Z"
+      },
+      "live_game_state": {
+        "event_id": "4c988a5997af2a51b533ac6831bd9aa1",
+        "sport_id": 2,
+        "sport": "nfl",
+        "period": 4,
+        "display_clock": "0:00",
+        "clock_seconds": 0,
+        "clock_running": false,
+        "clock_as_of": "2026-12-04T04:04:53.049086Z",
+        "last_play": {
+          "play_id": 13766005,
+          "sequence": 185,
+          "type": "end_of_game",
+          "description": "Game over",
+          "display_clock": "0:00",
+          "team_id": 74,
+          "scoring_play": false,
+          "occurred_at": "2026-12-04T04:03:50Z"
+        },
+        "updated_at": "2026-12-04T04:04:53.148149Z",
+        "football": {}
+      },
+      "teams": [
+        {
+          "team_id": 74,
+          "name": "Kansas City",
+          "mascot": "Chiefs",
+          "abbreviation": "KC",
+          "conference_id": 33,
+          "division_id": 10,
+          "ranking": 0,
+          "record": "9-3",
+          "is_away": true,
+          "is_home": false,
+          "conference": {
+            "conference_id": 33,
+            "sport_id": 2,
+            "name": "American Football Conference"
+          },
+          "division": {
+            "division_id": 10,
+            "conference_id": 33,
+            "sport_id": 2,
+            "name": "AFC West"
+          }
+        },
+        {
+          "team_id": 90,
+          "name": "Los Angeles",
+          "mascot": "Rams",
+          "abbreviation": "LAR",
+          "conference_id": 34,
+          "division_id": 14,
+          "ranking": 0,
+          "record": "7-5",
+          "is_away": false,
+          "is_home": true,
+          "conference": {
+            "conference_id": 34,
+            "sport_id": 2,
+            "name": "National Football Conference"
+          },
+          "division": {
+            "division_id": 14,
+            "conference_id": 34,
+            "sport_id": 2,
+            "name": "NFC West"
+          }
+        }
+      ],
+      "teams_normalized": [
+        {
+          "team_id": 74,
+          "name": "Kansas City",
+          "mascot": "Chiefs",
+          "abbreviation": "KC",
+          "conference_id": 33,
+          "division_id": 10,
+          "ranking": 0,
+          "record": "9-3",
+          "is_away": true,
+          "is_home": false,
+          "conference": {
+            "conference_id": 33,
+            "sport_id": 2,
+            "name": "American Football Conference"
+          },
+          "division": {
+            "division_id": 10,
+            "conference_id": 33,
+            "sport_id": 2,
+            "name": "AFC West"
+          }
+        },
+        {
+          "team_id": 90,
+          "name": "Los Angeles",
+          "mascot": "Rams",
+          "abbreviation": "LAR",
+          "conference_id": 34,
+          "division_id": 14,
+          "ranking": 0,
+          "record": "7-5",
+          "is_away": false,
+          "is_home": true,
+          "conference": {
+            "conference_id": 34,
+            "sport_id": 2,
+            "name": "National Football Conference"
+          },
+          "division": {
+            "division_id": 14,
+            "conference_id": 34,
+            "sport_id": 2,
+            "name": "NFC West"
+          }
+        }
+      ],
+      "schedule": {
+        "league_name": "National Football League",
+        "conference_competition": false,
+        "season_type": "Regular Season",
+        "season_year": 2026,
+        "week": 13,
+        "event_name": "Kansas City at Los Angeles - 2026-12-04T01:15:00Z",
+        "attendance": "72662"
+      },
+      "markets": [
+        {
+          "id": 4352345,
+          "market_id": 1,
+          "period_id": 0,
+          "name": "moneyline",
+          "market_description": "Win the game outright.",
+          "participants": [
+            {
+              "id": 74,
+              "type": "TYPE_TEAM",
+              "name": "Kansas City Chiefs",
+              "lines": [
+                {
+                  "id": "4c4f7557af274de5f2e63e3997706e1b",
+                  "prices": {
+                    "19": {
+                      "id": "211816208",
+                      "price": -111,
+                      "price_delta": -1,
+                      "is_main_line": true,
+                      "updated_at": "2026-12-04T01:16:58Z",
+                      "closed_at": "2026-12-04T01:16:58Z",
+                      "source_id": "0ML84695527_3"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": 90,
+              "type": "TYPE_TEAM",
+              "name": "Los Angeles Rams",
+              "lines": [
+                {
+                  "id": "02b58906d6b6c9bc8f546df33137fa81",
+                  "prices": {
+                    "19": {
+                      "id": "211816211",
+                      "price": -106,
+                      "price_delta": 1,
+                      "is_main_line": true,
+                      "updated_at": "2026-12-04T01:16:58Z",
+                      "closed_at": "2026-12-04T01:16:58Z",
+                      "source_id": "0ML84695527_1"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": 8995656,
+          "market_id": 41,
+          "period_id": 7,
+          "name": "moneyline_in_play",
+          "market_description": "Live moneyline - win the game outright.",
+          "participants": [
+            {
+              "id": 74,
+              "type": "TYPE_TEAM",
+              "name": "Kansas City Chiefs",
+              "lines": [
+                {
+                  "id": "2fc106cd83d6eeb795b769ce3b6fb00c",
+                  "prices": {
+                    "19": {
+                      "id": "735353029",
+                      "price": -10000,
+                      "price_delta": -3500,
+                      "is_main_line": true,
+                      "updated_at": "2026-12-04T03:59:15Z",
+                      "closed_at": "2026-12-04T03:59:15Z",
+                      "source_id": "0ML87533769_3"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": 90,
+              "type": "TYPE_TEAM",
+              "name": "Los Angeles Rams",
+              "lines": [
+                {
+                  "id": "5b5e745825c24f141d46fdc8698b33fb",
+                  "prices": {
+                    "19": {
+                      "id": "735353028",
+                      "price": 2700,
+                      "price_delta": 200,
+                      "is_main_line": false,
+                      "updated_at": "2026-12-04T04:02:34Z",
+                      "closed_at": "2026-12-04T04:02:34Z",
+                      "source_id": "0ML87533769_1"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "affiliate_source_ids": {
+        "28": "6021640207481307569",
+        "32": "619643"
+      },
+      "affiliate_deep_links": {
+        "26": "https://polymarket.com/event/nfl-kc-la-2026-12-04",
+        "30": "https://novig.com/event-markets/01a20f53-4dc4-7f10-8345-f7ae967a1939"
+      },
+      "affiliate_deep_link_types": {
+        "9": "catalog",
+        "19": "catalog"
+      }
+    },
+    {
+      "event_id": "0cee9236b5436d45d3b83581e3536bff",
+      "event_uuid": "11f1-ef79-d6dbb400-8d76-2bbf01b74f35",
+      "sport_id": 4,
+      "event_date": "2026-12-04T00:30:00Z",
+      "rotation_number_away": 551,
+      "rotation_number_home": 552,
+      "score": {
+        "event_id": "0cee9236b5436d45d3b83581e3536bff",
+        "event_status": "STATUS_FINAL",
+        "team_id_away": 15,
+        "team_id_home": 13,
+        "winner_away": 0,
+        "winner_home": 1,
+        "score_away": 121,
+        "score_home": 125,
+        "score_away_by_period": [
+          25,
+          37
+        ],
+        "score_home_by_period": [
+          28,
+          23
+        ],
+        "venue_name": "Kaseya Center",
+        "venue_location": "Miami, FL",
+        "game_clock": 0,
+        "display_clock": "0.00",
+        "game_period": 4,
+        "is_clock_running": false,
+        "broadcast": "MNMT",
+        "event_status_detail": "Final",
+        "updated_at": "2026-12-04T03:16:11Z"
+      },
+      "live_game_state": {
+        "event_id": "0cee9236b5436d45d3b83581e3536bff",
+        "sport_id": 4,
+        "sport": "nba",
+        "period": 4,
+        "display_clock": "0:00",
+        "clock_seconds": 0,
+        "clock_running": false,
+        "clock_as_of": "2026-12-04T03:06:33.585823Z",
+        "last_play": {
+          "play_id": 13762731,
+          "sequence": 1073,
+          "type": "end_game",
+          "description": "Final whistle - game over",
+          "display_clock": "0.0",
+          "scoring_play": false,
+          "occurred_at": "2026-12-04T03:06:07Z"
+        },
+        "updated_at": "2026-12-04T03:20:19Z",
+        "basketball": {
+          "possession_team_id": 13
+        }
+      },
+      "teams": [
+        {
+          "team_id": 15,
+          "name": "Washington",
+          "mascot": "Wizards",
+          "abbreviation": "WSH",
+          "conference_id": 39,
+          "division_id": 17,
+          "ranking": 0,
+          "record": "7-15",
+          "is_away": true,
+          "is_home": false,
+          "conference": {
+            "conference_id": 39,
+            "sport_id": 4,
+            "name": "Eastern Conference"
+          },
+          "division": {
+            "division_id": 17,
+            "conference_id": 39,
+            "sport_id": 4,
+            "name": "Southeast"
+          }
+        },
+        {
+          "team_id": 13,
+          "name": "Miami",
+          "mascot": "Heat",
+          "abbreviation": "MIA",
+          "conference_id": 39,
+          "division_id": 17,
+          "ranking": 0,
+          "record": "14-7",
+          "is_away": false,
+          "is_home": true,
+          "conference": {
+            "conference_id": 39,
+            "sport_id": 4,
+            "name": "Eastern Conference"
+          },
+          "division": {
+            "division_id": 17,
+            "conference_id": 39,
+            "sport_id": 4,
+            "name": "Southeast"
+          }
+        }
+      ],
+      "teams_normalized": [
+        {
+          "team_id": 15,
+          "name": "Washington",
+          "mascot": "Wizards",
+          "abbreviation": "WSH",
+          "conference_id": 39,
+          "division_id": 17,
+          "ranking": 0,
+          "record": "7-15",
+          "is_away": true,
+          "is_home": false,
+          "conference": {
+            "conference_id": 39,
+            "sport_id": 4,
+            "name": "Eastern Conference"
+          },
+          "division": {
+            "division_id": 17,
+            "conference_id": 39,
+            "sport_id": 4,
+            "name": "Southeast"
+          }
+        },
+        {
+          "team_id": 13,
+          "name": "Miami",
+          "mascot": "Heat",
+          "abbreviation": "MIA",
+          "conference_id": 39,
+          "division_id": 17,
+          "ranking": 0,
+          "record": "14-7",
+          "is_away": false,
+          "is_home": true,
+          "conference": {
+            "conference_id": 39,
+            "sport_id": 4,
+            "name": "Eastern Conference"
+          },
+          "division": {
+            "division_id": 17,
+            "conference_id": 39,
+            "sport_id": 4,
+            "name": "Southeast"
+          }
+        }
+      ],
+      "schedule": {
+        "league_name": "National Basketball Association",
+        "conference_competition": false,
+        "season_type": "Regular Season",
+        "season_year": 2027,
+        "event_name": "Washington at Miami - 2026-12-04T00:30:00Z",
+        "attendance": "19765"
+      },
+      "markets": [
+        {
+          "id": 8960635,
+          "market_id": 1,
+          "period_id": 0,
+          "name": "moneyline",
+          "market_description": "Win the game outright.",
+          "participants": [
+            {
+              "id": 13,
+              "type": "TYPE_TEAM",
+              "name": "Miami Heat",
+              "lines": [
+                {
+                  "id": "1a1391b7c43121a5a6cbfc5cd7b0aa6c",
+                  "prices": {
+                    "19": {
+                      "id": "734374260",
+                      "price": -423,
+                      "price_delta": 26,
+                      "is_main_line": true,
+                      "updated_at": "2026-12-04T00:41:25Z",
+                      "closed_at": "2026-12-04T00:41:25Z",
+                      "source_id": "0ML87504101_1"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": 15,
+              "type": "TYPE_TEAM",
+              "name": "Washington Wizards",
+              "lines": [
+                {
+                  "id": "a9b592a16f47db7012af35700c30ba5b",
+                  "prices": {
+                    "19": {
+                      "id": "734374261",
+                      "price": 331,
+                      "price_delta": -17,
+                      "is_main_line": true,
+                      "updated_at": "2026-12-04T00:41:25Z",
+                      "closed_at": "2026-12-04T00:41:25Z",
+                      "source_id": "0ML87504101_3"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": 8993328,
+          "market_id": 41,
+          "period_id": 7,
+          "name": "moneyline_in_play",
+          "market_description": "Live moneyline - win the game outright.",
+          "participants": [
+            {
+              "id": 13,
+              "type": "TYPE_TEAM",
+              "name": "Miami Heat",
+              "lines": [
+                {
+                  "id": "c168cc2fb17c93a63a1af11bdf92069e",
+                  "prices": {
+                    "19": {
+                      "id": "735290668",
+                      "price": -20000,
+                      "is_main_line": true,
+                      "updated_at": "2026-12-04T03:05:19Z",
+                      "closed_at": "2026-12-04T03:05:19Z",
+                      "source_id": "0ML87533283_1"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": 15,
+              "type": "TYPE_TEAM",
+              "name": "Washington Wizards",
+              "lines": [
+                {
+                  "id": "bd7df23acab26ab8d360654934cb837e",
+                  "prices": {
+                    "19": {
+                      "id": "735290667",
+                      "price": 7500,
+                      "price_delta": 2500,
+                      "is_main_line": false,
+                      "updated_at": "2026-12-04T03:05:58Z",
+                      "closed_at": "2026-12-04T03:05:58Z",
+                      "source_id": "0ML87533283_3"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "affiliate_source_ids": {
+        "30": "01a22f10-9453-7930-b914-f4de419a4e08",
+        "14": "6b0d100e913ebe37cfb7c28b"
+      },
+      "affiliate_deep_links": {
+        "23": "https://sportsbook.fanduel.com/basketball/nba/washington-wizards-@-miami-heat-36385885",
+        "6": "https://www.betonline.ag/sportsbook/basketball/nba/game/491197420"
+      },
+      "affiliate_deep_link_types": {
+        "32": "catalog",
+        "14": "catalog"
+      }
+    }
+  ]
+}

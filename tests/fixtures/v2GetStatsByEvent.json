@@ -1,0 +1,102 @@
+[
+  {
+    "team": {
+      "team_id": 13,
+      "name": "Miami",
+      "mascot": "Heat",
+      "abbreviation": "MIA",
+      "conference_id": 39,
+      "division_id": 17,
+      "ranking": 0,
+      "record": "14-7",
+      "is_away": false,
+      "is_home": true
+    },
+    "meta": {
+      "complete": true,
+      "event_id": "0cee9236b5436d45d3b83581e3536bff"
+    },
+    "stats": [
+      {
+        "team_id": 13,
+        "stat_id": 621,
+        "stat": {
+          "id": 621,
+          "name": "fieldGoalsMade-fieldGoalsAttempted",
+          "category": "general",
+          "display_name": "FG",
+          "abbreviation": "FG",
+          "description": "",
+          "sport_id": 4
+        },
+        "event_id": "0cee9236b5436d45d3b83581e3536bff",
+        "value": "45-87"
+      },
+      {
+        "team_id": 13,
+        "stat_id": 622,
+        "stat": {
+          "id": 622,
+          "name": "threePointFieldGoalsMade-threePointFieldGoalsAttempted",
+          "category": "general",
+          "display_name": "3PT",
+          "abbreviation": "3PT",
+          "description": "",
+          "sport_id": 4
+        },
+        "event_id": "0cee9236b5436d45d3b83581e3536bff",
+        "value": "16-38"
+      }
+    ]
+  },
+  {
+    "team": {
+      "team_id": 15,
+      "name": "Washington",
+      "mascot": "Wizards",
+      "abbreviation": "WSH",
+      "conference_id": 39,
+      "division_id": 17,
+      "ranking": 0,
+      "record": "7-15",
+      "is_away": true,
+      "is_home": false
+    },
+    "meta": {
+      "complete": true,
+      "event_id": "0cee9236b5436d45d3b83581e3536bff"
+    },
+    "stats": [
+      {
+        "team_id": 15,
+        "stat_id": 621,
+        "stat": {
+          "id": 621,
+          "name": "fieldGoalsMade-fieldGoalsAttempted",
+          "category": "general",
+          "display_name": "FG",
+          "abbreviation": "FG",
+          "description": "",
+          "sport_id": 4
+        },
+        "event_id": "0cee9236b5436d45d3b83581e3536bff",
+        "value": "48-98"
+      },
+      {
+        "team_id": 15,
+        "stat_id": 622,
+        "stat": {
+          "id": 622,
+          "name": "threePointFieldGoalsMade-threePointFieldGoalsAttempted",
+          "category": "general",
+          "display_name": "3PT",
+          "abbreviation": "3PT",
+          "description": "",
+          "sport_id": 4
+        },
+        "event_id": "0cee9236b5436d45d3b83581e3536bff",
+        "value": "17-41"
+      }
+    ]
+  }
+]

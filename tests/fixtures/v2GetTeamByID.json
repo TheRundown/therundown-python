@@ -1,0 +1,22 @@
+{
+  "teams": [
+    {
+      "team_id": 15,
+      "name": "Washington",
+      "mascot": "Wizards",
+      "abbreviation": "WSH",
+      "record": "7-15",
+      "conference": {
+        "conference_id": 39,
+        "sport_id": 4,
+        "name": "Eastern Conference"
+      },
+      "division": {
+        "division_id": 17,
+        "conference_id": 39,
+        "sport_id": 4,
+        "name": "Southeast"
+      }
+    }
+  ]
+}

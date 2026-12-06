@@ -1,0 +1,52 @@
+{
+  "players": [
+    {
+      "id": 15876,
+      "sport_id": 4,
+      "team_id": 15,
+      "updated_at": "2026-09-27T23:09:44Z",
+      "first_name": "Sharife",
+      "last_name": "Cooper",
+      "display_name": "Sharife Cooper",
+      "weight": 176,
+      "height": 72,
+      "display_weight": "176 lbs",
+      "display_height": "6' 0\"",
+      "age": 25,
+      "date_of_birth": "2001-06-11T07:00Z",
+      "slug": "sharife-cooper",
+      "jersey": "13",
+      "position": "Guard",
+      "position_abbreviation": "G",
+      "birth_place_city": "Powder Springs",
+      "birth_place_country": "USA",
+      "experience_years": 2,
+      "active": false,
+      "status": "Free Agent"
+    },
+    {
+      "id": 15944,
+      "sport_id": 4,
+      "team_id": 15,
+      "updated_at": "2026-10-18T03:19:20Z",
+      "first_name": "Alondes",
+      "last_name": "Williams",
+      "display_name": "Alondes Williams",
+      "weight": 210,
+      "height": 76,
+      "display_weight": "210 lbs",
+      "display_height": "6' 4\"",
+      "age": 27,
+      "date_of_birth": "1999-06-19T07:00Z",
+      "slug": "alondes-williams",
+      "jersey": "31",
+      "position": "Guard",
+      "position_abbreviation": "G",
+      "birth_place_city": "Milwaukee",
+      "birth_place_country": "USA",
+      "experience_years": 0,
+      "active": false,
+      "status": "Free Agent"
+    }
+  ]
+}

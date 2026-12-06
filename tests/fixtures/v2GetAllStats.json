@@ -1,0 +1,20 @@
+[
+  {
+    "id": 17,
+    "name": "teamGamesPlayed",
+    "category": "general",
+    "display_name": "Team Games Played",
+    "abbreviation": "TGP",
+    "description": "The amount of games played.",
+    "sport_id": 2
+  },
+  {
+    "id": 19,
+    "name": "totalPointsPerGame",
+    "category": "general",
+    "display_name": "Points Per Game",
+    "abbreviation": "TP",
+    "description": "The number of points scored per game.",
+    "sport_id": 2
+  }
+]

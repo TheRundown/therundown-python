@@ -1,27 +1,112 @@
-[tool.poetry]
-name = "rundown"
-version = "0.1.0"
-description = ""
-authors = ["Jeremy Morrison <jeremy.morrison36@gmail.com>"]
-
-[tool.poetry.dependencies]
-python = "^3.9"
-requests = "^2.25.1"
-arrow = "^1.0.3"
-pydantic = "^1.8.1"
-PyYAML = "^5.4.1"
-
-[tool.poetry.dev-dependencies]
-pytest = "^6.2.2"
-black = "^20.8b1"
-flake8 = "^3.9.0"
-pytest-cov = "^2.11.1"
-vcrpy = "^4.1.1"
-python-dotenv = "^0.16.0"
-ipykernel = "^5.5.3"
-pytest-vcr = "^1.0.2"
-deepdiff = "^5.5.0"
-
 [build-system]
-requires = ["poetry-core>=1.0.0"]
-build-backend = "poetry.core.masonry.api"
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "therundown"
+dynamic = ["version"]
+description = "Official Python SDK for TheRundown sports data API: real-time odds from 25+ sportsbooks, scores, schedules, player props and a live WebSocket stream."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.9"
+authors = [{ name = "TheRundown", email = "support@therundown.io" }]
+keywords = [
+  "therundown",
+  "sports data api",
+  "sports betting",
+  "odds api",
+  "sportsbook odds",
+  "live odds",
+  "player props",
+  "websocket",
+  "sdk",
+]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Software Development :: Libraries :: Python Modules",
+  "Typing :: Typed",
+]
+dependencies = [
+  "anyio>=3.6",
+  "httpx>=0.25,<1",
+  "pydantic>=2.6,<3",
+  "typing-extensions>=4.6",
+  "websockets>=13",
+]
+
+[project.urls]
+Homepage = "https://therundown.io"
+Documentation = "https://docs.therundown.io"
+Repository = "https://github.com/TheRundown/therundown-python"
+Changelog = "https://github.com/TheRundown/therundown-python/blob/master/CHANGELOG.md"
+Issues = "https://github.com/TheRundown/therundown-python/issues"
+
+[project.optional-dependencies]
+test = [
+  "pytest>=8",
+  "pytest-asyncio>=1.0",
+]
+# The linters are pinned so that a new release of one cannot change what CI accepts.
+dev = [
+  "therundown[test]",
+  "mypy==2.4.1",
+  "ruff==0.17.6",
+  "pyyaml>=6",
+  "build>=1.2",
+  "twine>=6",
+]
+
+[tool.hatch.version]
+path = "src/therundown/_version.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/therundown"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "codegen", "README.md", "CHANGELOG.md", "CONTRIBUTING.md", "LICENSE", "pyproject.toml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-q -m 'not integration'"
+markers = ["integration: calls the live API; needs THERUNDOWN_API_KEY (run with -m integration)"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"
+src = ["src", "tests"]
+# The generator is shared with the SDKs for other languages and keeps its own layout.
+extend-exclude = ["codegen"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "W"]
+ignore = [
+  "E501",  # the formatter owns line length; docstrings and generated tables may run long
+  "UP006", # typing.List and friends keep the annotations readable by pydantic on Python 3.9
+  "UP007", # same for Optional and Union
+  "UP035",
+  "UP045",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"src/therundown/models.py" = ["F401", "E741"] # field names are the API's own, such as `l`
+"src/therundown/stream/payloads.py" = ["F401"]
+"src/therundown/resources/*.py" = ["A001", "A002", "A003"]
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+files = ["src/therundown"]
+plugins = ["pydantic.mypy"]
