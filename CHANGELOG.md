@@ -2,6 +2,10 @@
 
 All notable changes to this package are recorded in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 1.0.1 - 2026-12-06
+
+The README shows the PyPI install command and the PyPI badges. The code is the same as 1.0.0.
+
 ## 1.0.0 - 2026-12-06
 
 First release of the `therundown` package. It replaces the unpublished `rundown` package that this repository held before. The README has a migration section, and the earlier code stays available at the `legacy-rundown` tag.
