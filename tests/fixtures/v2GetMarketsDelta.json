@@ -1,0 +1,45 @@
+{
+  "meta": {
+    "delta_last_id": "38168",
+    "affiliate_visibility_token": "enabled-e58a0874d7c63bd8",
+    "reset_required": true,
+    "count": 942,
+    "has_more": true
+  },
+  "deltas": [
+    {
+      "id": 2,
+      "event_id": "c88c9b744d10a17ca3b4ddd3cfc9570f",
+      "sport_id": 4,
+      "affiliate_id": 21,
+      "market_id": 3,
+      "market_name": "totals",
+      "participant_id": 10,
+      "participant_type": "TYPE_RESULT",
+      "participant_name": "Under",
+      "line": "227.5",
+      "price": "-109.0000",
+      "previous_price": "-112.0000",
+      "change_type": "price",
+      "updated_at": "2026-01-30T02:14:00Z",
+      "is_main_line": false
+    },
+    {
+      "id": 7,
+      "event_id": "c88c9b744d10a17ca3b4ddd3cfc9570f",
+      "sport_id": 4,
+      "affiliate_id": 21,
+      "market_id": 3,
+      "market_name": "totals",
+      "participant_id": 9,
+      "participant_type": "TYPE_RESULT",
+      "participant_name": "Over",
+      "line": "227.5",
+      "price": "-112.0000",
+      "previous_price": "-109.0000",
+      "change_type": "price",
+      "updated_at": "2026-01-30T02:14:00Z",
+      "is_main_line": false
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "affiliates": [
+    {
+      "affiliate_id": 23,
+      "affiliate_name": "Fanduel",
+      "affiliate_url": "https://sportsbook.fanduel.com/",
+      "status": "healthy"
+    },
+    {
+      "affiliate_id": 36,
+      "affiliate_name": "BetRivers",
+      "affiliate_url": "https://www.betrivers.com/",
+      "status": "healthy"
+    }
+  ]
+}

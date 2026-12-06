@@ -1,0 +1,73 @@
+{
+  "meta": {
+    "source": "db_fallback",
+    "as_of": "2026-12-05T02:28:36Z",
+    "count": 2,
+    "warnings": [
+      "served from bounded filtered db fallback because redis index was empty, unrelated, or unsafe to truncate",
+      "served live market 41 period 7 because requested market 1 had no eligible prices"
+    ]
+  },
+  "best": {
+    "id": 735854254,
+    "event_id": "1a8bcd066bbf23306db3403ae621f279",
+    "sport_id": 4,
+    "affiliate_id": 19,
+    "affiliate_name": "Draftkings",
+    "market_id": 41,
+    "market_participant_id": 41072681,
+    "participant_id": 4,
+    "participant_type": 1,
+    "period_id": 7,
+    "line": "Philadelphia 76ers",
+    "price": "1200.0000",
+    "previous_price": "1500.0000",
+    "implied_probability": 0.07692307692307693,
+    "move_bps": 144,
+    "is_main_line": true,
+    "updated_at": "2026-12-05T02:28:36Z",
+    "indexed_at": "2026-12-05T02:28:36Z"
+  },
+  "all": [
+    {
+      "id": 735854254,
+      "event_id": "1a8bcd066bbf23306db3403ae621f279",
+      "sport_id": 4,
+      "affiliate_id": 19,
+      "affiliate_name": "Draftkings",
+      "market_id": 41,
+      "market_participant_id": 41072681,
+      "participant_id": 4,
+      "participant_type": 1,
+      "period_id": 7,
+      "line": "Philadelphia 76ers",
+      "price": "1200.0000",
+      "previous_price": "1500.0000",
+      "implied_probability": 0.07692307692307693,
+      "move_bps": 144,
+      "is_main_line": true,
+      "updated_at": "2026-12-05T02:28:36Z",
+      "indexed_at": "2026-12-05T02:28:36Z"
+    },
+    {
+      "id": 735854253,
+      "event_id": "1a8bcd066bbf23306db3403ae621f279",
+      "sport_id": 4,
+      "affiliate_id": 19,
+      "affiliate_name": "Draftkings",
+      "market_id": 41,
+      "market_participant_id": 41072680,
+      "participant_id": 11,
+      "participant_type": 1,
+      "period_id": 7,
+      "line": "Atlanta Hawks",
+      "price": "-2500.0000",
+      "previous_price": "-3500.0000",
+      "implied_probability": 0.9615384615384616,
+      "move_bps": 107,
+      "is_main_line": true,
+      "updated_at": "2026-12-05T02:28:34Z",
+      "indexed_at": "2026-12-05T02:28:34Z"
+    }
+  ]
+}

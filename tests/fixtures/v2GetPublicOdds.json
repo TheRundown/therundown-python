@@ -1,0 +1,180 @@
+{
+  "meta": {
+    "sport_id": 4,
+    "as_of": "2026-12-05T00:52:02Z",
+    "delay_seconds": 600,
+    "books": [
+      {
+        "affiliate_id": 22,
+        "name": "BetMGM"
+      }
+    ],
+    "in_play_event_ids": [
+      "1a8bcd066bbf23306db3403ae621f279"
+    ]
+  },
+  "events": [
+    {
+      "opening_markets": [
+        {
+          "id": 8775397,
+          "market_id": 1,
+          "period_id": 0,
+          "name": "moneyline",
+          "market_description": "Win the game outright.",
+          "participants": [
+            {
+              "id": 4,
+              "type": "TYPE_TEAM",
+              "name": "Philadelphia 76ers",
+              "lines": [
+                {
+                  "id": "ac03dfd54809749ea54993e126b21cf2",
+                  "prices": {
+                    "19": {
+                      "id": "729892685",
+                      "price": -158,
+                      "is_main_line": true,
+                      "updated_at": "2026-11-28T05:23:03Z"
+                    },
+                    "23": {
+                      "id": "729976012",
+                      "price": -110,
+                      "is_main_line": true,
+                      "updated_at": "2026-11-28T09:57:27Z"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "in_play": true,
+      "event_id": "1a8bcd066bbf23306db3403ae621f279",
+      "event_uuid": "11f1-ef9f-8ecf8800-825f-d58c6402a980",
+      "sport_id": 4,
+      "event_date": "2026-12-05T00:00:00Z",
+      "score": {
+        "event_id": "1a8bcd066bbf23306db3403ae621f279",
+        "event_status": "STATUS_IN_PROGRESS",
+        "team_id_away": 4,
+        "team_id_home": 11,
+        "winner_away": 0,
+        "winner_home": 0,
+        "score_away": 34,
+        "score_home": 31,
+        "score_away_by_period": [
+          28
+        ],
+        "score_home_by_period": [
+          28
+        ],
+        "venue_name": "State Farm Arena",
+        "venue_location": "Atlanta, GA",
+        "game_clock": 629,
+        "display_clock": "10:29",
+        "game_period": 2,
+        "broadcast": "Prime Video",
+        "event_status_detail": "10:29 - 2nd Quarter",
+        "updated_at": "2026-12-05T00:51:59Z"
+      },
+      "teams": [
+        {
+          "team_id": 4,
+          "name": "Philadelphia",
+          "mascot": "76ers",
+          "abbreviation": "PHI",
+          "conference_id": 39,
+          "division_id": 15,
+          "ranking": 0,
+          "record": "18-5",
+          "is_away": true,
+          "is_home": false,
+          "conference": {
+            "conference_id": 39,
+            "sport_id": 4,
+            "name": "Eastern Conference"
+          },
+          "division": {
+            "division_id": 15,
+            "conference_id": 39,
+            "sport_id": 4,
+            "name": "Atlantic"
+          }
+        }
+      ],
+      "teams_normalized": [
+        {
+          "team_id": 4,
+          "name": "Philadelphia",
+          "mascot": "76ers",
+          "abbreviation": "PHI",
+          "conference_id": 39,
+          "division_id": 15,
+          "ranking": 0,
+          "record": "18-5",
+          "is_away": true,
+          "is_home": false,
+          "conference": {
+            "conference_id": 39,
+            "sport_id": 4,
+            "name": "Eastern Conference"
+          },
+          "division": {
+            "division_id": 15,
+            "conference_id": 39,
+            "sport_id": 4,
+            "name": "Atlantic"
+          }
+        }
+      ],
+      "schedule": {
+        "league_name": "National Basketball Association",
+        "conference_competition": false,
+        "season_type": "Regular Season",
+        "season_year": 2027,
+        "event_headline": "NBA Cup - Quarterfinals",
+        "event_name": "NBA Cup - Quarterfinals - Philadelphia at Atlanta - 2026-12-05T00:00:00Z",
+        "attendance": "0"
+      },
+      "markets": [
+        {
+          "id": 9018595,
+          "market_id": 41,
+          "period_id": 7,
+          "name": "moneyline_in_play",
+          "market_description": "Live moneyline - win the game outright.",
+          "participants": [
+            {
+              "id": 4,
+              "type": "TYPE_TEAM",
+              "name": "Philadelphia 76ers",
+              "lines": [
+                {
+                  "id": "a6bbe4b4d0ab8289fdce21b0b102d152",
+                  "prices": {
+                    "23": {
+                      "id": "735853551",
+                      "price": -184,
+                      "price_delta": 41,
+                      "is_main_line": true,
+                      "updated_at": "2026-12-05T00:51:56Z"
+                    },
+                    "19": {
+                      "id": "735854254",
+                      "price": -215,
+                      "price_delta": 10,
+                      "is_main_line": true,
+                      "updated_at": "2026-12-05T00:52:02Z"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

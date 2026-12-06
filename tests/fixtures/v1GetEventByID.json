@@ -1,0 +1,224 @@
+{
+  "event_id": "0cee9236b5436d45d3b83581e3536bff",
+  "event_uuid": "11f1-ef79-d6dbb400-8d76-2bbf01b74f35",
+  "sport_id": 4,
+  "event_date": "2026-12-04T00:30:00Z",
+  "rotation_number_away": 551,
+  "rotation_number_home": 552,
+  "score": {
+    "event_id": "0cee9236b5436d45d3b83581e3536bff",
+    "event_status": "STATUS_FINAL",
+    "winner_away": 0,
+    "winner_home": 1,
+    "score_away": 121,
+    "score_home": 125,
+    "score_away_by_period": [
+      25,
+      37
+    ],
+    "score_home_by_period": [
+      28,
+      23
+    ],
+    "venue_name": "Kaseya Center",
+    "venue_location": "Miami, FL",
+    "game_clock": 0,
+    "display_clock": "0.00",
+    "game_period": 4,
+    "broadcast": "MNMT",
+    "event_status_detail": "Final",
+    "updated_at": "2026-12-04T03:16:11Z"
+  },
+  "teams": [
+    {
+      "team_id": 2763414,
+      "team_normalized_id": 15,
+      "name": "WAS Wizards",
+      "is_away": true,
+      "is_home": false
+    },
+    {
+      "team_id": 2763724,
+      "team_normalized_id": 13,
+      "name": "MIA Heat",
+      "is_away": false,
+      "is_home": true
+    }
+  ],
+  "teams_normalized": [
+    {
+      "team_id": 15,
+      "name": "Washington",
+      "mascot": "Wizards",
+      "abbreviation": "WSH",
+      "conference_id": 39,
+      "division_id": 17,
+      "ranking": 0,
+      "record": "7-15",
+      "is_away": true,
+      "is_home": false,
+      "conference": {
+        "conference_id": 39,
+        "sport_id": 4,
+        "name": "Eastern Conference"
+      },
+      "division": {
+        "division_id": 17,
+        "conference_id": 39,
+        "sport_id": 4,
+        "name": "Southeast"
+      }
+    },
+    {
+      "team_id": 13,
+      "name": "Miami",
+      "mascot": "Heat",
+      "abbreviation": "MIA",
+      "conference_id": 39,
+      "division_id": 17,
+      "ranking": 0,
+      "record": "14-7",
+      "is_away": false,
+      "is_home": true,
+      "conference": {
+        "conference_id": 39,
+        "sport_id": 4,
+        "name": "Eastern Conference"
+      },
+      "division": {
+        "division_id": 17,
+        "conference_id": 39,
+        "sport_id": 4,
+        "name": "Southeast"
+      }
+    }
+  ],
+  "schedule": {
+    "league_name": "National Basketball Association",
+    "conference_competition": false,
+    "season_type": "Regular Season",
+    "season_year": 2027,
+    "event_name": "Washington at Miami - 2026-12-04T00:30:00Z",
+    "attendance": "19765"
+  },
+  "lines": {
+    "32": {
+      "line_id": 19685473,
+      "moneyline": {
+        "moneyline_away": 0.0001,
+        "moneyline_away_delta": 0,
+        "moneyline_home": 0.0001,
+        "moneyline_home_delta": 0,
+        "moneyline_draw": 0.0001,
+        "moneyline_draw_delta": 0,
+        "line_id": 19685473,
+        "event_id": "0cee9236b5436d45d3b83581e3536bff",
+        "sport_id": 4,
+        "affiliate_id": 32,
+        "date_updated": "2026-12-04T00:41:16.443767Z",
+        "format": "American"
+      },
+      "spread": {
+        "point_spread_away": 0.0001,
+        "point_spread_home": 0.0001,
+        "point_spread_away_delta": 0,
+        "point_spread_home_delta": 0,
+        "point_spread_away_money": 0.0001,
+        "point_spread_away_money_delta": 0,
+        "point_spread_home_money": 0.0001,
+        "point_spread_home_money_delta": 0,
+        "line_id": 19685473,
+        "event_id": "0cee9236b5436d45d3b83581e3536bff",
+        "sport_id": 4,
+        "affiliate_id": 32,
+        "date_updated": "2026-12-04T00:41:16.443767Z",
+        "format": "American"
+      },
+      "total": {
+        "total_over": 0.0001,
+        "total_over_delta": 0,
+        "total_under": 0.0001,
+        "total_under_delta": 0,
+        "total_over_money": 0.0001,
+        "total_over_money_delta": 0,
+        "total_under_money": 0.0001,
+        "total_under_money_delta": 0,
+        "line_id": 19685473,
+        "event_id": "0cee9236b5436d45d3b83581e3536bff",
+        "sport_id": 4,
+        "affiliate_id": 32,
+        "date_updated": "2026-12-04T00:41:16.443767Z",
+        "format": "American"
+      },
+      "affiliate": {
+        "affiliate_id": 32,
+        "affiliate_name": "Circa Sports",
+        "affiliate_url": "https://www.circasports.com/",
+        "status": "healthy"
+      }
+    },
+    "11": {
+      "line_id": 19688010,
+      "moneyline": {
+        "moneyline_away": 0.0001,
+        "moneyline_away_delta": -339.9999,
+        "moneyline_home": 0.0001,
+        "moneyline_home_delta": 420.0001,
+        "moneyline_draw": 0.0001,
+        "moneyline_draw_delta": 0,
+        "line_id": 19688010,
+        "event_id": "0cee9236b5436d45d3b83581e3536bff",
+        "sport_id": 4,
+        "affiliate_id": 11,
+        "date_updated": "2026-12-04T00:41:37.30902Z",
+        "format": "American"
+      },
+      "spread": {
+        "point_spread_away": 0.0001,
+        "point_spread_home": 0.0001,
+        "point_spread_away_delta": -9.4999,
+        "point_spread_home_delta": 9.5001,
+        "point_spread_away_money": 0.0001,
+        "point_spread_away_money_delta": 109.0001,
+        "point_spread_home_money": 0.0001,
+        "point_spread_home_money_delta": 103.0001,
+        "line_id": 19688010,
+        "event_id": "0cee9236b5436d45d3b83581e3536bff",
+        "sport_id": 4,
+        "affiliate_id": 11,
+        "date_updated": "2026-12-04T00:41:37.332107Z",
+        "format": "American"
+      },
+      "total": {
+        "total_over": 0.0001,
+        "total_over_delta": -230.9999,
+        "total_under": 0.0001,
+        "total_under_delta": -230.9999,
+        "total_over_money": 0.0001,
+        "total_over_money_delta": 107.0001,
+        "total_under_money": 0.0001,
+        "total_under_money_delta": 107.0001,
+        "line_id": 19688010,
+        "event_id": "0cee9236b5436d45d3b83581e3536bff",
+        "sport_id": 4,
+        "affiliate_id": 11,
+        "date_updated": "2026-12-04T00:41:37.343164Z",
+        "format": "American"
+      },
+      "affiliate": {
+        "affiliate_id": 11,
+        "affiliate_name": "Lowvig",
+        "affiliate_url": "https://sportsbook.lowvig.ag/",
+        "status": "healthy"
+      }
+    }
+  },
+  "affiliate_deep_links": {
+    "16": "https://www.matchbook.com/events/35029786087300002",
+    "31": "https://polymarket.us/"
+  },
+  "affiliate_deep_link_types": {
+    "14": "catalog",
+    "30": "catalog"
+  }
+}

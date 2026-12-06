@@ -1,0 +1,16 @@
+{
+  "season_types": [
+    {
+      "sport_id": 1,
+      "sport_name": "NCAA Football",
+      "season_type_id": 2,
+      "season_type_name": "Regular Season"
+    },
+    {
+      "sport_id": 1,
+      "sport_name": "NCAA Football",
+      "season_type_id": 3,
+      "season_type_name": "Postseason"
+    }
+  ]
+}

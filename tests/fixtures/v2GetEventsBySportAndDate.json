@@ -1,0 +1,792 @@
+{
+  "meta": {
+    "delta_last_id": "8343459254",
+    "affiliate_visibility_token": "enabled-e58a0874d7c63bd8"
+  },
+  "events": [
+    {
+      "event_id": "0cee9236b5436d45d3b83581e3536bff",
+      "event_uuid": "11f1-ef79-d6dbb400-8d76-2bbf01b74f35",
+      "sport_id": 4,
+      "event_date": "2026-12-04T00:30:00Z",
+      "rotation_number_away": 551,
+      "rotation_number_home": 552,
+      "score": {
+        "event_id": "0cee9236b5436d45d3b83581e3536bff",
+        "event_status": "STATUS_FINAL",
+        "team_id_away": 15,
+        "team_id_home": 13,
+        "winner_away": 0,
+        "winner_home": 1,
+        "score_away": 121,
+        "score_home": 125,
+        "score_away_by_period": [
+          25,
+          37
+        ],
+        "score_home_by_period": [
+          28,
+          23
+        ],
+        "venue_name": "Kaseya Center",
+        "venue_location": "Miami, FL",
+        "game_clock": 0,
+        "display_clock": "0.00",
+        "game_period": 4,
+        "is_clock_running": false,
+        "broadcast": "MNMT",
+        "event_status_detail": "Final",
+        "updated_at": "2026-12-04T03:16:11Z"
+      },
+      "live_game_state": {
+        "event_id": "0cee9236b5436d45d3b83581e3536bff",
+        "sport_id": 4,
+        "sport": "nba",
+        "period": 4,
+        "display_clock": "0:00",
+        "clock_seconds": 0,
+        "clock_running": false,
+        "clock_as_of": "2026-12-04T03:06:33.585823Z",
+        "last_play": {
+          "play_id": 13762731,
+          "sequence": 1073,
+          "type": "end_game",
+          "description": "Final whistle - game over",
+          "display_clock": "0.0",
+          "scoring_play": false,
+          "occurred_at": "2026-12-04T03:06:07Z"
+        },
+        "updated_at": "2026-12-04T03:20:19Z",
+        "basketball": {
+          "possession_team_id": 13
+        }
+      },
+      "teams": [
+        {
+          "team_id": 15,
+          "name": "Washington",
+          "mascot": "Wizards",
+          "abbreviation": "WSH",
+          "conference_id": 39,
+          "division_id": 17,
+          "ranking": 0,
+          "record": "7-15",
+          "is_away": true,
+          "is_home": false,
+          "conference": {
+            "conference_id": 39,
+            "sport_id": 4,
+            "name": "Eastern Conference"
+          },
+          "division": {
+            "division_id": 17,
+            "conference_id": 39,
+            "sport_id": 4,
+            "name": "Southeast"
+          }
+        },
+        {
+          "team_id": 13,
+          "name": "Miami",
+          "mascot": "Heat",
+          "abbreviation": "MIA",
+          "conference_id": 39,
+          "division_id": 17,
+          "ranking": 0,
+          "record": "14-7",
+          "is_away": false,
+          "is_home": true,
+          "conference": {
+            "conference_id": 39,
+            "sport_id": 4,
+            "name": "Eastern Conference"
+          },
+          "division": {
+            "division_id": 17,
+            "conference_id": 39,
+            "sport_id": 4,
+            "name": "Southeast"
+          }
+        }
+      ],
+      "teams_normalized": [
+        {
+          "team_id": 15,
+          "name": "Washington",
+          "mascot": "Wizards",
+          "abbreviation": "WSH",
+          "conference_id": 39,
+          "division_id": 17,
+          "ranking": 0,
+          "record": "7-15",
+          "is_away": true,
+          "is_home": false,
+          "conference": {
+            "conference_id": 39,
+            "sport_id": 4,
+            "name": "Eastern Conference"
+          },
+          "division": {
+            "division_id": 17,
+            "conference_id": 39,
+            "sport_id": 4,
+            "name": "Southeast"
+          }
+        },
+        {
+          "team_id": 13,
+          "name": "Miami",
+          "mascot": "Heat",
+          "abbreviation": "MIA",
+          "conference_id": 39,
+          "division_id": 17,
+          "ranking": 0,
+          "record": "14-7",
+          "is_away": false,
+          "is_home": true,
+          "conference": {
+            "conference_id": 39,
+            "sport_id": 4,
+            "name": "Eastern Conference"
+          },
+          "division": {
+            "division_id": 17,
+            "conference_id": 39,
+            "sport_id": 4,
+            "name": "Southeast"
+          }
+        }
+      ],
+      "schedule": {
+        "league_name": "National Basketball Association",
+        "conference_competition": false,
+        "season_type": "Regular Season",
+        "season_year": 2027,
+        "event_name": "Washington at Miami - 2026-12-04T00:30:00Z",
+        "attendance": "19765"
+      },
+      "markets": [
+        {
+          "id": 8960637,
+          "market_id": 3,
+          "period_id": 0,
+          "name": "totals",
+          "market_description": "Over/under on the combined score.",
+          "participants": [
+            {
+              "id": 9,
+              "type": "TYPE_RESULT",
+              "name": "Over",
+              "lines": [
+                {
+                  "id": "e98a51e185f5ccd26d15fb4d1305eb4d",
+                  "value": "208.5",
+                  "prices": {
+                    "19": {
+                      "id": "735026374",
+                      "price": -1120,
+                      "is_main_line": false,
+                      "updated_at": "2026-12-03T10:13:03Z",
+                      "closed_at": "2026-12-03T10:13:03Z",
+                      "source_id": "0OU87534747O20850_1"
+                    },
+                    "23": {
+                      "id": "734966655",
+                      "price": -1300,
+                      "price_delta": 150,
+                      "is_main_line": false,
+                      "updated_at": "2026-12-04T00:41:06Z",
+                      "closed_at": "2026-12-04T00:41:06Z",
+                      "source_id": "36385885-734.200841742-7712036"
+                    }
+                  }
+                },
+                {
+                  "id": "1875174173c10929928e9df191188a5f",
+                  "value": "209.5",
+                  "prices": {
+                    "19": {
+                      "id": "735026370",
+                      "price": -1060,
+                      "price_delta": 40,
+                      "is_main_line": false,
+                      "updated_at": "2026-12-04T00:15:06Z",
+                      "closed_at": "2026-12-04T00:15:06Z",
+                      "source_id": "0OU87534747O20950_1"
+                    },
+                    "23": {
+                      "id": "734966623",
+                      "price": -1200,
+                      "price_delta": -100,
+                      "is_main_line": false,
+                      "updated_at": "2026-12-04T00:41:06Z",
+                      "closed_at": "2026-12-04T00:41:06Z",
+                      "source_id": "36385885-734.200841742-7711204"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": 10,
+              "type": "TYPE_RESULT",
+              "name": "Under",
+              "lines": [
+                {
+                  "id": "7a4c25d0322c26b88fc5716faff220cb",
+                  "value": "208.5",
+                  "prices": {
+                    "19": {
+                      "id": "735026408",
+                      "price": 640,
+                      "is_main_line": false,
+                      "updated_at": "2026-12-03T10:13:03Z",
+                      "closed_at": "2026-12-03T10:13:03Z",
+                      "source_id": "0OU87534747U20850_3"
+                    },
+                    "23": {
+                      "id": "734966656",
+                      "price": 790,
+                      "price_delta": 10,
+                      "is_main_line": false,
+                      "updated_at": "2026-12-04T00:41:06Z",
+                      "closed_at": "2026-12-04T00:41:06Z",
+                      "source_id": "36385885-734.200841742-7712038"
+                    }
+                  }
+                },
+                {
+                  "id": "e611c41f650fbfd52ebe4e1a11f3e3cb",
+                  "value": "209.5",
+                  "prices": {
+                    "23": {
+                      "id": "734966622",
+                      "price": 710,
+                      "price_delta": 10,
+                      "is_main_line": false,
+                      "updated_at": "2026-12-04T00:41:06Z",
+                      "closed_at": "2026-12-04T00:41:06Z",
+                      "source_id": "36385885-734.200841742-7711203"
+                    },
+                    "19": {
+                      "id": "735026414",
+                      "price": 620,
+                      "price_delta": -10,
+                      "is_main_line": false,
+                      "updated_at": "2026-12-04T00:15:06Z",
+                      "closed_at": "2026-12-04T00:15:06Z",
+                      "source_id": "0OU87534747U20950_3"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": 8993111,
+          "market_id": 43,
+          "period_id": 7,
+          "name": "totals_in_play",
+          "market_description": "Live over/under on the combined score.",
+          "participants": [
+            {
+              "id": 9,
+              "type": "TYPE_RESULT",
+              "name": "Over",
+              "lines": [
+                {
+                  "id": "288d2ce40d88ad1b2b3ed98db6348ca1",
+                  "value": "192.5",
+                  "prices": {
+                    "23": {
+                      "id": "735291920",
+                      "price": -8000,
+                      "is_main_line": false,
+                      "updated_at": "2026-12-04T01:20:06Z",
+                      "closed_at": "2026-12-04T01:20:06Z",
+                      "source_id": "36385885-734.200841742-7733120"
+                    }
+                  }
+                },
+                {
+                  "id": "4e9a87f8c3f37bacb09c4c6dda851971",
+                  "value": "193.5",
+                  "prices": {
+                    "23": {
+                      "id": "735285452",
+                      "price": -8000,
+                      "is_main_line": false,
+                      "updated_at": "2026-12-04T01:30:23Z",
+                      "closed_at": "2026-12-04T01:30:23Z",
+                      "source_id": "36385885-734.200841742-7712323"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": 10,
+              "type": "TYPE_RESULT",
+              "name": "Under",
+              "lines": [
+                {
+                  "id": "03dee180f9e3de285bab823ca1285dbe",
+                  "value": "192.5",
+                  "prices": {
+                    "23": {
+                      "id": "735291921",
+                      "price": 4800,
+                      "price_delta": -200,
+                      "is_main_line": false,
+                      "updated_at": "2026-12-04T01:20:06Z",
+                      "closed_at": "2026-12-04T01:20:06Z",
+                      "source_id": "36385885-734.200841742-7733122"
+                    }
+                  }
+                },
+                {
+                  "id": "55be1a0502ee3eeb41cdc935a4a3273a",
+                  "value": "193.5",
+                  "prices": {
+                    "23": {
+                      "id": "735285451",
+                      "price": 4800,
+                      "price_delta": 300,
+                      "is_main_line": false,
+                      "updated_at": "2026-12-04T01:30:23Z",
+                      "closed_at": "2026-12-04T01:30:23Z",
+                      "source_id": "36385885-734.200841742-7712322"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "affiliate_source_ids": {
+        "3": "1641586777",
+        "4": "491197420"
+      },
+      "affiliate_deep_links": {
+        "32": "https://www.circasports.com/",
+        "22": "https://sports.nj.betmgm.com/en/sports/events/20132105"
+      },
+      "affiliate_deep_link_types": {
+        "18": "catalog",
+        "33": "catalog"
+      }
+    },
+    {
+      "event_id": "1cc9c045608178460986b881a6843706",
+      "event_uuid": "11f1-ef7e-07bde800-83c6-c97cdf7c94ed",
+      "sport_id": 4,
+      "event_date": "2026-12-04T01:00:00Z",
+      "rotation_number_away": 555,
+      "rotation_number_home": 556,
+      "score": {
+        "event_id": "1cc9c045608178460986b881a6843706",
+        "event_status": "STATUS_FINAL",
+        "team_id_away": 7,
+        "team_id_home": 6,
+        "winner_away": 1,
+        "winner_home": 0,
+        "score_away": 116,
+        "score_home": 104,
+        "score_away_by_period": [
+          26,
+          32
+        ],
+        "score_home_by_period": [
+          23,
+          31
+        ],
+        "venue_name": "United Center",
+        "venue_location": "Chicago, IL",
+        "game_clock": 0,
+        "display_clock": "0.00",
+        "game_period": 4,
+        "is_clock_running": false,
+        "broadcast": "NBA TV",
+        "event_status_detail": "Final",
+        "updated_at": "2026-12-04T03:31:44Z"
+      },
+      "live_game_state": {
+        "event_id": "1cc9c045608178460986b881a6843706",
+        "sport_id": 4,
+        "sport": "nba",
+        "period": 4,
+        "display_clock": "0:00",
+        "clock_seconds": 0,
+        "clock_running": false,
+        "clock_as_of": "2026-12-04T03:31:44.519356Z",
+        "last_play": {
+          "play_id": 13764506,
+          "sequence": 1030,
+          "type": "end_game",
+          "description": "Final whistle - game over",
+          "display_clock": "0.0",
+          "scoring_play": false,
+          "occurred_at": "2026-12-04T03:31:15Z"
+        },
+        "updated_at": "2026-12-04T03:40:10Z",
+        "basketball": {}
+      },
+      "teams": [
+        {
+          "team_id": 7,
+          "name": "Cleveland",
+          "mascot": "Cavaliers",
+          "abbreviation": "CLE",
+          "conference_id": 39,
+          "division_id": 16,
+          "ranking": 0,
+          "record": "10-12",
+          "is_away": true,
+          "is_home": false,
+          "conference": {
+            "conference_id": 39,
+            "sport_id": 4,
+            "name": "Eastern Conference"
+          },
+          "division": {
+            "division_id": 16,
+            "conference_id": 39,
+            "sport_id": 4,
+            "name": "Central"
+          }
+        },
+        {
+          "team_id": 6,
+          "name": "Chicago",
+          "mascot": "Bulls",
+          "abbreviation": "CHI",
+          "conference_id": 39,
+          "division_id": 16,
+          "ranking": 0,
+          "record": "8-13",
+          "is_away": false,
+          "is_home": true,
+          "conference": {
+            "conference_id": 39,
+            "sport_id": 4,
+            "name": "Eastern Conference"
+          },
+          "division": {
+            "division_id": 16,
+            "conference_id": 39,
+            "sport_id": 4,
+            "name": "Central"
+          }
+        }
+      ],
+      "teams_normalized": [
+        {
+          "team_id": 7,
+          "name": "Cleveland",
+          "mascot": "Cavaliers",
+          "abbreviation": "CLE",
+          "conference_id": 39,
+          "division_id": 16,
+          "ranking": 0,
+          "record": "10-12",
+          "is_away": true,
+          "is_home": false,
+          "conference": {
+            "conference_id": 39,
+            "sport_id": 4,
+            "name": "Eastern Conference"
+          },
+          "division": {
+            "division_id": 16,
+            "conference_id": 39,
+            "sport_id": 4,
+            "name": "Central"
+          }
+        },
+        {
+          "team_id": 6,
+          "name": "Chicago",
+          "mascot": "Bulls",
+          "abbreviation": "CHI",
+          "conference_id": 39,
+          "division_id": 16,
+          "ranking": 0,
+          "record": "8-13",
+          "is_away": false,
+          "is_home": true,
+          "conference": {
+            "conference_id": 39,
+            "sport_id": 4,
+            "name": "Eastern Conference"
+          },
+          "division": {
+            "division_id": 16,
+            "conference_id": 39,
+            "sport_id": 4,
+            "name": "Central"
+          }
+        }
+      ],
+      "schedule": {
+        "league_name": "National Basketball Association",
+        "conference_competition": false,
+        "season_type": "Regular Season",
+        "season_year": 2027,
+        "event_name": "Cleveland at Chicago - 2026-12-04T01:00:00Z",
+        "attendance": "18568"
+      },
+      "markets": [
+        {
+          "id": 8975723,
+          "market_id": 3,
+          "period_id": 0,
+          "name": "totals",
+          "market_description": "Over/under on the combined score.",
+          "participants": [
+            {
+              "id": 9,
+              "type": "TYPE_RESULT",
+              "name": "Over",
+              "lines": [
+                {
+                  "id": "46cab9a2895663a63c818abb88170542",
+                  "value": "213.5",
+                  "prices": {
+                    "19": {
+                      "id": "735213408",
+                      "price": -1040,
+                      "is_main_line": false,
+                      "updated_at": "2026-12-03T21:47:43Z",
+                      "closed_at": "2026-12-03T21:47:43Z",
+                      "source_id": "0OU87534760O21350_1"
+                    },
+                    "23": {
+                      "id": "734968532",
+                      "price": -1200,
+                      "price_delta": 50,
+                      "is_main_line": false,
+                      "updated_at": "2026-12-04T01:10:34Z",
+                      "closed_at": "2026-12-04T01:10:34Z",
+                      "source_id": "36385887-734.200842371-7712127"
+                    }
+                  }
+                },
+                {
+                  "id": "6cc6699f9b67ecc01dc24215a239ffc4",
+                  "value": "214.5",
+                  "prices": {
+                    "19": {
+                      "id": "735210292",
+                      "price": -910,
+                      "price_delta": 30,
+                      "is_main_line": false,
+                      "updated_at": "2026-12-03T23:40:52Z",
+                      "closed_at": "2026-12-03T23:40:52Z",
+                      "source_id": "0OU87534760O21450_1"
+                    },
+                    "23": {
+                      "id": "734968509",
+                      "price": -1100,
+                      "price_delta": 100,
+                      "is_main_line": false,
+                      "updated_at": "2026-12-04T01:10:34Z",
+                      "closed_at": "2026-12-04T01:10:34Z",
+                      "source_id": "36385887-734.200842371-7711347"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": 10,
+              "type": "TYPE_RESULT",
+              "name": "Under",
+              "lines": [
+                {
+                  "id": "05a8a4eae41cfd07d14fabf21b7f5718",
+                  "value": "213.5",
+                  "prices": {
+                    "19": {
+                      "id": "735213409",
+                      "price": 600,
+                      "price_delta": -10,
+                      "is_main_line": false,
+                      "updated_at": "2026-12-03T21:47:43Z",
+                      "closed_at": "2026-12-03T21:47:43Z",
+                      "source_id": "0OU87534760U21350_3"
+                    },
+                    "23": {
+                      "id": "734968533",
+                      "price": 700,
+                      "price_delta": 50,
+                      "is_main_line": false,
+                      "updated_at": "2026-12-04T01:10:34Z",
+                      "closed_at": "2026-12-04T01:10:34Z",
+                      "source_id": "36385887-734.200842371-7712128"
+                    }
+                  }
+                },
+                {
+                  "id": "bb569207eb471506caaee4a085b9819a",
+                  "value": "214.5",
+                  "prices": {
+                    "19": {
+                      "id": "735210293",
+                      "price": 559,
+                      "price_delta": -10,
+                      "is_main_line": false,
+                      "updated_at": "2026-12-03T23:40:51Z",
+                      "closed_at": "2026-12-03T23:40:51Z",
+                      "source_id": "0OU87534760U21450_3"
+                    },
+                    "23": {
+                      "id": "734968510",
+                      "price": 650,
+                      "price_delta": -50,
+                      "is_main_line": false,
+                      "updated_at": "2026-12-04T01:10:34Z",
+                      "closed_at": "2026-12-04T01:10:34Z",
+                      "source_id": "36385887-734.200842371-7711349"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": 8995118,
+          "market_id": 43,
+          "period_id": 7,
+          "name": "totals_in_play",
+          "market_description": "Live over/under on the combined score.",
+          "participants": [
+            {
+              "id": 9,
+              "type": "TYPE_RESULT",
+              "name": "Over",
+              "lines": [
+                {
+                  "id": "1ed4c2fcd6f60e2329ff05b5b5a70e0e",
+                  "value": "209.5",
+                  "prices": {
+                    "19": {
+                      "id": "735477680",
+                      "price": -5000,
+                      "price_delta": 3000,
+                      "is_main_line": false,
+                      "updated_at": "2026-12-04T03:24:33Z",
+                      "closed_at": "2026-12-04T03:24:33Z",
+                      "source_id": "0OU87533341O20950_1"
+                    },
+                    "23": {
+                      "id": "735332411",
+                      "price": -8000,
+                      "is_main_line": false,
+                      "updated_at": "2026-12-04T03:28:25Z",
+                      "closed_at": "2026-12-04T03:28:25Z",
+                      "source_id": "36385887-734.200842371-7711204"
+                    }
+                  }
+                },
+                {
+                  "id": "bcd453caf6ecfb0a56db2c3cc7795e93",
+                  "value": "210.5",
+                  "prices": {
+                    "19": {
+                      "id": "735426226",
+                      "price": -2500,
+                      "price_delta": 500,
+                      "is_main_line": false,
+                      "updated_at": "2026-12-04T03:24:33Z",
+                      "closed_at": "2026-12-04T03:24:33Z",
+                      "source_id": "0OU87533341O21050_1"
+                    },
+                    "23": {
+                      "id": "735332390",
+                      "price": -5000,
+                      "price_delta": 3000,
+                      "is_main_line": false,
+                      "updated_at": "2026-12-04T03:28:25Z",
+                      "closed_at": "2026-12-04T03:28:25Z",
+                      "source_id": "36385887-734.200842371-7707590"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": 10,
+              "type": "TYPE_RESULT",
+              "name": "Under",
+              "lines": [
+                {
+                  "id": "b58ca914551e74f8f5206e3c0dbcf0ef",
+                  "value": "209.5",
+                  "prices": {
+                    "19": {
+                      "id": "735477683",
+                      "price": 1800,
+                      "price_delta": -400,
+                      "is_main_line": false,
+                      "updated_at": "2026-12-04T03:24:33Z",
+                      "closed_at": "2026-12-04T03:24:33Z",
+                      "source_id": "0OU87533341U20950_3"
+                    },
+                    "23": {
+                      "id": "735332410",
+                      "price": 4800,
+                      "price_delta": 1500,
+                      "is_main_line": false,
+                      "updated_at": "2026-12-04T03:28:25Z",
+                      "closed_at": "2026-12-04T03:28:25Z",
+                      "source_id": "36385887-734.200842371-7711203"
+                    }
+                  }
+                },
+                {
+                  "id": "902f79a1f8a3b4fa46cf1d8d0599de4a",
+                  "value": "210.5",
+                  "prices": {
+                    "19": {
+                      "id": "735426227",
+                      "price": 1100,
+                      "price_delta": -200,
+                      "is_main_line": false,
+                      "updated_at": "2026-12-04T03:24:33Z",
+                      "closed_at": "2026-12-04T03:24:33Z",
+                      "source_id": "0OU87533341U21050_3"
+                    },
+                    "23": {
+                      "id": "735332391",
+                      "price": 2800,
+                      "price_delta": 1600,
+                      "is_main_line": false,
+                      "updated_at": "2026-12-04T03:28:25Z",
+                      "closed_at": "2026-12-04T03:28:25Z",
+                      "source_id": "36385887-734.200842371-7707592"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "affiliate_source_ids": {
+        "11": "491197419",
+        "16": "35030273561500002"
+      },
+      "affiliate_deep_links": {
+        "24": "https://sportsbook.thescore.bet/",
+        "32": "https://www.circasports.com/"
+      },
+      "affiliate_deep_link_types": {
+        "30": "catalog",
+        "33": "catalog"
+      }
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "sports": [
+    {
+      "sport_id": 1,
+      "sport_name": "NCAA Football"
+    },
+    {
+      "sport_id": 2,
+      "sport_name": "NFL"
+    }
+  ]
+}

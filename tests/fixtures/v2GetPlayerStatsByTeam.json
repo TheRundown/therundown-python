@@ -1,0 +1,134 @@
+[
+  {
+    "player": {
+      "id": 1526949,
+      "sport_id": 4,
+      "team_id": 15,
+      "updated_at": "2026-10-18T03:19:20Z",
+      "first_name": "Chris",
+      "last_name": "Livingston",
+      "display_name": "Chris Livingston",
+      "weight": 220,
+      "height": 78,
+      "display_weight": "220 lbs",
+      "display_height": "6' 6\"",
+      "age": 23,
+      "date_of_birth": "2003-10-15T07:00Z",
+      "slug": "chris-livingston",
+      "jersey": "24",
+      "position": "Forward",
+      "position_abbreviation": "F",
+      "birth_place_city": "Akron",
+      "birth_place_country": "USA",
+      "experience_years": 0,
+      "active": false,
+      "status": "Free Agent"
+    },
+    "stats": [
+      {
+        "player_id": 1526949,
+        "stat_id": 1288,
+        "stat": {
+          "id": 1288,
+          "name": "avgRebounds",
+          "category": "game",
+          "display_name": "Rebounds Per Game",
+          "abbreviation": "REB",
+          "description": "The average rebounds per game.",
+          "sport_id": 4
+        },
+        "season_year": 2026,
+        "season_type": 2,
+        "season_type_name": "Regular Season",
+        "value": 1,
+        "display_value": "1.0",
+        "updated_at": "2026-01-01T01:55:16.060484Z"
+      },
+      {
+        "player_id": 1526949,
+        "stat_id": 1289,
+        "stat": {
+          "id": 1289,
+          "name": "assistTurnoverRatio",
+          "category": "game",
+          "display_name": "Assist To Turnover Ratio",
+          "abbreviation": "AST/TO",
+          "description": "The average number of assists a player or team records per turnover",
+          "sport_id": 4
+        },
+        "season_year": 2026,
+        "season_type": 2,
+        "season_type_name": "Regular Season",
+        "value": 0,
+        "display_value": "INF",
+        "updated_at": "2026-01-01T01:55:16.066475Z"
+      }
+    ]
+  },
+  {
+    "player": {
+      "id": 16481,
+      "sport_id": 4,
+      "team_id": 15,
+      "updated_at": "2026-10-16T08:00:43Z",
+      "first_name": "Khris",
+      "last_name": "Middleton",
+      "display_name": "Khris Middleton",
+      "weight": 222,
+      "height": 79,
+      "display_weight": "222 lbs",
+      "display_height": "6' 7\"",
+      "age": 35,
+      "date_of_birth": "1991-08-12T07:00Z",
+      "slug": "khris-middleton",
+      "jersey": "22",
+      "position": "Forward",
+      "position_abbreviation": "F",
+      "birth_place_city": "Charleston",
+      "birth_place_country": "USA",
+      "experience_years": 0,
+      "active": true,
+      "status": "Active"
+    },
+    "stats": [
+      {
+        "player_id": 16481,
+        "stat_id": 1288,
+        "stat": {
+          "id": 1288,
+          "name": "avgRebounds",
+          "category": "game",
+          "display_name": "Rebounds Per Game",
+          "abbreviation": "REB",
+          "description": "The average rebounds per game.",
+          "sport_id": 4
+        },
+        "season_year": 2026,
+        "season_type": 2,
+        "season_type_name": "Regular Season",
+        "value": 3.9412,
+        "display_value": "3.9",
+        "updated_at": "2026-10-15T22:47:47.226931Z"
+      },
+      {
+        "player_id": 16481,
+        "stat_id": 1289,
+        "stat": {
+          "id": 1289,
+          "name": "assistTurnoverRatio",
+          "category": "game",
+          "display_name": "Assist To Turnover Ratio",
+          "abbreviation": "AST/TO",
+          "description": "The average number of assists a player or team records per turnover",
+          "sport_id": 4
+        },
+        "season_year": 2026,
+        "season_type": 2,
+        "season_type_name": "Regular Season",
+        "value": 1.9474,
+        "display_value": "1.9",
+        "updated_at": "2026-10-15T22:47:47.231533Z"
+      }
+    ]
+  }
+]

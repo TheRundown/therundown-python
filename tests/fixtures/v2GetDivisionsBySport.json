@@ -1,0 +1,16 @@
+{
+  "divisions": [
+    {
+      "division_id": 15,
+      "conference_id": 39,
+      "sport_id": 4,
+      "name": "Atlantic"
+    },
+    {
+      "division_id": 16,
+      "conference_id": 39,
+      "sport_id": 4,
+      "name": "Central"
+    }
+  ]
+}

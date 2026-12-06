@@ -1,0 +1,74 @@
+{
+  "meta": {
+    "source": "db",
+    "as_of": "2026-12-05T01:04:00Z",
+    "count": 1,
+    "sport_id": 4,
+    "date": "2026-12-05",
+    "date_from": "2026-12-05T00:00:00Z",
+    "date_to": "2026-12-05T23:59:59.999999999Z"
+  },
+  "consensus": [
+    {
+      "event_id": "a2f69589bbb5da7ebccd57c2a5acae39",
+      "sport_id": 4,
+      "market_id": 1,
+      "period_id": 0,
+      "devig_method": "power",
+      "status": "ok",
+      "sides": [
+        {
+          "participant_id": 26,
+          "participant_type": 1,
+          "market_participant_id": 40126459,
+          "line": "Dallas Mavericks",
+          "fair_probability": 0.247407,
+          "fair_decimal": 4.0419,
+          "fair_price": 304
+        },
+        {
+          "participant_id": 30,
+          "participant_type": 1,
+          "market_participant_id": 40126456,
+          "line": "San Antonio Spurs",
+          "fair_probability": 0.752593,
+          "fair_decimal": 1.3287,
+          "fair_price": -304
+        }
+      ],
+      "book_count": 16,
+      "independent_book_count": 16,
+      "total_books_evaluated": 26,
+      "median_hold_bps": 402,
+      "spread_bps": 131,
+      "std_dev_bps": 39,
+      "updated_at": "2026-12-05T00:58:07Z",
+      "exchanges": [
+        {
+          "affiliate_id": 16,
+          "affiliate_name": "Matchbook",
+          "side_a_price": "285.0000",
+          "side_b_price": "-286.0000",
+          "side_a_implied_probability": 0.25974,
+          "side_b_implied_probability": 0.740933,
+          "side_a_dislocation_bps": -123,
+          "side_b_dislocation_bps": 117,
+          "updated_at": "2026-12-05T01:02:43Z"
+        },
+        {
+          "affiliate_id": 25,
+          "affiliate_name": "Kalshi",
+          "side_a_price": "266.0000",
+          "side_b_price": "-322.0000",
+          "side_a_implied_probability": 0.273224,
+          "side_b_implied_probability": 0.763033,
+          "side_a_liquidity_usd": 1494270.86,
+          "side_b_liquidity_usd": 884451.54,
+          "side_a_dislocation_bps": -258,
+          "side_b_dislocation_bps": -104,
+          "updated_at": "2026-12-04T20:40:40Z"
+        }
+      ]
+    }
+  ]
+}

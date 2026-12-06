@@ -1,0 +1,170 @@
+{
+  "meta": {
+    "delta_last_id": "8343460807",
+    "affiliate_visibility_token": "enabled-e58a0874d7c63bd8",
+    "count": 0,
+    "has_more": false,
+    "total": 0
+  },
+  "events": [
+    {
+      "event_id": "303a409012a750028f3e9d92f7f18c17",
+      "sport_id": 4,
+      "event_date": "2026-10-30T00:00:00Z",
+      "settle_by": "2026-12-19T00:00:00Z",
+      "event_status": "STATUS_SCHEDULED",
+      "settlement": {},
+      "schedule": {
+        "event_name": "NBA Cup (2026-27 Season)",
+        "season_year": 2026
+      },
+      "markets": [
+        {
+          "id": 6617676,
+          "market_id": 1141,
+          "period_id": 0,
+          "name": "tournament_winner",
+          "market_description": "Outright winner of the tournament.",
+          "participants": [
+            {
+              "id": 1,
+              "type": "TYPE_TEAM",
+              "name": "Boston Celtics",
+              "lines": [
+                {
+                  "id": "46fa6b0c279d31cc1db0cc11ee16a5bb",
+                  "prices": {
+                    "23": {
+                      "id": "734234668",
+                      "price": 400,
+                      "price_delta": 10,
+                      "is_main_line": true,
+                      "updated_at": "2026-12-05T00:30:10Z"
+                    },
+                    "35": {
+                      "id": "734257758",
+                      "price": 400,
+                      "price_delta": -100,
+                      "is_main_line": true,
+                      "updated_at": "2026-12-05T00:10:02Z",
+                      "closed_at": "2026-12-05T00:10:02Z"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": 2,
+              "type": "TYPE_TEAM",
+              "name": "Brooklyn Nets",
+              "lines": [
+                {
+                  "id": "12970950718b4ecaf594115dad8535f5",
+                  "prices": {
+                    "26": {
+                      "id": "688636849",
+                      "price": 1900,
+                      "price_delta": -564,
+                      "is_main_line": true,
+                      "updated_at": "2026-11-28T05:04:07Z",
+                      "closed_at": "2026-11-28T05:04:07Z",
+                      "liquidity_usd": 503.29
+                    },
+                    "2": {
+                      "id": "688636057",
+                      "price": 460000,
+                      "price_delta": 410000,
+                      "is_main_line": true,
+                      "updated_at": "2026-11-23T07:26:11Z",
+                      "closed_at": "2026-11-23T07:26:11Z"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "leaders": [
+        {
+          "stat": "Points Per Game",
+          "stat_id": 1259,
+          "season_year": 2027,
+          "entries": [
+            {
+              "participant_id": 13,
+              "name": "Miami Heat",
+              "value": 118.9048,
+              "rank": 1
+            },
+            {
+              "participant_id": 27,
+              "name": "Houston Rockets",
+              "value": 118.2727,
+              "rank": 2
+            }
+          ]
+        },
+        {
+          "stat": "Rebounds Per Game",
+          "stat_id": 1242,
+          "season_year": 2027,
+          "entries": [
+            {
+              "participant_id": 30,
+              "name": "San Antonio Spurs",
+              "value": 47.4348,
+              "rank": 1
+            },
+            {
+              "participant_id": 17,
+              "name": "Minnesota Timberwolves",
+              "value": 47.1304,
+              "rank": 2
+            }
+          ]
+        }
+      ],
+      "player_leaders": [
+        {
+          "stat": "Points Per Game",
+          "stat_id": 1308,
+          "season_year": 2027,
+          "entries": [
+            {
+              "participant_id": 16079,
+              "name": "Luka Doncic",
+              "value": 36.3,
+              "rank": 1
+            },
+            {
+              "participant_id": 16467,
+              "name": "Anthony Edwards",
+              "value": 33.25,
+              "rank": 2
+            }
+          ]
+        },
+        {
+          "stat": "Rebounds Per Game",
+          "stat_id": 1288,
+          "season_year": 2027,
+          "entries": [
+            {
+              "participant_id": 16550,
+              "name": "Karl-Anthony Towns",
+              "value": 13.3,
+              "rank": 1
+            },
+            {
+              "participant_id": 16755,
+              "name": "Domantas Sabonis",
+              "value": 13.15,
+              "rank": 2
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

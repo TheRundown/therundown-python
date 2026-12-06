@@ -1,0 +1,121 @@
+{
+  "meta": {
+    "sport_id": 4,
+    "as_of": "2026-12-05T01:00:00Z",
+    "from": "2026-11-27",
+    "to": "2026-12-10",
+    "timezone": "America/Chicago"
+  },
+  "list": "finals",
+  "event": {
+    "closing_markets": [
+      {
+        "id": 8960635,
+        "market_id": 1,
+        "period_id": 0,
+        "name": "moneyline",
+        "market_description": "Win the game outright.",
+        "participants": [
+          {
+            "id": 13,
+            "type": "TYPE_TEAM",
+            "name": "Miami Heat",
+            "lines": [
+              {
+                "id": "1a1391b7c43121a5a6cbfc5cd7b0aa6c",
+                "prices": {
+                  "19": {
+                    "id": "734374260",
+                    "price": -423,
+                    "is_main_line": true,
+                    "updated_at": "2026-12-04T00:03:56Z"
+                  },
+                  "23": {
+                    "id": "734675795",
+                    "price": -420,
+                    "is_main_line": true,
+                    "updated_at": "2026-12-04T00:22:08Z"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "opening_markets": [
+      {
+        "id": 8960635,
+        "market_id": 1,
+        "period_id": 0,
+        "name": "moneyline",
+        "market_description": "Win the game outright.",
+        "participants": [
+          {
+            "id": 13,
+            "type": "TYPE_TEAM",
+            "name": "Miami Heat",
+            "lines": [
+              {
+                "id": "1a1391b7c43121a5a6cbfc5cd7b0aa6c",
+                "prices": {
+                  "19": {
+                    "id": "734374260",
+                    "price": -478,
+                    "is_main_line": true,
+                    "updated_at": "2026-12-02T23:42:52Z"
+                  },
+                  "22": {
+                    "id": "734646786",
+                    "price": -475,
+                    "is_main_line": true,
+                    "updated_at": "2026-12-03T01:12:42Z"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "event_id": "0cee9236b5436d45d3b83581e3536bff",
+    "sport_id": 4,
+    "event_date": "2026-12-04T00:30:00Z",
+    "score": {
+      "event_status": "STATUS_FINAL",
+      "event_status_detail": "Final",
+      "venue_name": "Kaseya Center",
+      "venue_location": "Miami, FL",
+      "broadcast": "MNMT",
+      "score_away": 121,
+      "score_home": 125,
+      "winner_away": 0,
+      "winner_home": 1
+    },
+    "teams_normalized": [
+      {
+        "team_id": 15,
+        "name": "Washington",
+        "mascot": "Wizards",
+        "abbreviation": "WSH",
+        "ranking": 99,
+        "record": "7-15",
+        "is_away": true,
+        "is_home": false,
+        "conference": {
+          "conference_id": 39,
+          "name": "Eastern Conference"
+        },
+        "division": {
+          "division_id": 17,
+          "name": "Southeast"
+        }
+      }
+    ],
+    "schedule": {
+      "season_year": 2027,
+      "season_type": "Regular Season",
+      "event_name": "Washington at Miami - 2026-12-04T00:30:00Z"
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "meta": {
+    "source": "db",
+    "as_of": "2026-12-05T01:04:09.559874607Z",
+    "count": 1,
+    "warnings": [
+      "event is past the 10-minute post-start prematch consensus cutoff"
+    ]
+  },
+  "consensus": {
+    "event_id": "1a8bcd066bbf23306db3403ae621f279",
+    "sport_id": 0,
+    "market_id": 1,
+    "period_id": 0,
+    "devig_method": "power",
+    "status": "past_prematch_cutoff",
+    "book_count": 0,
+    "independent_book_count": 0,
+    "total_books_evaluated": 0,
+    "updated_at": "0001-01-01T00:00:00Z"
+  },
+  "markets": [
+    {
+      "event_id": "1a8bcd066bbf23306db3403ae621f279",
+      "sport_id": 0,
+      "market_id": 1,
+      "period_id": 0,
+      "devig_method": "power",
+      "status": "past_prematch_cutoff",
+      "book_count": 0,
+      "independent_book_count": 0,
+      "total_books_evaluated": 0,
+      "updated_at": "0001-01-01T00:00:00Z"
+    }
+  ]
+}

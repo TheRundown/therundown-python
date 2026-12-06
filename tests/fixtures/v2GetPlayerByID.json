@@ -1,0 +1,28 @@
+{
+  "players": [
+    {
+      "id": 15876,
+      "sport_id": 4,
+      "team_id": 15,
+      "updated_at": "2026-09-27T23:09:44Z",
+      "first_name": "Sharife",
+      "last_name": "Cooper",
+      "display_name": "Sharife Cooper",
+      "weight": 176,
+      "height": 72,
+      "display_weight": "176 lbs",
+      "display_height": "6' 0\"",
+      "age": 25,
+      "date_of_birth": "2001-06-11T07:00Z",
+      "slug": "sharife-cooper",
+      "jersey": "13",
+      "position": "Guard",
+      "position_abbreviation": "G",
+      "birth_place_city": "Powder Springs",
+      "birth_place_country": "USA",
+      "experience_years": 2,
+      "active": false,
+      "status": "Free Agent"
+    }
+  ]
+}

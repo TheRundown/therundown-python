@@ -1,0 +1,36 @@
+{
+  "spreads": [
+    {
+      "point_spread_away": 0.0001,
+      "point_spread_home": 0.0001,
+      "point_spread_away_delta": -9.4999,
+      "point_spread_home_delta": 9.5001,
+      "point_spread_away_money": 0.0001,
+      "point_spread_away_money_delta": 110.0001,
+      "point_spread_home_money": 0.0001,
+      "point_spread_home_money_delta": 110.0001,
+      "line_id": 19688436,
+      "event_id": "0cee9236b5436d45d3b83581e3536bff",
+      "sport_id": 0,
+      "affiliate_id": 34,
+      "date_updated": "2026-12-04T00:41:33.305197Z",
+      "format": "American"
+    },
+    {
+      "point_spread_away": 9.5,
+      "point_spread_home": -9.5,
+      "point_spread_away_delta": 0,
+      "point_spread_home_delta": 0,
+      "point_spread_away_money": -110,
+      "point_spread_away_money_delta": -4,
+      "point_spread_home_money": -110,
+      "point_spread_home_money_delta": 4,
+      "line_id": 19688436,
+      "event_id": "0cee9236b5436d45d3b83581e3536bff",
+      "sport_id": 0,
+      "affiliate_id": 34,
+      "date_updated": "2026-12-04T00:22:03.610175Z",
+      "format": "American"
+    }
+  ]
+}

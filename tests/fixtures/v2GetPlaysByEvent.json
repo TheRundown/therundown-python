@@ -1,0 +1,44 @@
+{
+  "event_id": "1a8bcd066bbf23306db3403ae621f279",
+  "sport_id": 4,
+  "sport": "nba",
+  "plays": [
+    {
+      "play_id": 13774525,
+      "sequence": 134,
+      "team_id": 11,
+      "period": 2,
+      "type": "driving_floating_jump_shot",
+      "description": "Aaron Wiggins misses a floater",
+      "scoring_play": false,
+      "score_away_after": 31,
+      "score_home_after": 28,
+      "display_clock": "11:07",
+      "occurred_at": "2026-12-05T00:46:58Z",
+      "participants": [
+        {
+          "player_id": 16661,
+          "name": "Aaron Wiggins",
+          "team_id": 11,
+          "role": "fg-misser",
+          "position": "G"
+        }
+      ]
+    },
+    {
+      "play_id": 13774563,
+      "sequence": 136,
+      "team_id": 4,
+      "period": 2,
+      "type": "full_timeout",
+      "description": "Timeout: 76ers",
+      "scoring_play": false,
+      "score_away_after": 31,
+      "score_home_after": 28,
+      "display_clock": "11:05",
+      "occurred_at": "2026-12-05T00:46:59Z"
+    }
+  ],
+  "latest_sequence": 189,
+  "latest_play_id": 13775053
+}

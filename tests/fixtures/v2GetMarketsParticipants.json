@@ -1,0 +1,20 @@
+{
+  "participants": [
+    {
+      "id": 38738638,
+      "market_event_id": 8426599,
+      "participant_id": 13,
+      "participant_type": "TYPE_TEAM",
+      "participant_name": "Miami Heat",
+      "updated_at": "2026-11-19T05:12:04Z"
+    },
+    {
+      "id": 38738637,
+      "market_event_id": 8426599,
+      "participant_id": 15,
+      "participant_type": "TYPE_TEAM",
+      "participant_name": "Washington Wizards",
+      "updated_at": "2026-11-19T05:12:04Z"
+    }
+  ]
+}

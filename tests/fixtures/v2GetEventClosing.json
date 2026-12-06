@@ -1,0 +1,319 @@
+{
+  "meta": {},
+  "events": [
+    {
+      "event_id": "0cee9236b5436d45d3b83581e3536bff",
+      "event_uuid": "11f1-ef79-d6dbb400-8d76-2bbf01b74f35",
+      "sport_id": 4,
+      "event_date": "2026-12-04T00:30:00Z",
+      "rotation_number_away": 551,
+      "rotation_number_home": 552,
+      "score": {
+        "event_id": "0cee9236b5436d45d3b83581e3536bff",
+        "event_status": "STATUS_FINAL",
+        "team_id_away": 15,
+        "team_id_home": 13,
+        "winner_away": 0,
+        "winner_home": 1,
+        "score_away": 121,
+        "score_home": 125,
+        "score_away_by_period": [
+          25,
+          37
+        ],
+        "score_home_by_period": [
+          28,
+          23
+        ],
+        "venue_name": "Kaseya Center",
+        "venue_location": "Miami, FL",
+        "game_clock": 0,
+        "display_clock": "0.00",
+        "game_period": 4,
+        "is_clock_running": false,
+        "broadcast": "MNMT",
+        "event_status_detail": "Final",
+        "updated_at": "2026-12-04T03:16:11Z"
+      },
+      "live_game_state": {
+        "event_id": "0cee9236b5436d45d3b83581e3536bff",
+        "sport_id": 4,
+        "sport": "nba",
+        "period": 4,
+        "display_clock": "0:00",
+        "clock_seconds": 0,
+        "clock_running": false,
+        "clock_as_of": "2026-12-04T03:06:33.585823Z",
+        "last_play": {
+          "play_id": 13762731,
+          "sequence": 1073,
+          "type": "end_game",
+          "description": "Final whistle - game over",
+          "display_clock": "0.0",
+          "scoring_play": false,
+          "occurred_at": "2026-12-04T03:06:07Z"
+        },
+        "updated_at": "2026-12-04T03:20:19Z",
+        "basketball": {
+          "possession_team_id": 13
+        }
+      },
+      "teams": [
+        {
+          "team_id": 15,
+          "name": "Washington",
+          "mascot": "Wizards",
+          "abbreviation": "WSH",
+          "conference_id": 39,
+          "division_id": 17,
+          "ranking": 0,
+          "record": "7-15",
+          "is_away": true,
+          "is_home": false,
+          "conference": {
+            "conference_id": 39,
+            "sport_id": 4,
+            "name": "Eastern Conference"
+          },
+          "division": {
+            "division_id": 17,
+            "conference_id": 39,
+            "sport_id": 4,
+            "name": "Southeast"
+          }
+        },
+        {
+          "team_id": 13,
+          "name": "Miami",
+          "mascot": "Heat",
+          "abbreviation": "MIA",
+          "conference_id": 39,
+          "division_id": 17,
+          "ranking": 0,
+          "record": "14-7",
+          "is_away": false,
+          "is_home": true,
+          "conference": {
+            "conference_id": 39,
+            "sport_id": 4,
+            "name": "Eastern Conference"
+          },
+          "division": {
+            "division_id": 17,
+            "conference_id": 39,
+            "sport_id": 4,
+            "name": "Southeast"
+          }
+        }
+      ],
+      "teams_normalized": [
+        {
+          "team_id": 15,
+          "name": "Washington",
+          "mascot": "Wizards",
+          "abbreviation": "WSH",
+          "conference_id": 39,
+          "division_id": 17,
+          "ranking": 0,
+          "record": "7-15",
+          "is_away": true,
+          "is_home": false,
+          "conference": {
+            "conference_id": 39,
+            "sport_id": 4,
+            "name": "Eastern Conference"
+          },
+          "division": {
+            "division_id": 17,
+            "conference_id": 39,
+            "sport_id": 4,
+            "name": "Southeast"
+          }
+        },
+        {
+          "team_id": 13,
+          "name": "Miami",
+          "mascot": "Heat",
+          "abbreviation": "MIA",
+          "conference_id": 39,
+          "division_id": 17,
+          "ranking": 0,
+          "record": "14-7",
+          "is_away": false,
+          "is_home": true,
+          "conference": {
+            "conference_id": 39,
+            "sport_id": 4,
+            "name": "Eastern Conference"
+          },
+          "division": {
+            "division_id": 17,
+            "conference_id": 39,
+            "sport_id": 4,
+            "name": "Southeast"
+          }
+        }
+      ],
+      "schedule": {
+        "league_name": "National Basketball Association",
+        "conference_competition": false,
+        "season_type": "Regular Season",
+        "season_year": 2027,
+        "event_name": "Washington at Miami - 2026-12-04T00:30:00Z",
+        "attendance": "19765"
+      },
+      "markets": [
+        {
+          "id": 8960637,
+          "market_id": 3,
+          "period_id": 0,
+          "name": "totals",
+          "market_description": "Over/under on the combined score.",
+          "participants": [
+            {
+              "id": 9,
+              "type": "TYPE_RESULT",
+              "name": "Over",
+              "lines": [
+                {
+                  "id": "e98a51e185f5ccd26d15fb4d1305eb4d",
+                  "value": "208.5",
+                  "prices": {
+                    "19": {
+                      "id": "735026374",
+                      "price": -1120,
+                      "is_main_line": false,
+                      "updated_at": "2026-12-03T10:13:03Z",
+                      "closed_at": "2026-12-03T10:13:03Z"
+                    }
+                  }
+                },
+                {
+                  "id": "a1241f6676d3fbe297c34bc6d0bedaf3",
+                  "value": "255.5",
+                  "prices": {
+                    "19": {
+                      "id": "735103774",
+                      "price": 650,
+                      "is_main_line": false,
+                      "updated_at": "2026-12-03T15:13:41Z",
+                      "closed_at": "2026-12-03T15:13:41Z"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": 10,
+              "type": "TYPE_RESULT",
+              "name": "Under",
+              "lines": [
+                {
+                  "id": "7a4c25d0322c26b88fc5716faff220cb",
+                  "value": "208.5",
+                  "prices": {
+                    "19": {
+                      "id": "735026408",
+                      "price": 640,
+                      "is_main_line": false,
+                      "updated_at": "2026-12-03T10:13:03Z",
+                      "closed_at": "2026-12-03T10:13:03Z"
+                    }
+                  }
+                },
+                {
+                  "id": "1c251a23a594f1bf4d5be0b99c6a6e6e",
+                  "value": "255.5",
+                  "prices": {
+                    "19": {
+                      "id": "735103775",
+                      "price": -1160,
+                      "is_main_line": false,
+                      "updated_at": "2026-12-03T15:13:41Z",
+                      "closed_at": "2026-12-03T15:13:41Z"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": 8960636,
+          "market_id": 2,
+          "period_id": 0,
+          "name": "handicap",
+          "market_description": "Win or lose by a specified margin.",
+          "participants": [
+            {
+              "id": 13,
+              "type": "TYPE_TEAM",
+              "name": "Miami Heat",
+              "lines": [
+                {
+                  "id": "1e62f26c999ffded20ece7184bd2c945",
+                  "value": "-33.5",
+                  "prices": {
+                    "19": {
+                      "id": "735026483",
+                      "price": 970,
+                      "is_main_line": false,
+                      "updated_at": "2026-12-03T15:13:41Z",
+                      "closed_at": "2026-12-03T15:13:42Z"
+                    }
+                  }
+                },
+                {
+                  "id": "086118d3f709e709fbedf685bad021c8",
+                  "value": "-12.5",
+                  "prices": {
+                    "19": {
+                      "id": "735026455",
+                      "price": 119,
+                      "price_delta": 4,
+                      "is_main_line": false,
+                      "updated_at": "2026-12-03T22:50:55Z"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": 15,
+              "type": "TYPE_TEAM",
+              "name": "Washington Wizards",
+              "lines": [
+                {
+                  "id": "2fd9b7a2751479b5f3004c0962255830",
+                  "value": "+33.5",
+                  "prices": {
+                    "19": {
+                      "id": "735026515",
+                      "price": -2400,
+                      "is_main_line": false,
+                      "updated_at": "2026-12-03T15:13:41Z",
+                      "closed_at": "2026-12-03T15:13:42Z"
+                    }
+                  }
+                },
+                {
+                  "id": "a21b19d638e0564e4b7ef5f7af96e18d",
+                  "value": "+9.5",
+                  "prices": {
+                    "19": {
+                      "id": "735026533",
+                      "price": -103,
+                      "price_delta": -1,
+                      "is_main_line": false,
+                      "updated_at": "2026-12-03T23:02:16Z"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

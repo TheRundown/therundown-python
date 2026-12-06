@@ -1,0 +1,36 @@
+{
+  "totals": [
+    {
+      "total_over": 0.0001,
+      "total_over_delta": -230.9999,
+      "total_under": 0.0001,
+      "total_under_delta": -230.9999,
+      "total_over_money": 0.0001,
+      "total_over_money_delta": 110.0001,
+      "total_under_money": 0.0001,
+      "total_under_money_delta": 110.0001,
+      "line_id": 19688436,
+      "event_id": "0cee9236b5436d45d3b83581e3536bff",
+      "sport_id": 0,
+      "affiliate_id": 34,
+      "date_updated": "2026-12-04T00:41:33.33288Z",
+      "format": "American"
+    },
+    {
+      "total_over": 231,
+      "total_over_delta": -0.5,
+      "total_under": 231,
+      "total_under_delta": -0.5,
+      "total_over_money": -110,
+      "total_over_money_delta": 0,
+      "total_under_money": -110,
+      "total_under_money_delta": 0,
+      "line_id": 19688436,
+      "event_id": "0cee9236b5436d45d3b83581e3536bff",
+      "sport_id": 0,
+      "affiliate_id": 34,
+      "date_updated": "2026-12-04T00:25:22.388875Z",
+      "format": "American"
+    }
+  ]
+}

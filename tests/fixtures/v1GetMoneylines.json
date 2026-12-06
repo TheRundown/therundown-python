@@ -1,0 +1,32 @@
+{
+  "moneylines": [
+    {
+      "moneyline_away": 0.0001,
+      "moneyline_away_delta": -325.9999,
+      "moneyline_home": 0.0001,
+      "moneyline_home_delta": 436.0001,
+      "moneyline_draw": 0.0001,
+      "moneyline_draw_delta": 0,
+      "line_id": 19688436,
+      "event_id": "0cee9236b5436d45d3b83581e3536bff",
+      "sport_id": 0,
+      "affiliate_id": 34,
+      "date_updated": "2026-12-04T00:41:33.279992Z",
+      "format": "American"
+    },
+    {
+      "moneyline_away": 326,
+      "moneyline_away_delta": -12,
+      "moneyline_home": -436,
+      "moneyline_home_delta": 18,
+      "moneyline_draw": 0.0001,
+      "moneyline_draw_delta": 0,
+      "line_id": 19688436,
+      "event_id": "0cee9236b5436d45d3b83581e3536bff",
+      "sport_id": 0,
+      "affiliate_id": 34,
+      "date_updated": "2026-12-04T00:19:35.539801Z",
+      "format": "American"
+    }
+  ]
+}

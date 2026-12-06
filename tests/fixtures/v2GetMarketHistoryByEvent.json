@@ -1,0 +1,40 @@
+{
+  "meta": {
+    "event_id": "0cee9236b5436d45d3b83581e3536bff",
+    "count": 12
+  },
+  "history": [
+    {
+      "id": 8235097984,
+      "market_line_price_id": 734374261,
+      "event_id": "0cee9236b5436d45d3b83581e3536bff",
+      "sport_id": 4,
+      "affiliate_id": 19,
+      "market_participant_id": 40838759,
+      "market_id": 1,
+      "line": "Washington Wizards",
+      "price": "331.0000",
+      "previous_price": "331.0000",
+      "closed_at": "2026-12-04T00:41:26Z",
+      "change_type": "close",
+      "is_main_line": true,
+      "updated_at": "2026-12-04T00:41:25Z"
+    },
+    {
+      "id": 8235097983,
+      "market_line_price_id": 734374260,
+      "event_id": "0cee9236b5436d45d3b83581e3536bff",
+      "sport_id": 4,
+      "affiliate_id": 19,
+      "market_participant_id": 40838761,
+      "market_id": 1,
+      "line": "Miami Heat",
+      "price": "-423.0000",
+      "previous_price": "-423.0000",
+      "closed_at": "2026-12-04T00:41:26Z",
+      "change_type": "close",
+      "is_main_line": true,
+      "updated_at": "2026-12-04T00:41:25Z"
+    }
+  ]
+}

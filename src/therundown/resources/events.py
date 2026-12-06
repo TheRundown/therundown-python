@@ -1,0 +1,1677 @@
+# Generated from the OpenAPI file by codegen/generate.py. Change the generator or naming.yaml, not this file.
+"""Events with their markets and prices, opening and closing lines, play-by-play and event deltas."""
+
+from __future__ import annotations
+
+from typing import Mapping, Optional, Sequence, Union
+
+from .. import _query as q
+from .._query import DateInput, IdList, StringList
+from .._resource import AsyncResource, SyncResource, path
+from .._response import APIResult
+from .._types import RequestOptions
+from ..models import (
+    BestLineResponse,
+    DeltasResponse,
+    EventsResponse,
+    PlaysResponse,
+)
+from ..types import (
+    EventInclude,
+    LineScope,
+    OddsFormat,
+    ParticipantType,
+    Period,
+)
+
+__all__ = ["Events", "AsyncEvents"]
+
+
+class Events(SyncResource):
+    """Events with their markets and prices, opening and closing lines, play-by-play and
+    event deltas.
+
+    Reach it as `client.events`.
+    """
+
+    def list(
+        self,
+        sport_id: int,
+        date: DateInput,
+        *,
+        odds_format: Optional[OddsFormat] = None,
+        offset: Optional[int] = None,
+        market_ids: Optional[IdList] = None,
+        participant_ids: Optional[IdList] = None,
+        participant_type: Optional[ParticipantType] = None,
+        affiliate_ids: Optional[IdList] = None,
+        main_line: Optional[bool] = None,
+        hide_closed: Optional[bool] = None,
+        hide_no_markets: Optional[bool] = None,
+        event_status: Optional[StringList] = None,
+        exclude_status: Optional[StringList] = None,
+        line_scope: Optional[LineScope] = None,
+        include_live: Optional[bool] = None,
+        include: Optional[Union[EventInclude, Sequence[EventInclude]]] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+    ) -> APIResult[EventsResponse]:
+        """Get events with markets for a sport and date.
+
+        Returns events with full market/odds data for the specified sport and date. This
+        is the primary endpoint for building odds screens. `main_line=true` also
+        excludes closed prices while selecting main lines. For known zero-delay access,
+        this response's positive whole-integer `meta.delta_last_id` can bootstrap
+        `/api/v2/markets/delta` only when this response explicitly reports
+        `X-Data-Delay-Seconds: 0`.
+
+        `GET /api/v2/sports/{sportID}/events/{date}`
+
+        Args:
+            sport_id: Sport ID, such as 2 for NFL, 4 for NBA or 6 for NHL. The sports
+                list returns every ID.
+            date: Caller-local calendar date, formatted YYYY-MM-DD. The offset query
+                parameter sets the day boundary.
+            odds_format: Odds representation for supported REST prices. Omit the
+                parameter or use `american` to preserve the existing American format.
+                Supported values are `american`, `decimal`, `fractional`, and
+                `probability` (a 0..1 fraction). Fractional odds are reduced ratio
+                strings. Decimal and probability values preserve the source number or
+                numeric-string type. Default: american.
+            offset: UTC offset in minutes for the date boundary. US zone values change
+                with daylight saving time (daylight / standard), so use the value in
+                effect on the date you request. Eastern `240` / `300`, Central `300` /
+                `360`, Mountain `360` / `420`, Pacific `420` / `480`. Without this, the
+                API day boundary is midnight UTC. Default: 0.
+            market_ids: Market IDs. Defaults to `1,2,3` (Moneyline, Spread, Total); for
+                soccer leagues and NHL the default is `1,2,3,563`. The soccer 3-way
+                moneyline (home/draw/away) is served on market 1 as three participants;
+                market 563 carries the NHL 60-minute regulation-time line. Limit: 12
+                market IDs per request.
+            participant_ids: Canonical participant IDs. An absent value leaves the
+                participant filter unset; the listing parses at most 99 IDs.
+            participant_type: Participant kind filter: TYPE_TEAM, TYPE_PLAYER or
+                TYPE_RESULT. Other values are treated as no type filter.
+            affiliate_ids: Sportsbook/affiliate IDs to filter. Common values include
+                DraftKings (19), FanDuel (23), BetMGM (22), BookMaker (7), BetCRIS (9),
+                Pinnacle (3), Polymarket US (31), Circa Sports (32), Bet105 (33), and
+                Heritage Sports (34). Availability varies by sport and market.
+            main_line: Only return main lines (primary odds, not alternates). On opening
+                and closing endpoints, this selects main lines in the snapshot. Use
+                history to follow which line was main at each timestamp. Default: false.
+            hide_closed: Exclude currently closed lines when `true`. Omit or set `false`
+                to retrieve completed historical snapshots; an event can remain when no
+                prices match. Default: false.
+            hide_no_markets: Hide events with no market data. Default: false.
+            event_status: Event status strings to include (e.g.
+                `STATUS_IN_PROGRESS,STATUS_HALFTIME`). Applied before `exclude_status`.
+            exclude_status: Event status strings to exclude.
+            line_scope: all returns every line. main returns main lines, including
+                closed main lines. main_line=true takes precedence and returns only open
+                main lines. Default: all.
+            include_live: Only literal false stops auto-adding live twins of requested
+                market IDs. Explicit live IDs remain requested and plan live-odds access
+                still applies. Default: true.
+            include: Compatibility expansion hint. Repeat include=teams and/or
+                include=all_periods; V2 retains its canonical event/market response
+                structure.
+            timeout: Seconds allowed for each attempt of this call.
+            max_retries: How many times this call is tried again after a failure.
+            extra_headers: Extra request headers for this call.
+
+        Returns:
+            An `APIResult`: `data` is the parsed body and `response` has the status,
+            headers and usage.
+        """
+        return self._client._request(
+            "GET",
+            path("/api/v2/sports/{}/events/{}", sport_id, q.date(date)),
+            query=[
+                ("odds_format", q.text(odds_format)),
+                ("offset", q.text(offset)),
+                ("market_ids", q.csv(market_ids)),
+                ("participant_ids", q.csv(participant_ids)),
+                ("participant_type", q.text(participant_type)),
+                ("affiliate_ids", q.csv(affiliate_ids)),
+                ("main_line", q.boolean(main_line)),
+                ("hide_closed", q.boolean(hide_closed)),
+                ("hide_no_markets", q.boolean(hide_no_markets)),
+                ("event_status", q.csv(event_status)),
+                ("exclude_status", q.csv(exclude_status)),
+                ("line_scope", q.text(line_scope)),
+                ("include_live", q.boolean(include_live)),
+                ("include", q.repeat(include)),
+            ],
+            response_type=EventsResponse,
+            operation_id="v2GetEventsBySportAndDate",
+            options=RequestOptions(timeout, max_retries, extra_headers),
+        )
+
+    def list_by_date(
+        self,
+        date: DateInput,
+        *,
+        odds_format: Optional[OddsFormat] = None,
+        sport_ids: Optional[IdList] = None,
+        offset: Optional[int] = None,
+        market_ids: Optional[IdList] = None,
+        participant_ids: Optional[IdList] = None,
+        participant_type: Optional[ParticipantType] = None,
+        affiliate_ids: Optional[IdList] = None,
+        main_line: Optional[bool] = None,
+        hide_closed: Optional[bool] = None,
+        hide_no_markets: Optional[bool] = None,
+        event_status: Optional[StringList] = None,
+        exclude_status: Optional[StringList] = None,
+        line_scope: Optional[LineScope] = None,
+        include_live: Optional[bool] = None,
+        include: Optional[Union[EventInclude, Sequence[EventInclude]]] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+    ) -> APIResult[EventsResponse]:
+        """Get event snapshots across sports for a date.
+
+        Returns event snapshots across the requested sports for one date, including
+        scores, teams and matching market prices. Omit sport_ids to select all game
+        sports in the one-day window; futures/competition events use the futures
+        endpoints. The normal plan event cap applies independently per sport. When
+        truncation occurs, X-Total-Events is the combined pre-cap count and
+        X-Events-Limit is the per-sport cap. Authenticate with X-TheRundown-Key
+        (recommended) or key=.
+
+        `GET /api/v2/sports/events/{date}`
+
+        Args:
+            date: Caller-local calendar date, formatted YYYY-MM-DD. The offset query
+                parameter sets the day boundary.
+            odds_format: Odds representation for supported REST prices. Omit the
+                parameter or use `american` to preserve the existing American format.
+                Supported values are `american`, `decimal`, `fractional`, and
+                `probability` (a 0..1 fraction). Fractional odds are reduced ratio
+                strings. Decimal and probability values preserve the source number or
+                numeric-string type. Default: american.
+            sport_ids: Optional comma-separated positive 32-bit sport IDs. Omit or leave
+                blank to request all game sports for this date. Whitespace is trimmed
+                and duplicates removed; malformed, zero, negative, empty CSV entries or
+                out-of-range IDs return HTTP 400. Competition/futures events remain
+                excluded; use the futures endpoints for those.
+            offset: UTC offset in minutes for the date boundary. US zone values change
+                with daylight saving time (daylight / standard), so use the value in
+                effect on the date you request. Eastern `240` / `300`, Central `300` /
+                `360`, Mountain `360` / `420`, Pacific `420` / `480`. Without this, the
+                API day boundary is midnight UTC. Default: 0.
+            market_ids: Market IDs, at most 12. If omitted, use the union of the
+                requested sports' full-game defaults: 1,2,3, plus 563 when the selection
+                includes soccer/NHL or sport_ids is omitted. Explicit market filters
+                remain restricted by plan entitlements. Auto-added live twins are
+                controlled by include_live. A market absent from a sport does not create
+                synthetic prices.
+            participant_ids: Canonical participant IDs. An absent value leaves the
+                participant filter unset; the listing parses at most 99 IDs.
+            participant_type: Participant kind filter: TYPE_TEAM, TYPE_PLAYER or
+                TYPE_RESULT. Other values are treated as no type filter.
+            affiliate_ids: Sportsbook/affiliate IDs to filter. Common values include
+                DraftKings (19), FanDuel (23), BetMGM (22), BookMaker (7), BetCRIS (9),
+                Pinnacle (3), Polymarket US (31), Circa Sports (32), Bet105 (33), and
+                Heritage Sports (34). Availability varies by sport and market.
+            main_line: Only literal true enables main-line-only prices. Uses the same
+                event snapshot logic as the single-sport route; main_line=true takes
+                precedence over line_scope and returns open main lines. Default: false.
+            hide_closed: Exclude currently closed lines when `true`. Omit or set `false`
+                to retrieve completed historical snapshots; an event can remain when no
+                prices match. Default: false.
+            hide_no_markets: Only literal true omits events with no matching returned
+                markets after the requested filters. Defaults false.
+            event_status: Event status strings to include (e.g.
+                `STATUS_IN_PROGRESS,STATUS_HALFTIME`). Applied before `exclude_status`.
+            exclude_status: Event status strings to exclude.
+            line_scope: all returns every line. main returns main lines, including
+                closed main lines. main_line=true takes precedence and returns only open
+                main lines. Default: all.
+            include_live: Only literal false stops auto-adding live twins of requested
+                market IDs. Explicit live IDs remain requested and plan live-odds access
+                still applies. Default: true.
+            include: Compatibility expansion hint. Repeat include=teams and/or
+                include=all_periods; V2 retains its canonical event/market response
+                structure.
+            timeout: Seconds allowed for each attempt of this call.
+            max_retries: How many times this call is tried again after a failure.
+            extra_headers: Extra request headers for this call.
+
+        Returns:
+            An `APIResult`: `data` is the parsed body and `response` has the status,
+            headers and usage.
+        """
+        return self._client._request(
+            "GET",
+            path("/api/v2/sports/events/{}", q.date(date)),
+            query=[
+                ("odds_format", q.text(odds_format)),
+                ("sport_ids", q.csv(sport_ids)),
+                ("offset", q.text(offset)),
+                ("market_ids", q.csv(market_ids)),
+                ("participant_ids", q.csv(participant_ids)),
+                ("participant_type", q.text(participant_type)),
+                ("affiliate_ids", q.csv(affiliate_ids)),
+                ("main_line", q.boolean(main_line)),
+                ("hide_closed", q.boolean(hide_closed)),
+                ("hide_no_markets", q.boolean(hide_no_markets)),
+                ("event_status", q.csv(event_status)),
+                ("exclude_status", q.csv(exclude_status)),
+                ("line_scope", q.text(line_scope)),
+                ("include_live", q.boolean(include_live)),
+                ("include", q.repeat(include)),
+            ],
+            response_type=EventsResponse,
+            operation_id="v2GetEventsByDate",
+            options=RequestOptions(timeout, max_retries, extra_headers),
+        )
+
+    def get(
+        self,
+        event_id: str,
+        *,
+        odds_format: Optional[OddsFormat] = None,
+        market_ids: Optional[IdList] = None,
+        participant_ids: Optional[IdList] = None,
+        participant_type: Optional[ParticipantType] = None,
+        affiliate_ids: Optional[IdList] = None,
+        main_line: Optional[bool] = None,
+        hide_closed: Optional[bool] = None,
+        line_scope: Optional[LineScope] = None,
+        include_live: Optional[bool] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+    ) -> APIResult[EventsResponse]:
+        """Get a single event with markets.
+
+        `main_line=true` also excludes closed prices while selecting main lines.
+        Authenticate server-side using X-TheRundown-Key, or the legacy key query
+        parameter. Availability, bookmaker/period filters, history depth and data delay
+        follow the API key's plan. Returned events, score/state objects and odds cells
+        are metered; use X-Datapoints and X-Datapoints-Breakdown for the actual response
+        total.
+
+        `GET /api/v2/events/{eventID}`
+
+        Args:
+            event_id: Canonical V2 event ID from the `event_id` field returned by event
+                endpoints.
+            odds_format: Odds representation for supported REST prices. Omit the
+                parameter or use `american` to preserve the existing American format.
+                Supported values are `american`, `decimal`, `fractional`, and
+                `probability` (a 0..1 fraction). Fractional odds are reduced ratio
+                strings. Decimal and probability values preserve the source number or
+                numeric-string type. Default: american.
+            market_ids: Market IDs. Defaults to `1,2,3` (Moneyline, Spread, Total); for
+                soccer leagues and NHL the default is `1,2,3,563`. The soccer 3-way
+                moneyline (home/draw/away) is served on market 1 as three participants;
+                market 563 carries the NHL 60-minute regulation-time line. Limit: 12
+                market IDs per request.
+            participant_ids: Canonical participant IDs. An absent value leaves the
+                participant filter unset; the listing parses at most 99 IDs.
+            participant_type: Participant kind filter: TYPE_TEAM, TYPE_PLAYER or
+                TYPE_RESULT. Other values are treated as no type filter.
+            affiliate_ids: Sportsbook/affiliate IDs to filter. Common values include
+                DraftKings (19), FanDuel (23), BetMGM (22), BookMaker (7), BetCRIS (9),
+                Pinnacle (3), Polymarket US (31), Circa Sports (32), Bet105 (33), and
+                Heritage Sports (34). Availability varies by sport and market.
+            main_line: Only return main lines (primary odds, not alternates). On opening
+                and closing endpoints, this selects main lines in the snapshot. Use
+                history to follow which line was main at each timestamp. Default: false.
+            hide_closed: Exclude currently closed lines when `true`. Omit or set `false`
+                to retrieve completed historical snapshots; an event can remain when no
+                prices match. Default: false.
+            line_scope: all returns every line. main returns main lines, including
+                closed main lines. main_line=true takes precedence and returns only open
+                main lines. Default: all.
+            include_live: Only literal false stops auto-adding live twins of requested
+                market IDs. Explicit live IDs remain requested and plan live-odds access
+                still applies. Default: true.
+            timeout: Seconds allowed for each attempt of this call.
+            max_retries: How many times this call is tried again after a failure.
+            extra_headers: Extra request headers for this call.
+
+        Returns:
+            An `APIResult`: `data` is the parsed body and `response` has the status,
+            headers and usage.
+        """
+        return self._client._request(
+            "GET",
+            path("/api/v2/events/{}", event_id),
+            query=[
+                ("odds_format", q.text(odds_format)),
+                ("market_ids", q.csv(market_ids)),
+                ("participant_ids", q.csv(participant_ids)),
+                ("participant_type", q.text(participant_type)),
+                ("affiliate_ids", q.csv(affiliate_ids)),
+                ("main_line", q.boolean(main_line)),
+                ("hide_closed", q.boolean(hide_closed)),
+                ("line_scope", q.text(line_scope)),
+                ("include_live", q.boolean(include_live)),
+            ],
+            response_type=EventsResponse,
+            operation_id="v2GetEventByID",
+            options=RequestOptions(timeout, max_retries, extra_headers),
+        )
+
+    def openers(
+        self,
+        sport_id: int,
+        date: DateInput,
+        *,
+        odds_format: Optional[OddsFormat] = None,
+        offset: Optional[int] = None,
+        market_ids: Optional[IdList] = None,
+        affiliate_ids: Optional[IdList] = None,
+        main_line: Optional[bool] = None,
+        event_status: Optional[StringList] = None,
+        exclude_status: Optional[StringList] = None,
+        hide_closed: Optional[bool] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+    ) -> APIResult[EventsResponse]:
+        """Get opening lines for a sport and date.
+
+        Returns events with the earliest recorded price for each available line at each
+        sportsbook. Opening snapshots are available whenever a price has been recorded,
+        including before, during, or after an event. Authenticate server-side using
+        X-TheRundown-Key, or the legacy key query parameter. Availability,
+        bookmaker/period filters, history depth and data delay follow the API key's
+        plan. Historical data requires Starter or higher and is constrained by the
+        plan's history window.
+
+        `GET /api/v2/sports/{sportID}/openers/{date}`
+
+        Args:
+            sport_id: Sport ID, such as 2 for NFL, 4 for NBA or 6 for NHL. The sports
+                list returns every ID.
+            date: Caller-local calendar date, formatted YYYY-MM-DD. The offset query
+                parameter sets the day boundary.
+            odds_format: Odds representation for supported REST prices. Omit the
+                parameter or use `american` to preserve the existing American format.
+                Supported values are `american`, `decimal`, `fractional`, and
+                `probability` (a 0..1 fraction). Fractional odds are reduced ratio
+                strings. Decimal and probability values preserve the source number or
+                numeric-string type. Default: american.
+            offset: UTC offset in minutes for the date boundary. US zone values change
+                with daylight saving time (daylight / standard), so use the value in
+                effect on the date you request. Eastern `240` / `300`, Central `300` /
+                `360`, Mountain `360` / `420`, Pacific `420` / `480`. Without this, the
+                API day boundary is midnight UTC. Default: 0.
+            market_ids: Market IDs. Defaults to `1,2,3` (Moneyline, Spread, Total); for
+                soccer leagues and NHL the default is `1,2,3,563`. The soccer 3-way
+                moneyline (home/draw/away) is served on market 1 as three participants;
+                market 563 carries the NHL 60-minute regulation-time line. Limit: 12
+                market IDs per request.
+            affiliate_ids: Sportsbook/affiliate IDs to filter. Common values include
+                DraftKings (19), FanDuel (23), BetMGM (22), BookMaker (7), BetCRIS (9),
+                Pinnacle (3), Polymarket US (31), Circa Sports (32), Bet105 (33), and
+                Heritage Sports (34). Availability varies by sport and market.
+            main_line: Only return main lines (primary odds, not alternates). On opening
+                and closing endpoints, this selects main lines in the snapshot. Use
+                history to follow which line was main at each timestamp. Default: false.
+            event_status: Event status strings to include (e.g.
+                `STATUS_IN_PROGRESS,STATUS_HALFTIME`). Applied before `exclude_status`.
+            exclude_status: Event status strings to exclude. Applied after
+                `event_status`.
+            hide_closed: Exclude currently closed lines when `true`. Omit or set `false`
+                to retrieve completed historical snapshots; an event can remain when no
+                prices match. Default: false.
+            timeout: Seconds allowed for each attempt of this call.
+            max_retries: How many times this call is tried again after a failure.
+            extra_headers: Extra request headers for this call.
+
+        Returns:
+            An `APIResult`: `data` is the parsed body and `response` has the status,
+            headers and usage.
+        """
+        return self._client._request(
+            "GET",
+            path("/api/v2/sports/{}/openers/{}", sport_id, q.date(date)),
+            query=[
+                ("odds_format", q.text(odds_format)),
+                ("offset", q.text(offset)),
+                ("market_ids", q.csv(market_ids)),
+                ("affiliate_ids", q.csv(affiliate_ids)),
+                ("main_line", q.boolean(main_line)),
+                ("event_status", q.csv(event_status)),
+                ("exclude_status", q.csv(exclude_status)),
+                ("hide_closed", q.boolean(hide_closed)),
+            ],
+            response_type=EventsResponse,
+            operation_id="v2GetOpenersBySportAndDate",
+            options=RequestOptions(timeout, max_retries, extra_headers),
+        )
+
+    def closing(
+        self,
+        sport_id: int,
+        date: DateInput,
+        *,
+        odds_format: Optional[OddsFormat] = None,
+        offset: Optional[int] = None,
+        market_ids: Optional[IdList] = None,
+        affiliate_ids: Optional[IdList] = None,
+        main_line: Optional[bool] = None,
+        event_status: Optional[StringList] = None,
+        exclude_status: Optional[StringList] = None,
+        hide_closed: Optional[bool] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+    ) -> APIResult[EventsResponse]:
+        """Get closing lines for a sport and date.
+
+        Returns events with the latest recorded price for each available line and
+        sportsbook at or before each event's scheduled start time. Before an event
+        starts, the snapshot is provisional. Period markets use the event start time as
+        their closing cutoff. Historical-data access and the event-date lookback depend
+        on your plan. Omit `hide_closed` or use `false` to include currently closed
+        prices in completed-event snapshots. Events can be returned without prices when
+        no recorded lines match the filters.
+
+        `GET /api/v2/sports/{sportID}/closing/{date}`
+
+        Args:
+            sport_id: Sport ID, such as 2 for NFL, 4 for NBA or 6 for NHL. The sports
+                list returns every ID.
+            date: Caller-local calendar date, formatted YYYY-MM-DD. The offset query
+                parameter sets the day boundary.
+            odds_format: Odds representation for supported REST prices. Omit the
+                parameter or use `american` to preserve the existing American format.
+                Supported values are `american`, `decimal`, `fractional`, and
+                `probability` (a 0..1 fraction). Fractional odds are reduced ratio
+                strings. Decimal and probability values preserve the source number or
+                numeric-string type. Default: american.
+            offset: UTC offset in minutes for the date boundary. US zone values change
+                with daylight saving time (daylight / standard), so use the value in
+                effect on the date you request. Eastern `240` / `300`, Central `300` /
+                `360`, Mountain `360` / `420`, Pacific `420` / `480`. Without this, the
+                API day boundary is midnight UTC. Default: 0.
+            market_ids: Market IDs. Defaults to `1,2,3` (Moneyline, Spread, Total); for
+                soccer leagues and NHL the default is `1,2,3,563`. The soccer 3-way
+                moneyline (home/draw/away) is served on market 1 as three participants;
+                market 563 carries the NHL 60-minute regulation-time line. Limit: 12
+                market IDs per request.
+            affiliate_ids: Sportsbook/affiliate IDs to filter. Common values include
+                DraftKings (19), FanDuel (23), BetMGM (22), BookMaker (7), BetCRIS (9),
+                Pinnacle (3), Polymarket US (31), Circa Sports (32), Bet105 (33), and
+                Heritage Sports (34). Availability varies by sport and market.
+            main_line: Only return main lines (primary odds, not alternates). On opening
+                and closing endpoints, this selects main lines in the snapshot. Use
+                history to follow which line was main at each timestamp. Default: false.
+            event_status: Event status strings to include (e.g.
+                `STATUS_IN_PROGRESS,STATUS_HALFTIME`). Applied before `exclude_status`.
+            exclude_status: Event status strings to exclude. Applied after
+                `event_status`.
+            hide_closed: Exclude currently closed lines when `true`. Omit or set `false`
+                to retrieve completed historical snapshots; an event can remain when no
+                prices match. Default: false.
+            timeout: Seconds allowed for each attempt of this call.
+            max_retries: How many times this call is tried again after a failure.
+            extra_headers: Extra request headers for this call.
+
+        Returns:
+            An `APIResult`: `data` is the parsed body and `response` has the status,
+            headers and usage.
+        """
+        return self._client._request(
+            "GET",
+            path("/api/v2/sports/{}/closing/{}", sport_id, q.date(date)),
+            query=[
+                ("odds_format", q.text(odds_format)),
+                ("offset", q.text(offset)),
+                ("market_ids", q.csv(market_ids)),
+                ("affiliate_ids", q.csv(affiliate_ids)),
+                ("main_line", q.boolean(main_line)),
+                ("event_status", q.csv(event_status)),
+                ("exclude_status", q.csv(exclude_status)),
+                ("hide_closed", q.boolean(hide_closed)),
+            ],
+            response_type=EventsResponse,
+            operation_id="v2GetClosingBySportAndDate",
+            options=RequestOptions(timeout, max_retries, extra_headers),
+        )
+
+    def openers_for_event(
+        self,
+        event_id: str,
+        *,
+        odds_format: Optional[OddsFormat] = None,
+        market_ids: Optional[IdList] = None,
+        affiliate_ids: Optional[IdList] = None,
+        main_line: Optional[bool] = None,
+        hide_closed: Optional[bool] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+    ) -> APIResult[EventsResponse]:
+        """Get opening prices for an event.
+
+        Returns the earliest recorded price for each available line at each sportsbook.
+        Opening snapshots are available whenever a price has been recorded, including
+        before, during, or after an event. The response always uses an `events` array,
+        even for one event ID. Authenticate server-side using X-TheRundown-Key, or the
+        legacy key query parameter. Availability, bookmaker/period filters, history
+        depth and data delay follow the API key's plan.
+
+        `GET /api/v2/events/{eventID}/openers`
+
+        Args:
+            event_id: Canonical V2 event ID from the `event_id` field returned by event
+                endpoints.
+            odds_format: Odds representation for supported REST prices. Omit the
+                parameter or use `american` to preserve the existing American format.
+                Supported values are `american`, `decimal`, `fractional`, and
+                `probability` (a 0..1 fraction). Fractional odds are reduced ratio
+                strings. Decimal and probability values preserve the source number or
+                numeric-string type. Default: american.
+            market_ids: Market IDs. Defaults to `1,2,3` (Moneyline, Spread, Total); for
+                soccer leagues and NHL the default is `1,2,3,563`. The soccer 3-way
+                moneyline (home/draw/away) is served on market 1 as three participants;
+                market 563 carries the NHL 60-minute regulation-time line. Limit: 12
+                market IDs per request.
+            affiliate_ids: Sportsbook/affiliate IDs to filter. Common values include
+                DraftKings (19), FanDuel (23), BetMGM (22), BookMaker (7), BetCRIS (9),
+                Pinnacle (3), Polymarket US (31), Circa Sports (32), Bet105 (33), and
+                Heritage Sports (34). Availability varies by sport and market.
+            main_line: Only return main lines (primary odds, not alternates). On opening
+                and closing endpoints, this selects main lines in the snapshot. Use
+                history to follow which line was main at each timestamp. Default: false.
+            hide_closed: Exclude currently closed lines when `true`. Omit or set `false`
+                to retrieve completed historical snapshots; an event can remain when no
+                prices match. Default: false.
+            timeout: Seconds allowed for each attempt of this call.
+            max_retries: How many times this call is tried again after a failure.
+            extra_headers: Extra request headers for this call.
+
+        Returns:
+            An `APIResult`: `data` is the parsed body and `response` has the status,
+            headers and usage.
+        """
+        return self._client._request(
+            "GET",
+            path("/api/v2/events/{}/openers", event_id),
+            query=[
+                ("odds_format", q.text(odds_format)),
+                ("market_ids", q.csv(market_ids)),
+                ("affiliate_ids", q.csv(affiliate_ids)),
+                ("main_line", q.boolean(main_line)),
+                ("hide_closed", q.boolean(hide_closed)),
+            ],
+            response_type=EventsResponse,
+            operation_id="v2GetEventOpeners",
+            options=RequestOptions(timeout, max_retries, extra_headers),
+        )
+
+    def closing_for_event(
+        self,
+        event_id: str,
+        *,
+        odds_format: Optional[OddsFormat] = None,
+        market_ids: Optional[IdList] = None,
+        affiliate_ids: Optional[IdList] = None,
+        main_line: Optional[bool] = None,
+        hide_closed: Optional[bool] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+    ) -> APIResult[EventsResponse]:
+        """Get closing prices for an event.
+
+        Returns the latest recorded price for each available line and sportsbook at or
+        before the event's scheduled start time. Before the event starts, the snapshot
+        is provisional. Period markets use the event start time as their closing cutoff.
+        The response always uses an `events` array, even for one event ID.
+        Historical-data access and the event-date lookback depend on your plan. Omit
+        `hide_closed` or use `false` to include currently closed prices in
+        completed-event snapshots.
+
+        `GET /api/v2/events/{eventID}/closing`
+
+        Args:
+            event_id: Canonical V2 event ID from the `event_id` field returned by event
+                endpoints.
+            odds_format: Odds representation for supported REST prices. Omit the
+                parameter or use `american` to preserve the existing American format.
+                Supported values are `american`, `decimal`, `fractional`, and
+                `probability` (a 0..1 fraction). Fractional odds are reduced ratio
+                strings. Decimal and probability values preserve the source number or
+                numeric-string type. Default: american.
+            market_ids: Market IDs. Defaults to `1,2,3` (Moneyline, Spread, Total); for
+                soccer leagues and NHL the default is `1,2,3,563`. The soccer 3-way
+                moneyline (home/draw/away) is served on market 1 as three participants;
+                market 563 carries the NHL 60-minute regulation-time line. Limit: 12
+                market IDs per request.
+            affiliate_ids: Sportsbook/affiliate IDs to filter. Common values include
+                DraftKings (19), FanDuel (23), BetMGM (22), BookMaker (7), BetCRIS (9),
+                Pinnacle (3), Polymarket US (31), Circa Sports (32), Bet105 (33), and
+                Heritage Sports (34). Availability varies by sport and market.
+            main_line: Only return main lines (primary odds, not alternates). On opening
+                and closing endpoints, this selects main lines in the snapshot. Use
+                history to follow which line was main at each timestamp. Default: false.
+            hide_closed: Exclude currently closed lines when `true`. Omit or set `false`
+                to retrieve completed historical snapshots; an event can remain when no
+                prices match. Default: false.
+            timeout: Seconds allowed for each attempt of this call.
+            max_retries: How many times this call is tried again after a failure.
+            extra_headers: Extra request headers for this call.
+
+        Returns:
+            An `APIResult`: `data` is the parsed body and `response` has the status,
+            headers and usage.
+        """
+        return self._client._request(
+            "GET",
+            path("/api/v2/events/{}/closing", event_id),
+            query=[
+                ("odds_format", q.text(odds_format)),
+                ("market_ids", q.csv(market_ids)),
+                ("affiliate_ids", q.csv(affiliate_ids)),
+                ("main_line", q.boolean(main_line)),
+                ("hide_closed", q.boolean(hide_closed)),
+            ],
+            response_type=EventsResponse,
+            operation_id="v2GetEventClosing",
+            options=RequestOptions(timeout, max_retries, extra_headers),
+        )
+
+    def best_line(
+        self,
+        event_id: str,
+        *,
+        odds_format: Optional[OddsFormat] = None,
+        period: Optional[Period] = None,
+        affiliate_ids: Optional[IdList] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+    ) -> APIResult[BestLineResponse]:
+        """Get best available line for an event.
+
+        Returns the best available legacy moneyline, spread and total prices for one
+        event across the selected enabled sportsbooks and period. Use this one-event
+        comparison when you do not need the broader odds-analysis filters. Authenticate
+        server-side using X-TheRundown-Key, or the legacy key query parameter.
+        Availability, bookmaker/period filters, history depth and data delay follow the
+        API key's plan. Best-line access requires Starter or higher.
+
+        `GET /api/v2/events/{eventID}/best-line`
+
+        Args:
+            event_id: Canonical V2 event ID from the `event_id` field returned by event
+                endpoints.
+            odds_format: Odds representation for supported REST prices. Omit the
+                parameter or use `american` to preserve the existing American format.
+                Supported values are `american`, `decimal`, `fractional`, and
+                `probability` (a 0..1 fraction). Fractional odds are reduced ratio
+                strings. Decimal and probability values preserve the source number or
+                numeric-string type. Default: american.
+            period: Period name to compare. Unknown names fall back to period_full_game.
+                Default: period_full_game.
+            affiliate_ids: Sportsbook/affiliate IDs to filter. Common values include
+                DraftKings (19), FanDuel (23), BetMGM (22), BookMaker (7), BetCRIS (9),
+                Pinnacle (3), Polymarket US (31), Circa Sports (32), Bet105 (33), and
+                Heritage Sports (34). Availability varies by sport and market.
+            timeout: Seconds allowed for each attempt of this call.
+            max_retries: How many times this call is tried again after a failure.
+            extra_headers: Extra request headers for this call.
+
+        Returns:
+            An `APIResult`: `data` is the parsed body and `response` has the status,
+            headers and usage.
+        """
+        return self._client._request(
+            "GET",
+            path("/api/v2/events/{}/best-line", event_id),
+            query=[
+                ("odds_format", q.text(odds_format)),
+                ("period", q.text(period)),
+                ("affiliate_ids", q.csv(affiliate_ids)),
+            ],
+            response_type=BestLineResponse,
+            operation_id="v2GetBestLineByEvent",
+            options=RequestOptions(timeout, max_retries, extra_headers),
+        )
+
+    def plays(
+        self,
+        event_id: str,
+        *,
+        limit: Optional[int] = None,
+        before_sequence: Optional[int] = None,
+        after_sequence: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+    ) -> APIResult[PlaysResponse]:
+        """Get play-by-play for an event.
+
+        Returns the play-by-play timeline for a live or completed event: one entry per
+        play with description, period, game clock, running score, and (as attribution
+        rolls out) the players involved. Live game state and play-by-play require an
+        Ultra plan or higher; keys on lower tiers receive a `403`. The companion
+        `live_game_state` snapshot (current inning/quarter, count, base runners,
+        possession, and more) is embedded on live event payloads for entitled keys.
+
+        `GET /api/v2/events/{eventID}/plays`
+
+        Args:
+            event_id: Canonical V2 event ID from the `event_id` field returned by event
+                endpoints.
+            limit: Number of plays to return. The most recent plays are selected (with
+                `after_sequence`, the oldest plays after the cursor), then returned in
+                ascending `sequence` order. Values above 500 are capped. Default: 50.
+            before_sequence: Pagination cursor: returns plays with `sequence` lower than
+                this value. Use the lowest `sequence` from the previous page to walk
+                backwards through long games. Cannot be combined with `after_sequence`.
+            after_sequence: Catch-up cursor: returns plays with `sequence` higher than
+                this value, oldest first, up to `limit`. Pass the highest `sequence` you
+                already have to fetch newer plays; if a page returns `limit` plays,
+                repeat with the new highest `sequence`. Cannot be combined with
+                `before_sequence` (HTTP 400). `0` or a non-numeric value is ignored.
+            timeout: Seconds allowed for each attempt of this call.
+            max_retries: How many times this call is tried again after a failure.
+            extra_headers: Extra request headers for this call.
+
+        Returns:
+            An `APIResult`: `data` is the parsed body and `response` has the status,
+            headers and usage.
+        """
+        return self._client._request(
+            "GET",
+            path("/api/v2/events/{}/plays", event_id),
+            query=[
+                ("limit", q.text(limit)),
+                ("before_sequence", q.text(before_sequence)),
+                ("after_sequence", q.text(after_sequence)),
+            ],
+            response_type=PlaysResponse,
+            operation_id="v2GetPlaysByEvent",
+            options=RequestOptions(timeout, max_retries, extra_headers),
+        )
+
+    def delta(
+        self,
+        *,
+        last_id: str,
+        sport_id: Optional[int] = None,
+        affiliate_ids: Optional[IdList] = None,
+        affiliate_visibility_token: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+    ) -> APIResult[DeltasResponse]:
+        """Get event changes since a delta ID.
+
+        Returns the changes since `last_id`, one entry per change. Each entry is a raw
+        delta producer envelope: an object with `meta` and `data`. `meta.type` names
+        what changed, a line (`moneyline`, `spread` or `total`, with live and period
+        variants such as `moneyline_live` or `spread_first_half`) or a `score`.
+
+        `GET /api/v2/delta`
+
+        Args:
+            last_id: Delta cursor (36-character UUID). Use
+                `00000000-0000-0000-0000-000000000000` for initial fetch, then pass the
+                `delta_last_id` from the previous response.
+            sport_id: Filter by sport ID.
+            affiliate_ids: Sportsbook/affiliate IDs to filter. Common values include
+                DraftKings (19), FanDuel (23), BetMGM (22), BookMaker (7), BetCRIS (9),
+                Pinnacle (3), Polymarket US (31), Circa Sports (32), Bet105 (33), and
+                Heritage Sports (34). Availability varies by sport and market.
+            affiliate_visibility_token: Echo meta.affiliate_visibility_token from the
+                snapshot and every subsequent delta response. A changed enabled-book set
+                returns reset_required; replace retained data from a fresh snapshot
+                rather than continuing the old cursor.
+            timeout: Seconds allowed for each attempt of this call.
+            max_retries: How many times this call is tried again after a failure.
+            extra_headers: Extra request headers for this call.
+
+        Returns:
+            An `APIResult`: `data` is the parsed body and `response` has the status,
+            headers and usage.
+        """
+        return self._client._request(
+            "GET",
+            "/api/v2/delta",
+            query=[
+                ("last_id", q.text(last_id)),
+                ("sport_id", q.text(sport_id)),
+                ("affiliate_ids", q.csv(affiliate_ids)),
+                ("affiliate_visibility_token", q.text(affiliate_visibility_token)),
+            ],
+            response_type=DeltasResponse,
+            operation_id="v2GetDelta",
+            options=RequestOptions(timeout, max_retries, extra_headers),
+        )
+
+
+class AsyncEvents(AsyncResource):
+    """Events with their markets and prices, opening and closing lines, play-by-play and
+    event deltas.
+
+    Reach it as `client.events` on an `AsyncTheRundown`.
+    """
+
+    async def list(
+        self,
+        sport_id: int,
+        date: DateInput,
+        *,
+        odds_format: Optional[OddsFormat] = None,
+        offset: Optional[int] = None,
+        market_ids: Optional[IdList] = None,
+        participant_ids: Optional[IdList] = None,
+        participant_type: Optional[ParticipantType] = None,
+        affiliate_ids: Optional[IdList] = None,
+        main_line: Optional[bool] = None,
+        hide_closed: Optional[bool] = None,
+        hide_no_markets: Optional[bool] = None,
+        event_status: Optional[StringList] = None,
+        exclude_status: Optional[StringList] = None,
+        line_scope: Optional[LineScope] = None,
+        include_live: Optional[bool] = None,
+        include: Optional[Union[EventInclude, Sequence[EventInclude]]] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+    ) -> APIResult[EventsResponse]:
+        """Get events with markets for a sport and date.
+
+        Returns events with full market/odds data for the specified sport and date. This
+        is the primary endpoint for building odds screens. `main_line=true` also
+        excludes closed prices while selecting main lines. For known zero-delay access,
+        this response's positive whole-integer `meta.delta_last_id` can bootstrap
+        `/api/v2/markets/delta` only when this response explicitly reports
+        `X-Data-Delay-Seconds: 0`.
+
+        `GET /api/v2/sports/{sportID}/events/{date}`
+
+        Args:
+            sport_id: Sport ID, such as 2 for NFL, 4 for NBA or 6 for NHL. The sports
+                list returns every ID.
+            date: Caller-local calendar date, formatted YYYY-MM-DD. The offset query
+                parameter sets the day boundary.
+            odds_format: Odds representation for supported REST prices. Omit the
+                parameter or use `american` to preserve the existing American format.
+                Supported values are `american`, `decimal`, `fractional`, and
+                `probability` (a 0..1 fraction). Fractional odds are reduced ratio
+                strings. Decimal and probability values preserve the source number or
+                numeric-string type. Default: american.
+            offset: UTC offset in minutes for the date boundary. US zone values change
+                with daylight saving time (daylight / standard), so use the value in
+                effect on the date you request. Eastern `240` / `300`, Central `300` /
+                `360`, Mountain `360` / `420`, Pacific `420` / `480`. Without this, the
+                API day boundary is midnight UTC. Default: 0.
+            market_ids: Market IDs. Defaults to `1,2,3` (Moneyline, Spread, Total); for
+                soccer leagues and NHL the default is `1,2,3,563`. The soccer 3-way
+                moneyline (home/draw/away) is served on market 1 as three participants;
+                market 563 carries the NHL 60-minute regulation-time line. Limit: 12
+                market IDs per request.
+            participant_ids: Canonical participant IDs. An absent value leaves the
+                participant filter unset; the listing parses at most 99 IDs.
+            participant_type: Participant kind filter: TYPE_TEAM, TYPE_PLAYER or
+                TYPE_RESULT. Other values are treated as no type filter.
+            affiliate_ids: Sportsbook/affiliate IDs to filter. Common values include
+                DraftKings (19), FanDuel (23), BetMGM (22), BookMaker (7), BetCRIS (9),
+                Pinnacle (3), Polymarket US (31), Circa Sports (32), Bet105 (33), and
+                Heritage Sports (34). Availability varies by sport and market.
+            main_line: Only return main lines (primary odds, not alternates). On opening
+                and closing endpoints, this selects main lines in the snapshot. Use
+                history to follow which line was main at each timestamp. Default: false.
+            hide_closed: Exclude currently closed lines when `true`. Omit or set `false`
+                to retrieve completed historical snapshots; an event can remain when no
+                prices match. Default: false.
+            hide_no_markets: Hide events with no market data. Default: false.
+            event_status: Event status strings to include (e.g.
+                `STATUS_IN_PROGRESS,STATUS_HALFTIME`). Applied before `exclude_status`.
+            exclude_status: Event status strings to exclude.
+            line_scope: all returns every line. main returns main lines, including
+                closed main lines. main_line=true takes precedence and returns only open
+                main lines. Default: all.
+            include_live: Only literal false stops auto-adding live twins of requested
+                market IDs. Explicit live IDs remain requested and plan live-odds access
+                still applies. Default: true.
+            include: Compatibility expansion hint. Repeat include=teams and/or
+                include=all_periods; V2 retains its canonical event/market response
+                structure.
+            timeout: Seconds allowed for each attempt of this call.
+            max_retries: How many times this call is tried again after a failure.
+            extra_headers: Extra request headers for this call.
+
+        Returns:
+            An `APIResult`: `data` is the parsed body and `response` has the status,
+            headers and usage.
+        """
+        return await self._client._request(
+            "GET",
+            path("/api/v2/sports/{}/events/{}", sport_id, q.date(date)),
+            query=[
+                ("odds_format", q.text(odds_format)),
+                ("offset", q.text(offset)),
+                ("market_ids", q.csv(market_ids)),
+                ("participant_ids", q.csv(participant_ids)),
+                ("participant_type", q.text(participant_type)),
+                ("affiliate_ids", q.csv(affiliate_ids)),
+                ("main_line", q.boolean(main_line)),
+                ("hide_closed", q.boolean(hide_closed)),
+                ("hide_no_markets", q.boolean(hide_no_markets)),
+                ("event_status", q.csv(event_status)),
+                ("exclude_status", q.csv(exclude_status)),
+                ("line_scope", q.text(line_scope)),
+                ("include_live", q.boolean(include_live)),
+                ("include", q.repeat(include)),
+            ],
+            response_type=EventsResponse,
+            operation_id="v2GetEventsBySportAndDate",
+            options=RequestOptions(timeout, max_retries, extra_headers),
+        )
+
+    async def list_by_date(
+        self,
+        date: DateInput,
+        *,
+        odds_format: Optional[OddsFormat] = None,
+        sport_ids: Optional[IdList] = None,
+        offset: Optional[int] = None,
+        market_ids: Optional[IdList] = None,
+        participant_ids: Optional[IdList] = None,
+        participant_type: Optional[ParticipantType] = None,
+        affiliate_ids: Optional[IdList] = None,
+        main_line: Optional[bool] = None,
+        hide_closed: Optional[bool] = None,
+        hide_no_markets: Optional[bool] = None,
+        event_status: Optional[StringList] = None,
+        exclude_status: Optional[StringList] = None,
+        line_scope: Optional[LineScope] = None,
+        include_live: Optional[bool] = None,
+        include: Optional[Union[EventInclude, Sequence[EventInclude]]] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+    ) -> APIResult[EventsResponse]:
+        """Get event snapshots across sports for a date.
+
+        Returns event snapshots across the requested sports for one date, including
+        scores, teams and matching market prices. Omit sport_ids to select all game
+        sports in the one-day window; futures/competition events use the futures
+        endpoints. The normal plan event cap applies independently per sport. When
+        truncation occurs, X-Total-Events is the combined pre-cap count and
+        X-Events-Limit is the per-sport cap. Authenticate with X-TheRundown-Key
+        (recommended) or key=.
+
+        `GET /api/v2/sports/events/{date}`
+
+        Args:
+            date: Caller-local calendar date, formatted YYYY-MM-DD. The offset query
+                parameter sets the day boundary.
+            odds_format: Odds representation for supported REST prices. Omit the
+                parameter or use `american` to preserve the existing American format.
+                Supported values are `american`, `decimal`, `fractional`, and
+                `probability` (a 0..1 fraction). Fractional odds are reduced ratio
+                strings. Decimal and probability values preserve the source number or
+                numeric-string type. Default: american.
+            sport_ids: Optional comma-separated positive 32-bit sport IDs. Omit or leave
+                blank to request all game sports for this date. Whitespace is trimmed
+                and duplicates removed; malformed, zero, negative, empty CSV entries or
+                out-of-range IDs return HTTP 400. Competition/futures events remain
+                excluded; use the futures endpoints for those.
+            offset: UTC offset in minutes for the date boundary. US zone values change
+                with daylight saving time (daylight / standard), so use the value in
+                effect on the date you request. Eastern `240` / `300`, Central `300` /
+                `360`, Mountain `360` / `420`, Pacific `420` / `480`. Without this, the
+                API day boundary is midnight UTC. Default: 0.
+            market_ids: Market IDs, at most 12. If omitted, use the union of the
+                requested sports' full-game defaults: 1,2,3, plus 563 when the selection
+                includes soccer/NHL or sport_ids is omitted. Explicit market filters
+                remain restricted by plan entitlements. Auto-added live twins are
+                controlled by include_live. A market absent from a sport does not create
+                synthetic prices.
+            participant_ids: Canonical participant IDs. An absent value leaves the
+                participant filter unset; the listing parses at most 99 IDs.
+            participant_type: Participant kind filter: TYPE_TEAM, TYPE_PLAYER or
+                TYPE_RESULT. Other values are treated as no type filter.
+            affiliate_ids: Sportsbook/affiliate IDs to filter. Common values include
+                DraftKings (19), FanDuel (23), BetMGM (22), BookMaker (7), BetCRIS (9),
+                Pinnacle (3), Polymarket US (31), Circa Sports (32), Bet105 (33), and
+                Heritage Sports (34). Availability varies by sport and market.
+            main_line: Only literal true enables main-line-only prices. Uses the same
+                event snapshot logic as the single-sport route; main_line=true takes
+                precedence over line_scope and returns open main lines. Default: false.
+            hide_closed: Exclude currently closed lines when `true`. Omit or set `false`
+                to retrieve completed historical snapshots; an event can remain when no
+                prices match. Default: false.
+            hide_no_markets: Only literal true omits events with no matching returned
+                markets after the requested filters. Defaults false.
+            event_status: Event status strings to include (e.g.
+                `STATUS_IN_PROGRESS,STATUS_HALFTIME`). Applied before `exclude_status`.
+            exclude_status: Event status strings to exclude.
+            line_scope: all returns every line. main returns main lines, including
+                closed main lines. main_line=true takes precedence and returns only open
+                main lines. Default: all.
+            include_live: Only literal false stops auto-adding live twins of requested
+                market IDs. Explicit live IDs remain requested and plan live-odds access
+                still applies. Default: true.
+            include: Compatibility expansion hint. Repeat include=teams and/or
+                include=all_periods; V2 retains its canonical event/market response
+                structure.
+            timeout: Seconds allowed for each attempt of this call.
+            max_retries: How many times this call is tried again after a failure.
+            extra_headers: Extra request headers for this call.
+
+        Returns:
+            An `APIResult`: `data` is the parsed body and `response` has the status,
+            headers and usage.
+        """
+        return await self._client._request(
+            "GET",
+            path("/api/v2/sports/events/{}", q.date(date)),
+            query=[
+                ("odds_format", q.text(odds_format)),
+                ("sport_ids", q.csv(sport_ids)),
+                ("offset", q.text(offset)),
+                ("market_ids", q.csv(market_ids)),
+                ("participant_ids", q.csv(participant_ids)),
+                ("participant_type", q.text(participant_type)),
+                ("affiliate_ids", q.csv(affiliate_ids)),
+                ("main_line", q.boolean(main_line)),
+                ("hide_closed", q.boolean(hide_closed)),
+                ("hide_no_markets", q.boolean(hide_no_markets)),
+                ("event_status", q.csv(event_status)),
+                ("exclude_status", q.csv(exclude_status)),
+                ("line_scope", q.text(line_scope)),
+                ("include_live", q.boolean(include_live)),
+                ("include", q.repeat(include)),
+            ],
+            response_type=EventsResponse,
+            operation_id="v2GetEventsByDate",
+            options=RequestOptions(timeout, max_retries, extra_headers),
+        )
+
+    async def get(
+        self,
+        event_id: str,
+        *,
+        odds_format: Optional[OddsFormat] = None,
+        market_ids: Optional[IdList] = None,
+        participant_ids: Optional[IdList] = None,
+        participant_type: Optional[ParticipantType] = None,
+        affiliate_ids: Optional[IdList] = None,
+        main_line: Optional[bool] = None,
+        hide_closed: Optional[bool] = None,
+        line_scope: Optional[LineScope] = None,
+        include_live: Optional[bool] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+    ) -> APIResult[EventsResponse]:
+        """Get a single event with markets.
+
+        `main_line=true` also excludes closed prices while selecting main lines.
+        Authenticate server-side using X-TheRundown-Key, or the legacy key query
+        parameter. Availability, bookmaker/period filters, history depth and data delay
+        follow the API key's plan. Returned events, score/state objects and odds cells
+        are metered; use X-Datapoints and X-Datapoints-Breakdown for the actual response
+        total.
+
+        `GET /api/v2/events/{eventID}`
+
+        Args:
+            event_id: Canonical V2 event ID from the `event_id` field returned by event
+                endpoints.
+            odds_format: Odds representation for supported REST prices. Omit the
+                parameter or use `american` to preserve the existing American format.
+                Supported values are `american`, `decimal`, `fractional`, and
+                `probability` (a 0..1 fraction). Fractional odds are reduced ratio
+                strings. Decimal and probability values preserve the source number or
+                numeric-string type. Default: american.
+            market_ids: Market IDs. Defaults to `1,2,3` (Moneyline, Spread, Total); for
+                soccer leagues and NHL the default is `1,2,3,563`. The soccer 3-way
+                moneyline (home/draw/away) is served on market 1 as three participants;
+                market 563 carries the NHL 60-minute regulation-time line. Limit: 12
+                market IDs per request.
+            participant_ids: Canonical participant IDs. An absent value leaves the
+                participant filter unset; the listing parses at most 99 IDs.
+            participant_type: Participant kind filter: TYPE_TEAM, TYPE_PLAYER or
+                TYPE_RESULT. Other values are treated as no type filter.
+            affiliate_ids: Sportsbook/affiliate IDs to filter. Common values include
+                DraftKings (19), FanDuel (23), BetMGM (22), BookMaker (7), BetCRIS (9),
+                Pinnacle (3), Polymarket US (31), Circa Sports (32), Bet105 (33), and
+                Heritage Sports (34). Availability varies by sport and market.
+            main_line: Only return main lines (primary odds, not alternates). On opening
+                and closing endpoints, this selects main lines in the snapshot. Use
+                history to follow which line was main at each timestamp. Default: false.
+            hide_closed: Exclude currently closed lines when `true`. Omit or set `false`
+                to retrieve completed historical snapshots; an event can remain when no
+                prices match. Default: false.
+            line_scope: all returns every line. main returns main lines, including
+                closed main lines. main_line=true takes precedence and returns only open
+                main lines. Default: all.
+            include_live: Only literal false stops auto-adding live twins of requested
+                market IDs. Explicit live IDs remain requested and plan live-odds access
+                still applies. Default: true.
+            timeout: Seconds allowed for each attempt of this call.
+            max_retries: How many times this call is tried again after a failure.
+            extra_headers: Extra request headers for this call.
+
+        Returns:
+            An `APIResult`: `data` is the parsed body and `response` has the status,
+            headers and usage.
+        """
+        return await self._client._request(
+            "GET",
+            path("/api/v2/events/{}", event_id),
+            query=[
+                ("odds_format", q.text(odds_format)),
+                ("market_ids", q.csv(market_ids)),
+                ("participant_ids", q.csv(participant_ids)),
+                ("participant_type", q.text(participant_type)),
+                ("affiliate_ids", q.csv(affiliate_ids)),
+                ("main_line", q.boolean(main_line)),
+                ("hide_closed", q.boolean(hide_closed)),
+                ("line_scope", q.text(line_scope)),
+                ("include_live", q.boolean(include_live)),
+            ],
+            response_type=EventsResponse,
+            operation_id="v2GetEventByID",
+            options=RequestOptions(timeout, max_retries, extra_headers),
+        )
+
+    async def openers(
+        self,
+        sport_id: int,
+        date: DateInput,
+        *,
+        odds_format: Optional[OddsFormat] = None,
+        offset: Optional[int] = None,
+        market_ids: Optional[IdList] = None,
+        affiliate_ids: Optional[IdList] = None,
+        main_line: Optional[bool] = None,
+        event_status: Optional[StringList] = None,
+        exclude_status: Optional[StringList] = None,
+        hide_closed: Optional[bool] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+    ) -> APIResult[EventsResponse]:
+        """Get opening lines for a sport and date.
+
+        Returns events with the earliest recorded price for each available line at each
+        sportsbook. Opening snapshots are available whenever a price has been recorded,
+        including before, during, or after an event. Authenticate server-side using
+        X-TheRundown-Key, or the legacy key query parameter. Availability,
+        bookmaker/period filters, history depth and data delay follow the API key's
+        plan. Historical data requires Starter or higher and is constrained by the
+        plan's history window.
+
+        `GET /api/v2/sports/{sportID}/openers/{date}`
+
+        Args:
+            sport_id: Sport ID, such as 2 for NFL, 4 for NBA or 6 for NHL. The sports
+                list returns every ID.
+            date: Caller-local calendar date, formatted YYYY-MM-DD. The offset query
+                parameter sets the day boundary.
+            odds_format: Odds representation for supported REST prices. Omit the
+                parameter or use `american` to preserve the existing American format.
+                Supported values are `american`, `decimal`, `fractional`, and
+                `probability` (a 0..1 fraction). Fractional odds are reduced ratio
+                strings. Decimal and probability values preserve the source number or
+                numeric-string type. Default: american.
+            offset: UTC offset in minutes for the date boundary. US zone values change
+                with daylight saving time (daylight / standard), so use the value in
+                effect on the date you request. Eastern `240` / `300`, Central `300` /
+                `360`, Mountain `360` / `420`, Pacific `420` / `480`. Without this, the
+                API day boundary is midnight UTC. Default: 0.
+            market_ids: Market IDs. Defaults to `1,2,3` (Moneyline, Spread, Total); for
+                soccer leagues and NHL the default is `1,2,3,563`. The soccer 3-way
+                moneyline (home/draw/away) is served on market 1 as three participants;
+                market 563 carries the NHL 60-minute regulation-time line. Limit: 12
+                market IDs per request.
+            affiliate_ids: Sportsbook/affiliate IDs to filter. Common values include
+                DraftKings (19), FanDuel (23), BetMGM (22), BookMaker (7), BetCRIS (9),
+                Pinnacle (3), Polymarket US (31), Circa Sports (32), Bet105 (33), and
+                Heritage Sports (34). Availability varies by sport and market.
+            main_line: Only return main lines (primary odds, not alternates). On opening
+                and closing endpoints, this selects main lines in the snapshot. Use
+                history to follow which line was main at each timestamp. Default: false.
+            event_status: Event status strings to include (e.g.
+                `STATUS_IN_PROGRESS,STATUS_HALFTIME`). Applied before `exclude_status`.
+            exclude_status: Event status strings to exclude. Applied after
+                `event_status`.
+            hide_closed: Exclude currently closed lines when `true`. Omit or set `false`
+                to retrieve completed historical snapshots; an event can remain when no
+                prices match. Default: false.
+            timeout: Seconds allowed for each attempt of this call.
+            max_retries: How many times this call is tried again after a failure.
+            extra_headers: Extra request headers for this call.
+
+        Returns:
+            An `APIResult`: `data` is the parsed body and `response` has the status,
+            headers and usage.
+        """
+        return await self._client._request(
+            "GET",
+            path("/api/v2/sports/{}/openers/{}", sport_id, q.date(date)),
+            query=[
+                ("odds_format", q.text(odds_format)),
+                ("offset", q.text(offset)),
+                ("market_ids", q.csv(market_ids)),
+                ("affiliate_ids", q.csv(affiliate_ids)),
+                ("main_line", q.boolean(main_line)),
+                ("event_status", q.csv(event_status)),
+                ("exclude_status", q.csv(exclude_status)),
+                ("hide_closed", q.boolean(hide_closed)),
+            ],
+            response_type=EventsResponse,
+            operation_id="v2GetOpenersBySportAndDate",
+            options=RequestOptions(timeout, max_retries, extra_headers),
+        )
+
+    async def closing(
+        self,
+        sport_id: int,
+        date: DateInput,
+        *,
+        odds_format: Optional[OddsFormat] = None,
+        offset: Optional[int] = None,
+        market_ids: Optional[IdList] = None,
+        affiliate_ids: Optional[IdList] = None,
+        main_line: Optional[bool] = None,
+        event_status: Optional[StringList] = None,
+        exclude_status: Optional[StringList] = None,
+        hide_closed: Optional[bool] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+    ) -> APIResult[EventsResponse]:
+        """Get closing lines for a sport and date.
+
+        Returns events with the latest recorded price for each available line and
+        sportsbook at or before each event's scheduled start time. Before an event
+        starts, the snapshot is provisional. Period markets use the event start time as
+        their closing cutoff. Historical-data access and the event-date lookback depend
+        on your plan. Omit `hide_closed` or use `false` to include currently closed
+        prices in completed-event snapshots. Events can be returned without prices when
+        no recorded lines match the filters.
+
+        `GET /api/v2/sports/{sportID}/closing/{date}`
+
+        Args:
+            sport_id: Sport ID, such as 2 for NFL, 4 for NBA or 6 for NHL. The sports
+                list returns every ID.
+            date: Caller-local calendar date, formatted YYYY-MM-DD. The offset query
+                parameter sets the day boundary.
+            odds_format: Odds representation for supported REST prices. Omit the
+                parameter or use `american` to preserve the existing American format.
+                Supported values are `american`, `decimal`, `fractional`, and
+                `probability` (a 0..1 fraction). Fractional odds are reduced ratio
+                strings. Decimal and probability values preserve the source number or
+                numeric-string type. Default: american.
+            offset: UTC offset in minutes for the date boundary. US zone values change
+                with daylight saving time (daylight / standard), so use the value in
+                effect on the date you request. Eastern `240` / `300`, Central `300` /
+                `360`, Mountain `360` / `420`, Pacific `420` / `480`. Without this, the
+                API day boundary is midnight UTC. Default: 0.
+            market_ids: Market IDs. Defaults to `1,2,3` (Moneyline, Spread, Total); for
+                soccer leagues and NHL the default is `1,2,3,563`. The soccer 3-way
+                moneyline (home/draw/away) is served on market 1 as three participants;
+                market 563 carries the NHL 60-minute regulation-time line. Limit: 12
+                market IDs per request.
+            affiliate_ids: Sportsbook/affiliate IDs to filter. Common values include
+                DraftKings (19), FanDuel (23), BetMGM (22), BookMaker (7), BetCRIS (9),
+                Pinnacle (3), Polymarket US (31), Circa Sports (32), Bet105 (33), and
+                Heritage Sports (34). Availability varies by sport and market.
+            main_line: Only return main lines (primary odds, not alternates). On opening
+                and closing endpoints, this selects main lines in the snapshot. Use
+                history to follow which line was main at each timestamp. Default: false.
+            event_status: Event status strings to include (e.g.
+                `STATUS_IN_PROGRESS,STATUS_HALFTIME`). Applied before `exclude_status`.
+            exclude_status: Event status strings to exclude. Applied after
+                `event_status`.
+            hide_closed: Exclude currently closed lines when `true`. Omit or set `false`
+                to retrieve completed historical snapshots; an event can remain when no
+                prices match. Default: false.
+            timeout: Seconds allowed for each attempt of this call.
+            max_retries: How many times this call is tried again after a failure.
+            extra_headers: Extra request headers for this call.
+
+        Returns:
+            An `APIResult`: `data` is the parsed body and `response` has the status,
+            headers and usage.
+        """
+        return await self._client._request(
+            "GET",
+            path("/api/v2/sports/{}/closing/{}", sport_id, q.date(date)),
+            query=[
+                ("odds_format", q.text(odds_format)),
+                ("offset", q.text(offset)),
+                ("market_ids", q.csv(market_ids)),
+                ("affiliate_ids", q.csv(affiliate_ids)),
+                ("main_line", q.boolean(main_line)),
+                ("event_status", q.csv(event_status)),
+                ("exclude_status", q.csv(exclude_status)),
+                ("hide_closed", q.boolean(hide_closed)),
+            ],
+            response_type=EventsResponse,
+            operation_id="v2GetClosingBySportAndDate",
+            options=RequestOptions(timeout, max_retries, extra_headers),
+        )
+
+    async def openers_for_event(
+        self,
+        event_id: str,
+        *,
+        odds_format: Optional[OddsFormat] = None,
+        market_ids: Optional[IdList] = None,
+        affiliate_ids: Optional[IdList] = None,
+        main_line: Optional[bool] = None,
+        hide_closed: Optional[bool] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+    ) -> APIResult[EventsResponse]:
+        """Get opening prices for an event.
+
+        Returns the earliest recorded price for each available line at each sportsbook.
+        Opening snapshots are available whenever a price has been recorded, including
+        before, during, or after an event. The response always uses an `events` array,
+        even for one event ID. Authenticate server-side using X-TheRundown-Key, or the
+        legacy key query parameter. Availability, bookmaker/period filters, history
+        depth and data delay follow the API key's plan.
+
+        `GET /api/v2/events/{eventID}/openers`
+
+        Args:
+            event_id: Canonical V2 event ID from the `event_id` field returned by event
+                endpoints.
+            odds_format: Odds representation for supported REST prices. Omit the
+                parameter or use `american` to preserve the existing American format.
+                Supported values are `american`, `decimal`, `fractional`, and
+                `probability` (a 0..1 fraction). Fractional odds are reduced ratio
+                strings. Decimal and probability values preserve the source number or
+                numeric-string type. Default: american.
+            market_ids: Market IDs. Defaults to `1,2,3` (Moneyline, Spread, Total); for
+                soccer leagues and NHL the default is `1,2,3,563`. The soccer 3-way
+                moneyline (home/draw/away) is served on market 1 as three participants;
+                market 563 carries the NHL 60-minute regulation-time line. Limit: 12
+                market IDs per request.
+            affiliate_ids: Sportsbook/affiliate IDs to filter. Common values include
+                DraftKings (19), FanDuel (23), BetMGM (22), BookMaker (7), BetCRIS (9),
+                Pinnacle (3), Polymarket US (31), Circa Sports (32), Bet105 (33), and
+                Heritage Sports (34). Availability varies by sport and market.
+            main_line: Only return main lines (primary odds, not alternates). On opening
+                and closing endpoints, this selects main lines in the snapshot. Use
+                history to follow which line was main at each timestamp. Default: false.
+            hide_closed: Exclude currently closed lines when `true`. Omit or set `false`
+                to retrieve completed historical snapshots; an event can remain when no
+                prices match. Default: false.
+            timeout: Seconds allowed for each attempt of this call.
+            max_retries: How many times this call is tried again after a failure.
+            extra_headers: Extra request headers for this call.
+
+        Returns:
+            An `APIResult`: `data` is the parsed body and `response` has the status,
+            headers and usage.
+        """
+        return await self._client._request(
+            "GET",
+            path("/api/v2/events/{}/openers", event_id),
+            query=[
+                ("odds_format", q.text(odds_format)),
+                ("market_ids", q.csv(market_ids)),
+                ("affiliate_ids", q.csv(affiliate_ids)),
+                ("main_line", q.boolean(main_line)),
+                ("hide_closed", q.boolean(hide_closed)),
+            ],
+            response_type=EventsResponse,
+            operation_id="v2GetEventOpeners",
+            options=RequestOptions(timeout, max_retries, extra_headers),
+        )
+
+    async def closing_for_event(
+        self,
+        event_id: str,
+        *,
+        odds_format: Optional[OddsFormat] = None,
+        market_ids: Optional[IdList] = None,
+        affiliate_ids: Optional[IdList] = None,
+        main_line: Optional[bool] = None,
+        hide_closed: Optional[bool] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+    ) -> APIResult[EventsResponse]:
+        """Get closing prices for an event.
+
+        Returns the latest recorded price for each available line and sportsbook at or
+        before the event's scheduled start time. Before the event starts, the snapshot
+        is provisional. Period markets use the event start time as their closing cutoff.
+        The response always uses an `events` array, even for one event ID.
+        Historical-data access and the event-date lookback depend on your plan. Omit
+        `hide_closed` or use `false` to include currently closed prices in
+        completed-event snapshots.
+
+        `GET /api/v2/events/{eventID}/closing`
+
+        Args:
+            event_id: Canonical V2 event ID from the `event_id` field returned by event
+                endpoints.
+            odds_format: Odds representation for supported REST prices. Omit the
+                parameter or use `american` to preserve the existing American format.
+                Supported values are `american`, `decimal`, `fractional`, and
+                `probability` (a 0..1 fraction). Fractional odds are reduced ratio
+                strings. Decimal and probability values preserve the source number or
+                numeric-string type. Default: american.
+            market_ids: Market IDs. Defaults to `1,2,3` (Moneyline, Spread, Total); for
+                soccer leagues and NHL the default is `1,2,3,563`. The soccer 3-way
+                moneyline (home/draw/away) is served on market 1 as three participants;
+                market 563 carries the NHL 60-minute regulation-time line. Limit: 12
+                market IDs per request.
+            affiliate_ids: Sportsbook/affiliate IDs to filter. Common values include
+                DraftKings (19), FanDuel (23), BetMGM (22), BookMaker (7), BetCRIS (9),
+                Pinnacle (3), Polymarket US (31), Circa Sports (32), Bet105 (33), and
+                Heritage Sports (34). Availability varies by sport and market.
+            main_line: Only return main lines (primary odds, not alternates). On opening
+                and closing endpoints, this selects main lines in the snapshot. Use
+                history to follow which line was main at each timestamp. Default: false.
+            hide_closed: Exclude currently closed lines when `true`. Omit or set `false`
+                to retrieve completed historical snapshots; an event can remain when no
+                prices match. Default: false.
+            timeout: Seconds allowed for each attempt of this call.
+            max_retries: How many times this call is tried again after a failure.
+            extra_headers: Extra request headers for this call.
+
+        Returns:
+            An `APIResult`: `data` is the parsed body and `response` has the status,
+            headers and usage.
+        """
+        return await self._client._request(
+            "GET",
+            path("/api/v2/events/{}/closing", event_id),
+            query=[
+                ("odds_format", q.text(odds_format)),
+                ("market_ids", q.csv(market_ids)),
+                ("affiliate_ids", q.csv(affiliate_ids)),
+                ("main_line", q.boolean(main_line)),
+                ("hide_closed", q.boolean(hide_closed)),
+            ],
+            response_type=EventsResponse,
+            operation_id="v2GetEventClosing",
+            options=RequestOptions(timeout, max_retries, extra_headers),
+        )
+
+    async def best_line(
+        self,
+        event_id: str,
+        *,
+        odds_format: Optional[OddsFormat] = None,
+        period: Optional[Period] = None,
+        affiliate_ids: Optional[IdList] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+    ) -> APIResult[BestLineResponse]:
+        """Get best available line for an event.
+
+        Returns the best available legacy moneyline, spread and total prices for one
+        event across the selected enabled sportsbooks and period. Use this one-event
+        comparison when you do not need the broader odds-analysis filters. Authenticate
+        server-side using X-TheRundown-Key, or the legacy key query parameter.
+        Availability, bookmaker/period filters, history depth and data delay follow the
+        API key's plan. Best-line access requires Starter or higher.
+
+        `GET /api/v2/events/{eventID}/best-line`
+
+        Args:
+            event_id: Canonical V2 event ID from the `event_id` field returned by event
+                endpoints.
+            odds_format: Odds representation for supported REST prices. Omit the
+                parameter or use `american` to preserve the existing American format.
+                Supported values are `american`, `decimal`, `fractional`, and
+                `probability` (a 0..1 fraction). Fractional odds are reduced ratio
+                strings. Decimal and probability values preserve the source number or
+                numeric-string type. Default: american.
+            period: Period name to compare. Unknown names fall back to period_full_game.
+                Default: period_full_game.
+            affiliate_ids: Sportsbook/affiliate IDs to filter. Common values include
+                DraftKings (19), FanDuel (23), BetMGM (22), BookMaker (7), BetCRIS (9),
+                Pinnacle (3), Polymarket US (31), Circa Sports (32), Bet105 (33), and
+                Heritage Sports (34). Availability varies by sport and market.
+            timeout: Seconds allowed for each attempt of this call.
+            max_retries: How many times this call is tried again after a failure.
+            extra_headers: Extra request headers for this call.
+
+        Returns:
+            An `APIResult`: `data` is the parsed body and `response` has the status,
+            headers and usage.
+        """
+        return await self._client._request(
+            "GET",
+            path("/api/v2/events/{}/best-line", event_id),
+            query=[
+                ("odds_format", q.text(odds_format)),
+                ("period", q.text(period)),
+                ("affiliate_ids", q.csv(affiliate_ids)),
+            ],
+            response_type=BestLineResponse,
+            operation_id="v2GetBestLineByEvent",
+            options=RequestOptions(timeout, max_retries, extra_headers),
+        )
+
+    async def plays(
+        self,
+        event_id: str,
+        *,
+        limit: Optional[int] = None,
+        before_sequence: Optional[int] = None,
+        after_sequence: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+    ) -> APIResult[PlaysResponse]:
+        """Get play-by-play for an event.
+
+        Returns the play-by-play timeline for a live or completed event: one entry per
+        play with description, period, game clock, running score, and (as attribution
+        rolls out) the players involved. Live game state and play-by-play require an
+        Ultra plan or higher; keys on lower tiers receive a `403`. The companion
+        `live_game_state` snapshot (current inning/quarter, count, base runners,
+        possession, and more) is embedded on live event payloads for entitled keys.
+
+        `GET /api/v2/events/{eventID}/plays`
+
+        Args:
+            event_id: Canonical V2 event ID from the `event_id` field returned by event
+                endpoints.
+            limit: Number of plays to return. The most recent plays are selected (with
+                `after_sequence`, the oldest plays after the cursor), then returned in
+                ascending `sequence` order. Values above 500 are capped. Default: 50.
+            before_sequence: Pagination cursor: returns plays with `sequence` lower than
+                this value. Use the lowest `sequence` from the previous page to walk
+                backwards through long games. Cannot be combined with `after_sequence`.
+            after_sequence: Catch-up cursor: returns plays with `sequence` higher than
+                this value, oldest first, up to `limit`. Pass the highest `sequence` you
+                already have to fetch newer plays; if a page returns `limit` plays,
+                repeat with the new highest `sequence`. Cannot be combined with
+                `before_sequence` (HTTP 400). `0` or a non-numeric value is ignored.
+            timeout: Seconds allowed for each attempt of this call.
+            max_retries: How many times this call is tried again after a failure.
+            extra_headers: Extra request headers for this call.
+
+        Returns:
+            An `APIResult`: `data` is the parsed body and `response` has the status,
+            headers and usage.
+        """
+        return await self._client._request(
+            "GET",
+            path("/api/v2/events/{}/plays", event_id),
+            query=[
+                ("limit", q.text(limit)),
+                ("before_sequence", q.text(before_sequence)),
+                ("after_sequence", q.text(after_sequence)),
+            ],
+            response_type=PlaysResponse,
+            operation_id="v2GetPlaysByEvent",
+            options=RequestOptions(timeout, max_retries, extra_headers),
+        )
+
+    async def delta(
+        self,
+        *,
+        last_id: str,
+        sport_id: Optional[int] = None,
+        affiliate_ids: Optional[IdList] = None,
+        affiliate_visibility_token: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+    ) -> APIResult[DeltasResponse]:
+        """Get event changes since a delta ID.
+
+        Returns the changes since `last_id`, one entry per change. Each entry is a raw
+        delta producer envelope: an object with `meta` and `data`. `meta.type` names
+        what changed, a line (`moneyline`, `spread` or `total`, with live and period
+        variants such as `moneyline_live` or `spread_first_half`) or a `score`.
+
+        `GET /api/v2/delta`
+
+        Args:
+            last_id: Delta cursor (36-character UUID). Use
+                `00000000-0000-0000-0000-000000000000` for initial fetch, then pass the
+                `delta_last_id` from the previous response.
+            sport_id: Filter by sport ID.
+            affiliate_ids: Sportsbook/affiliate IDs to filter. Common values include
+                DraftKings (19), FanDuel (23), BetMGM (22), BookMaker (7), BetCRIS (9),
+                Pinnacle (3), Polymarket US (31), Circa Sports (32), Bet105 (33), and
+                Heritage Sports (34). Availability varies by sport and market.
+            affiliate_visibility_token: Echo meta.affiliate_visibility_token from the
+                snapshot and every subsequent delta response. A changed enabled-book set
+                returns reset_required; replace retained data from a fresh snapshot
+                rather than continuing the old cursor.
+            timeout: Seconds allowed for each attempt of this call.
+            max_retries: How many times this call is tried again after a failure.
+            extra_headers: Extra request headers for this call.
+
+        Returns:
+            An `APIResult`: `data` is the parsed body and `response` has the status,
+            headers and usage.
+        """
+        return await self._client._request(
+            "GET",
+            "/api/v2/delta",
+            query=[
+                ("last_id", q.text(last_id)),
+                ("sport_id", q.text(sport_id)),
+                ("affiliate_ids", q.csv(affiliate_ids)),
+                ("affiliate_visibility_token", q.text(affiliate_visibility_token)),
+            ],
+            response_type=DeltasResponse,
+            operation_id="v2GetDelta",
+            options=RequestOptions(timeout, max_retries, extra_headers),
+        )

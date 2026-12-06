@@ -1,0 +1,165 @@
+{
+  "event_id": "1a8bcd066bbf23306db3403ae621f279",
+  "event_uuid": "11f1-ef9f-8ecf8800-825f-d58c6402a980",
+  "sport_id": 4,
+  "event_date": "2026-12-05T00:00:00Z",
+  "score": {
+    "event_id": "1a8bcd066bbf23306db3403ae621f279",
+    "event_status": "STATUS_IN_PROGRESS",
+    "winner_away": 0,
+    "winner_home": 0,
+    "score_away": 94,
+    "score_home": 99,
+    "score_away_by_period": [
+      28,
+      31
+    ],
+    "score_home_by_period": [
+      28,
+      23
+    ],
+    "venue_name": "State Farm Arena",
+    "venue_location": "Atlanta, GA",
+    "game_clock": 66,
+    "display_clock": "1:06",
+    "game_period": 4,
+    "broadcast": "Prime Video",
+    "event_status_detail": "1:06 - 4th Quarter",
+    "updated_at": "2026-12-05T02:28:26Z"
+  },
+  "teams": [
+    {
+      "team_id": 6429,
+      "team_normalized_id": 4,
+      "name": "Philadelphia 76ers",
+      "is_away": true,
+      "is_home": false
+    },
+    {
+      "team_id": 6432,
+      "team_normalized_id": 11,
+      "name": "Atlanta Hawks",
+      "is_away": false,
+      "is_home": true
+    }
+  ],
+  "teams_normalized": [
+    {
+      "team_id": 4,
+      "name": "Philadelphia",
+      "mascot": "76ers",
+      "abbreviation": "PHI",
+      "conference_id": 39,
+      "division_id": 15,
+      "ranking": 0,
+      "record": "18-5",
+      "is_away": true,
+      "is_home": false,
+      "conference": {
+        "conference_id": 39,
+        "sport_id": 4,
+        "name": "Eastern Conference"
+      },
+      "division": {
+        "division_id": 15,
+        "conference_id": 39,
+        "sport_id": 4,
+        "name": "Atlantic"
+      }
+    },
+    {
+      "team_id": 11,
+      "name": "Atlanta",
+      "mascot": "Hawks",
+      "abbreviation": "ATL",
+      "conference_id": 39,
+      "division_id": 17,
+      "ranking": 0,
+      "record": "13-8",
+      "is_away": false,
+      "is_home": true,
+      "conference": {
+        "conference_id": 39,
+        "sport_id": 4,
+        "name": "Eastern Conference"
+      },
+      "division": {
+        "division_id": 17,
+        "conference_id": 39,
+        "sport_id": 4,
+        "name": "Southeast"
+      }
+    }
+  ],
+  "schedule": {
+    "league_name": "National Basketball Association",
+    "conference_competition": false,
+    "season_type": "Regular Season",
+    "season_year": 2027,
+    "event_headline": "NBA Cup - Quarterfinals",
+    "event_name": "NBA Cup - Quarterfinals - Philadelphia at Atlanta - 2026-12-05T00:00:00Z",
+    "attendance": "17756"
+  },
+  "lines": {
+    "6": {
+      "line_id": 19682854,
+      "moneyline": {
+        "moneyline_away": 0.0001,
+        "moneyline_away_delta": 125.0001,
+        "moneyline_home": 0.0001,
+        "moneyline_home_delta": -104.9999,
+        "moneyline_draw": 0.0001,
+        "moneyline_draw_delta": 0,
+        "line_id": 19682854,
+        "event_id": "1a8bcd066bbf23306db3403ae621f279",
+        "sport_id": 4,
+        "affiliate_id": 6,
+        "format": "American"
+      },
+      "spread": {
+        "point_spread_away": 0.0001,
+        "point_spread_home": 0.0001,
+        "point_spread_away_delta": 1.5001,
+        "point_spread_home_delta": -1.4999,
+        "point_spread_away_money": 0.0001,
+        "point_spread_away_money_delta": 112.0001,
+        "point_spread_home_money": 0.0001,
+        "point_spread_home_money_delta": 108.0001,
+        "line_id": 19682854,
+        "event_id": "1a8bcd066bbf23306db3403ae621f279",
+        "sport_id": 4,
+        "affiliate_id": 6,
+        "format": "American"
+      },
+      "total": {
+        "total_over": 0.0001,
+        "total_over_delta": -225.9999,
+        "total_under": 0.0001,
+        "total_under_delta": -225.9999,
+        "total_over_money": 0.0001,
+        "total_over_money_delta": 110.0001,
+        "total_under_money": 0.0001,
+        "total_under_money_delta": 110.0001,
+        "line_id": 19682854,
+        "event_id": "1a8bcd066bbf23306db3403ae621f279",
+        "sport_id": 4,
+        "affiliate_id": 6,
+        "format": "American"
+      },
+      "affiliate": {
+        "affiliate_id": 6,
+        "affiliate_name": "BetOnline",
+        "affiliate_url": "https://record.betonlineaffiliates.ag/_4w2QQYoxTW4TMKfio_tvj2Nd7ZgqdRLk/1/",
+        "status": "healthy"
+      }
+    }
+  },
+  "affiliate_deep_links": {
+    "31": "https://polymarket.us/sports/nba/nba-phi-atl-2026-12-04",
+    "14": "https://sports.everygame.eu/"
+  },
+  "affiliate_deep_link_types": {
+    "22": "catalog",
+    "9": "catalog"
+  }
+}

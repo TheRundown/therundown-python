@@ -1,107 +1,461 @@
 # TheRundown Python SDK
 
-## API v2
+[![CI](https://github.com/TheRundown/therundown-python/actions/workflows/ci.yml/badge.svg)](https://github.com/TheRundown/therundown-python/actions/workflows/ci.yml)
+[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue.svg)](https://www.python.org)
+[![Typed](https://img.shields.io/badge/typing-typed-blue.svg)](https://peps.python.org/pep-0561/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-The small synchronous v2 client currently supports two methods:
+The official Python SDK for [TheRundown](https://therundown.io) sports data API: real-time odds from 25+ sportsbooks, scores, schedules, player props, futures and live WebSocket streams.
 
-| Method | Documented endpoint |
-|---|---|
-| `list_sports_dates(sport_ids=None)` | `GET /api/v2/sports/dates` |
-| `get_events(sport_id, event_date, *, market_ids=None, affiliate_ids=None, main_line=None)` | `GET /api/v2/sports/{sportID}/events/{date}` |
+- Every REST endpoint of the API, V2 and legacy V1, with typed parameters and typed responses
+- A sync client and an async client with the same methods
+- Live WebSocket streams with typed messages, automatic reconnect and resubscribe
+- Retries with exponential backoff and jitter, timeouts, and typed errors
+- Usage and rate-limit headers on every response
+- Fully type annotated (`py.typed`), Python 3.9 and later
 
-Install from this repository with `pip install .`. Set `THERUNDOWN_API_KEY` in
-your private environment, or pass `api_key` to the constructor. The base URL is
-`https://therundown.io/api/v2`; authentication uses the `X-TheRundown-Key` header.
+Full API documentation: [docs.therundown.io](https://docs.therundown.io)
 
-```python
-from rundown import TheRundownClient
+## Install
 
-with TheRundownClient() as client:
-    sports_dates = client.list_sports_dates(sport_ids=[1, 2])
-    response = client.get_events(
-        1,
-        "2026-10-03",
-        market_ids=[41, 42, 43],
-        affiliate_ids=[3, 19],
-        main_line=True,
-    )
-    for event in response["events"]:
-        print(event["event_id"])
+Install version 1.0.0 from GitHub:
+
+```sh
+pip install "git+https://github.com/TheRundown/therundown-python@v1.0.0"
 ```
 
-Filters accept integer sequences or comma-separated strings. `None` omits a
-filter; empty filters are rejected to avoid unintentionally broad requests.
-`main_line=True` also excludes closed prices. `affiliate_ids=[0]` requests
-scores/status without markets. Requests allow at most 12 market IDs. Omitted
-filters retain API defaults; date boundaries use the API's default UTC day.
+The release on PyPI is not out yet. This page will show the PyPI command when it is.
 
-Both methods return the complete JSON dictionary unchanged, preserving string
-IDs, timestamps, odds and sentinel values. The default timeout is 30 seconds,
-configurable with `timeout=`. HTTP errors raise `requests.HTTPError`, and timeout
-or connection errors use the corresponding requests exceptions. No automatic
-retries are made. `client.last_response` exposes the latest response, including
-error payloads, `Retry-After`, usage and data-delay headers. Redirects are rejected
-so the API-key header is not sent to redirect targets. Use the context manager or
-call `close()` to release connections.
+## Quickstart
 
-Contracts were checked against the live official documentation before adding
-these methods:
-
-- [Sports dates](https://docs.therundown.io/api-reference/generated/v2-sports/get-available-dates-for-multiple-sports)
-- [Sport/date events](https://docs.therundown.io/api-reference/generated/v2-events/get-events-with-markets-for-a-sport-and-date)
-- [Authentication](https://docs.therundown.io/authentication)
-- [Errors](https://docs.therundown.io/errors)
-
-Tests use recorded fixtures and mocked HTTP; they do not call production. The
-existing v1 client is still available from `rundown.rundown`.
-
-## Original v1 design notes
-
-### General Idea
-
-There will be 2 folders, `api` and `resources`. `api` has all the methods / functions for calling the REST API. For now, there are multiple design alternatives in the `api-*` folders. `resources` has all the classes that get created and returned from the functions in the `api` folder. The classes in `resources` model the structure of the objects returned from the REST API.
-
-API calls are made easier by allowing the user to create an instance of the `Config` class which stores information such as their API key, timezone, odds type preference, sportsbooks of interest. Timezone, odds type, and sportsbooks are only relevant if we decide to implement extra functionality. Calls to endpoints requiring a date can then utilize a timezone-aware datetime object.
-
-The created resources should have cleaned and munged data wherever possible, including correct timezone and odds types. So all the data processing will happen between the API call and the returned objects. Parsing the response into defined resources will make it easier to build on top of if there are new features.
-
-### API class alternatives
-
-I defined 2 alternatives in `api-methods` and `api-subclasses`. `api-methods` just has all REST endpoints as methods. `api-subclasses` splits the endpoints up into groups. Each endpoint could also be its own class. 2 examples are shown in `api-classes`.
-
-#### Example calls
-
-`api-methods`:
+1. Get an API key at [therundown.io/api](https://therundown.io/api).
+2. Put it in the `THERUNDOWN_API_KEY` environment variable.
+3. Make your first call:
 
 ```python
-r = rundown(rapidapi_key='foo', timezone='PST', affiliates=['Bovada', 'Pinnacle'])
-e = r.events_by_date(sport_id=1, date_=date.today())
-sbs = r.affiliates()
+from datetime import date
+
+from therundown import TheRundown
+
+client = TheRundown()  # reads THERUNDOWN_API_KEY
+
+# Today's NBA games with moneyline, spread and total main lines from two sportsbooks.
+result = client.events.list(
+    4, date.today(), market_ids=[1, 2, 3], affiliate_ids=[19, 23], main_line=True
+)
+
+for event in result.data.events or []:
+    away = next((team.name for team in event.teams or [] if team.is_away), None)
+    home = next((team.name for team in event.teams or [] if team.is_home), None)
+    print(f"{away} at {home}, {event.event_date}")
+
+    for market in event.markets or []:
+        for participant in market.participants or []:
+            for line in participant.lines or []:
+                selection = " ".join(part for part in (participant.name, line.value) if part)
+                for affiliate_id, price in (line.prices or {}).items():
+                    print(f"  {market.name} | {selection} | book {affiliate_id}: {price.price}")
+
+print(f"Data points used by this call: {result.response.datapoints}")
 ```
 
-`api-subclasses`:
+Sport IDs, sportsbook (affiliate) IDs and market IDs are listed in the [reference tables](https://docs.therundown.io/reference/sports), and the SDK can fetch them too: `client.sports.list()`, `client.reference.affiliates()` and `client.markets.list()`.
+
+## Async
+
+`AsyncTheRundown` has the same resources and methods. Every call is awaited:
 
 ```python
-e = Events(rapidapi_key='foo', timezone='PST', affiliates=['Bovada', 'Pinnacle'])
-sb = Sportsbook(rapidapi_key='foo')
-e_list = e.by_date(sport_id=1, date_=date.today())
-sbs = sb.affiliates()
+import asyncio
+from datetime import date
+
+from therundown import AsyncTheRundown
+
+
+async def main() -> None:
+    async with AsyncTheRundown() as client:
+        nba, nfl = await asyncio.gather(
+            client.events.list(4, date.today(), market_ids=[1], main_line=True),
+            client.events.list(2, date.today(), market_ids=[1], main_line=True),
+        )
+        print(len(nba.data.events or []), "NBA events,", len(nfl.data.events or []), "NFL events")
+
+
+asyncio.run(main())
 ```
 
-Each endpoint as its own class (2 example classes shown in `api-classes`):
+## Authentication
+
+The client reads the key from the `api_key` argument or, when that is left out, from the `THERUNDOWN_API_KEY` environment variable.
 
 ```python
-config = Config(rapidapi_key='foo', timezone='PST', affiliates=['Bovada', 'Pinnacle'])
-e = EventsByDate(sport_id=1, date_=date.today(), **config) # returns resources.Events
-a = Affiliates(**config) # returns list of resources.Affiliate
+import os
+
+from therundown import TheRundown
+
+client = TheRundown(os.environ["MY_RUNDOWN_KEY"])
+print(client.has_api_key)  # True or False; the key itself is never exposed
+print(client)  # the key is not part of the repr
 ```
 
-### Optimizations
+By default the key travels in the `X-TheRundown-Key` request header. The API also accepts it as a `key` query parameter, which you can select with `auth="query"`:
 
-- dates with timezone
-- different odds types
-- filter by sportsbook
-- Static classes storing affiliates and teams for each sport to avoid extra API calls
-- allow for multiple calls to REST API in one function call
-  - Events by date range
-  - Events by multiple sports...
+```python
+from therundown import TheRundown
+
+client = TheRundown(auth="query")
+print(len(client.sports.list().data.sports or []), "sports")
+```
+
+Keep the key on your server. Do not ship it in client-side code, and do not commit it. The SDK never logs the key and removes it from error messages and URLs. A few endpoints, such as `client.sports.list()` and the `client.public` resource, need no key at all.
+
+## Responses
+
+Every call returns an `APIResult` with two attributes. `data` is the typed response body, a [pydantic](https://docs.pydantic.dev) model. `response` describes the HTTP response, including the usage figures the API sends in headers:
+
+```python
+from datetime import date
+
+from therundown import TheRundown
+
+client = TheRundown()
+result = client.events.list(4, date.today(), market_ids=[1], main_line=True)
+
+print(len(result.data.events or []), "events")
+print(result.response.status)  # 200
+print(result.response.request_id)  # an id to quote to support
+print(result.response.tier)  # your plan
+print(result.response.datapoints)  # data points this call used
+usage = result.response
+print(
+    usage.datapoints_remaining, "of", usage.datapoints_limit, "left this", usage.datapoints_period
+)
+print(result.response.rate_limit)  # requests per second for your key
+print(result.response.headers["content-type"])  # every header is available
+
+as_dict = result.data.model_dump(by_alias=True, exclude_unset=True)  # back to a plain dict
+print(list(as_dict))
+```
+
+Response fields are optional in the types because the API leaves out fields that have no value. Fields the SDK does not know yet are kept on the model, so an API addition never breaks your code. Prices are numbers or strings: the `odds_format` parameter decides which.
+
+## Pagination
+
+Endpoints that page have an `..._all` method that returns an iterator and fetches pages as you go:
+
+```python
+from therundown import TheRundown
+
+client = TheRundown()
+
+# Every NFL futures competition, fetched 25 at a time.
+for competition in client.futures.list_all(2, limit=25):
+    print(competition.event_id, competition.event_date, len(competition.markets or []), "markets")
+```
+
+With the async client, use `async for`. The plain method (`client.futures.list`) returns one page and its cursor if you would sooner page by hand.
+
+## Polling for changes
+
+Load prices once, then ask only for what changed since. The first call hands you a cursor and each later call hands you the next one:
+
+```python
+from datetime import date
+
+from therundown import TheRundown
+
+client = TheRundown()
+
+# Load today's NBA moneylines, spreads and totals once, and keep the cursor that comes with them.
+snapshot = client.events.list(4, date.today(), market_ids=[1, 2, 3])
+meta = snapshot.data.meta
+if meta is None or meta.delta_last_id is None:
+    raise SystemExit("this response has no cursor")
+
+# Later: what changed since the snapshot. This call takes market IDs as written, so 41, 42 and
+# 43 add the live versions of the three markets.
+changes = client.markets.delta(
+    last_id=meta.delta_last_id,
+    sport_id=4,
+    market_ids=[1, 2, 3, 41, 42, 43],
+    affiliate_visibility_token=meta.affiliate_visibility_token,
+)
+for change in (changes.data.deltas or [])[:10]:
+    print(change.participant_name, change.line, change.previous_price, "->", change.price)
+
+if changes.data.meta is not None:
+    print("more waiting:", changes.data.meta.has_more)
+```
+
+For the next call pass the `delta_last_id` and the `affiliate_visibility_token` from `changes.data.meta`. While `has_more` is true, more rows are waiting. If `reset_required` is true, load a fresh snapshot and start from its cursor. Start polling from a snapshot only when `snapshot.response.data_delay_seconds` is 0. To have changes pushed to you instead, use the [WebSocket streams](#websocket-streams).
+
+## Errors
+
+Every error the SDK raises extends `TheRundownError`. An error status from the API raises an `APIError` subclass that carries the status, the API's message and code, the response headers and a request id:
+
+| Class | When |
+| --- | --- |
+| `BadRequestError` | 400: a parameter is invalid |
+| `AuthenticationError` | 401: the key is missing or not valid |
+| `PermissionDeniedError` | 403: the plan does not include the request |
+| `NotFoundError` | 404: no such resource |
+| `RateLimitError` | 429: a rate limit or data point limit was reached |
+| `ServerError` | 500 and above |
+| `APIConnectionError` | no response arrived (network, DNS, TLS) |
+| `APITimeoutError` | the request timed out |
+| `MissingAPIKeyError` | the call needs a key and the client has none |
+| `InvalidArgumentError` | an argument failed validation before any request |
+
+```python
+from therundown import APIError, AuthenticationError, RateLimitError, TheRundown
+
+client = TheRundown()
+
+try:
+    client.events.get("not-a-real-event-id")
+except AuthenticationError:
+    print("Check the API key")
+except RateLimitError as error:
+    print(f"Limit reached ({error.limit_type}); retry after {error.retry_after} s")
+except APIError as error:
+    # An unknown event id answers 400 with a message that says so.
+    print(error.status, error.message, error.request_id)
+```
+
+`PermissionDeniedError` also tells you what would unlock the request: `feature`, `required_tier` and `upgrade_url`.
+
+## Retries and timeouts
+
+The client retries a failed call up to 2 times, with exponential backoff and jitter. It retries connection errors, timeouts, 408, 500, 502, 503, 504 and rate-limit 429 responses, and it honors `Retry-After`. It does not retry other 4xx responses or a 429 that reports a daily or monthly data point limit.
+
+Each attempt times out after 30 seconds. Both settings can be changed for the client or for one call:
+
+```python
+from therundown import RetryOptions, TheRundown
+
+client = TheRundown(
+    max_retries=4,
+    timeout=10.0,
+    retry=RetryOptions(initial_delay=0.25, max_delay=4.0),
+)
+
+# For one call:
+result = client.sports.dates(4, max_retries=0, timeout=5.0)
+print(result.response.retries)  # how many retries this response took
+```
+
+To share connection settings such as proxies, pass your own `httpx.Client` (or `httpx.AsyncClient` for the async client) as `http_client`.
+
+## WebSocket streams
+
+Streams deliver price changes in real time, with sub-second odds updates. WebSocket access needs an Ultra plan or higher; see [plans](https://therundown.io/pricing/api).
+
+Open a stream in a `with` block and read it with `for`. The SDK keeps it connected: it watches for heartbeats, reconnects with backoff after a dropped connection and subscribes again. Leaving the `with` block closes the connection.
+
+### Markets stream
+
+One message per price change, filtered by sport, event, market and sportsbook:
+
+```python
+from therundown import TheRundown
+
+client = TheRundown()
+
+with client.stream.markets(sport_ids=[2, 4], market_ids=[1, 2, 3], main_line=True) as stream:
+    count = 0
+    for message in stream:
+        if message.type == "market_price":
+            update = message.data
+            print(update.event_id, update.market_id, update.affiliate_id, update.line, update.price)
+            count += 1
+            if count == 10:
+                break
+```
+
+### Multiplexed stream
+
+One connection that carries several subscriptions: `markets`, `scores`, `plays`, `stats`, `live` and `futures`. Ask for a snapshot to receive the current state first, then live updates:
+
+```python
+from datetime import date
+
+from therundown import TheRundown
+from therundown.stream import EventsSnapshotFrame, MarketPriceDelta, ScoreDelta
+
+client = TheRundown()
+
+with client.stream.multiplexed() as stream:
+    stream.subscribe("scores", sport_ids=[4], date=date.today(), snapshot=True)
+    stream.subscribe("markets", sport_ids=[4], market_ids=[1, 2, 3], main_line=True)
+
+    updates = 0
+    for frame in stream:
+        if isinstance(frame, EventsSnapshotFrame):
+            print("snapshot:", len(frame.data.events or []), "events")
+        elif isinstance(frame, ScoreDelta):
+            score = frame.data.data
+            print("score:", score.event_id, score.score_away, score.score_home, score.display_clock)
+        elif isinstance(frame, MarketPriceDelta):
+            update = frame.data.data
+            print("price:", update.event_id, update.market_id, update.line, update.price)
+            updates += 1
+            if updates == 10:
+                break
+```
+
+`subscribe()` returns when the server accepts the subscription and raises a `StreamActionError` when it refuses, for example because the plan allows no more subscriptions. The returned handle can `unsubscribe()`, ask for a fresh `snapshot()` or `resync()` after a gap.
+
+### Async streams
+
+The async client has the same streams. Use `async with` and `async for`:
+
+```python
+import asyncio
+
+from therundown import AsyncTheRundown
+
+
+async def main() -> None:
+    async with AsyncTheRundown() as client:
+        async with client.stream.markets(sport_ids=[4], market_ids=[1], main_line=True) as stream:
+            count = 0
+            async for message in stream:
+                if message.type == "market_price":
+                    print(message.data.event_id, message.data.affiliate_id, message.data.price)
+                    count += 1
+                    if count == 5:
+                        break
+
+
+asyncio.run(main())
+```
+
+Good to know:
+
+- **Reconnects.** After a reconnect the stream sends every subscription again. A `plays` subscription with `event_ids` resumes from the last play it delivered, so no play is lost. For prices, `stream.last_delta_id` is the position to pass to `client.markets.delta()` to fetch what you missed.
+- **Gaps.** Pass `on_gap` to learn when a subscription skipped updates, then call `stream.resync(id)`.
+- **When a stream ends.** The loop raises when the stream cannot go on: `AuthenticationError` or `PermissionDeniedError` for a refused key or plan, `RateLimitError` when the plan's connection limit is reached, and `StreamClosedError` when the server says not to reconnect.
+- **Slow consumers.** Messages wait in a buffer while your loop is busy. If more than `max_buffered_messages` (65,536 by default) pile up, the loop raises a `StreamBufferOverflowError`.
+- **Usage.** Pass `usage_frames=60` to receive a `usage` message with your data point totals every 60 seconds.
+- **Closing.** Use the `with` block: it closes the connection when the block ends, however it ends. A stream read without `with` stays open until you call `stream.close()`.
+- **Legacy V1.** `client.stream.v1()` opens the V1 stream for existing integrations.
+
+The [WebSocket guide](https://docs.therundown.io/guides/websocket-streaming) and the [WebSocket reference](https://docs.therundown.io/api-reference/v2/websocket) describe the protocol, channels and per-plan limits.
+
+## More examples
+
+Best available moneyline price for an upcoming game, across sportsbooks:
+
+```python
+from datetime import date
+
+from therundown import TheRundown
+
+client = TheRundown()
+
+schedule = client.events.list(
+    4, date.today(), market_ids=[1], main_line=True, event_status="STATUS_SCHEDULED"
+)
+events = schedule.data.events or []
+if events and events[0].event_id:
+    best = client.odds.best_line_for_event(events[0].event_id, market_id=1).data
+    if best.best:
+        print("best:", best.best.price, "at", best.best.affiliate_name)
+    for price in best.all or []:
+        print(price.affiliate_name, price.price, price.updated_at)
+```
+
+Price history for an event:
+
+```python
+from datetime import date
+
+from therundown import TheRundown
+
+client = TheRundown()
+
+schedule = client.events.list(4, date.today(), market_ids=[1], main_line=True)
+events = schedule.data.events or []
+if events and events[0].event_id:
+    history = client.markets.history(
+        events[0].event_id, market_ids=[1], affiliate_ids=[19], limit=20
+    ).data
+    for change in history.history or []:
+        print(change.updated_at, change.line, change.price)
+```
+
+Anything the SDK has no method for yet can go through `client.request()`, which applies the same auth, retries and errors:
+
+```python
+from therundown import TheRundown
+
+client = TheRundown()
+result = client.request("GET", "/api/v2/sports", keyless=True)
+print(len(result.data["sports"]), "sports")
+```
+
+## Migrating from the earlier code in this repository
+
+Before version 1.0.0 this repository held an unpublished `rundown` package. It was never on PyPI, and the `rundown` project there is unrelated. Version 1.0.0 replaces it with the `therundown` package described above. If you installed the old code from GitHub, it stays available at the `legacy-rundown` tag:
+
+```sh
+pip install "git+https://github.com/TheRundown/therundown-python@legacy-rundown"
+```
+
+Use Python 3.9 for the old code. On Python 3.12 its pinned PyYAML 5.4 fails to build.
+
+To move to the new package, change the import and the calls:
+
+| Earlier code | Version 1.0.0 |
+| --- | --- |
+| `from rundown import TheRundownClient` | `from therundown import TheRundown` |
+| `TheRundownClient(api_key, timeout=30.0)` | `TheRundown(api_key, timeout=30.0)` |
+| `client.list_sports_dates(sport_ids=[1, 2])` | `client.sports.dates_for_sports(sport_ids=[1, 2]).data` |
+| `client.get_events(1, "2026-10-03", market_ids=[1], main_line=True)` | `client.events.list(1, "2026-10-03", market_ids=[1], main_line=True).data` |
+| `client.last_response` | `result.response` on the value each call returns |
+| `requests.HTTPError` | `therundown.APIError` and its subclasses |
+| `requests.Timeout`, `requests.ConnectionError` | `therundown.APITimeoutError`, `therundown.APIConnectionError` |
+
+What changes in behavior:
+
+- Calls return an `APIResult`. Its `data` is a typed model, not a dict. `result.data.model_dump(by_alias=True, exclude_unset=True)` gives the dict the earlier client returned.
+- Failed calls are retried up to 2 times by default. Pass `max_retries=0` to turn that off.
+- The HTTP library is `httpx`, not `requests`.
+
+The older V1 client in `rundown.rundown` (`Rundown`) maps to the `client.v1` resources and their V2 successors:
+
+| `Rundown` method | Version 1.0.0 |
+| --- | --- |
+| `sports()` | `client.sports.list()` |
+| `dates(sport)` | `client.sports.dates(sport_id)` |
+| `sportsbooks()` | `client.reference.affiliates()` |
+| `teams(sport)` | `client.sports.teams(sport_id)` |
+| `events(sport, date)` | `client.events.list(sport_id, date)`, or `client.v1.events.list(sport_id, date)` for the V1 shape |
+| `opening_lines(sport, date)` | `client.events.openers(sport_id, date)` or `client.v1.events.openers(sport_id, date)` |
+| `closing_lines(sport, date)` | `client.events.closing(sport_id, date)` or `client.v1.events.closing(sport_id, date)` |
+| `events_delta(last_id)` | `client.events.delta(last_id=...)` or `client.v1.events.delta(last_id=...)` |
+| `event(event_id)` | `client.events.get(event_id)` or `client.v1.events.get(event_id)` |
+| `moneyline(line_id)`, `spread(line_id)`, `total(line_id)` | `client.v1.lines.moneyline(line_id)`, `client.v1.lines.spread(line_id)`, `client.v1.lines.total(line_id)` |
+| `schedule(sport)` | `client.v1.sports.schedule(sport_id)` |
+
+The V1 client's RapidAPI keys and its local YAML tables of sports and sportsbooks are gone: the client talks to `https://therundown.io` with a TheRundown API key, and `client.sports.list()` and `client.reference.affiliates()` return the current tables.
+
+## Requirements
+
+- Python 3.9 or later. The SDK is tested on Python 3.9 through 3.14.
+- Dependencies: `httpx`, `pydantic` 2, `websockets`, `anyio` and `typing-extensions`.
+
+## Links
+
+- [API documentation](https://docs.therundown.io)
+- [Quickstart](https://docs.therundown.io/quickstart)
+- [API reference](https://docs.therundown.io/api-reference)
+- [Plans and pricing](https://therundown.io/pricing/api)
+- [API status](https://therundown.instatus.com)
+- [Changelog](CHANGELOG.md) and [contributing guide](CONTRIBUTING.md)
+
+Questions about the API or your account: support@therundown.io. Bugs in this SDK: [open an issue](https://github.com/TheRundown/therundown-python/issues).
+
+## License
+
+[MIT](LICENSE)

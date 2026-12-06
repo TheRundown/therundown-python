@@ -1,0 +1,242 @@
+# The payloads carried by the WebSocket streams.
+#
+# The OpenAPI file lists the WebSocket endpoints but not the frames they send, so the shapes live
+# here, in the same schema language. They follow the WebSocket reference at
+# https://docs.therundown.io/api-reference/v2/websocket and frames captured from the live API.
+# A "$ref" to "#/components/schemas/..." points at a schema in the OpenAPI file.
+#
+# Only payloads are described here. The frame envelopes (subscribed, snapshot, delta and so on)
+# are written by hand in each SDK, because each language has its own way to express a union.
+
+schemas:
+  MarketPriceUpdate:
+    description: >-
+      One price change for one participant, market, line and sportsbook. Sent on the markets
+      stream, on the `markets` and `futures` channels, and bridged onto the V1 stream.
+    type: object
+    properties:
+      id:
+        type: integer
+        format: int64
+        description: Identifier of the price record. It matches the price `id` in REST responses.
+      event_id:
+        type: string
+        description: Canonical V2 event ID.
+      sport_id:
+        type: integer
+        description: Sport ID.
+      affiliate_id:
+        type: integer
+        description: Sportsbook ID.
+      market_id:
+        type: integer
+        description: >-
+          Market ID. A live price carries its in-play market ID (for example 41, 42 or 43), not
+          the pre-game ID it was requested with.
+      period_id:
+        type: integer
+        description: Period ID of the market.
+      market_participant_id:
+        type: integer
+        format: int64
+        description: Identifier of this sportsbook's participant row for the market.
+      normalized_market_participant_id:
+        type: integer
+        description: Canonical participant ID. It matches the participant `id` in REST responses.
+      normalized_market_participant_type:
+        type: integer
+        description: "Canonical participant type: 1 team, 2 player, 3 result such as over or under."
+      line:
+        type: string
+        description: >-
+          Line value such as "-4.5" or "247.5", or a team or selection name on moneylines and
+          futures.
+      price:
+        type: string
+        description: Current American odds, such as "-102" or "+220".
+      previous_price:
+        type: string
+        description: American odds before this update. Left out on a newly opened price.
+      price_delta:
+        type: number
+        description: Change from `previous_price`. Left out when the price is new or unchanged.
+      is_main_line:
+        type: boolean
+        description: Whether this is the sportsbook's main line for the market, participant and period.
+      updated_at:
+        type: string
+        format: date-time
+        description: When the price changed, in UTC.
+      closed_at:
+        type: string
+        format: date-time
+        description: When the price closed, in UTC. Present on a closed price and left out while it is open.
+      source_id:
+        type: string
+        description: The sportsbook's own identifier for the selection, when available.
+      liquidity_usd:
+        type: number
+        description: Size available or maximum stake in US dollars, on sportsbooks that report it.
+
+  ScoreUpdate:
+    description: >-
+      A score, clock or status change for one event. The `live` channel and the V1 stream add
+      `live_game_state`; the `scores` channel leaves it out.
+    allOf:
+      - $ref: '#/components/schemas/Score'
+      - type: object
+        properties:
+          sport_id:
+            type: integer
+            description: Sport ID.
+          live_game_state:
+            $ref: '#/components/schemas/LiveGameState'
+          transition:
+            type: object
+            description: >-
+              Marks a change of game state that this update reports, such as the start of a
+              period. Left out of ordinary updates.
+            properties:
+              type:
+                type: string
+                description: >-
+                  What changed, such as `period_start`, `period_end`, `halftime` or
+                  `clock_start`. New values can be added.
+              period:
+                type: integer
+                description: The period the change applies to, when there is one.
+
+  PlayUpdate:
+    description: >-
+      One play of an event. A play you already received can arrive again with the same `play_id`
+      and `sequence`: `revised` marks a correction and `retracted` marks a withdrawal.
+    allOf:
+      - $ref: '#/components/schemas/Play'
+      - type: object
+        properties:
+          event_id:
+            type: string
+            description: Canonical V2 event ID.
+          sport_id:
+            type: integer
+            description: Sport ID.
+          sport:
+            type: string
+            description: Sport slug, such as `nba` or `nhl`.
+          revised:
+            type: boolean
+            description: True when this replaces a play that was sent before.
+          retracted:
+            type: boolean
+            description: True when a play that was sent before has been withdrawn.
+
+  GameStatsUpdate:
+    description: >-
+      Box-score statistics that changed for one event. Each frame carries the changed rows, never
+      the full box score: update each row by its owner and `stat_id`. A frame with no rows and
+      `complete` true marks the box score final. A frame with no rows and no `complete` asks you
+      to fetch the box score again over REST.
+    type: object
+    properties:
+      event_id:
+        type: string
+        description: Canonical V2 event ID.
+      sport_id:
+        type: integer
+        description: Sport ID.
+      sport:
+        type: string
+        description: Sport slug, such as `nba` or `nhl`.
+      complete:
+        type: boolean
+        description: Whether the box score for the event is final.
+      updated_at:
+        oneOf:
+          - type: string
+          - type: number
+        description: >-
+          When the statistics changed: usually a UTC timestamp string, and Unix seconds on a frame
+          that asks for a refetch.
+      team_stats:
+        type: array
+        description: Teams whose statistics changed. Left out when none did.
+        items:
+          $ref: '#/components/schemas/TeamGameStatResponse'
+      player_stats:
+        type: array
+        description: Players whose statistics changed. Left out when none did.
+        items:
+          $ref: '#/components/schemas/PlayerGameStatResponse'
+
+  StreamUsage:
+    description: >-
+      Data point usage for the key, sent in-band on a stream. The numbers match the
+      `X-Datapoints-*` response headers of the REST API.
+    type: object
+    properties:
+      used:
+        type: integer
+        format: int64
+        description: Data points used in the current window.
+      remaining:
+        type: integer
+        format: int64
+        description: Data points left in the current window. Left out on unlimited plans.
+      limit:
+        type: integer
+        format: int64
+        description: Data points included in the current window. Left out on unlimited plans.
+      period:
+        type: string
+        description: "The window: `daily`, `weekly` or `monthly`."
+      reset:
+        type: string
+        format: date-time
+        description: When the current window resets, in UTC.
+      monthly_used:
+        type: integer
+        format: int64
+        description: Data points used this calendar month, on plans with a daily window and a monthly limit.
+      monthly_remaining:
+        type: integer
+        format: int64
+        description: Data points left this calendar month, on plans with a daily window and a monthly limit.
+      monthly_limit:
+        type: integer
+        format: int64
+        description: The monthly limit, on plans with a daily window and a monthly limit.
+      monthly_reset:
+        type: string
+        format: date-time
+        description: When the monthly limit resets, in UTC.
+      connection_datapoints:
+        type: integer
+        format: int64
+        description: Data points billed on this connection so far.
+
+  StreamHeartbeat:
+    description: The keep-alive the server sends every 15 seconds.
+    type: object
+    properties:
+      now:
+        type: string
+        format: date-time
+        description: The server's time, in UTC.
+
+  V1LineUpdate:
+    description: >-
+      A legacy V1 line change. The frame's `meta.type` names the line family, such as
+      `moneyline`, `spread_live` or `total_first_half_live`, and decides which price fields are
+      present: `moneyline_*`, `point_spread_*` or `total_*`.
+    allOf:
+      - $ref: '#/components/schemas/V1Moneyline'
+      - $ref: '#/components/schemas/V1Spread'
+      - $ref: '#/components/schemas/V1TeamTotal'
+      - type: object
+        properties:
+          rotation_number_away:
+            type: integer
+            description: Rotation number of the away side.
+          rotation_number_home:
+            type: integer
+            description: Rotation number of the home side.

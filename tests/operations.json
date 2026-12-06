@@ -1,0 +1,6837 @@
+[
+  {
+    "operationId": "v2GetSports",
+    "resource": [
+      "sports"
+    ],
+    "method": "list",
+    "httpMethod": "GET",
+    "path": "/api/v2/sports",
+    "keyless": true,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [],
+    "queryArgs": [],
+    "expectedPath": "/api/v2/sports",
+    "expectedQuery": [],
+    "call": "sports.list"
+  },
+  {
+    "operationId": "v2GetDatesBySportID",
+    "resource": [
+      "sports"
+    ],
+    "method": "dates",
+    "httpMethod": "GET",
+    "path": "/api/v2/sports/{sportID}/dates",
+    "keyless": false,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [
+      {
+        "name": "sportID",
+        "value": 4,
+        "argument": "sport_id"
+      }
+    ],
+    "queryArgs": [
+      {
+        "name": "offset",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "offset"
+      },
+      {
+        "name": "format",
+        "kind": "enum",
+        "required": false,
+        "value": "epoch",
+        "argument": "format"
+      },
+      {
+        "name": "exclude_canceled",
+        "kind": "flag_true",
+        "required": false,
+        "value": true,
+        "argument": "exclude_canceled"
+      }
+    ],
+    "expectedPath": "/api/v2/sports/4/dates",
+    "expectedQuery": [
+      [
+        "offset",
+        "25"
+      ],
+      [
+        "format",
+        "epoch"
+      ],
+      [
+        "exclude_canceled",
+        "true"
+      ]
+    ],
+    "call": "sports.dates"
+  },
+  {
+    "operationId": "v2GetDatesBySportIDs",
+    "resource": [
+      "sports"
+    ],
+    "method": "dates_for_sports",
+    "httpMethod": "GET",
+    "path": "/api/v2/sports/dates",
+    "keyless": false,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [],
+    "queryArgs": [
+      {
+        "name": "sport_ids",
+        "kind": "csv_int",
+        "required": true,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "sport_ids"
+      },
+      {
+        "name": "offset",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "offset"
+      },
+      {
+        "name": "format",
+        "kind": "enum",
+        "required": false,
+        "value": "epoch",
+        "argument": "format"
+      },
+      {
+        "name": "exclude_canceled",
+        "kind": "flag_true",
+        "required": false,
+        "value": true,
+        "argument": "exclude_canceled"
+      }
+    ],
+    "expectedPath": "/api/v2/sports/dates",
+    "expectedQuery": [
+      [
+        "sport_ids",
+        "19,23"
+      ],
+      [
+        "offset",
+        "25"
+      ],
+      [
+        "format",
+        "epoch"
+      ],
+      [
+        "exclude_canceled",
+        "true"
+      ]
+    ],
+    "call": "sports.dates_for_sports"
+  },
+  {
+    "operationId": "v2GetTeamsBySport",
+    "resource": [
+      "sports"
+    ],
+    "method": "teams",
+    "httpMethod": "GET",
+    "path": "/api/v2/sports/{sportID}/teams",
+    "keyless": false,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [
+      {
+        "name": "sportID",
+        "value": 4,
+        "argument": "sport_id"
+      }
+    ],
+    "queryArgs": [],
+    "expectedPath": "/api/v2/sports/4/teams",
+    "expectedQuery": [],
+    "call": "sports.teams"
+  },
+  {
+    "operationId": "v2GetDivisionsBySport",
+    "resource": [
+      "sports"
+    ],
+    "method": "divisions",
+    "httpMethod": "GET",
+    "path": "/api/v2/sports/{sportID}/divisions",
+    "keyless": false,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [
+      {
+        "name": "sportID",
+        "value": 4,
+        "argument": "sport_id"
+      }
+    ],
+    "queryArgs": [],
+    "expectedPath": "/api/v2/sports/4/divisions",
+    "expectedQuery": [],
+    "call": "sports.divisions"
+  },
+  {
+    "operationId": "v2GetConferencesBySport",
+    "resource": [
+      "sports"
+    ],
+    "method": "conferences",
+    "httpMethod": "GET",
+    "path": "/api/v2/sports/{sportID}/conferences",
+    "keyless": false,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [
+      {
+        "name": "sportID",
+        "value": 4,
+        "argument": "sport_id"
+      }
+    ],
+    "queryArgs": [],
+    "expectedPath": "/api/v2/sports/4/conferences",
+    "expectedQuery": [],
+    "call": "sports.conferences"
+  },
+  {
+    "operationId": "v2GetEventsBySportAndDate",
+    "resource": [
+      "events"
+    ],
+    "method": "list",
+    "httpMethod": "GET",
+    "path": "/api/v2/sports/{sportID}/events/{date}",
+    "keyless": false,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [
+      {
+        "name": "sportID",
+        "value": 4,
+        "argument": "sport_id"
+      },
+      {
+        "name": "date",
+        "value": "2026-12-06",
+        "argument": "date"
+      }
+    ],
+    "queryArgs": [
+      {
+        "name": "odds_format",
+        "kind": "enum",
+        "required": false,
+        "value": "probability",
+        "argument": "odds_format"
+      },
+      {
+        "name": "offset",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "offset"
+      },
+      {
+        "name": "market_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "market_ids"
+      },
+      {
+        "name": "participant_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "participant_ids"
+      },
+      {
+        "name": "participant_type",
+        "kind": "enum",
+        "required": false,
+        "value": "TYPE_RESULT",
+        "argument": "participant_type"
+      },
+      {
+        "name": "affiliate_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "affiliate_ids"
+      },
+      {
+        "name": "main_line",
+        "kind": "boolean",
+        "required": false,
+        "value": true,
+        "argument": "main_line"
+      },
+      {
+        "name": "hide_closed",
+        "kind": "boolean",
+        "required": false,
+        "value": true,
+        "argument": "hide_closed"
+      },
+      {
+        "name": "hide_no_markets",
+        "kind": "boolean",
+        "required": false,
+        "value": true,
+        "argument": "hide_no_markets"
+      },
+      {
+        "name": "event_status",
+        "kind": "csv_str",
+        "required": false,
+        "value": [
+          "STATUS_FINAL",
+          "STATUS_IN_PROGRESS"
+        ],
+        "argument": "event_status"
+      },
+      {
+        "name": "exclude_status",
+        "kind": "csv_str",
+        "required": false,
+        "value": [
+          "STATUS_FINAL",
+          "STATUS_IN_PROGRESS"
+        ],
+        "argument": "exclude_status"
+      },
+      {
+        "name": "line_scope",
+        "kind": "enum",
+        "required": false,
+        "value": "main",
+        "argument": "line_scope"
+      },
+      {
+        "name": "include_live",
+        "kind": "boolean",
+        "required": false,
+        "value": true,
+        "argument": "include_live"
+      },
+      {
+        "name": "include",
+        "kind": "repeat",
+        "required": false,
+        "value": [
+          "teams",
+          "all_periods"
+        ],
+        "argument": "include"
+      }
+    ],
+    "expectedPath": "/api/v2/sports/4/events/2026-12-06",
+    "expectedQuery": [
+      [
+        "odds_format",
+        "probability"
+      ],
+      [
+        "offset",
+        "25"
+      ],
+      [
+        "market_ids",
+        "19,23"
+      ],
+      [
+        "participant_ids",
+        "19,23"
+      ],
+      [
+        "participant_type",
+        "TYPE_RESULT"
+      ],
+      [
+        "affiliate_ids",
+        "19,23"
+      ],
+      [
+        "main_line",
+        "true"
+      ],
+      [
+        "hide_closed",
+        "true"
+      ],
+      [
+        "hide_no_markets",
+        "true"
+      ],
+      [
+        "event_status",
+        "STATUS_FINAL,STATUS_IN_PROGRESS"
+      ],
+      [
+        "exclude_status",
+        "STATUS_FINAL,STATUS_IN_PROGRESS"
+      ],
+      [
+        "line_scope",
+        "main"
+      ],
+      [
+        "include_live",
+        "true"
+      ],
+      [
+        "include",
+        "teams"
+      ],
+      [
+        "include",
+        "all_periods"
+      ]
+    ],
+    "call": "events.list"
+  },
+  {
+    "operationId": "v2GetEventsByDate",
+    "resource": [
+      "events"
+    ],
+    "method": "list_by_date",
+    "httpMethod": "GET",
+    "path": "/api/v2/sports/events/{date}",
+    "keyless": false,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [
+      {
+        "name": "date",
+        "value": "2026-12-06",
+        "argument": "date"
+      }
+    ],
+    "queryArgs": [
+      {
+        "name": "odds_format",
+        "kind": "enum",
+        "required": false,
+        "value": "probability",
+        "argument": "odds_format"
+      },
+      {
+        "name": "sport_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "sport_ids"
+      },
+      {
+        "name": "offset",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "offset"
+      },
+      {
+        "name": "market_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "market_ids"
+      },
+      {
+        "name": "participant_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "participant_ids"
+      },
+      {
+        "name": "participant_type",
+        "kind": "enum",
+        "required": false,
+        "value": "TYPE_RESULT",
+        "argument": "participant_type"
+      },
+      {
+        "name": "affiliate_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "affiliate_ids"
+      },
+      {
+        "name": "main_line",
+        "kind": "boolean",
+        "required": false,
+        "value": true,
+        "argument": "main_line"
+      },
+      {
+        "name": "hide_closed",
+        "kind": "boolean",
+        "required": false,
+        "value": true,
+        "argument": "hide_closed"
+      },
+      {
+        "name": "hide_no_markets",
+        "kind": "boolean",
+        "required": false,
+        "value": true,
+        "argument": "hide_no_markets"
+      },
+      {
+        "name": "event_status",
+        "kind": "csv_str",
+        "required": false,
+        "value": [
+          "STATUS_FINAL",
+          "STATUS_IN_PROGRESS"
+        ],
+        "argument": "event_status"
+      },
+      {
+        "name": "exclude_status",
+        "kind": "csv_str",
+        "required": false,
+        "value": [
+          "STATUS_FINAL",
+          "STATUS_IN_PROGRESS"
+        ],
+        "argument": "exclude_status"
+      },
+      {
+        "name": "line_scope",
+        "kind": "enum",
+        "required": false,
+        "value": "main",
+        "argument": "line_scope"
+      },
+      {
+        "name": "include_live",
+        "kind": "boolean",
+        "required": false,
+        "value": true,
+        "argument": "include_live"
+      },
+      {
+        "name": "include",
+        "kind": "repeat",
+        "required": false,
+        "value": [
+          "teams",
+          "all_periods"
+        ],
+        "argument": "include"
+      }
+    ],
+    "expectedPath": "/api/v2/sports/events/2026-12-06",
+    "expectedQuery": [
+      [
+        "odds_format",
+        "probability"
+      ],
+      [
+        "sport_ids",
+        "19,23"
+      ],
+      [
+        "offset",
+        "25"
+      ],
+      [
+        "market_ids",
+        "19,23"
+      ],
+      [
+        "participant_ids",
+        "19,23"
+      ],
+      [
+        "participant_type",
+        "TYPE_RESULT"
+      ],
+      [
+        "affiliate_ids",
+        "19,23"
+      ],
+      [
+        "main_line",
+        "true"
+      ],
+      [
+        "hide_closed",
+        "true"
+      ],
+      [
+        "hide_no_markets",
+        "true"
+      ],
+      [
+        "event_status",
+        "STATUS_FINAL,STATUS_IN_PROGRESS"
+      ],
+      [
+        "exclude_status",
+        "STATUS_FINAL,STATUS_IN_PROGRESS"
+      ],
+      [
+        "line_scope",
+        "main"
+      ],
+      [
+        "include_live",
+        "true"
+      ],
+      [
+        "include",
+        "teams"
+      ],
+      [
+        "include",
+        "all_periods"
+      ]
+    ],
+    "call": "events.list_by_date"
+  },
+  {
+    "operationId": "v2GetEventByID",
+    "resource": [
+      "events"
+    ],
+    "method": "get",
+    "httpMethod": "GET",
+    "path": "/api/v2/events/{eventID}",
+    "keyless": false,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [
+      {
+        "name": "eventID",
+        "value": "1a8bcd066bbf23306db3403ae621f279",
+        "argument": "event_id"
+      }
+    ],
+    "queryArgs": [
+      {
+        "name": "odds_format",
+        "kind": "enum",
+        "required": false,
+        "value": "probability",
+        "argument": "odds_format"
+      },
+      {
+        "name": "market_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "market_ids"
+      },
+      {
+        "name": "participant_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "participant_ids"
+      },
+      {
+        "name": "participant_type",
+        "kind": "enum",
+        "required": false,
+        "value": "TYPE_RESULT",
+        "argument": "participant_type"
+      },
+      {
+        "name": "affiliate_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "affiliate_ids"
+      },
+      {
+        "name": "main_line",
+        "kind": "boolean",
+        "required": false,
+        "value": true,
+        "argument": "main_line"
+      },
+      {
+        "name": "hide_closed",
+        "kind": "boolean",
+        "required": false,
+        "value": true,
+        "argument": "hide_closed"
+      },
+      {
+        "name": "line_scope",
+        "kind": "enum",
+        "required": false,
+        "value": "main",
+        "argument": "line_scope"
+      },
+      {
+        "name": "include_live",
+        "kind": "boolean",
+        "required": false,
+        "value": true,
+        "argument": "include_live"
+      }
+    ],
+    "expectedPath": "/api/v2/events/1a8bcd066bbf23306db3403ae621f279",
+    "expectedQuery": [
+      [
+        "odds_format",
+        "probability"
+      ],
+      [
+        "market_ids",
+        "19,23"
+      ],
+      [
+        "participant_ids",
+        "19,23"
+      ],
+      [
+        "participant_type",
+        "TYPE_RESULT"
+      ],
+      [
+        "affiliate_ids",
+        "19,23"
+      ],
+      [
+        "main_line",
+        "true"
+      ],
+      [
+        "hide_closed",
+        "true"
+      ],
+      [
+        "line_scope",
+        "main"
+      ],
+      [
+        "include_live",
+        "true"
+      ]
+    ],
+    "call": "events.get"
+  },
+  {
+    "operationId": "v2GetOpenersBySportAndDate",
+    "resource": [
+      "events"
+    ],
+    "method": "openers",
+    "httpMethod": "GET",
+    "path": "/api/v2/sports/{sportID}/openers/{date}",
+    "keyless": false,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [
+      {
+        "name": "sportID",
+        "value": 4,
+        "argument": "sport_id"
+      },
+      {
+        "name": "date",
+        "value": "2026-12-06",
+        "argument": "date"
+      }
+    ],
+    "queryArgs": [
+      {
+        "name": "odds_format",
+        "kind": "enum",
+        "required": false,
+        "value": "probability",
+        "argument": "odds_format"
+      },
+      {
+        "name": "offset",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "offset"
+      },
+      {
+        "name": "market_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "market_ids"
+      },
+      {
+        "name": "affiliate_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "affiliate_ids"
+      },
+      {
+        "name": "main_line",
+        "kind": "boolean",
+        "required": false,
+        "value": true,
+        "argument": "main_line"
+      },
+      {
+        "name": "event_status",
+        "kind": "csv_str",
+        "required": false,
+        "value": [
+          "STATUS_FINAL",
+          "STATUS_IN_PROGRESS"
+        ],
+        "argument": "event_status"
+      },
+      {
+        "name": "exclude_status",
+        "kind": "csv_str",
+        "required": false,
+        "value": [
+          "STATUS_FINAL",
+          "STATUS_IN_PROGRESS"
+        ],
+        "argument": "exclude_status"
+      },
+      {
+        "name": "hide_closed",
+        "kind": "boolean",
+        "required": false,
+        "value": true,
+        "argument": "hide_closed"
+      }
+    ],
+    "expectedPath": "/api/v2/sports/4/openers/2026-12-06",
+    "expectedQuery": [
+      [
+        "odds_format",
+        "probability"
+      ],
+      [
+        "offset",
+        "25"
+      ],
+      [
+        "market_ids",
+        "19,23"
+      ],
+      [
+        "affiliate_ids",
+        "19,23"
+      ],
+      [
+        "main_line",
+        "true"
+      ],
+      [
+        "event_status",
+        "STATUS_FINAL,STATUS_IN_PROGRESS"
+      ],
+      [
+        "exclude_status",
+        "STATUS_FINAL,STATUS_IN_PROGRESS"
+      ],
+      [
+        "hide_closed",
+        "true"
+      ]
+    ],
+    "call": "events.openers"
+  },
+  {
+    "operationId": "v2GetClosingBySportAndDate",
+    "resource": [
+      "events"
+    ],
+    "method": "closing",
+    "httpMethod": "GET",
+    "path": "/api/v2/sports/{sportID}/closing/{date}",
+    "keyless": false,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [
+      {
+        "name": "sportID",
+        "value": 4,
+        "argument": "sport_id"
+      },
+      {
+        "name": "date",
+        "value": "2026-12-06",
+        "argument": "date"
+      }
+    ],
+    "queryArgs": [
+      {
+        "name": "odds_format",
+        "kind": "enum",
+        "required": false,
+        "value": "probability",
+        "argument": "odds_format"
+      },
+      {
+        "name": "offset",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "offset"
+      },
+      {
+        "name": "market_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "market_ids"
+      },
+      {
+        "name": "affiliate_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "affiliate_ids"
+      },
+      {
+        "name": "main_line",
+        "kind": "boolean",
+        "required": false,
+        "value": true,
+        "argument": "main_line"
+      },
+      {
+        "name": "event_status",
+        "kind": "csv_str",
+        "required": false,
+        "value": [
+          "STATUS_FINAL",
+          "STATUS_IN_PROGRESS"
+        ],
+        "argument": "event_status"
+      },
+      {
+        "name": "exclude_status",
+        "kind": "csv_str",
+        "required": false,
+        "value": [
+          "STATUS_FINAL",
+          "STATUS_IN_PROGRESS"
+        ],
+        "argument": "exclude_status"
+      },
+      {
+        "name": "hide_closed",
+        "kind": "boolean",
+        "required": false,
+        "value": true,
+        "argument": "hide_closed"
+      }
+    ],
+    "expectedPath": "/api/v2/sports/4/closing/2026-12-06",
+    "expectedQuery": [
+      [
+        "odds_format",
+        "probability"
+      ],
+      [
+        "offset",
+        "25"
+      ],
+      [
+        "market_ids",
+        "19,23"
+      ],
+      [
+        "affiliate_ids",
+        "19,23"
+      ],
+      [
+        "main_line",
+        "true"
+      ],
+      [
+        "event_status",
+        "STATUS_FINAL,STATUS_IN_PROGRESS"
+      ],
+      [
+        "exclude_status",
+        "STATUS_FINAL,STATUS_IN_PROGRESS"
+      ],
+      [
+        "hide_closed",
+        "true"
+      ]
+    ],
+    "call": "events.closing"
+  },
+  {
+    "operationId": "v2GetEventOpeners",
+    "resource": [
+      "events"
+    ],
+    "method": "openers_for_event",
+    "httpMethod": "GET",
+    "path": "/api/v2/events/{eventID}/openers",
+    "keyless": false,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [
+      {
+        "name": "eventID",
+        "value": "1a8bcd066bbf23306db3403ae621f279",
+        "argument": "event_id"
+      }
+    ],
+    "queryArgs": [
+      {
+        "name": "odds_format",
+        "kind": "enum",
+        "required": false,
+        "value": "probability",
+        "argument": "odds_format"
+      },
+      {
+        "name": "market_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "market_ids"
+      },
+      {
+        "name": "affiliate_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "affiliate_ids"
+      },
+      {
+        "name": "main_line",
+        "kind": "boolean",
+        "required": false,
+        "value": true,
+        "argument": "main_line"
+      },
+      {
+        "name": "hide_closed",
+        "kind": "boolean",
+        "required": false,
+        "value": true,
+        "argument": "hide_closed"
+      }
+    ],
+    "expectedPath": "/api/v2/events/1a8bcd066bbf23306db3403ae621f279/openers",
+    "expectedQuery": [
+      [
+        "odds_format",
+        "probability"
+      ],
+      [
+        "market_ids",
+        "19,23"
+      ],
+      [
+        "affiliate_ids",
+        "19,23"
+      ],
+      [
+        "main_line",
+        "true"
+      ],
+      [
+        "hide_closed",
+        "true"
+      ]
+    ],
+    "call": "events.openers_for_event"
+  },
+  {
+    "operationId": "v2GetEventClosing",
+    "resource": [
+      "events"
+    ],
+    "method": "closing_for_event",
+    "httpMethod": "GET",
+    "path": "/api/v2/events/{eventID}/closing",
+    "keyless": false,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [
+      {
+        "name": "eventID",
+        "value": "1a8bcd066bbf23306db3403ae621f279",
+        "argument": "event_id"
+      }
+    ],
+    "queryArgs": [
+      {
+        "name": "odds_format",
+        "kind": "enum",
+        "required": false,
+        "value": "probability",
+        "argument": "odds_format"
+      },
+      {
+        "name": "market_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "market_ids"
+      },
+      {
+        "name": "affiliate_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "affiliate_ids"
+      },
+      {
+        "name": "main_line",
+        "kind": "boolean",
+        "required": false,
+        "value": true,
+        "argument": "main_line"
+      },
+      {
+        "name": "hide_closed",
+        "kind": "boolean",
+        "required": false,
+        "value": true,
+        "argument": "hide_closed"
+      }
+    ],
+    "expectedPath": "/api/v2/events/1a8bcd066bbf23306db3403ae621f279/closing",
+    "expectedQuery": [
+      [
+        "odds_format",
+        "probability"
+      ],
+      [
+        "market_ids",
+        "19,23"
+      ],
+      [
+        "affiliate_ids",
+        "19,23"
+      ],
+      [
+        "main_line",
+        "true"
+      ],
+      [
+        "hide_closed",
+        "true"
+      ]
+    ],
+    "call": "events.closing_for_event"
+  },
+  {
+    "operationId": "v2GetBestLineByEvent",
+    "resource": [
+      "events"
+    ],
+    "method": "best_line",
+    "httpMethod": "GET",
+    "path": "/api/v2/events/{eventID}/best-line",
+    "keyless": false,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [
+      {
+        "name": "eventID",
+        "value": "1a8bcd066bbf23306db3403ae621f279",
+        "argument": "event_id"
+      }
+    ],
+    "queryArgs": [
+      {
+        "name": "odds_format",
+        "kind": "enum",
+        "required": false,
+        "value": "probability",
+        "argument": "odds_format"
+      },
+      {
+        "name": "period",
+        "kind": "enum",
+        "required": false,
+        "value": "period_live_fourth_period",
+        "argument": "period"
+      },
+      {
+        "name": "affiliate_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "affiliate_ids"
+      }
+    ],
+    "expectedPath": "/api/v2/events/1a8bcd066bbf23306db3403ae621f279/best-line",
+    "expectedQuery": [
+      [
+        "odds_format",
+        "probability"
+      ],
+      [
+        "period",
+        "period_live_fourth_period"
+      ],
+      [
+        "affiliate_ids",
+        "19,23"
+      ]
+    ],
+    "call": "events.best_line"
+  },
+  {
+    "operationId": "v2GetPlaysByEvent",
+    "resource": [
+      "events"
+    ],
+    "method": "plays",
+    "httpMethod": "GET",
+    "path": "/api/v2/events/{eventID}/plays",
+    "keyless": false,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [
+      {
+        "name": "eventID",
+        "value": "1a8bcd066bbf23306db3403ae621f279",
+        "argument": "event_id"
+      }
+    ],
+    "queryArgs": [
+      {
+        "name": "limit",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "limit"
+      },
+      {
+        "name": "before_sequence",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "before_sequence"
+      },
+      {
+        "name": "after_sequence",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "after_sequence"
+      }
+    ],
+    "expectedPath": "/api/v2/events/1a8bcd066bbf23306db3403ae621f279/plays",
+    "expectedQuery": [
+      [
+        "limit",
+        "25"
+      ],
+      [
+        "before_sequence",
+        "25"
+      ],
+      [
+        "after_sequence",
+        "25"
+      ]
+    ],
+    "call": "events.plays"
+  },
+  {
+    "operationId": "v2GetDelta",
+    "resource": [
+      "events"
+    ],
+    "method": "delta",
+    "httpMethod": "GET",
+    "path": "/api/v2/delta",
+    "keyless": false,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [],
+    "queryArgs": [
+      {
+        "name": "last_id",
+        "kind": "string",
+        "required": true,
+        "value": "abc123",
+        "argument": "last_id"
+      },
+      {
+        "name": "sport_id",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "sport_id"
+      },
+      {
+        "name": "affiliate_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "affiliate_ids"
+      },
+      {
+        "name": "affiliate_visibility_token",
+        "kind": "string",
+        "required": false,
+        "value": "abc123",
+        "argument": "affiliate_visibility_token"
+      }
+    ],
+    "expectedPath": "/api/v2/delta",
+    "expectedQuery": [
+      [
+        "last_id",
+        "abc123"
+      ],
+      [
+        "sport_id",
+        "25"
+      ],
+      [
+        "affiliate_ids",
+        "19,23"
+      ],
+      [
+        "affiliate_visibility_token",
+        "abc123"
+      ]
+    ],
+    "call": "events.delta"
+  },
+  {
+    "operationId": "v2GetAllMarkets",
+    "resource": [
+      "markets"
+    ],
+    "method": "list",
+    "httpMethod": "GET",
+    "path": "/api/v2/markets",
+    "keyless": false,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [],
+    "queryArgs": [
+      {
+        "name": "class",
+        "kind": "csv_str",
+        "required": false,
+        "value": [
+          "STATUS_FINAL",
+          "STATUS_IN_PROGRESS"
+        ],
+        "argument": "class_"
+      },
+      {
+        "name": "family",
+        "kind": "csv_str",
+        "required": false,
+        "value": [
+          "STATUS_FINAL",
+          "STATUS_IN_PROGRESS"
+        ],
+        "argument": "family"
+      },
+      {
+        "name": "scope",
+        "kind": "csv_str",
+        "required": false,
+        "value": [
+          "STATUS_FINAL",
+          "STATUS_IN_PROGRESS"
+        ],
+        "argument": "scope"
+      },
+      {
+        "name": "settlement",
+        "kind": "csv_str",
+        "required": false,
+        "value": [
+          "STATUS_FINAL",
+          "STATUS_IN_PROGRESS"
+        ],
+        "argument": "settlement"
+      },
+      {
+        "name": "sport_id",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "sport_id"
+      }
+    ],
+    "expectedPath": "/api/v2/markets",
+    "expectedQuery": [
+      [
+        "class",
+        "STATUS_FINAL,STATUS_IN_PROGRESS"
+      ],
+      [
+        "family",
+        "STATUS_FINAL,STATUS_IN_PROGRESS"
+      ],
+      [
+        "scope",
+        "STATUS_FINAL,STATUS_IN_PROGRESS"
+      ],
+      [
+        "settlement",
+        "STATUS_FINAL,STATUS_IN_PROGRESS"
+      ],
+      [
+        "sport_id",
+        "25"
+      ]
+    ],
+    "call": "markets.list"
+  },
+  {
+    "operationId": "v2GetMarketsBySportAndDate",
+    "resource": [
+      "markets"
+    ],
+    "method": "available",
+    "httpMethod": "GET",
+    "path": "/api/v2/sports/{sportID}/markets/{date}",
+    "keyless": false,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [
+      {
+        "name": "sportID",
+        "value": 4,
+        "argument": "sport_id"
+      },
+      {
+        "name": "date",
+        "value": "2026-12-06",
+        "argument": "date"
+      }
+    ],
+    "queryArgs": [
+      {
+        "name": "market_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "market_ids"
+      },
+      {
+        "name": "affiliate_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "affiliate_ids"
+      },
+      {
+        "name": "participant_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "participant_ids"
+      },
+      {
+        "name": "participant_type",
+        "kind": "enum",
+        "required": false,
+        "value": "TYPE_RESULT",
+        "argument": "participant_type"
+      },
+      {
+        "name": "hide_closed_markets",
+        "kind": "flag01",
+        "required": false,
+        "value": true,
+        "argument": "hide_closed_markets"
+      },
+      {
+        "name": "include_counts",
+        "kind": "flag01",
+        "required": false,
+        "value": true,
+        "argument": "include_counts"
+      },
+      {
+        "name": "offset",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "offset"
+      }
+    ],
+    "expectedPath": "/api/v2/sports/4/markets/2026-12-06",
+    "expectedQuery": [
+      [
+        "market_ids",
+        "19,23"
+      ],
+      [
+        "affiliate_ids",
+        "19,23"
+      ],
+      [
+        "participant_ids",
+        "19,23"
+      ],
+      [
+        "participant_type",
+        "TYPE_RESULT"
+      ],
+      [
+        "hide_closed_markets",
+        "1"
+      ],
+      [
+        "include_counts",
+        "1"
+      ],
+      [
+        "offset",
+        "25"
+      ]
+    ],
+    "call": "markets.available"
+  },
+  {
+    "operationId": "v2GetMarketsByDate",
+    "resource": [
+      "markets"
+    ],
+    "method": "available_by_date",
+    "httpMethod": "GET",
+    "path": "/api/v2/sports/markets/{date}",
+    "keyless": false,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [
+      {
+        "name": "date",
+        "value": "2026-12-06",
+        "argument": "date"
+      }
+    ],
+    "queryArgs": [
+      {
+        "name": "market_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "market_ids"
+      },
+      {
+        "name": "affiliate_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "affiliate_ids"
+      },
+      {
+        "name": "participant_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "participant_ids"
+      },
+      {
+        "name": "participant_type",
+        "kind": "enum",
+        "required": false,
+        "value": "TYPE_RESULT",
+        "argument": "participant_type"
+      },
+      {
+        "name": "hide_closed_markets",
+        "kind": "flag01",
+        "required": false,
+        "value": true,
+        "argument": "hide_closed_markets"
+      },
+      {
+        "name": "include_counts",
+        "kind": "flag01",
+        "required": false,
+        "value": true,
+        "argument": "include_counts"
+      },
+      {
+        "name": "offset",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "offset"
+      }
+    ],
+    "expectedPath": "/api/v2/sports/markets/2026-12-06",
+    "expectedQuery": [
+      [
+        "market_ids",
+        "19,23"
+      ],
+      [
+        "affiliate_ids",
+        "19,23"
+      ],
+      [
+        "participant_ids",
+        "19,23"
+      ],
+      [
+        "participant_type",
+        "TYPE_RESULT"
+      ],
+      [
+        "hide_closed_markets",
+        "1"
+      ],
+      [
+        "include_counts",
+        "1"
+      ],
+      [
+        "offset",
+        "25"
+      ]
+    ],
+    "call": "markets.available_by_date"
+  },
+  {
+    "operationId": "v2GetAvailableMarketsByEvent",
+    "resource": [
+      "markets"
+    ],
+    "method": "for_event",
+    "httpMethod": "GET",
+    "path": "/api/v2/events/{eventID}/markets",
+    "keyless": false,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [
+      {
+        "name": "eventID",
+        "value": "1a8bcd066bbf23306db3403ae621f279",
+        "argument": "event_id"
+      }
+    ],
+    "queryArgs": [
+      {
+        "name": "odds_format",
+        "kind": "enum",
+        "required": false,
+        "value": "probability",
+        "argument": "odds_format"
+      },
+      {
+        "name": "market_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "market_ids"
+      },
+      {
+        "name": "participant_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "participant_ids"
+      },
+      {
+        "name": "participant_type",
+        "kind": "enum",
+        "required": false,
+        "value": "TYPE_RESULT",
+        "argument": "participant_type"
+      },
+      {
+        "name": "affiliate_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "affiliate_ids"
+      },
+      {
+        "name": "hide_closed",
+        "kind": "boolean",
+        "required": false,
+        "value": true,
+        "argument": "hide_closed"
+      },
+      {
+        "name": "class",
+        "kind": "csv_str",
+        "required": false,
+        "value": [
+          "STATUS_FINAL",
+          "STATUS_IN_PROGRESS"
+        ],
+        "argument": "class_"
+      },
+      {
+        "name": "family",
+        "kind": "csv_str",
+        "required": false,
+        "value": [
+          "STATUS_FINAL",
+          "STATUS_IN_PROGRESS"
+        ],
+        "argument": "family"
+      },
+      {
+        "name": "include_counts",
+        "kind": "flag01",
+        "required": false,
+        "value": true,
+        "argument": "include_counts"
+      }
+    ],
+    "expectedPath": "/api/v2/events/1a8bcd066bbf23306db3403ae621f279/markets",
+    "expectedQuery": [
+      [
+        "odds_format",
+        "probability"
+      ],
+      [
+        "market_ids",
+        "19,23"
+      ],
+      [
+        "participant_ids",
+        "19,23"
+      ],
+      [
+        "participant_type",
+        "TYPE_RESULT"
+      ],
+      [
+        "affiliate_ids",
+        "19,23"
+      ],
+      [
+        "hide_closed",
+        "true"
+      ],
+      [
+        "class",
+        "STATUS_FINAL,STATUS_IN_PROGRESS"
+      ],
+      [
+        "family",
+        "STATUS_FINAL,STATUS_IN_PROGRESS"
+      ],
+      [
+        "include_counts",
+        "1"
+      ]
+    ],
+    "call": "markets.for_event"
+  },
+  {
+    "operationId": "v2GetMarketHistoryByEvent",
+    "resource": [
+      "markets"
+    ],
+    "method": "history",
+    "httpMethod": "GET",
+    "path": "/api/v2/events/{eventID}/markets/history",
+    "keyless": false,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [
+      {
+        "name": "eventID",
+        "value": "1a8bcd066bbf23306db3403ae621f279",
+        "argument": "event_id"
+      }
+    ],
+    "queryArgs": [
+      {
+        "name": "odds_format",
+        "kind": "enum",
+        "required": false,
+        "value": "probability",
+        "argument": "odds_format"
+      },
+      {
+        "name": "market_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "market_ids"
+      },
+      {
+        "name": "affiliate_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "affiliate_ids"
+      },
+      {
+        "name": "from",
+        "kind": "datetime",
+        "required": false,
+        "value": "2026-12-06T18:30:00Z",
+        "argument": "from_"
+      },
+      {
+        "name": "to",
+        "kind": "datetime",
+        "required": false,
+        "value": "2026-12-06T18:30:00Z",
+        "argument": "to"
+      },
+      {
+        "name": "limit",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "limit"
+      },
+      {
+        "name": "main_line",
+        "kind": "boolean",
+        "required": false,
+        "value": true,
+        "argument": "main_line"
+      }
+    ],
+    "expectedPath": "/api/v2/events/1a8bcd066bbf23306db3403ae621f279/markets/history",
+    "expectedQuery": [
+      [
+        "odds_format",
+        "probability"
+      ],
+      [
+        "market_ids",
+        "19,23"
+      ],
+      [
+        "affiliate_ids",
+        "19,23"
+      ],
+      [
+        "from",
+        "2026-12-06T18:30:00Z"
+      ],
+      [
+        "to",
+        "2026-12-06T18:30:00Z"
+      ],
+      [
+        "limit",
+        "25"
+      ],
+      [
+        "main_line",
+        "true"
+      ]
+    ],
+    "call": "markets.history"
+  },
+  {
+    "operationId": "v2GetOpeningPricesByEvent",
+    "resource": [
+      "markets"
+    ],
+    "method": "opening",
+    "httpMethod": "GET",
+    "path": "/api/v2/events/{eventID}/markets/opening",
+    "keyless": false,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [
+      {
+        "name": "eventID",
+        "value": "1a8bcd066bbf23306db3403ae621f279",
+        "argument": "event_id"
+      }
+    ],
+    "queryArgs": [
+      {
+        "name": "odds_format",
+        "kind": "enum",
+        "required": false,
+        "value": "probability",
+        "argument": "odds_format"
+      },
+      {
+        "name": "market_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "market_ids"
+      },
+      {
+        "name": "affiliate_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "affiliate_ids"
+      }
+    ],
+    "expectedPath": "/api/v2/events/1a8bcd066bbf23306db3403ae621f279/markets/opening",
+    "expectedQuery": [
+      [
+        "odds_format",
+        "probability"
+      ],
+      [
+        "market_ids",
+        "19,23"
+      ],
+      [
+        "affiliate_ids",
+        "19,23"
+      ]
+    ],
+    "call": "markets.opening"
+  },
+  {
+    "operationId": "v2GetMarketLineHistoryByEvent",
+    "resource": [
+      "markets"
+    ],
+    "method": "line_history",
+    "httpMethod": "GET",
+    "path": "/api/v2/events/{eventID}/markets/{marketID}/history",
+    "keyless": false,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [
+      {
+        "name": "eventID",
+        "value": "1a8bcd066bbf23306db3403ae621f279",
+        "argument": "event_id"
+      },
+      {
+        "name": "marketID",
+        "value": 4,
+        "argument": "market_id"
+      }
+    ],
+    "queryArgs": [
+      {
+        "name": "odds_format",
+        "kind": "enum",
+        "required": false,
+        "value": "probability",
+        "argument": "odds_format"
+      },
+      {
+        "name": "participant_id",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "participant_id"
+      },
+      {
+        "name": "affiliate_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "affiliate_ids"
+      },
+      {
+        "name": "line",
+        "kind": "int_or_string",
+        "required": false,
+        "value": "2026",
+        "argument": "line"
+      },
+      {
+        "name": "from",
+        "kind": "datetime",
+        "required": false,
+        "value": "2026-12-06T18:30:00Z",
+        "argument": "from_"
+      },
+      {
+        "name": "to",
+        "kind": "datetime",
+        "required": false,
+        "value": "2026-12-06T18:30:00Z",
+        "argument": "to"
+      },
+      {
+        "name": "limit",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "limit"
+      },
+      {
+        "name": "main_line",
+        "kind": "boolean",
+        "required": false,
+        "value": true,
+        "argument": "main_line"
+      }
+    ],
+    "expectedPath": "/api/v2/events/1a8bcd066bbf23306db3403ae621f279/markets/4/history",
+    "expectedQuery": [
+      [
+        "odds_format",
+        "probability"
+      ],
+      [
+        "participant_id",
+        "25"
+      ],
+      [
+        "affiliate_ids",
+        "19,23"
+      ],
+      [
+        "line",
+        "2026"
+      ],
+      [
+        "from",
+        "2026-12-06T18:30:00Z"
+      ],
+      [
+        "to",
+        "2026-12-06T18:30:00Z"
+      ],
+      [
+        "limit",
+        "25"
+      ],
+      [
+        "main_line",
+        "true"
+      ]
+    ],
+    "call": "markets.line_history"
+  },
+  {
+    "operationId": "v2GetMarketLinePriceHistory",
+    "resource": [
+      "markets"
+    ],
+    "method": "price_history",
+    "httpMethod": "GET",
+    "path": "/api/v2/markets/history",
+    "keyless": false,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [],
+    "queryArgs": [
+      {
+        "name": "market_line_price_ids",
+        "kind": "csv_int",
+        "required": true,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "market_line_price_ids"
+      },
+      {
+        "name": "odds_format",
+        "kind": "enum",
+        "required": false,
+        "value": "probability",
+        "argument": "odds_format"
+      },
+      {
+        "name": "from",
+        "kind": "datetime",
+        "required": false,
+        "value": "2026-12-06T18:30:00Z",
+        "argument": "from_"
+      },
+      {
+        "name": "to",
+        "kind": "datetime",
+        "required": false,
+        "value": "2026-12-06T18:30:00Z",
+        "argument": "to"
+      },
+      {
+        "name": "limit",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "limit"
+      },
+      {
+        "name": "affiliate_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "affiliate_ids"
+      },
+      {
+        "name": "main_line",
+        "kind": "boolean",
+        "required": false,
+        "value": true,
+        "argument": "main_line"
+      }
+    ],
+    "expectedPath": "/api/v2/markets/history",
+    "expectedQuery": [
+      [
+        "market_line_price_ids",
+        "19,23"
+      ],
+      [
+        "odds_format",
+        "probability"
+      ],
+      [
+        "from",
+        "2026-12-06T18:30:00Z"
+      ],
+      [
+        "to",
+        "2026-12-06T18:30:00Z"
+      ],
+      [
+        "limit",
+        "25"
+      ],
+      [
+        "affiliate_ids",
+        "19,23"
+      ],
+      [
+        "main_line",
+        "true"
+      ]
+    ],
+    "call": "markets.price_history"
+  },
+  {
+    "operationId": "v2GetMarketsParticipants",
+    "resource": [
+      "markets"
+    ],
+    "method": "participants",
+    "httpMethod": "GET",
+    "path": "/api/v2/markets/participants",
+    "keyless": false,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [],
+    "queryArgs": [
+      {
+        "name": "event_id",
+        "kind": "string",
+        "required": true,
+        "value": "abc123",
+        "argument": "event_id"
+      },
+      {
+        "name": "market_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "market_ids"
+      },
+      {
+        "name": "participant_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "participant_ids"
+      },
+      {
+        "name": "participant_type",
+        "kind": "enum",
+        "required": false,
+        "value": "TYPE_RESULT",
+        "argument": "participant_type"
+      }
+    ],
+    "expectedPath": "/api/v2/markets/participants",
+    "expectedQuery": [
+      [
+        "event_id",
+        "abc123"
+      ],
+      [
+        "market_ids",
+        "19,23"
+      ],
+      [
+        "participant_ids",
+        "19,23"
+      ],
+      [
+        "participant_type",
+        "TYPE_RESULT"
+      ]
+    ],
+    "call": "markets.participants"
+  },
+  {
+    "operationId": "v2GetMarketsDelta",
+    "resource": [
+      "markets"
+    ],
+    "method": "delta",
+    "httpMethod": "GET",
+    "path": "/api/v2/markets/delta",
+    "keyless": false,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [],
+    "queryArgs": [
+      {
+        "name": "last_id",
+        "kind": "int_or_string",
+        "required": true,
+        "value": "2026",
+        "argument": "last_id"
+      },
+      {
+        "name": "odds_format",
+        "kind": "enum",
+        "required": false,
+        "value": "probability",
+        "argument": "odds_format"
+      },
+      {
+        "name": "sport_id",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "sport_id"
+      },
+      {
+        "name": "affiliate_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "affiliate_ids"
+      },
+      {
+        "name": "market_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "market_ids"
+      },
+      {
+        "name": "event_id",
+        "kind": "string",
+        "required": false,
+        "value": "abc123",
+        "argument": "event_id"
+      },
+      {
+        "name": "limit",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "limit"
+      },
+      {
+        "name": "affiliate_visibility_token",
+        "kind": "string",
+        "required": false,
+        "value": "abc123",
+        "argument": "affiliate_visibility_token"
+      }
+    ],
+    "expectedPath": "/api/v2/markets/delta",
+    "expectedQuery": [
+      [
+        "last_id",
+        "2026"
+      ],
+      [
+        "odds_format",
+        "probability"
+      ],
+      [
+        "sport_id",
+        "25"
+      ],
+      [
+        "affiliate_ids",
+        "19,23"
+      ],
+      [
+        "market_ids",
+        "19,23"
+      ],
+      [
+        "event_id",
+        "abc123"
+      ],
+      [
+        "limit",
+        "25"
+      ],
+      [
+        "affiliate_visibility_token",
+        "abc123"
+      ]
+    ],
+    "call": "markets.delta"
+  },
+  {
+    "operationId": "v2GetBestOdds",
+    "resource": [
+      "odds"
+    ],
+    "method": "best_line",
+    "httpMethod": "GET",
+    "path": "/api/v2/odds/best-line",
+    "keyless": false,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [],
+    "queryArgs": [
+      {
+        "name": "event_id",
+        "kind": "string",
+        "required": true,
+        "value": "abc123",
+        "argument": "event_id"
+      },
+      {
+        "name": "market_id",
+        "kind": "integer",
+        "required": true,
+        "value": 25,
+        "argument": "market_id"
+      },
+      {
+        "name": "odds_format",
+        "kind": "enum",
+        "required": false,
+        "value": "probability",
+        "argument": "odds_format"
+      },
+      {
+        "name": "period_id",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "period_id"
+      },
+      {
+        "name": "participant_id",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "participant_id"
+      },
+      {
+        "name": "participant_type",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "participant_type"
+      },
+      {
+        "name": "market_participant_id",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "market_participant_id"
+      },
+      {
+        "name": "side",
+        "kind": "enum",
+        "required": false,
+        "value": "under",
+        "argument": "side"
+      },
+      {
+        "name": "line",
+        "kind": "int_or_string",
+        "required": false,
+        "value": "2026",
+        "argument": "line"
+      },
+      {
+        "name": "include_alternates",
+        "kind": "boolean",
+        "required": false,
+        "value": true,
+        "argument": "include_alternates"
+      },
+      {
+        "name": "affiliate_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "affiliate_ids"
+      },
+      {
+        "name": "limit",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "limit"
+      },
+      {
+        "name": "include_live",
+        "kind": "boolean",
+        "required": false,
+        "value": true,
+        "argument": "include_live"
+      }
+    ],
+    "expectedPath": "/api/v2/odds/best-line",
+    "expectedQuery": [
+      [
+        "event_id",
+        "abc123"
+      ],
+      [
+        "market_id",
+        "25"
+      ],
+      [
+        "odds_format",
+        "probability"
+      ],
+      [
+        "period_id",
+        "25"
+      ],
+      [
+        "participant_id",
+        "25"
+      ],
+      [
+        "participant_type",
+        "25"
+      ],
+      [
+        "market_participant_id",
+        "25"
+      ],
+      [
+        "side",
+        "under"
+      ],
+      [
+        "line",
+        "2026"
+      ],
+      [
+        "include_alternates",
+        "true"
+      ],
+      [
+        "affiliate_ids",
+        "19,23"
+      ],
+      [
+        "limit",
+        "25"
+      ],
+      [
+        "include_live",
+        "true"
+      ]
+    ],
+    "call": "odds.best_line"
+  },
+  {
+    "operationId": "v2GetBestOddsByEvent",
+    "resource": [
+      "odds"
+    ],
+    "method": "best_line_for_event",
+    "httpMethod": "GET",
+    "path": "/api/v2/events/{eventID}/odds/best-line",
+    "keyless": false,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [
+      {
+        "name": "eventID",
+        "value": "1a8bcd066bbf23306db3403ae621f279",
+        "argument": "event_id"
+      }
+    ],
+    "queryArgs": [
+      {
+        "name": "market_id",
+        "kind": "integer",
+        "required": true,
+        "value": 25,
+        "argument": "market_id"
+      },
+      {
+        "name": "odds_format",
+        "kind": "enum",
+        "required": false,
+        "value": "probability",
+        "argument": "odds_format"
+      },
+      {
+        "name": "period_id",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "period_id"
+      },
+      {
+        "name": "participant_id",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "participant_id"
+      },
+      {
+        "name": "participant_type",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "participant_type"
+      },
+      {
+        "name": "market_participant_id",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "market_participant_id"
+      },
+      {
+        "name": "side",
+        "kind": "enum",
+        "required": false,
+        "value": "under",
+        "argument": "side"
+      },
+      {
+        "name": "line",
+        "kind": "int_or_string",
+        "required": false,
+        "value": "2026",
+        "argument": "line"
+      },
+      {
+        "name": "include_alternates",
+        "kind": "boolean",
+        "required": false,
+        "value": true,
+        "argument": "include_alternates"
+      },
+      {
+        "name": "affiliate_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "affiliate_ids"
+      },
+      {
+        "name": "limit",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "limit"
+      },
+      {
+        "name": "include_live",
+        "kind": "boolean",
+        "required": false,
+        "value": true,
+        "argument": "include_live"
+      }
+    ],
+    "expectedPath": "/api/v2/events/1a8bcd066bbf23306db3403ae621f279/odds/best-line",
+    "expectedQuery": [
+      [
+        "market_id",
+        "25"
+      ],
+      [
+        "odds_format",
+        "probability"
+      ],
+      [
+        "period_id",
+        "25"
+      ],
+      [
+        "participant_id",
+        "25"
+      ],
+      [
+        "participant_type",
+        "25"
+      ],
+      [
+        "market_participant_id",
+        "25"
+      ],
+      [
+        "side",
+        "under"
+      ],
+      [
+        "line",
+        "2026"
+      ],
+      [
+        "include_alternates",
+        "true"
+      ],
+      [
+        "affiliate_ids",
+        "19,23"
+      ],
+      [
+        "limit",
+        "25"
+      ],
+      [
+        "include_live",
+        "true"
+      ]
+    ],
+    "call": "odds.best_line_for_event"
+  },
+  {
+    "operationId": "v2GetBestOddsBySportAndDate",
+    "resource": [
+      "odds"
+    ],
+    "method": "best_lines",
+    "httpMethod": "GET",
+    "path": "/api/v2/sports/{sportID}/odds/best-lines/{date}",
+    "keyless": false,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [
+      {
+        "name": "sportID",
+        "value": 4,
+        "argument": "sport_id"
+      },
+      {
+        "name": "date",
+        "value": "2026-12-06",
+        "argument": "date"
+      }
+    ],
+    "queryArgs": [
+      {
+        "name": "market_id",
+        "kind": "integer",
+        "required": true,
+        "value": 25,
+        "argument": "market_id"
+      },
+      {
+        "name": "odds_format",
+        "kind": "enum",
+        "required": false,
+        "value": "probability",
+        "argument": "odds_format"
+      },
+      {
+        "name": "period_id",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "period_id"
+      },
+      {
+        "name": "participant_id",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "participant_id"
+      },
+      {
+        "name": "participant_type",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "participant_type"
+      },
+      {
+        "name": "market_participant_id",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "market_participant_id"
+      },
+      {
+        "name": "side",
+        "kind": "enum",
+        "required": false,
+        "value": "under",
+        "argument": "side"
+      },
+      {
+        "name": "line",
+        "kind": "int_or_string",
+        "required": false,
+        "value": "2026",
+        "argument": "line"
+      },
+      {
+        "name": "include_alternates",
+        "kind": "boolean",
+        "required": false,
+        "value": true,
+        "argument": "include_alternates"
+      },
+      {
+        "name": "affiliate_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "affiliate_ids"
+      },
+      {
+        "name": "include_all",
+        "kind": "boolean",
+        "required": false,
+        "value": true,
+        "argument": "include_all"
+      },
+      {
+        "name": "all_limit",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "all_limit"
+      },
+      {
+        "name": "sample_limit",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "sample_limit"
+      },
+      {
+        "name": "limit",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "limit"
+      },
+      {
+        "name": "offset",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "offset"
+      }
+    ],
+    "expectedPath": "/api/v2/sports/4/odds/best-lines/2026-12-06",
+    "expectedQuery": [
+      [
+        "market_id",
+        "25"
+      ],
+      [
+        "odds_format",
+        "probability"
+      ],
+      [
+        "period_id",
+        "25"
+      ],
+      [
+        "participant_id",
+        "25"
+      ],
+      [
+        "participant_type",
+        "25"
+      ],
+      [
+        "market_participant_id",
+        "25"
+      ],
+      [
+        "side",
+        "under"
+      ],
+      [
+        "line",
+        "2026"
+      ],
+      [
+        "include_alternates",
+        "true"
+      ],
+      [
+        "affiliate_ids",
+        "19,23"
+      ],
+      [
+        "include_all",
+        "true"
+      ],
+      [
+        "all_limit",
+        "25"
+      ],
+      [
+        "sample_limit",
+        "25"
+      ],
+      [
+        "limit",
+        "25"
+      ],
+      [
+        "offset",
+        "25"
+      ]
+    ],
+    "call": "odds.best_lines"
+  },
+  {
+    "operationId": "v2GetConsensus",
+    "resource": [
+      "odds"
+    ],
+    "method": "consensus",
+    "httpMethod": "GET",
+    "path": "/api/v2/odds/consensus",
+    "keyless": false,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [],
+    "queryArgs": [
+      {
+        "name": "event_id",
+        "kind": "string",
+        "required": true,
+        "value": "abc123",
+        "argument": "event_id"
+      },
+      {
+        "name": "odds_format",
+        "kind": "enum",
+        "required": false,
+        "value": "probability",
+        "argument": "odds_format"
+      },
+      {
+        "name": "market_id",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "market_id"
+      },
+      {
+        "name": "period_id",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "period_id"
+      },
+      {
+        "name": "line",
+        "kind": "int_or_string",
+        "required": false,
+        "value": "2026",
+        "argument": "line"
+      },
+      {
+        "name": "include_alternates",
+        "kind": "boolean",
+        "required": false,
+        "value": true,
+        "argument": "include_alternates"
+      },
+      {
+        "name": "affiliate_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "affiliate_ids"
+      },
+      {
+        "name": "devig",
+        "kind": "enum",
+        "required": false,
+        "value": "curve",
+        "argument": "devig"
+      },
+      {
+        "name": "min_books",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "min_books"
+      },
+      {
+        "name": "include_books",
+        "kind": "boolean",
+        "required": false,
+        "value": true,
+        "argument": "include_books"
+      },
+      {
+        "name": "include_exchanges",
+        "kind": "boolean",
+        "required": false,
+        "value": true,
+        "argument": "include_exchanges"
+      },
+      {
+        "name": "participant_id",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "participant_id"
+      },
+      {
+        "name": "participant_type",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "participant_type"
+      },
+      {
+        "name": "market_participant_id",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "market_participant_id"
+      },
+      {
+        "name": "side",
+        "kind": "enum",
+        "required": false,
+        "value": "under",
+        "argument": "side"
+      }
+    ],
+    "expectedPath": "/api/v2/odds/consensus",
+    "expectedQuery": [
+      [
+        "event_id",
+        "abc123"
+      ],
+      [
+        "odds_format",
+        "probability"
+      ],
+      [
+        "market_id",
+        "25"
+      ],
+      [
+        "period_id",
+        "25"
+      ],
+      [
+        "line",
+        "2026"
+      ],
+      [
+        "include_alternates",
+        "true"
+      ],
+      [
+        "affiliate_ids",
+        "19,23"
+      ],
+      [
+        "devig",
+        "curve"
+      ],
+      [
+        "min_books",
+        "25"
+      ],
+      [
+        "include_books",
+        "true"
+      ],
+      [
+        "include_exchanges",
+        "true"
+      ],
+      [
+        "participant_id",
+        "25"
+      ],
+      [
+        "participant_type",
+        "25"
+      ],
+      [
+        "market_participant_id",
+        "25"
+      ],
+      [
+        "side",
+        "under"
+      ]
+    ],
+    "call": "odds.consensus"
+  },
+  {
+    "operationId": "v2GetConsensusByEvent",
+    "resource": [
+      "odds"
+    ],
+    "method": "consensus_for_event",
+    "httpMethod": "GET",
+    "path": "/api/v2/events/{eventID}/odds/consensus",
+    "keyless": false,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [
+      {
+        "name": "eventID",
+        "value": "1a8bcd066bbf23306db3403ae621f279",
+        "argument": "event_id"
+      }
+    ],
+    "queryArgs": [
+      {
+        "name": "odds_format",
+        "kind": "enum",
+        "required": false,
+        "value": "probability",
+        "argument": "odds_format"
+      },
+      {
+        "name": "market_id",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "market_id"
+      },
+      {
+        "name": "period_id",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "period_id"
+      },
+      {
+        "name": "line",
+        "kind": "int_or_string",
+        "required": false,
+        "value": "2026",
+        "argument": "line"
+      },
+      {
+        "name": "include_alternates",
+        "kind": "boolean",
+        "required": false,
+        "value": true,
+        "argument": "include_alternates"
+      },
+      {
+        "name": "affiliate_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "affiliate_ids"
+      },
+      {
+        "name": "devig",
+        "kind": "enum",
+        "required": false,
+        "value": "curve",
+        "argument": "devig"
+      },
+      {
+        "name": "min_books",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "min_books"
+      },
+      {
+        "name": "include_books",
+        "kind": "boolean",
+        "required": false,
+        "value": true,
+        "argument": "include_books"
+      },
+      {
+        "name": "include_exchanges",
+        "kind": "boolean",
+        "required": false,
+        "value": true,
+        "argument": "include_exchanges"
+      },
+      {
+        "name": "participant_id",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "participant_id"
+      },
+      {
+        "name": "participant_type",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "participant_type"
+      },
+      {
+        "name": "market_participant_id",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "market_participant_id"
+      },
+      {
+        "name": "side",
+        "kind": "enum",
+        "required": false,
+        "value": "under",
+        "argument": "side"
+      }
+    ],
+    "expectedPath": "/api/v2/events/1a8bcd066bbf23306db3403ae621f279/odds/consensus",
+    "expectedQuery": [
+      [
+        "odds_format",
+        "probability"
+      ],
+      [
+        "market_id",
+        "25"
+      ],
+      [
+        "period_id",
+        "25"
+      ],
+      [
+        "line",
+        "2026"
+      ],
+      [
+        "include_alternates",
+        "true"
+      ],
+      [
+        "affiliate_ids",
+        "19,23"
+      ],
+      [
+        "devig",
+        "curve"
+      ],
+      [
+        "min_books",
+        "25"
+      ],
+      [
+        "include_books",
+        "true"
+      ],
+      [
+        "include_exchanges",
+        "true"
+      ],
+      [
+        "participant_id",
+        "25"
+      ],
+      [
+        "participant_type",
+        "25"
+      ],
+      [
+        "market_participant_id",
+        "25"
+      ],
+      [
+        "side",
+        "under"
+      ]
+    ],
+    "call": "odds.consensus_for_event"
+  },
+  {
+    "operationId": "v2GetConsensusBySportAndDate",
+    "resource": [
+      "odds"
+    ],
+    "method": "consensus_by_date",
+    "httpMethod": "GET",
+    "path": "/api/v2/sports/{sportID}/odds/consensus/{date}",
+    "keyless": false,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [
+      {
+        "name": "sportID",
+        "value": 4,
+        "argument": "sport_id"
+      },
+      {
+        "name": "date",
+        "value": "2026-12-06",
+        "argument": "date"
+      }
+    ],
+    "queryArgs": [
+      {
+        "name": "odds_format",
+        "kind": "enum",
+        "required": false,
+        "value": "probability",
+        "argument": "odds_format"
+      },
+      {
+        "name": "offset",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "offset"
+      },
+      {
+        "name": "market_id",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "market_id"
+      },
+      {
+        "name": "period_id",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "period_id"
+      },
+      {
+        "name": "line",
+        "kind": "int_or_string",
+        "required": false,
+        "value": "2026",
+        "argument": "line"
+      },
+      {
+        "name": "include_alternates",
+        "kind": "boolean",
+        "required": false,
+        "value": true,
+        "argument": "include_alternates"
+      },
+      {
+        "name": "affiliate_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "affiliate_ids"
+      },
+      {
+        "name": "devig",
+        "kind": "enum",
+        "required": false,
+        "value": "curve",
+        "argument": "devig"
+      },
+      {
+        "name": "min_books",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "min_books"
+      },
+      {
+        "name": "include_books",
+        "kind": "boolean",
+        "required": false,
+        "value": true,
+        "argument": "include_books"
+      },
+      {
+        "name": "include_exchanges",
+        "kind": "boolean",
+        "required": false,
+        "value": true,
+        "argument": "include_exchanges"
+      },
+      {
+        "name": "participant_id",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "participant_id"
+      },
+      {
+        "name": "participant_type",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "participant_type"
+      },
+      {
+        "name": "market_participant_id",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "market_participant_id"
+      },
+      {
+        "name": "side",
+        "kind": "enum",
+        "required": false,
+        "value": "under",
+        "argument": "side"
+      },
+      {
+        "name": "sample_limit",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "sample_limit"
+      },
+      {
+        "name": "limit",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "limit"
+      }
+    ],
+    "expectedPath": "/api/v2/sports/4/odds/consensus/2026-12-06",
+    "expectedQuery": [
+      [
+        "odds_format",
+        "probability"
+      ],
+      [
+        "offset",
+        "25"
+      ],
+      [
+        "market_id",
+        "25"
+      ],
+      [
+        "period_id",
+        "25"
+      ],
+      [
+        "line",
+        "2026"
+      ],
+      [
+        "include_alternates",
+        "true"
+      ],
+      [
+        "affiliate_ids",
+        "19,23"
+      ],
+      [
+        "devig",
+        "curve"
+      ],
+      [
+        "min_books",
+        "25"
+      ],
+      [
+        "include_books",
+        "true"
+      ],
+      [
+        "include_exchanges",
+        "true"
+      ],
+      [
+        "participant_id",
+        "25"
+      ],
+      [
+        "participant_type",
+        "25"
+      ],
+      [
+        "market_participant_id",
+        "25"
+      ],
+      [
+        "side",
+        "under"
+      ],
+      [
+        "sample_limit",
+        "25"
+      ],
+      [
+        "limit",
+        "25"
+      ]
+    ],
+    "call": "odds.consensus_by_date"
+  },
+  {
+    "operationId": "v2GetSteamers",
+    "resource": [
+      "odds"
+    ],
+    "method": "steamers",
+    "httpMethod": "GET",
+    "path": "/api/v2/odds/steamers",
+    "keyless": false,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [],
+    "queryArgs": [
+      {
+        "name": "sport_id",
+        "kind": "integer",
+        "required": true,
+        "value": 25,
+        "argument": "sport_id"
+      },
+      {
+        "name": "odds_format",
+        "kind": "enum",
+        "required": false,
+        "value": "probability",
+        "argument": "odds_format"
+      },
+      {
+        "name": "date",
+        "kind": "string",
+        "required": false,
+        "value": "abc123",
+        "argument": "date"
+      },
+      {
+        "name": "offset",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "offset"
+      },
+      {
+        "name": "window_minutes",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "window_minutes"
+      },
+      {
+        "name": "affiliate_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "affiliate_ids"
+      },
+      {
+        "name": "limit",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "limit"
+      }
+    ],
+    "expectedPath": "/api/v2/odds/steamers",
+    "expectedQuery": [
+      [
+        "sport_id",
+        "25"
+      ],
+      [
+        "odds_format",
+        "probability"
+      ],
+      [
+        "date",
+        "abc123"
+      ],
+      [
+        "offset",
+        "25"
+      ],
+      [
+        "window_minutes",
+        "25"
+      ],
+      [
+        "affiliate_ids",
+        "19,23"
+      ],
+      [
+        "limit",
+        "25"
+      ]
+    ],
+    "call": "odds.steamers"
+  },
+  {
+    "operationId": "v2GetSteamersBySportAndDate",
+    "resource": [
+      "odds"
+    ],
+    "method": "steamers_by_date",
+    "httpMethod": "GET",
+    "path": "/api/v2/sports/{sportID}/odds/steamers/{date}",
+    "keyless": false,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [
+      {
+        "name": "sportID",
+        "value": 4,
+        "argument": "sport_id"
+      },
+      {
+        "name": "date",
+        "value": "2026-12-06",
+        "argument": "date"
+      }
+    ],
+    "queryArgs": [
+      {
+        "name": "odds_format",
+        "kind": "enum",
+        "required": false,
+        "value": "probability",
+        "argument": "odds_format"
+      },
+      {
+        "name": "offset",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "offset"
+      },
+      {
+        "name": "window_minutes",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "window_minutes"
+      },
+      {
+        "name": "affiliate_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "affiliate_ids"
+      },
+      {
+        "name": "limit",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "limit"
+      }
+    ],
+    "expectedPath": "/api/v2/sports/4/odds/steamers/2026-12-06",
+    "expectedQuery": [
+      [
+        "odds_format",
+        "probability"
+      ],
+      [
+        "offset",
+        "25"
+      ],
+      [
+        "window_minutes",
+        "25"
+      ],
+      [
+        "affiliate_ids",
+        "19,23"
+      ],
+      [
+        "limit",
+        "25"
+      ]
+    ],
+    "call": "odds.steamers_by_date"
+  },
+  {
+    "operationId": "v2GetOutliers",
+    "resource": [
+      "odds"
+    ],
+    "method": "outliers",
+    "httpMethod": "GET",
+    "path": "/api/v2/odds/outliers",
+    "keyless": false,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [],
+    "queryArgs": [
+      {
+        "name": "sport_id",
+        "kind": "integer",
+        "required": true,
+        "value": 25,
+        "argument": "sport_id"
+      },
+      {
+        "name": "affiliate_id",
+        "kind": "integer",
+        "required": true,
+        "value": 25,
+        "argument": "affiliate_id"
+      },
+      {
+        "name": "odds_format",
+        "kind": "enum",
+        "required": false,
+        "value": "probability",
+        "argument": "odds_format"
+      },
+      {
+        "name": "date",
+        "kind": "string",
+        "required": false,
+        "value": "abc123",
+        "argument": "date"
+      },
+      {
+        "name": "offset",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "offset"
+      },
+      {
+        "name": "market_id",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "market_id"
+      },
+      {
+        "name": "period_id",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "period_id"
+      },
+      {
+        "name": "participant_id",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "participant_id"
+      },
+      {
+        "name": "participant_type",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "participant_type"
+      },
+      {
+        "name": "market_participant_id",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "market_participant_id"
+      },
+      {
+        "name": "side",
+        "kind": "enum",
+        "required": false,
+        "value": "under",
+        "argument": "side"
+      },
+      {
+        "name": "line",
+        "kind": "int_or_string",
+        "required": false,
+        "value": "2026",
+        "argument": "line"
+      },
+      {
+        "name": "include_alternates",
+        "kind": "boolean",
+        "required": false,
+        "value": true,
+        "argument": "include_alternates"
+      },
+      {
+        "name": "affiliate_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "affiliate_ids"
+      },
+      {
+        "name": "min_peers",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "min_peers"
+      },
+      {
+        "name": "sample_limit",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "sample_limit"
+      },
+      {
+        "name": "limit",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "limit"
+      }
+    ],
+    "expectedPath": "/api/v2/odds/outliers",
+    "expectedQuery": [
+      [
+        "sport_id",
+        "25"
+      ],
+      [
+        "affiliate_id",
+        "25"
+      ],
+      [
+        "odds_format",
+        "probability"
+      ],
+      [
+        "date",
+        "abc123"
+      ],
+      [
+        "offset",
+        "25"
+      ],
+      [
+        "market_id",
+        "25"
+      ],
+      [
+        "period_id",
+        "25"
+      ],
+      [
+        "participant_id",
+        "25"
+      ],
+      [
+        "participant_type",
+        "25"
+      ],
+      [
+        "market_participant_id",
+        "25"
+      ],
+      [
+        "side",
+        "under"
+      ],
+      [
+        "line",
+        "2026"
+      ],
+      [
+        "include_alternates",
+        "true"
+      ],
+      [
+        "affiliate_ids",
+        "19,23"
+      ],
+      [
+        "min_peers",
+        "25"
+      ],
+      [
+        "sample_limit",
+        "25"
+      ],
+      [
+        "limit",
+        "25"
+      ]
+    ],
+    "call": "odds.outliers"
+  },
+  {
+    "operationId": "v2GetOutliersBySportAndDate",
+    "resource": [
+      "odds"
+    ],
+    "method": "outliers_by_date",
+    "httpMethod": "GET",
+    "path": "/api/v2/sports/{sportID}/odds/outliers/{date}",
+    "keyless": false,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [
+      {
+        "name": "sportID",
+        "value": 4,
+        "argument": "sport_id"
+      },
+      {
+        "name": "date",
+        "value": "2026-12-06",
+        "argument": "date"
+      }
+    ],
+    "queryArgs": [
+      {
+        "name": "affiliate_id",
+        "kind": "integer",
+        "required": true,
+        "value": 25,
+        "argument": "affiliate_id"
+      },
+      {
+        "name": "odds_format",
+        "kind": "enum",
+        "required": false,
+        "value": "probability",
+        "argument": "odds_format"
+      },
+      {
+        "name": "offset",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "offset"
+      },
+      {
+        "name": "market_id",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "market_id"
+      },
+      {
+        "name": "period_id",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "period_id"
+      },
+      {
+        "name": "participant_id",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "participant_id"
+      },
+      {
+        "name": "participant_type",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "participant_type"
+      },
+      {
+        "name": "market_participant_id",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "market_participant_id"
+      },
+      {
+        "name": "side",
+        "kind": "enum",
+        "required": false,
+        "value": "under",
+        "argument": "side"
+      },
+      {
+        "name": "line",
+        "kind": "int_or_string",
+        "required": false,
+        "value": "2026",
+        "argument": "line"
+      },
+      {
+        "name": "include_alternates",
+        "kind": "boolean",
+        "required": false,
+        "value": true,
+        "argument": "include_alternates"
+      },
+      {
+        "name": "affiliate_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "affiliate_ids"
+      },
+      {
+        "name": "min_peers",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "min_peers"
+      },
+      {
+        "name": "sample_limit",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "sample_limit"
+      },
+      {
+        "name": "limit",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "limit"
+      }
+    ],
+    "expectedPath": "/api/v2/sports/4/odds/outliers/2026-12-06",
+    "expectedQuery": [
+      [
+        "affiliate_id",
+        "25"
+      ],
+      [
+        "odds_format",
+        "probability"
+      ],
+      [
+        "offset",
+        "25"
+      ],
+      [
+        "market_id",
+        "25"
+      ],
+      [
+        "period_id",
+        "25"
+      ],
+      [
+        "participant_id",
+        "25"
+      ],
+      [
+        "participant_type",
+        "25"
+      ],
+      [
+        "market_participant_id",
+        "25"
+      ],
+      [
+        "side",
+        "under"
+      ],
+      [
+        "line",
+        "2026"
+      ],
+      [
+        "include_alternates",
+        "true"
+      ],
+      [
+        "affiliate_ids",
+        "19,23"
+      ],
+      [
+        "min_peers",
+        "25"
+      ],
+      [
+        "sample_limit",
+        "25"
+      ],
+      [
+        "limit",
+        "25"
+      ]
+    ],
+    "call": "odds.outliers_by_date"
+  },
+  {
+    "operationId": "v2GetParlayBook",
+    "resource": [
+      "odds"
+    ],
+    "method": "parlay_book",
+    "httpMethod": "POST",
+    "path": "/api/v2/odds/parlay-book",
+    "keyless": false,
+    "paged": false,
+    "hasBody": true,
+    "body": {
+      "legs": [
+        {
+          "event_id": "evt-0",
+          "market_id": 1
+        },
+        {
+          "event_id": "evt-1",
+          "market_id": 1
+        }
+      ]
+    },
+    "pathArgs": [],
+    "queryArgs": [
+      {
+        "name": "affiliate_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "affiliate_ids"
+      }
+    ],
+    "expectedPath": "/api/v2/odds/parlay-book",
+    "expectedQuery": [
+      [
+        "affiliate_ids",
+        "19,23"
+      ]
+    ],
+    "call": "odds.parlay_book"
+  },
+  {
+    "operationId": "v2GetBestParlayBook",
+    "resource": [
+      "odds"
+    ],
+    "method": "best_parlay_book",
+    "httpMethod": "POST",
+    "path": "/api/v2/parlays/best-book",
+    "keyless": false,
+    "paged": false,
+    "hasBody": true,
+    "body": {
+      "legs": [
+        {
+          "event_id": "evt-0",
+          "market_id": 1
+        },
+        {
+          "event_id": "evt-1",
+          "market_id": 1
+        }
+      ]
+    },
+    "pathArgs": [],
+    "queryArgs": [
+      {
+        "name": "affiliate_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "affiliate_ids"
+      }
+    ],
+    "expectedPath": "/api/v2/parlays/best-book",
+    "expectedQuery": [
+      [
+        "affiliate_ids",
+        "19,23"
+      ]
+    ],
+    "call": "odds.best_parlay_book"
+  },
+  {
+    "operationId": "v2GetFuturesForSport",
+    "resource": [
+      "futures"
+    ],
+    "method": "list",
+    "httpMethod": "GET",
+    "path": "/api/v2/sports/{sportID}/futures",
+    "keyless": false,
+    "paged": true,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [
+      {
+        "name": "sportID",
+        "value": 4,
+        "argument": "sport_id"
+      }
+    ],
+    "queryArgs": [
+      {
+        "name": "odds_format",
+        "kind": "enum",
+        "required": false,
+        "value": "probability",
+        "argument": "odds_format"
+      },
+      {
+        "name": "from",
+        "kind": "string",
+        "required": false,
+        "value": "abc123",
+        "argument": "from_"
+      },
+      {
+        "name": "to",
+        "kind": "string",
+        "required": false,
+        "value": "abc123",
+        "argument": "to"
+      },
+      {
+        "name": "offset",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "offset"
+      },
+      {
+        "name": "limit",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "limit"
+      },
+      {
+        "name": "cursor",
+        "kind": "string",
+        "required": false,
+        "value": "abc123",
+        "argument": "cursor"
+      },
+      {
+        "name": "include_settled",
+        "kind": "boolean",
+        "required": false,
+        "value": true,
+        "argument": "include_settled"
+      },
+      {
+        "name": "market_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "market_ids"
+      },
+      {
+        "name": "affiliate_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "affiliate_ids"
+      },
+      {
+        "name": "line_scope",
+        "kind": "enum",
+        "required": false,
+        "value": "main",
+        "argument": "line_scope"
+      },
+      {
+        "name": "include_live",
+        "kind": "boolean",
+        "required": false,
+        "value": true,
+        "argument": "include_live"
+      },
+      {
+        "name": "hide_closed",
+        "kind": "boolean",
+        "required": false,
+        "value": true,
+        "argument": "hide_closed"
+      }
+    ],
+    "expectedPath": "/api/v2/sports/4/futures",
+    "expectedQuery": [
+      [
+        "odds_format",
+        "probability"
+      ],
+      [
+        "from",
+        "abc123"
+      ],
+      [
+        "to",
+        "abc123"
+      ],
+      [
+        "offset",
+        "25"
+      ],
+      [
+        "limit",
+        "25"
+      ],
+      [
+        "cursor",
+        "abc123"
+      ],
+      [
+        "include_settled",
+        "true"
+      ],
+      [
+        "market_ids",
+        "19,23"
+      ],
+      [
+        "affiliate_ids",
+        "19,23"
+      ],
+      [
+        "line_scope",
+        "main"
+      ],
+      [
+        "include_live",
+        "true"
+      ],
+      [
+        "hide_closed",
+        "true"
+      ]
+    ],
+    "call": "futures.list"
+  },
+  {
+    "operationId": "v2GetFuturesEventByID",
+    "resource": [
+      "futures"
+    ],
+    "method": "get",
+    "httpMethod": "GET",
+    "path": "/api/v2/sports/{sportID}/futures/{eventID}",
+    "keyless": false,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [
+      {
+        "name": "sportID",
+        "value": 4,
+        "argument": "sport_id"
+      },
+      {
+        "name": "eventID",
+        "value": "1a8bcd066bbf23306db3403ae621f279",
+        "argument": "event_id"
+      }
+    ],
+    "queryArgs": [
+      {
+        "name": "odds_format",
+        "kind": "enum",
+        "required": false,
+        "value": "probability",
+        "argument": "odds_format"
+      },
+      {
+        "name": "market_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "market_ids"
+      },
+      {
+        "name": "affiliate_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "affiliate_ids"
+      },
+      {
+        "name": "line_scope",
+        "kind": "enum",
+        "required": false,
+        "value": "main",
+        "argument": "line_scope"
+      },
+      {
+        "name": "include_live",
+        "kind": "boolean",
+        "required": false,
+        "value": true,
+        "argument": "include_live"
+      },
+      {
+        "name": "hide_closed",
+        "kind": "boolean",
+        "required": false,
+        "value": true,
+        "argument": "hide_closed"
+      }
+    ],
+    "expectedPath": "/api/v2/sports/4/futures/1a8bcd066bbf23306db3403ae621f279",
+    "expectedQuery": [
+      [
+        "odds_format",
+        "probability"
+      ],
+      [
+        "market_ids",
+        "19,23"
+      ],
+      [
+        "affiliate_ids",
+        "19,23"
+      ],
+      [
+        "line_scope",
+        "main"
+      ],
+      [
+        "include_live",
+        "true"
+      ],
+      [
+        "hide_closed",
+        "true"
+      ]
+    ],
+    "call": "futures.get"
+  },
+  {
+    "operationId": "v2GetPromotions",
+    "resource": [
+      "promotions"
+    ],
+    "method": "list",
+    "httpMethod": "GET",
+    "path": "/api/v2/promotions",
+    "keyless": false,
+    "paged": true,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [],
+    "queryArgs": [
+      {
+        "name": "odds_format",
+        "kind": "enum",
+        "required": false,
+        "value": "probability",
+        "argument": "odds_format"
+      },
+      {
+        "name": "affiliate_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "affiliate_ids"
+      },
+      {
+        "name": "sport_id",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "sport_id"
+      },
+      {
+        "name": "event_id",
+        "kind": "string",
+        "required": false,
+        "value": "abc123",
+        "argument": "event_id"
+      },
+      {
+        "name": "type",
+        "kind": "enum",
+        "required": false,
+        "value": "profit_boost",
+        "argument": "type"
+      },
+      {
+        "name": "status",
+        "kind": "enum",
+        "required": false,
+        "value": "all",
+        "argument": "status"
+      },
+      {
+        "name": "date",
+        "kind": "date",
+        "required": false,
+        "value": "2026-12-06",
+        "argument": "date"
+      },
+      {
+        "name": "limit",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "limit"
+      },
+      {
+        "name": "cursor",
+        "kind": "string",
+        "required": false,
+        "value": "abc123",
+        "argument": "cursor"
+      }
+    ],
+    "expectedPath": "/api/v2/promotions",
+    "expectedQuery": [
+      [
+        "odds_format",
+        "probability"
+      ],
+      [
+        "affiliate_ids",
+        "19,23"
+      ],
+      [
+        "sport_id",
+        "25"
+      ],
+      [
+        "event_id",
+        "abc123"
+      ],
+      [
+        "type",
+        "profit_boost"
+      ],
+      [
+        "status",
+        "all"
+      ],
+      [
+        "date",
+        "2026-12-06"
+      ],
+      [
+        "limit",
+        "25"
+      ],
+      [
+        "cursor",
+        "abc123"
+      ]
+    ],
+    "call": "promotions.list"
+  },
+  {
+    "operationId": "v2GetTeamByID",
+    "resource": [
+      "teams"
+    ],
+    "method": "get",
+    "httpMethod": "GET",
+    "path": "/api/v2/teams/{teamID}/",
+    "keyless": false,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [
+      {
+        "name": "teamID",
+        "value": 4,
+        "argument": "team_id"
+      }
+    ],
+    "queryArgs": [],
+    "expectedPath": "/api/v2/teams/4/",
+    "expectedQuery": [],
+    "call": "teams.get"
+  },
+  {
+    "operationId": "v2GetPlayersByTeam",
+    "resource": [
+      "teams"
+    ],
+    "method": "players",
+    "httpMethod": "GET",
+    "path": "/api/v2/teams/{teamID}/players",
+    "keyless": false,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [
+      {
+        "name": "teamID",
+        "value": 4,
+        "argument": "team_id"
+      }
+    ],
+    "queryArgs": [],
+    "expectedPath": "/api/v2/teams/4/players",
+    "expectedQuery": [],
+    "call": "teams.players"
+  },
+  {
+    "operationId": "v2GetTeamStats",
+    "resource": [
+      "teams"
+    ],
+    "method": "stats",
+    "httpMethod": "GET",
+    "path": "/api/v2/teams/{teamID}/stats",
+    "keyless": false,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [
+      {
+        "name": "teamID",
+        "value": 4,
+        "argument": "team_id"
+      }
+    ],
+    "queryArgs": [
+      {
+        "name": "stats_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "stats_ids"
+      },
+      {
+        "name": "year",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "year"
+      },
+      {
+        "name": "season_type",
+        "kind": "int_or_string",
+        "required": false,
+        "value": "2026",
+        "argument": "season_type"
+      },
+      {
+        "name": "stat_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "stat_ids"
+      }
+    ],
+    "expectedPath": "/api/v2/teams/4/stats",
+    "expectedQuery": [
+      [
+        "stats_ids",
+        "19,23"
+      ],
+      [
+        "year",
+        "25"
+      ],
+      [
+        "season_type",
+        "2026"
+      ],
+      [
+        "stat_ids",
+        "19,23"
+      ]
+    ],
+    "call": "teams.stats"
+  },
+  {
+    "operationId": "v2GetPlayerStatsByTeam",
+    "resource": [
+      "teams"
+    ],
+    "method": "player_stats",
+    "httpMethod": "GET",
+    "path": "/api/v2/teams/{teamID}/players/stats",
+    "keyless": false,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [
+      {
+        "name": "teamID",
+        "value": 4,
+        "argument": "team_id"
+      }
+    ],
+    "queryArgs": [
+      {
+        "name": "stats_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "stats_ids"
+      },
+      {
+        "name": "player_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "player_ids"
+      },
+      {
+        "name": "year",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "year"
+      },
+      {
+        "name": "season_type",
+        "kind": "int_or_string",
+        "required": false,
+        "value": "2026",
+        "argument": "season_type"
+      },
+      {
+        "name": "stat_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "stat_ids"
+      }
+    ],
+    "expectedPath": "/api/v2/teams/4/players/stats",
+    "expectedQuery": [
+      [
+        "stats_ids",
+        "19,23"
+      ],
+      [
+        "player_ids",
+        "19,23"
+      ],
+      [
+        "year",
+        "25"
+      ],
+      [
+        "season_type",
+        "2026"
+      ],
+      [
+        "stat_ids",
+        "19,23"
+      ]
+    ],
+    "call": "teams.player_stats"
+  },
+  {
+    "operationId": "v2GetPlayerByID",
+    "resource": [
+      "players"
+    ],
+    "method": "get",
+    "httpMethod": "GET",
+    "path": "/api/v2/players/{playerID}",
+    "keyless": false,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [
+      {
+        "name": "playerID",
+        "value": 4,
+        "argument": "player_id"
+      }
+    ],
+    "queryArgs": [],
+    "expectedPath": "/api/v2/players/4",
+    "expectedQuery": [],
+    "call": "players.get"
+  },
+  {
+    "operationId": "v2GetAllStats",
+    "resource": [
+      "stats"
+    ],
+    "method": "list",
+    "httpMethod": "GET",
+    "path": "/api/v2/stats",
+    "keyless": false,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [],
+    "queryArgs": [
+      {
+        "name": "id",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "id"
+      },
+      {
+        "name": "sport_id",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "sport_id"
+      }
+    ],
+    "expectedPath": "/api/v2/stats",
+    "expectedQuery": [
+      [
+        "id",
+        "25"
+      ],
+      [
+        "sport_id",
+        "25"
+      ]
+    ],
+    "call": "stats.list"
+  },
+  {
+    "operationId": "v2GetStatsSample",
+    "resource": [
+      "stats"
+    ],
+    "method": "sample",
+    "httpMethod": "GET",
+    "path": "/api/v2/stats/sample",
+    "keyless": false,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [],
+    "queryArgs": [],
+    "expectedPath": "/api/v2/stats/sample",
+    "expectedQuery": [],
+    "call": "stats.sample"
+  },
+  {
+    "operationId": "v2GetStatsByEvent",
+    "resource": [
+      "stats"
+    ],
+    "method": "for_event",
+    "httpMethod": "GET",
+    "path": "/api/v2/events/{eventID}/stats",
+    "keyless": false,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [
+      {
+        "name": "eventID",
+        "value": "1a8bcd066bbf23306db3403ae621f279",
+        "argument": "event_id"
+      }
+    ],
+    "queryArgs": [
+      {
+        "name": "stats_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "stats_ids"
+      },
+      {
+        "name": "team_id",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "team_id"
+      },
+      {
+        "name": "stat_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "stat_ids"
+      }
+    ],
+    "expectedPath": "/api/v2/events/1a8bcd066bbf23306db3403ae621f279/stats",
+    "expectedQuery": [
+      [
+        "stats_ids",
+        "19,23"
+      ],
+      [
+        "team_id",
+        "25"
+      ],
+      [
+        "stat_ids",
+        "19,23"
+      ]
+    ],
+    "call": "stats.for_event"
+  },
+  {
+    "operationId": "v2GetPlayerStatsByEvent",
+    "resource": [
+      "stats"
+    ],
+    "method": "players_for_event",
+    "httpMethod": "GET",
+    "path": "/api/v2/events/{eventID}/players/stats",
+    "keyless": false,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [
+      {
+        "name": "eventID",
+        "value": "1a8bcd066bbf23306db3403ae621f279",
+        "argument": "event_id"
+      }
+    ],
+    "queryArgs": [
+      {
+        "name": "stats_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "stats_ids"
+      },
+      {
+        "name": "player_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "player_ids"
+      },
+      {
+        "name": "stat_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "stat_ids"
+      }
+    ],
+    "expectedPath": "/api/v2/events/1a8bcd066bbf23306db3403ae621f279/players/stats",
+    "expectedQuery": [
+      [
+        "stats_ids",
+        "19,23"
+      ],
+      [
+        "player_ids",
+        "19,23"
+      ],
+      [
+        "stat_ids",
+        "19,23"
+      ]
+    ],
+    "call": "stats.players_for_event"
+  },
+  {
+    "operationId": "v2GetAffiliates",
+    "resource": [
+      "reference"
+    ],
+    "method": "affiliates",
+    "httpMethod": "GET",
+    "path": "/api/v2/affiliates",
+    "keyless": true,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [],
+    "queryArgs": [
+      {
+        "name": "include",
+        "kind": "csv_enum",
+        "required": false,
+        "value": [
+          "regions",
+          "sports"
+        ],
+        "argument": "include"
+      },
+      {
+        "name": "sport_id",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "sport_id"
+      }
+    ],
+    "expectedPath": "/api/v2/affiliates",
+    "expectedQuery": [
+      [
+        "include",
+        "regions,sports"
+      ],
+      [
+        "sport_id",
+        "25"
+      ]
+    ],
+    "call": "reference.affiliates"
+  },
+  {
+    "operationId": "v2GetSportsbooks",
+    "resource": [
+      "reference"
+    ],
+    "method": "sportsbooks",
+    "httpMethod": "GET",
+    "path": "/api/v2/sportsbooks",
+    "keyless": true,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [],
+    "queryArgs": [
+      {
+        "name": "include",
+        "kind": "csv_enum",
+        "required": false,
+        "value": [
+          "regions",
+          "sports"
+        ],
+        "argument": "include"
+      },
+      {
+        "name": "sport_id",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "sport_id"
+      }
+    ],
+    "expectedPath": "/api/v2/sportsbooks",
+    "expectedQuery": [
+      [
+        "include",
+        "regions,sports"
+      ],
+      [
+        "sport_id",
+        "25"
+      ]
+    ],
+    "call": "reference.sportsbooks"
+  },
+  {
+    "operationId": "v2GetSeasonTypes",
+    "resource": [
+      "reference"
+    ],
+    "method": "season_types",
+    "httpMethod": "GET",
+    "path": "/api/v2/season_types",
+    "keyless": true,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [],
+    "queryArgs": [],
+    "expectedPath": "/api/v2/season_types",
+    "expectedQuery": [],
+    "call": "reference.season_types"
+  },
+  {
+    "operationId": "v2GetPublicOdds",
+    "resource": [
+      "public"
+    ],
+    "method": "odds",
+    "httpMethod": "GET",
+    "path": "/api/v2/public/odds/{sportID}",
+    "keyless": true,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [
+      {
+        "name": "sportID",
+        "value": 4,
+        "argument": "sport_id"
+      }
+    ],
+    "queryArgs": [
+      {
+        "name": "odds_format",
+        "kind": "enum",
+        "required": false,
+        "value": "probability",
+        "argument": "odds_format"
+      }
+    ],
+    "expectedPath": "/api/v2/public/odds/4",
+    "expectedQuery": [
+      [
+        "odds_format",
+        "probability"
+      ]
+    ],
+    "call": "public.odds"
+  },
+  {
+    "operationId": "v2GetPublicSchedule",
+    "resource": [
+      "public"
+    ],
+    "method": "schedule",
+    "httpMethod": "GET",
+    "path": "/api/v2/public/schedule/{sportID}",
+    "keyless": true,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [
+      {
+        "name": "sportID",
+        "value": 4,
+        "argument": "sport_id"
+      }
+    ],
+    "queryArgs": [
+      {
+        "name": "odds_format",
+        "kind": "enum",
+        "required": false,
+        "value": "probability",
+        "argument": "odds_format"
+      }
+    ],
+    "expectedPath": "/api/v2/public/schedule/4",
+    "expectedQuery": [
+      [
+        "odds_format",
+        "probability"
+      ]
+    ],
+    "call": "public.schedule"
+  },
+  {
+    "operationId": "v2GetPublicScheduleEvent",
+    "resource": [
+      "public"
+    ],
+    "method": "schedule_event",
+    "httpMethod": "GET",
+    "path": "/api/v2/public/schedule/{sportID}/events/{eventID}",
+    "keyless": true,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [
+      {
+        "name": "sportID",
+        "value": 4,
+        "argument": "sport_id"
+      },
+      {
+        "name": "eventID",
+        "value": "1a8bcd066bbf23306db3403ae621f279",
+        "argument": "event_id"
+      }
+    ],
+    "queryArgs": [
+      {
+        "name": "odds_format",
+        "kind": "enum",
+        "required": false,
+        "value": "probability",
+        "argument": "odds_format"
+      }
+    ],
+    "expectedPath": "/api/v2/public/schedule/4/events/1a8bcd066bbf23306db3403ae621f279",
+    "expectedQuery": [
+      [
+        "odds_format",
+        "probability"
+      ]
+    ],
+    "call": "public.schedule_event"
+  },
+  {
+    "operationId": "v2GetPublicTournament",
+    "resource": [
+      "public"
+    ],
+    "method": "tournament",
+    "httpMethod": "GET",
+    "path": "/api/v2/public/tournament/{tournament}",
+    "keyless": true,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [
+      {
+        "name": "tournament",
+        "value": "fifa",
+        "argument": "tournament"
+      }
+    ],
+    "queryArgs": [
+      {
+        "name": "odds_format",
+        "kind": "enum",
+        "required": false,
+        "value": "probability",
+        "argument": "odds_format"
+      }
+    ],
+    "expectedPath": "/api/v2/public/tournament/fifa",
+    "expectedQuery": [
+      [
+        "odds_format",
+        "probability"
+      ]
+    ],
+    "call": "public.tournament"
+  },
+  {
+    "operationId": "v1GetSports",
+    "resource": [
+      "v1",
+      "sports"
+    ],
+    "method": "list",
+    "httpMethod": "GET",
+    "path": "/api/v1/sports",
+    "keyless": true,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [],
+    "queryArgs": [],
+    "expectedPath": "/api/v1/sports",
+    "expectedQuery": [],
+    "call": "v1.sports.list"
+  },
+  {
+    "operationId": "v1GetDatesBySport",
+    "resource": [
+      "v1",
+      "sports"
+    ],
+    "method": "dates",
+    "httpMethod": "GET",
+    "path": "/api/v1/sports/{sportID}/dates",
+    "keyless": false,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [
+      {
+        "name": "sportID",
+        "value": 4,
+        "argument": "sport_id"
+      }
+    ],
+    "queryArgs": [
+      {
+        "name": "offset",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "offset"
+      },
+      {
+        "name": "format",
+        "kind": "enum",
+        "required": false,
+        "value": "epoch",
+        "argument": "format"
+      },
+      {
+        "name": "exclude_canceled",
+        "kind": "flag_true",
+        "required": false,
+        "value": true,
+        "argument": "exclude_canceled"
+      }
+    ],
+    "expectedPath": "/api/v1/sports/4/dates",
+    "expectedQuery": [
+      [
+        "offset",
+        "25"
+      ],
+      [
+        "format",
+        "epoch"
+      ],
+      [
+        "exclude_canceled",
+        "true"
+      ]
+    ],
+    "call": "v1.sports.dates"
+  },
+  {
+    "operationId": "v1GetTeamsBySport",
+    "resource": [
+      "v1",
+      "sports"
+    ],
+    "method": "teams",
+    "httpMethod": "GET",
+    "path": "/api/v1/sports/{sportID}/teams",
+    "keyless": false,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [
+      {
+        "name": "sportID",
+        "value": 4,
+        "argument": "sport_id"
+      }
+    ],
+    "queryArgs": [],
+    "expectedPath": "/api/v1/sports/4/teams",
+    "expectedQuery": [],
+    "call": "v1.sports.teams"
+  },
+  {
+    "operationId": "v1GetDivisionsBySport",
+    "resource": [
+      "v1",
+      "sports"
+    ],
+    "method": "divisions",
+    "httpMethod": "GET",
+    "path": "/api/v1/sports/{sportID}/divisions",
+    "keyless": false,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [
+      {
+        "name": "sportID",
+        "value": 4,
+        "argument": "sport_id"
+      }
+    ],
+    "queryArgs": [],
+    "expectedPath": "/api/v1/sports/4/divisions",
+    "expectedQuery": [],
+    "call": "v1.sports.divisions"
+  },
+  {
+    "operationId": "v1GetConferencesBySport",
+    "resource": [
+      "v1",
+      "sports"
+    ],
+    "method": "conferences",
+    "httpMethod": "GET",
+    "path": "/api/v1/sports/{sportID}/conferences",
+    "keyless": false,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [
+      {
+        "name": "sportID",
+        "value": 4,
+        "argument": "sport_id"
+      }
+    ],
+    "queryArgs": [],
+    "expectedPath": "/api/v1/sports/4/conferences",
+    "expectedQuery": [],
+    "call": "v1.sports.conferences"
+  },
+  {
+    "operationId": "v1GetScheduleBySport",
+    "resource": [
+      "v1",
+      "sports"
+    ],
+    "method": "schedule",
+    "httpMethod": "GET",
+    "path": "/api/v1/sports/{sportID}/schedule",
+    "keyless": false,
+    "paged": true,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [
+      {
+        "name": "sportID",
+        "value": 4,
+        "argument": "sport_id"
+      }
+    ],
+    "queryArgs": [
+      {
+        "name": "limit",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "limit"
+      },
+      {
+        "name": "season_year",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "season_year"
+      },
+      {
+        "name": "season_type_id",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "season_type_id"
+      },
+      {
+        "name": "from",
+        "kind": "date",
+        "required": false,
+        "value": "2026-12-06",
+        "argument": "from_"
+      },
+      {
+        "name": "team_id",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "team_id"
+      },
+      {
+        "name": "last_event_uuid",
+        "kind": "string",
+        "required": false,
+        "value": "abc123",
+        "argument": "last_event_uuid"
+      },
+      {
+        "name": "sort",
+        "kind": "enum",
+        "required": false,
+        "value": "desc",
+        "argument": "sort"
+      },
+      {
+        "name": "conference_id",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "conference_id"
+      },
+      {
+        "name": "division_id",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "division_id"
+      },
+      {
+        "name": "include",
+        "kind": "repeat",
+        "required": false,
+        "value": [
+          "teams"
+        ],
+        "argument": "include"
+      }
+    ],
+    "expectedPath": "/api/v1/sports/4/schedule",
+    "expectedQuery": [
+      [
+        "limit",
+        "25"
+      ],
+      [
+        "season_year",
+        "25"
+      ],
+      [
+        "season_type_id",
+        "25"
+      ],
+      [
+        "from",
+        "2026-12-06"
+      ],
+      [
+        "team_id",
+        "25"
+      ],
+      [
+        "last_event_uuid",
+        "abc123"
+      ],
+      [
+        "sort",
+        "desc"
+      ],
+      [
+        "conference_id",
+        "25"
+      ],
+      [
+        "division_id",
+        "25"
+      ],
+      [
+        "include",
+        "teams"
+      ]
+    ],
+    "call": "v1.sports.schedule"
+  },
+  {
+    "operationId": "v1GetEventsBySportAndDate",
+    "resource": [
+      "v1",
+      "events"
+    ],
+    "method": "list",
+    "httpMethod": "GET",
+    "path": "/api/v1/sports/{sportID}/events/{date}",
+    "keyless": false,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [
+      {
+        "name": "sportID",
+        "value": 4,
+        "argument": "sport_id"
+      },
+      {
+        "name": "date",
+        "value": "2026-12-06",
+        "argument": "date"
+      }
+    ],
+    "queryArgs": [
+      {
+        "name": "odds_format",
+        "kind": "enum",
+        "required": false,
+        "value": "probability",
+        "argument": "odds_format"
+      },
+      {
+        "name": "offset",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "offset"
+      },
+      {
+        "name": "conference_id",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "conference_id"
+      },
+      {
+        "name": "division_id",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "division_id"
+      },
+      {
+        "name": "affiliate_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "affiliate_ids"
+      },
+      {
+        "name": "event_status",
+        "kind": "csv_str",
+        "required": false,
+        "value": [
+          "STATUS_FINAL",
+          "STATUS_IN_PROGRESS"
+        ],
+        "argument": "event_status"
+      },
+      {
+        "name": "exclude_status",
+        "kind": "csv_str",
+        "required": false,
+        "value": [
+          "STATUS_FINAL",
+          "STATUS_IN_PROGRESS"
+        ],
+        "argument": "exclude_status"
+      },
+      {
+        "name": "include",
+        "kind": "repeat",
+        "required": false,
+        "value": [
+          "all_periods",
+          "teams"
+        ],
+        "argument": "include"
+      },
+      {
+        "name": "market_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "market_ids"
+      }
+    ],
+    "expectedPath": "/api/v1/sports/4/events/2026-12-06",
+    "expectedQuery": [
+      [
+        "odds_format",
+        "probability"
+      ],
+      [
+        "offset",
+        "25"
+      ],
+      [
+        "conference_id",
+        "25"
+      ],
+      [
+        "division_id",
+        "25"
+      ],
+      [
+        "affiliate_ids",
+        "19,23"
+      ],
+      [
+        "event_status",
+        "STATUS_FINAL,STATUS_IN_PROGRESS"
+      ],
+      [
+        "exclude_status",
+        "STATUS_FINAL,STATUS_IN_PROGRESS"
+      ],
+      [
+        "include",
+        "all_periods"
+      ],
+      [
+        "include",
+        "teams"
+      ],
+      [
+        "market_ids",
+        "19,23"
+      ]
+    ],
+    "call": "v1.events.list"
+  },
+  {
+    "operationId": "v1GetEventByID",
+    "resource": [
+      "v1",
+      "events"
+    ],
+    "method": "get",
+    "httpMethod": "GET",
+    "path": "/api/v1/events/{eventId}",
+    "keyless": false,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [
+      {
+        "name": "eventId",
+        "value": "1a8bcd066bbf23306db3403ae621f279",
+        "argument": "event_id"
+      }
+    ],
+    "queryArgs": [
+      {
+        "name": "odds_format",
+        "kind": "enum",
+        "required": false,
+        "value": "probability",
+        "argument": "odds_format"
+      },
+      {
+        "name": "affiliate_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "affiliate_ids"
+      },
+      {
+        "name": "include",
+        "kind": "repeat",
+        "required": false,
+        "value": [
+          "all_periods",
+          "teams"
+        ],
+        "argument": "include"
+      },
+      {
+        "name": "market_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "market_ids"
+      }
+    ],
+    "expectedPath": "/api/v1/events/1a8bcd066bbf23306db3403ae621f279",
+    "expectedQuery": [
+      [
+        "odds_format",
+        "probability"
+      ],
+      [
+        "affiliate_ids",
+        "19,23"
+      ],
+      [
+        "include",
+        "all_periods"
+      ],
+      [
+        "include",
+        "teams"
+      ],
+      [
+        "market_ids",
+        "19,23"
+      ]
+    ],
+    "call": "v1.events.get"
+  },
+  {
+    "operationId": "v1GetByLineID",
+    "resource": [
+      "v1",
+      "events"
+    ],
+    "method": "get_by_line",
+    "httpMethod": "GET",
+    "path": "/api/v1/events/{eventId}/lines/{lineId}",
+    "keyless": false,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [
+      {
+        "name": "eventId",
+        "value": "1a8bcd066bbf23306db3403ae621f279",
+        "argument": "event_id"
+      },
+      {
+        "name": "lineId",
+        "value": "19689726",
+        "argument": "line_id"
+      }
+    ],
+    "queryArgs": [
+      {
+        "name": "odds_format",
+        "kind": "enum",
+        "required": false,
+        "value": "probability",
+        "argument": "odds_format"
+      },
+      {
+        "name": "include",
+        "kind": "repeat",
+        "required": false,
+        "value": [
+          "all_periods",
+          "teams"
+        ],
+        "argument": "include"
+      },
+      {
+        "name": "market_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "market_ids"
+      }
+    ],
+    "expectedPath": "/api/v1/events/1a8bcd066bbf23306db3403ae621f279/lines/19689726",
+    "expectedQuery": [
+      [
+        "odds_format",
+        "probability"
+      ],
+      [
+        "include",
+        "all_periods"
+      ],
+      [
+        "include",
+        "teams"
+      ],
+      [
+        "market_ids",
+        "19,23"
+      ]
+    ],
+    "call": "v1.events.get_by_line"
+  },
+  {
+    "operationId": "v1GetOpenersBySportAndDate",
+    "resource": [
+      "v1",
+      "events"
+    ],
+    "method": "openers",
+    "httpMethod": "GET",
+    "path": "/api/v1/sports/{sportID}/openers/{date}",
+    "keyless": false,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [
+      {
+        "name": "sportID",
+        "value": 4,
+        "argument": "sport_id"
+      },
+      {
+        "name": "date",
+        "value": "2026-12-06",
+        "argument": "date"
+      }
+    ],
+    "queryArgs": [
+      {
+        "name": "odds_format",
+        "kind": "enum",
+        "required": false,
+        "value": "probability",
+        "argument": "odds_format"
+      },
+      {
+        "name": "offset",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "offset"
+      },
+      {
+        "name": "conference_id",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "conference_id"
+      },
+      {
+        "name": "division_id",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "division_id"
+      },
+      {
+        "name": "affiliate_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "affiliate_ids"
+      },
+      {
+        "name": "event_status",
+        "kind": "csv_str",
+        "required": false,
+        "value": [
+          "STATUS_FINAL",
+          "STATUS_IN_PROGRESS"
+        ],
+        "argument": "event_status"
+      },
+      {
+        "name": "exclude_status",
+        "kind": "csv_str",
+        "required": false,
+        "value": [
+          "STATUS_FINAL",
+          "STATUS_IN_PROGRESS"
+        ],
+        "argument": "exclude_status"
+      },
+      {
+        "name": "include",
+        "kind": "repeat",
+        "required": false,
+        "value": [
+          "all_periods",
+          "teams"
+        ],
+        "argument": "include"
+      },
+      {
+        "name": "market_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "market_ids"
+      }
+    ],
+    "expectedPath": "/api/v1/sports/4/openers/2026-12-06",
+    "expectedQuery": [
+      [
+        "odds_format",
+        "probability"
+      ],
+      [
+        "offset",
+        "25"
+      ],
+      [
+        "conference_id",
+        "25"
+      ],
+      [
+        "division_id",
+        "25"
+      ],
+      [
+        "affiliate_ids",
+        "19,23"
+      ],
+      [
+        "event_status",
+        "STATUS_FINAL,STATUS_IN_PROGRESS"
+      ],
+      [
+        "exclude_status",
+        "STATUS_FINAL,STATUS_IN_PROGRESS"
+      ],
+      [
+        "include",
+        "all_periods"
+      ],
+      [
+        "include",
+        "teams"
+      ],
+      [
+        "market_ids",
+        "19,23"
+      ]
+    ],
+    "call": "v1.events.openers"
+  },
+  {
+    "operationId": "v1GetClosingBySportAndDate",
+    "resource": [
+      "v1",
+      "events"
+    ],
+    "method": "closing",
+    "httpMethod": "GET",
+    "path": "/api/v1/sports/{sportID}/closing/{date}",
+    "keyless": false,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [
+      {
+        "name": "sportID",
+        "value": 4,
+        "argument": "sport_id"
+      },
+      {
+        "name": "date",
+        "value": "2026-12-06",
+        "argument": "date"
+      }
+    ],
+    "queryArgs": [
+      {
+        "name": "odds_format",
+        "kind": "enum",
+        "required": false,
+        "value": "probability",
+        "argument": "odds_format"
+      },
+      {
+        "name": "offset",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "offset"
+      },
+      {
+        "name": "conference_id",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "conference_id"
+      },
+      {
+        "name": "division_id",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "division_id"
+      },
+      {
+        "name": "affiliate_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "affiliate_ids"
+      },
+      {
+        "name": "event_status",
+        "kind": "csv_str",
+        "required": false,
+        "value": [
+          "STATUS_FINAL",
+          "STATUS_IN_PROGRESS"
+        ],
+        "argument": "event_status"
+      },
+      {
+        "name": "exclude_status",
+        "kind": "csv_str",
+        "required": false,
+        "value": [
+          "STATUS_FINAL",
+          "STATUS_IN_PROGRESS"
+        ],
+        "argument": "exclude_status"
+      },
+      {
+        "name": "include",
+        "kind": "repeat",
+        "required": false,
+        "value": [
+          "all_periods",
+          "teams"
+        ],
+        "argument": "include"
+      },
+      {
+        "name": "market_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "market_ids"
+      }
+    ],
+    "expectedPath": "/api/v1/sports/4/closing/2026-12-06",
+    "expectedQuery": [
+      [
+        "odds_format",
+        "probability"
+      ],
+      [
+        "offset",
+        "25"
+      ],
+      [
+        "conference_id",
+        "25"
+      ],
+      [
+        "division_id",
+        "25"
+      ],
+      [
+        "affiliate_ids",
+        "19,23"
+      ],
+      [
+        "event_status",
+        "STATUS_FINAL,STATUS_IN_PROGRESS"
+      ],
+      [
+        "exclude_status",
+        "STATUS_FINAL,STATUS_IN_PROGRESS"
+      ],
+      [
+        "include",
+        "all_periods"
+      ],
+      [
+        "include",
+        "teams"
+      ],
+      [
+        "market_ids",
+        "19,23"
+      ]
+    ],
+    "call": "v1.events.closing"
+  },
+  {
+    "operationId": "v1GetDelta",
+    "resource": [
+      "v1",
+      "events"
+    ],
+    "method": "delta",
+    "httpMethod": "GET",
+    "path": "/api/v1/delta",
+    "keyless": false,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [],
+    "queryArgs": [
+      {
+        "name": "last_id",
+        "kind": "string",
+        "required": true,
+        "value": "abc123",
+        "argument": "last_id"
+      },
+      {
+        "name": "odds_format",
+        "kind": "enum",
+        "required": false,
+        "value": "probability",
+        "argument": "odds_format"
+      },
+      {
+        "name": "sport_id",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "sport_id"
+      },
+      {
+        "name": "affiliate_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "affiliate_ids"
+      },
+      {
+        "name": "include",
+        "kind": "repeat",
+        "required": false,
+        "value": [
+          "all_periods",
+          "teams"
+        ],
+        "argument": "include"
+      },
+      {
+        "name": "affiliate_visibility_token",
+        "kind": "string",
+        "required": false,
+        "value": "abc123",
+        "argument": "affiliate_visibility_token"
+      }
+    ],
+    "expectedPath": "/api/v1/delta",
+    "expectedQuery": [
+      [
+        "last_id",
+        "abc123"
+      ],
+      [
+        "odds_format",
+        "probability"
+      ],
+      [
+        "sport_id",
+        "25"
+      ],
+      [
+        "affiliate_ids",
+        "19,23"
+      ],
+      [
+        "include",
+        "all_periods"
+      ],
+      [
+        "include",
+        "teams"
+      ],
+      [
+        "affiliate_visibility_token",
+        "abc123"
+      ]
+    ],
+    "call": "v1.events.delta"
+  },
+  {
+    "operationId": "v1GetDeltaV2",
+    "resource": [
+      "v1",
+      "events"
+    ],
+    "method": "delta_v2",
+    "httpMethod": "GET",
+    "path": "/api/v1/deltaV2",
+    "keyless": false,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [],
+    "queryArgs": [
+      {
+        "name": "last_id",
+        "kind": "string",
+        "required": true,
+        "value": "abc123",
+        "argument": "last_id"
+      },
+      {
+        "name": "odds_format",
+        "kind": "enum",
+        "required": false,
+        "value": "probability",
+        "argument": "odds_format"
+      },
+      {
+        "name": "sport_id",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "sport_id"
+      },
+      {
+        "name": "affiliate_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "affiliate_ids"
+      },
+      {
+        "name": "affiliate_visibility_token",
+        "kind": "string",
+        "required": false,
+        "value": "abc123",
+        "argument": "affiliate_visibility_token"
+      }
+    ],
+    "expectedPath": "/api/v1/deltaV2",
+    "expectedQuery": [
+      [
+        "last_id",
+        "abc123"
+      ],
+      [
+        "odds_format",
+        "probability"
+      ],
+      [
+        "sport_id",
+        "25"
+      ],
+      [
+        "affiliate_ids",
+        "19,23"
+      ],
+      [
+        "affiliate_visibility_token",
+        "abc123"
+      ]
+    ],
+    "call": "v1.events.delta_v2"
+  },
+  {
+    "operationId": "v1GetBestLineMulti",
+    "resource": [
+      "v1",
+      "lines"
+    ],
+    "method": "best",
+    "httpMethod": "GET",
+    "path": "/api/v1/lines/best",
+    "keyless": false,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [],
+    "queryArgs": [
+      {
+        "name": "event_ids",
+        "kind": "csv_str",
+        "required": true,
+        "value": [
+          "STATUS_FINAL",
+          "STATUS_IN_PROGRESS"
+        ],
+        "argument": "event_ids"
+      },
+      {
+        "name": "odds_format",
+        "kind": "enum",
+        "required": false,
+        "value": "probability",
+        "argument": "odds_format"
+      },
+      {
+        "name": "period",
+        "kind": "enum",
+        "required": false,
+        "value": "period_live_fourth_period",
+        "argument": "period"
+      },
+      {
+        "name": "affiliate_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "affiliate_ids"
+      }
+    ],
+    "expectedPath": "/api/v1/lines/best",
+    "expectedQuery": [
+      [
+        "event_ids",
+        "STATUS_FINAL,STATUS_IN_PROGRESS"
+      ],
+      [
+        "odds_format",
+        "probability"
+      ],
+      [
+        "period",
+        "period_live_fourth_period"
+      ],
+      [
+        "affiliate_ids",
+        "19,23"
+      ]
+    ],
+    "call": "v1.lines.best"
+  },
+  {
+    "operationId": "v1GetMoneylines",
+    "resource": [
+      "v1",
+      "lines"
+    ],
+    "method": "moneyline",
+    "httpMethod": "GET",
+    "path": "/api/v1/lines/{id}/moneyline",
+    "keyless": false,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [
+      {
+        "name": "id",
+        "value": "19689726",
+        "argument": "line_id"
+      }
+    ],
+    "queryArgs": [
+      {
+        "name": "odds_format",
+        "kind": "enum",
+        "required": false,
+        "value": "probability",
+        "argument": "odds_format"
+      },
+      {
+        "name": "include",
+        "kind": "enum",
+        "required": false,
+        "value": "all_periods",
+        "argument": "include"
+      },
+      {
+        "name": "affiliate_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "affiliate_ids"
+      }
+    ],
+    "expectedPath": "/api/v1/lines/19689726/moneyline",
+    "expectedQuery": [
+      [
+        "odds_format",
+        "probability"
+      ],
+      [
+        "include",
+        "all_periods"
+      ],
+      [
+        "affiliate_ids",
+        "19,23"
+      ]
+    ],
+    "call": "v1.lines.moneyline"
+  },
+  {
+    "operationId": "v1GetSpreads",
+    "resource": [
+      "v1",
+      "lines"
+    ],
+    "method": "spread",
+    "httpMethod": "GET",
+    "path": "/api/v1/lines/{id}/spread",
+    "keyless": false,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [
+      {
+        "name": "id",
+        "value": "19689726",
+        "argument": "line_id"
+      }
+    ],
+    "queryArgs": [
+      {
+        "name": "odds_format",
+        "kind": "enum",
+        "required": false,
+        "value": "probability",
+        "argument": "odds_format"
+      },
+      {
+        "name": "include",
+        "kind": "enum",
+        "required": false,
+        "value": "all_periods",
+        "argument": "include"
+      },
+      {
+        "name": "affiliate_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "affiliate_ids"
+      }
+    ],
+    "expectedPath": "/api/v1/lines/19689726/spread",
+    "expectedQuery": [
+      [
+        "odds_format",
+        "probability"
+      ],
+      [
+        "include",
+        "all_periods"
+      ],
+      [
+        "affiliate_ids",
+        "19,23"
+      ]
+    ],
+    "call": "v1.lines.spread"
+  },
+  {
+    "operationId": "v1GetTotals",
+    "resource": [
+      "v1",
+      "lines"
+    ],
+    "method": "total",
+    "httpMethod": "GET",
+    "path": "/api/v1/lines/{id}/total",
+    "keyless": false,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [
+      {
+        "name": "id",
+        "value": "19689726",
+        "argument": "line_id"
+      }
+    ],
+    "queryArgs": [
+      {
+        "name": "odds_format",
+        "kind": "enum",
+        "required": false,
+        "value": "probability",
+        "argument": "odds_format"
+      },
+      {
+        "name": "include",
+        "kind": "enum",
+        "required": false,
+        "value": "all_periods",
+        "argument": "include"
+      },
+      {
+        "name": "affiliate_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "affiliate_ids"
+      }
+    ],
+    "expectedPath": "/api/v1/lines/19689726/total",
+    "expectedQuery": [
+      [
+        "odds_format",
+        "probability"
+      ],
+      [
+        "include",
+        "all_periods"
+      ],
+      [
+        "affiliate_ids",
+        "19,23"
+      ]
+    ],
+    "call": "v1.lines.total"
+  },
+  {
+    "operationId": "v1GetTeamTotals",
+    "resource": [
+      "v1",
+      "lines"
+    ],
+    "method": "team_total",
+    "httpMethod": "GET",
+    "path": "/api/v1/lines/{id}/team_total",
+    "keyless": false,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [
+      {
+        "name": "id",
+        "value": "19689726",
+        "argument": "line_id"
+      }
+    ],
+    "queryArgs": [
+      {
+        "name": "odds_format",
+        "kind": "enum",
+        "required": false,
+        "value": "probability",
+        "argument": "odds_format"
+      },
+      {
+        "name": "include",
+        "kind": "enum",
+        "required": false,
+        "value": "all_periods",
+        "argument": "include"
+      },
+      {
+        "name": "affiliate_ids",
+        "kind": "csv_int",
+        "required": false,
+        "value": [
+          19,
+          23
+        ],
+        "argument": "affiliate_ids"
+      }
+    ],
+    "expectedPath": "/api/v1/lines/19689726/team_total",
+    "expectedQuery": [
+      [
+        "odds_format",
+        "probability"
+      ],
+      [
+        "include",
+        "all_periods"
+      ],
+      [
+        "affiliate_ids",
+        "19,23"
+      ]
+    ],
+    "call": "v1.lines.team_total"
+  },
+  {
+    "operationId": "v1GetAffiliates",
+    "resource": [
+      "v1",
+      "reference"
+    ],
+    "method": "affiliates",
+    "httpMethod": "GET",
+    "path": "/api/v1/affiliates",
+    "keyless": true,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [],
+    "queryArgs": [
+      {
+        "name": "include",
+        "kind": "csv_enum",
+        "required": false,
+        "value": [
+          "regions",
+          "sports"
+        ],
+        "argument": "include"
+      },
+      {
+        "name": "sport_id",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "sport_id"
+      }
+    ],
+    "expectedPath": "/api/v1/affiliates",
+    "expectedQuery": [
+      [
+        "include",
+        "regions,sports"
+      ],
+      [
+        "sport_id",
+        "25"
+      ]
+    ],
+    "call": "v1.reference.affiliates"
+  },
+  {
+    "operationId": "v1GetSportsbooks",
+    "resource": [
+      "v1",
+      "reference"
+    ],
+    "method": "sportsbooks",
+    "httpMethod": "GET",
+    "path": "/api/v1/sportsbooks",
+    "keyless": true,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [],
+    "queryArgs": [
+      {
+        "name": "include",
+        "kind": "csv_enum",
+        "required": false,
+        "value": [
+          "regions",
+          "sports"
+        ],
+        "argument": "include"
+      },
+      {
+        "name": "sport_id",
+        "kind": "integer",
+        "required": false,
+        "value": 25,
+        "argument": "sport_id"
+      }
+    ],
+    "expectedPath": "/api/v1/sportsbooks",
+    "expectedQuery": [
+      [
+        "include",
+        "regions,sports"
+      ],
+      [
+        "sport_id",
+        "25"
+      ]
+    ],
+    "call": "v1.reference.sportsbooks"
+  },
+  {
+    "operationId": "v1GetSeasonTypes",
+    "resource": [
+      "v1",
+      "reference"
+    ],
+    "method": "season_types",
+    "httpMethod": "GET",
+    "path": "/api/v1/season_types",
+    "keyless": false,
+    "paged": false,
+    "hasBody": false,
+    "body": null,
+    "pathArgs": [],
+    "queryArgs": [],
+    "expectedPath": "/api/v1/season_types",
+    "expectedQuery": [],
+    "call": "v1.reference.season_types"
+  }
+]
