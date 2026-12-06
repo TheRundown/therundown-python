@@ -402,6 +402,8 @@ Before version 1.0.0 this repository held an unpublished `rundown` package. It w
 pip install "git+https://github.com/TheRundown/therundown-python@legacy-rundown"
 ```
 
+Use Python 3.9 for the old code. On Python 3.12 its pinned PyYAML 5.4 fails to build.
+
 To move to the new package, change the import and the calls:
 
 | Earlier code | Version 1.0.0 |
