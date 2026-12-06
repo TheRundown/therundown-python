@@ -1,7 +1,8 @@
 # TheRundown Python SDK
 
+[![PyPI version](https://img.shields.io/pypi/v/therundown.svg)](https://pypi.org/project/therundown/)
 [![CI](https://github.com/TheRundown/therundown-python/actions/workflows/ci.yml/badge.svg)](https://github.com/TheRundown/therundown-python/actions/workflows/ci.yml)
-[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue.svg)](https://www.python.org)
+[![Python 3.9+](https://img.shields.io/pypi/pyversions/therundown.svg)](https://pypi.org/project/therundown/)
 [![Typed](https://img.shields.io/badge/typing-typed-blue.svg)](https://peps.python.org/pep-0561/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
@@ -18,13 +19,9 @@ Full API documentation: [docs.therundown.io](https://docs.therundown.io)
 
 ## Install
 
-Install version 1.0.0 from GitHub:
-
 ```sh
-pip install "git+https://github.com/TheRundown/therundown-python@v1.0.0"
+pip install therundown
 ```
-
-The release on PyPI is not out yet. This page will show the PyPI command when it is.
 
 ## Quickstart
 
