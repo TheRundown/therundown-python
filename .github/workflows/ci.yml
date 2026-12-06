@@ -22,12 +22,18 @@ jobs:
         python: ["3.9", "3.10", "3.11", "3.12", "3.13", "3.14"]
     steps:
       - uses: actions/checkout@v7
+      # uv supplies the interpreter, so every supported version runs on the current runner image,
+      # including versions the image no longer ships.
       - uses: actions/setup-python@v7
         with:
-          python-version: ${{ matrix.python }}
-          cache: pip
-      - run: python -m pip install -e ".[test]"
-      - run: pytest
+          python-version: "3.13"
+      - run: python -m pip install uv
+      - name: Install the package for Python ${{ matrix.python }}
+        run: |
+          uv venv --python ${{ matrix.python }} .venv
+          uv pip install --python .venv/bin/python -e ".[test]"
+      - run: .venv/bin/python --version
+      - run: .venv/bin/python -m pytest
 
   lowest-dependencies:
     name: Tests (Python 3.9, oldest supported dependencies)
@@ -36,14 +42,15 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.9"
-      - name: Install the oldest versions of the runtime dependencies
+          python-version: "3.13"
+      - run: python -m pip install uv
+      - name: Install the oldest versions of the runtime dependencies on Python 3.9
         run: |
-          python -m pip install uv
-          uv pip install --system --resolution lowest-direct -e .
-          uv pip install --system pytest pytest-asyncio
-      - run: uv pip list --system
-      - run: pytest
+          uv venv --python 3.9 .venv
+          uv pip install --python .venv/bin/python --resolution lowest-direct -e .
+          uv pip install --python .venv/bin/python pytest pytest-asyncio
+      - run: uv pip list --python .venv/bin/python
+      - run: .venv/bin/python -m pytest
 
   checks:
     name: Lint, types and package
