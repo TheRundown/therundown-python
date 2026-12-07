@@ -4,199 +4,117 @@
 # generator treats it as part of the spec. Every entry is also a row in the
 # SPEC-GAPS report sent to the docs team. When the OpenAPI file catches up, the generator stops
 # with an error that names the entry to delete.
-
-schemas:
-  LiveGameState:
-    properties:
-      soccer:
-        type: object
-        description: Soccer-only snapshot
-        properties:
-          home_yellow_cards:
-            type: integer
-            description: Yellow cards shown to the home team.
-          away_yellow_cards:
-            type: integer
-            description: Yellow cards shown to the away team.
-          home_red_cards:
-            type: integer
-            description: Red cards shown to the home team.
-          away_red_cards:
-            type: integer
-            description: Red cards shown to the away team.
-          stoppage_time:
-            type: integer
-            description: Stoppage time announced for the current half, in minutes. Omitted until it is announced.
-          home_possession_pct:
-            type: number
-            description: Share of possession held by the home team, in percent.
-          away_possession_pct:
-            type: number
-            description: Share of possession held by the away team, in percent.
-          home_shots:
-            type: integer
-            description: Shots by the home team.
-          away_shots:
-            type: integer
-            description: Shots by the away team.
-          home_shots_on_target:
-            type: integer
-            description: Shots on target by the home team.
-          away_shots_on_target:
-            type: integer
-            description: Shots on target by the away team.
-          home_corners:
-            type: integer
-            description: Corner kicks taken by the home team.
-          away_corners:
-            type: integer
-            description: Corner kicks taken by the away team.
-      tennis:
-        type: object
-        description: Tennis-only snapshot
-        properties:
-          serving_team_id:
-            type: integer
-            description: Team ID of the side serving. It matches the event's home or away team ID.
-          away_games:
-            type: integer
-            description: Games won by the away side in the current set.
-          home_games:
-            type: integer
-            description: Games won by the home side in the current set.
-          away_points:
-            type: string
-            description: Points of the away side in the current game, such as "0", "15", "30", "40" or "AD". Omitted during a tiebreak.
-          home_points:
-            type: string
-            description: Points of the home side in the current game, such as "0", "15", "30", "40" or "AD". Omitted during a tiebreak.
-          away_tiebreak:
-            type: integer
-            description: Tiebreak points of the away side. Present during a tiebreak.
-          home_tiebreak:
-            type: integer
-            description: Tiebreak points of the home side. Present during a tiebreak.
-          status_text:
-            type: string
-            description: Free-text note on the match situation, such as the reason for a suspension.
-
-  Score:
-    properties:
-      cricket_score_home_by_period:
-        type: array
-        description: Home side's score for each innings. Cricket only.
-        items:
-          $ref: '#/components/schemas/CricketInningsScore'
-      cricket_score_away_by_period:
-        type: array
-        description: Away side's score for each innings. Cricket only.
-        items:
-          $ref: '#/components/schemas/CricketInningsScore'
-      cricket_runs_home:
-        type: integer
-        description: Runs scored by the home side. Cricket only; omitted when zero.
-      cricket_runs_away:
-        type: integer
-        description: Runs scored by the away side. Cricket only; omitted when zero.
-      cricket_wickets_home:
-        type: integer
-        description: Wickets lost by the home side. Cricket only; omitted when zero.
-      cricket_wickets_away:
-        type: integer
-        description: Wickets lost by the away side. Cricket only; omitted when zero.
-      cricket_overs_home:
-        type: number
-        description: Overs faced by the home side, such as 8.3 for eight overs and three balls. Cricket only; omitted when zero.
-      cricket_overs_away:
-        type: number
-        description: Overs faced by the away side, such as 8.3 for eight overs and three balls. Cricket only; omitted when zero.
-
-  # The public schedule lists and the one-game response share one event shape in the API, but
-  # the OpenAPI file describes each copy separately and leaves these fields out of some.
-  # Seen live on 2026-12-06: event_headline on finals, neutral_site on upcoming. Both lists and
-  # the one-game response are filled from one event type, so each copy gets the full set.
-  "RestNewPublicScheduleResponse.upcoming[]":
-    properties:
-      neutral_site:
-        type: boolean
-        description: True when the game is played at a neutral site. Omitted otherwise.
-  "RestNewPublicScheduleResponse.finals[]":
-    properties:
-      neutral_site:
-        type: boolean
-        description: True when the game was played at a neutral site. Omitted otherwise.
-  "RestNewPublicScheduleResponse.upcoming[].schedule":
-    properties:
-      week:
-        type: integer
-        description: Week of the season, for sports scheduled by week. Omitted otherwise.
-  "RestNewPublicScheduleResponse.finals[].schedule":
-    properties:
-      week:
-        type: integer
-        description: Week of the season, for sports scheduled by week. Omitted otherwise.
-      event_headline:
-        type: string
-        description: Optional short headline for the fixture, such as a cup round. Omitted when there is none.
-  "RestNewPublicScheduleEventResponse.event":
-    properties:
-      neutral_site:
-        type: boolean
-        description: True when the game is played at a neutral site. Omitted otherwise.
-  "RestNewPublicScheduleEventResponse.event.schedule":
-    properties:
-      week:
-        type: integer
-        description: Week of the season, for sports scheduled by week. Omitted otherwise.
-      event_headline:
-        type: string
-        description: Optional short headline for the fixture, such as a cup round. Omitted when there is none.
-  # Sent for college basketball only (seen live on 2026-12-06). The one-game response passes the
-  # list's meta through unchanged.
-  "RestNewPublicScheduleResponse.meta":
-    properties:
-      ranking_source:
-        type: string
-        description: Which poll the team rankings come from. Sent for college basketball only.
-  "RestNewPublicScheduleEventResponse.meta":
-    properties:
-      ranking_source:
-        type: string
-        description: Which poll the team rankings come from. Sent for college basketball only.
-
-new_schemas:
-  CricketInningsScore:
-    type: object
-    description: One side's score in one innings of a cricket match.
-    properties:
-      inning:
-        type: integer
-        description: Innings number, starting at 1.
-      runs:
-        type: integer
-        description: Runs scored in the innings.
-      wickets:
-        type: integer
-        description: Wickets lost in the innings.
-      overs:
-        type: number
-        description: Overs faced in the innings, such as 8.3 for eight overs and three balls.
-
-# Objects that the API fills from the same type as another schema, while the OpenAPI file
-# describes them as a separate, shorter copy. Each one gets the fields it lacks.
 #
-# The public odds and public tournament endpoints send the same event object as the events
-# endpoints (score, schedule, teams). Seen live on 2026-12-06: `is_clock_running` (soccer),
-# cricket score fields, `week`, `week_name`, `week_detail`, `conference_name`, `country_code`
-# and the conference's `division_id`.
-same_as:
-  "RestNewPublicOddsResponse.events[].score": Score
-  "RestNewPublicOddsResponse.events[].schedule": Schedule
-  "RestNewPublicOddsResponse.events[].teams[]": TeamNormalized
-  "RestNewPublicOddsResponse.events[].teams[].conference": Conference
-  "RestNewPublicOddsResponse.events[].teams_normalized[]": TeamNormalized
-  "RestNewPublicOddsResponse.events[].teams_normalized[].conference": Conference
-  "RestNewPublicTournamentResponse.events[].score": Score
-  "RestNewPublicTournamentResponse.events[].schedule": Schedule
-  "RestNewPublicTournamentResponse.events[].teams[]": TeamNormalized
-  "RestNewPublicTournamentResponse.events[].teams_normalized[]": TeamNormalized
+# All prior Dec 6 schema gaps have been absorbed into the upstream OpenAPI file.
+schemas: {}
+
+# Response examples for the three cross-venue dislocations endpoints until OpenAPI carries
+# 200 examples directly. Used to emit contract test fixtures.
+operations:
+  v2GetDislocations:
+    response_example:
+      meta:
+        source: redis
+        as_of: "2026-12-06T18:30:00Z"
+        count: 1
+      dislocations:
+        - event_id: "1a8bcd066bbf23306db3403ae621f279"
+          sport_id: 4
+          market_id: 1
+          period_id: 0
+          line: ""
+          side: "side_a"
+          participant_id: 101
+          participant_type: 1
+          market_participant_id: 9001
+          affiliate_id: 24
+          affiliate_name: "Kalshi"
+          venue_type: "exchange"
+          posted_price: "+118"
+          posted_decimal: 2.18
+          posted_implied_probability: 0.4587
+          fair_probability: 0.495
+          fair_decimal: 2.0202
+          fair_price: 102
+          dislocation_bps: 363
+          ev_pct: 7.91
+          kelly_fraction: 0.067
+          liquidity_usd: 1250.0
+          executable_stake_usd: 1250.0
+          estimated_executable_profit_usd: 98.88
+          liquidity_depth_level: "top_of_book"
+          independent_books_used: 8
+          devig_method: "power"
+          updated_at: "2026-12-06T18:29:55Z"
+  v2GetEventDislocations:
+    response_example:
+      meta:
+        source: redis
+        as_of: "2026-12-06T18:30:00Z"
+        count: 1
+      dislocations:
+        - event_id: "1a8bcd066bbf23306db3403ae621f279"
+          sport_id: 4
+          market_id: 1
+          period_id: 0
+          line: ""
+          side: "side_a"
+          participant_id: 101
+          participant_type: 1
+          market_participant_id: 9001
+          affiliate_id: 24
+          affiliate_name: "Kalshi"
+          venue_type: "exchange"
+          posted_price: "+118"
+          posted_decimal: 2.18
+          posted_implied_probability: 0.4587
+          fair_probability: 0.495
+          fair_decimal: 2.0202
+          fair_price: 102
+          dislocation_bps: 363
+          ev_pct: 7.91
+          kelly_fraction: 0.067
+          liquidity_usd: 1250.0
+          executable_stake_usd: 1250.0
+          estimated_executable_profit_usd: 98.88
+          liquidity_depth_level: "top_of_book"
+          independent_books_used: 8
+          devig_method: "power"
+          updated_at: "2026-12-06T18:29:55Z"
+  v2GetDislocationsBySportAndDate:
+    response_example:
+      meta:
+        source: redis
+        as_of: "2026-12-06T18:30:00Z"
+        count: 1
+        sport_id: 4
+        date: "2026-12-06"
+      dislocations:
+        - event_id: "1a8bcd066bbf23306db3403ae621f279"
+          sport_id: 4
+          market_id: 1
+          period_id: 0
+          line: ""
+          side: "side_a"
+          participant_id: 101
+          participant_type: 1
+          market_participant_id: 9001
+          affiliate_id: 24
+          affiliate_name: "Kalshi"
+          venue_type: "exchange"
+          posted_price: "+118"
+          posted_decimal: 2.18
+          posted_implied_probability: 0.4587
+          fair_probability: 0.495
+          fair_decimal: 2.0202
+          fair_price: 102
+          dislocation_bps: 363
+          ev_pct: 7.91
+          kelly_fraction: 0.067
+          liquidity_usd: 1250.0
+          executable_stake_usd: 1250.0
+          estimated_executable_profit_usd: 98.88
+          liquidity_depth_level: "top_of_book"
+          independent_books_used: 8
+          devig_method: "power"
+          updated_at: "2026-12-06T18:29:55Z"
