@@ -20,6 +20,8 @@ __all__ = [
     "V1EventsInclude",
     "TotalSide",
     "DevigMethod",
+    "VenueType",
+    "DislocationSort",
     "PromotionType",
     "PromotionStatusFilter",
 ]
@@ -66,6 +68,10 @@ V1EventsInclude = Literal["all_periods", "teams"]
 TotalSide = Literal["over", "under"]
 
 DevigMethod = Literal["power", "multiplicative", "shin", "curve"]
+
+VenueType = Literal["exchange", "sportsbook", "all"]
+
+DislocationSort = Literal["edge", "ev", "profit"]
 
 PromotionType = Literal["boost", "sgp_boost", "profit_boost"]
 

@@ -29,7 +29,7 @@ resource_docs:
   sports: Sports, the dates that have events, and each sport's teams, divisions and conferences.
   events: Events with their markets and prices, opening and closing lines, play-by-play and event deltas.
   markets: Market definitions, the markets available for a date or an event, price history and market deltas.
-  odds: "Derived odds views: best price, consensus, steamers, outliers and same-book parlay prices."
+  odds: "Derived odds views: best price, consensus, dislocations, steamers, outliers, sample showcase and same-book parlay prices."
   futures: Futures and outright competitions such as championship and tournament winners.
   promotions: Sportsbook promotions such as boosts.
   teams: A team, its players and its season statistics.
@@ -87,6 +87,10 @@ operations:
   v2GetConsensus: { resource: odds, method: consensus }
   v2GetConsensusByEvent: { resource: odds, method: consensus_for_event }
   v2GetConsensusBySportAndDate: { resource: odds, method: consensus_by_date }
+  v2GetDislocations: { resource: odds, method: dislocations }
+  v2GetEventDislocations: { resource: odds, method: dislocations_for_event }
+  v2GetDislocationsBySportAndDate: { resource: odds, method: dislocations_by_date }
+  v2GetOddsSample: { resource: odds, method: sample }
   v2GetSteamers: { resource: odds, method: steamers }
   v2GetSteamersBySportAndDate: { resource: odds, method: steamers_by_date }
   v2GetOutliers: { resource: odds, method: outliers }
@@ -172,6 +176,8 @@ param_enums:
   side: TotalSide
   devig: DevigMethod
   sort: SortOrder
+  venue_type: VenueType
+  "sort:edge,ev,profit": DislocationSort
   v2GetPromotions.type: PromotionType
   v2GetPromotions.status: PromotionStatusFilter
   "include:regions,sports": AffiliateInclude

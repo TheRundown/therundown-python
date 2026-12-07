@@ -3,6 +3,8 @@ info:
   title: TheRundown Sports API
   version: 2.0.0
   description: |
+    TheRundown is a sports data API: odds from 25+ books, scores, stats and play-by-play in one schema, over REST on every plan and WebSocket on Ultra and above.
+
     **Resolve the event first.** Ambiguous date, team, player, or timezone? The agent asks instead of guessing.
 
     **Every price carries evidence.** Event, market, affiliate ID, line, and the price update time. A fetch time is not freshness.
@@ -940,7 +942,7 @@ paths:
           required: false
         - name: include_counts
           in: query
-          description: Set to 1 to add distinct enabled matching sportsbook coverage in book_count. Omitted and all other values keep the legacy response shape.
+          description: Set to 1 to add event_count and open_event_count to each market definition. Omitted and all other values keep the legacy response shape.
           schema:
             type: string
             default: "0"
@@ -3476,7 +3478,7 @@ paths:
           required: false
         - name: include_counts
           in: query
-          description: Set to 1 to add distinct enabled matching sportsbook coverage in book_count. Omitted and all other values keep the legacy response shape.
+          description: Set to 1 to add event_count and open_event_count to each market definition. Omitted and all other values keep the legacy response shape.
           schema:
             type: string
             default: "0"
@@ -8458,6 +8460,37 @@ paths:
           schema:
             type: string
           description: Comma-separated market IDs to filter
+        - name: main_line
+          in: query
+          schema:
+            type: boolean
+            default: false
+          description: Set to true to stream main lines only (current main moves, closes and promotions to main).
+        - name: include_live
+          in: query
+          schema:
+            type: boolean
+            default: true
+          description: Controls automatic live-variant expansion on market_ids (for example 41,42,43 for 1,2,3). Pass false to disable auto-expansion.
+        - name: exclude_liquidity_only
+          in: query
+          schema:
+            type: boolean
+            default: false
+          description: Suppresses market_price frames whose only customer-visible change is liquidity_usd.
+        - name: exclude_alternates_affiliate_ids
+          in: query
+          schema:
+            type: string
+          description: Comma-separated affiliate IDs whose non-main alternate-line price moves are suppressed while that book has an open main line in the same cell.
+        - name: usage_frames
+          in: query
+          schema:
+            oneOf:
+              - type: integer
+              - type: string
+            default: 0
+          description: Opt-in in-band usage frame interval in seconds (clamped to 15 to 3600). Pass 0, off, false or no to disable.
       responses:
         '101':
           description: WebSocket upgrade successful
@@ -8557,6 +8590,15 @@ paths:
 
         Concurrent connection and subscription limits vary by tier. See the
         [WebSocket reference](/api-reference/v2/websocket) for full protocol details.
+      parameters:
+        - name: usage_frames
+          in: query
+          schema:
+            oneOf:
+              - type: integer
+              - type: string
+            default: 60
+          description: Cadence in seconds for automatic in-band usage frames (clamped to 15 to 3600). Pass 0, off, false or no to disable periodic usage frames.
       responses:
         '101':
           description: WebSocket upgrade successful
@@ -12739,6 +12781,19 @@ paths:
           schema:
             type: string
             format: date
+        - name: v2_prices
+          in: query
+          schema:
+            type: string
+          description: Set to "0" to disable bridged V2 market_price frames (other values such as "false" do not disable them).
+        - name: usage_frames
+          in: query
+          schema:
+            oneOf:
+              - type: integer
+              - type: string
+            default: 0
+          description: Opt-in in-band usage frame interval in seconds (clamped to 15 to 3600). Pass 0, off, false or no to disable.
       responses:
         '101':
           description: WebSocket upgrade successful
@@ -14934,6 +14989,619 @@ paths:
                 $ref: "#/components/schemas/RestNewError"
               example:
                 error: affiliate visibility changed while reading response; retry request
+  /api/v2/odds/sample:
+    get:
+      operationId: v2GetOddsSample
+      summary: Get a fixed V2 odds showcase sample
+      tags:
+        - V2 Odds
+      description: "Returns a fixed, marked single-event V2 odds showcase for schema and coverage evaluation. Authenticate with X-TheRundown-Key (recommended) or key=. Returns X-Datapoints: 0 and consumes zero data points. Accessible even after a Free API key reaches its daily or monthly data-point cap. Demonstrates sharp and US sportsbooks (including Pinnacle), prediction exchanges (Kalshi, Polymarket, Polymarket US, Novig, ProphetX), player props, openers and closing snapshots, fair-value consensus, and cross-venue dislocations. Static fixture; does not update, grants no production access, and must not be polled."
+      security:
+        - ApiKeyHeader: []
+        - ApiKeyQuery: []
+      responses:
+        '200':
+          description: Fixed V2 odds showcase payload.
+          headers:
+            X-Datapoints:
+              description: Always 0 for this fixed showcase fixture.
+              schema:
+                type: integer
+                enum: [0]
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RestNewOddsSampleResponse"
+              example:
+                sample: true
+                description: Fixed single-event V2 odds showcase for schema and coverage evaluation (0 data points).
+                event:
+                  event_id: sample-nba-bos-nyk-20261206
+                  sport_id: 4
+                  sport_name: NBA
+                  date_event: "2026-12-06T00:30:00Z"
+                  event_status: STATUS_FINAL
+        '401':
+          description: Missing, invalid or revoked API credential.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RestNewUnauthorized"
+              example:
+                message: unauthorized
+  /api/v2/odds/dislocations:
+    get:
+      operationId: v2GetDislocations
+      summary: Get cross-venue dislocations
+      tags:
+        - V2 Odds
+      description: Scan a single event for ranked positive-edge dislocations where prediction exchanges or retail sportsbooks quote a price richer than the de-vigged fair-value sportsbook consensus for prematch two-way markets. Authenticate with X-TheRundown-Key (recommended) or key=. Requires Ultra+ API access (Ultra, Super, Mega, Max or Enterprise); web access separately admits Pro+ and active HedgeMaker pass or add-on sessions. Exchanges never vote in the sportsbook consensus core. Each returned dislocation row costs one data point (minimum 1 for an empty response). Events more than 10 minutes past scheduled start return an empty array with a warning.
+      security:
+        - ApiKeyHeader: []
+        - ApiKeyQuery: []
+      parameters:
+        - name: odds_format
+          in: query
+          required: false
+          description: Odds representation for REST prices (american, decimal, fractional, probability).
+          schema:
+            type: string
+            default: american
+            enum:
+              - american
+              - decimal
+              - fractional
+              - probability
+        - name: event_id
+          in: query
+          required: true
+          description: Required event identifier.
+          schema:
+            type: string
+        - name: market_id
+          in: query
+          required: false
+          description: Prematch two-way market ID. Defaults to 1 (moneyline); live markets are rejected with 400.
+          schema:
+            type: integer
+            default: 1
+            minimum: 1
+        - name: period_id
+          in: query
+          required: false
+          description: Period ID; omitted or malformed uses 0 (full game). Live periods are rejected with 400.
+          schema:
+            type: integer
+            default: 0
+        - name: line
+          in: query
+          required: false
+          description: Exact stored line string to match, after whitespace trimming.
+          schema:
+            type: string
+        - name: include_alternates
+          in: query
+          required: false
+          description: Consider alternate/extended lines when no exact line is specified.
+          schema:
+            type: boolean
+            default: false
+        - name: affiliate_ids
+          in: query
+          required: false
+          description: Comma-separated positive affiliate IDs to filter participating quotes.
+          schema:
+            type: string
+        - name: venue_type
+          in: query
+          required: false
+          description: Target venue class to score against sportsbook fair consensus. Defaults to exchange.
+          schema:
+            type: string
+            default: exchange
+            enum:
+              - exchange
+              - sportsbook
+              - all
+        - name: min_edge_bps
+          in: query
+          required: false
+          description: Minimum positive probability dislocation in basis points (non-negative integer). Defaults to 50.
+          schema:
+            type: integer
+            default: 50
+            minimum: 0
+        - name: min_liquidity_usd
+          in: query
+          required: false
+          description: Minimum top-of-book USD liquidity for exchange quotes (non-negative number). Suppresses thin exchange noise. Defaults to 100.
+          schema:
+            type: number
+            default: 100
+            minimum: 0
+        - name: sort
+          in: query
+          required: false
+          description: Ranking order for returned dislocations. Defaults to edge (dislocation_bps descending).
+          schema:
+            type: string
+            default: edge
+            enum:
+              - edge
+              - ev
+              - profit
+        - name: devig
+          in: query
+          required: false
+          description: Method to remove sportsbook margin. Unsupported values return 400.
+          schema:
+            type: string
+            default: power
+            enum:
+              - power
+              - multiplicative
+              - shin
+              - curve
+        - name: min_books
+          in: query
+          required: false
+          description: Minimum independent books required for consensus. Missing/invalid/below 3 uses 3; values above 20 are capped at 20.
+          schema:
+            type: integer
+            default: 3
+            minimum: 3
+            maximum: 20
+        - name: limit
+          in: query
+          required: false
+          description: Maximum dislocation rows to return. Missing/invalid/below 1 uses 250; capped at 1000.
+          schema:
+            type: integer
+            default: 250
+            minimum: 1
+            maximum: 1000
+      responses:
+        '200':
+          description: Successful response. Array may be empty when no positive-edge dislocations match.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RestNewDislocationsResponse"
+          headers:
+            X-Datapoints:
+              description: Billable result count for this response (minimum 1).
+              schema:
+                type: integer
+                minimum: 1
+        '400':
+          description: Invalid parameter (missing event_id, unsupported venue_type/sort/devig, negative threshold, or live market/period).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RestNewError"
+              example:
+                error: "invalid venue_type: expected exchange, sportsbook, or all"
+        '401':
+          description: Missing, invalid or revoked API credential.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RestNewUnauthorized"
+              example:
+                message: unauthorized
+        '403':
+          description: The plan does not include cross-venue dislocations access.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RestNewForbidden"
+              example:
+                error: Cross-venue dislocations require Ultra plan or higher
+                upgrade_url: /pricing/api
+        '429':
+          description: Request-rate or data-point allowance exceeded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RestNewRateLimit"
+        '500':
+          description: Unexpected JSON encoding error.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RestNewError"
+        '503':
+          description: Enabled-book membership changed repeatedly during this response; retry.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RestNewError"
+  /api/v2/events/{eventID}/odds/dislocations:
+    get:
+      operationId: v2GetEventDislocations
+      summary: Get event cross-venue dislocations
+      tags:
+        - V2 Odds
+      description: Path-parameter equivalent of GET /api/v2/odds/dislocations. Scans a single event for ranked positive-edge dislocations across prediction exchanges and/or retail sportsbooks versus de-vigged fair-value sportsbook consensus. Authenticate with X-TheRundown-Key (recommended) or key=. Requires Ultra+ API access; web access separately admits Pro+ and active HedgeMaker pass or add-on sessions.
+      security:
+        - ApiKeyHeader: []
+        - ApiKeyQuery: []
+      parameters:
+        - name: eventID
+          in: path
+          required: true
+          description: Canonical V2 event identifier.
+          schema:
+            type: string
+        - name: odds_format
+          in: query
+          required: false
+          description: Odds representation for REST prices (american, decimal, fractional, probability).
+          schema:
+            type: string
+            default: american
+            enum:
+              - american
+              - decimal
+              - fractional
+              - probability
+        - name: market_id
+          in: query
+          required: false
+          description: Prematch two-way market ID. Defaults to 1 (moneyline); live markets return 400.
+          schema:
+            type: integer
+            default: 1
+            minimum: 1
+        - name: period_id
+          in: query
+          required: false
+          description: Period ID; omitted or malformed uses 0 (full game). Live periods return 400.
+          schema:
+            type: integer
+            default: 0
+        - name: line
+          in: query
+          required: false
+          description: Exact stored line string to match, after whitespace trimming.
+          schema:
+            type: string
+        - name: include_alternates
+          in: query
+          required: false
+          description: Consider alternate/extended lines when no exact line is specified.
+          schema:
+            type: boolean
+            default: false
+        - name: affiliate_ids
+          in: query
+          required: false
+          description: Comma-separated positive affiliate IDs to filter participating quotes.
+          schema:
+            type: string
+        - name: venue_type
+          in: query
+          required: false
+          description: Target venue class to score against sportsbook fair consensus. Defaults to exchange.
+          schema:
+            type: string
+            default: exchange
+            enum:
+              - exchange
+              - sportsbook
+              - all
+        - name: min_edge_bps
+          in: query
+          required: false
+          description: Minimum positive probability dislocation in basis points. Defaults to 50.
+          schema:
+            type: integer
+            default: 50
+            minimum: 0
+        - name: min_liquidity_usd
+          in: query
+          required: false
+          description: Minimum top-of-book USD liquidity for exchange quotes. Defaults to 100.
+          schema:
+            type: number
+            default: 100
+            minimum: 0
+        - name: sort
+          in: query
+          required: false
+          description: Ranking order for returned dislocations (edge, ev, profit). Defaults to edge.
+          schema:
+            type: string
+            default: edge
+            enum:
+              - edge
+              - ev
+              - profit
+        - name: devig
+          in: query
+          required: false
+          description: Method to remove sportsbook margin.
+          schema:
+            type: string
+            default: power
+            enum:
+              - power
+              - multiplicative
+              - shin
+              - curve
+        - name: min_books
+          in: query
+          required: false
+          description: Minimum independent books required for consensus (3..20). Defaults to 3.
+          schema:
+            type: integer
+            default: 3
+            minimum: 3
+            maximum: 20
+        - name: limit
+          in: query
+          required: false
+          description: Maximum dislocation rows to return (1..1000). Defaults to 250.
+          schema:
+            type: integer
+            default: 250
+            minimum: 1
+            maximum: 1000
+      responses:
+        '200':
+          description: Successful response. Array may be empty when no positive-edge dislocations match.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RestNewDislocationsResponse"
+          headers:
+            X-Datapoints:
+              description: Billable result count for this response (minimum 1).
+              schema:
+                type: integer
+                minimum: 1
+        '400':
+          description: Invalid parameter or live market/period.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RestNewError"
+        '401':
+          description: Missing, invalid or revoked API credential.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RestNewUnauthorized"
+        '403':
+          description: The plan does not include cross-venue dislocations access.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RestNewForbidden"
+        '429':
+          description: Request-rate or data-point allowance exceeded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RestNewRateLimit"
+        '500':
+          description: Unexpected JSON encoding error.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RestNewError"
+        '503':
+          description: Enabled-book membership changed repeatedly during this response; retry.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RestNewError"
+  /api/v2/sports/{sportID}/odds/dislocations/{date}:
+    get:
+      operationId: v2GetDislocationsBySportAndDate
+      summary: Get cross-venue dislocations by sport and date
+      tags:
+        - V2 Odds
+      description: Scan an entire prematch sport/date slate for ranked positive-edge dislocations across prediction exchanges and/or retail sportsbooks versus de-vigged fair-value sportsbook consensus. Authenticate with X-TheRundown-Key (recommended) or key=. Requires Ultra+ API access; web access separately admits Pro+ and active HedgeMaker pass or add-on sessions. Each returned dislocation row costs one data point (minimum 1 for an empty response).
+      security:
+        - ApiKeyHeader: []
+        - ApiKeyQuery: []
+      parameters:
+        - name: sportID
+          in: path
+          required: true
+          description: Numeric TheRundown sport or league identifier (for example, 4 for NBA, 2 for NFL, 6 for NHL).
+          schema:
+            type: integer
+            minimum: 1
+        - name: date
+          in: path
+          required: true
+          description: Target slate date in YYYY-MM-DD format.
+          schema:
+            type: string
+            format: date
+        - name: offset
+          in: query
+          required: false
+          description: Timezone offset in minutes from UTC (-840..840). Defaults to 0.
+          schema:
+            type: integer
+            default: 0
+            minimum: -840
+            maximum: 840
+        - name: odds_format
+          in: query
+          required: false
+          description: Odds representation for REST prices (american, decimal, fractional, probability).
+          schema:
+            type: string
+            default: american
+            enum:
+              - american
+              - decimal
+              - fractional
+              - probability
+        - name: market_id
+          in: query
+          required: false
+          description: Prematch two-way market ID. Defaults to 1 (moneyline); live markets return 400.
+          schema:
+            type: integer
+            default: 1
+            minimum: 1
+        - name: period_id
+          in: query
+          required: false
+          description: Period ID; omitted or malformed uses 0 (full game). Live periods return 400.
+          schema:
+            type: integer
+            default: 0
+        - name: line
+          in: query
+          required: false
+          description: Exact stored line string to match, after whitespace trimming.
+          schema:
+            type: string
+        - name: include_alternates
+          in: query
+          required: false
+          description: Consider alternate/extended lines when no exact line is specified.
+          schema:
+            type: boolean
+            default: false
+        - name: affiliate_ids
+          in: query
+          required: false
+          description: Comma-separated positive affiliate IDs to filter participating quotes.
+          schema:
+            type: string
+        - name: venue_type
+          in: query
+          required: false
+          description: Target venue class to score against sportsbook fair consensus. Defaults to exchange.
+          schema:
+            type: string
+            default: exchange
+            enum:
+              - exchange
+              - sportsbook
+              - all
+        - name: min_edge_bps
+          in: query
+          required: false
+          description: Minimum positive probability dislocation in basis points. Defaults to 50.
+          schema:
+            type: integer
+            default: 50
+            minimum: 0
+        - name: min_liquidity_usd
+          in: query
+          required: false
+          description: Minimum top-of-book USD liquidity for exchange quotes. Defaults to 100.
+          schema:
+            type: number
+            default: 100
+            minimum: 0
+        - name: sort
+          in: query
+          required: false
+          description: Ranking order for returned dislocations (edge, ev, profit). Defaults to edge.
+          schema:
+            type: string
+            default: edge
+            enum:
+              - edge
+              - ev
+              - profit
+        - name: devig
+          in: query
+          required: false
+          description: Method to remove sportsbook margin.
+          schema:
+            type: string
+            default: power
+            enum:
+              - power
+              - multiplicative
+              - shin
+              - curve
+        - name: min_books
+          in: query
+          required: false
+          description: Minimum independent books required for consensus (3..20). Defaults to 3.
+          schema:
+            type: integer
+            default: 3
+            minimum: 3
+            maximum: 20
+        - name: sample_limit
+          in: query
+          required: false
+          description: Raw candidate read cap. Missing/invalid/below 1 uses 10000; capped at 20000.
+          schema:
+            type: integer
+            default: 10000
+            minimum: 1
+            maximum: 20000
+        - name: limit
+          in: query
+          required: false
+          description: Maximum dislocation rows to return (1..1000). Defaults to 250.
+          schema:
+            type: integer
+            default: 250
+            minimum: 1
+            maximum: 1000
+      responses:
+        '200':
+          description: Successful response. Array may be empty when no positive-edge dislocations match.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RestNewDislocationsResponse"
+          headers:
+            X-Datapoints:
+              description: Billable result count for this response (minimum 1).
+              schema:
+                type: integer
+                minimum: 1
+        '400':
+          description: Invalid parameter or live market/period.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RestNewError"
+        '401':
+          description: Missing, invalid or revoked API credential.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RestNewUnauthorized"
+        '403':
+          description: The plan does not include cross-venue dislocations access.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RestNewForbidden"
+        '429':
+          description: Request-rate or data-point allowance exceeded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RestNewRateLimit"
+        '500':
+          description: Unexpected JSON encoding error.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RestNewError"
+        '503':
+          description: Enabled-book membership changed repeatedly during this response; retry.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RestNewError"
   /api/v2/promotions:
     get:
       operationId: v2GetPromotions
@@ -17786,9 +18454,62 @@ components:
         updated_at:
           type: string
           format: date-time
-
           description: Timestamp of the most recent update to this record, in UTC.
+        cricket_score_home_by_period:
+          type: array
+          description: Home side's score for each innings. Cricket only.
+          items:
+            $ref: "#/components/schemas/CricketInningsScore"
+        cricket_score_away_by_period:
+          type: array
+          description: Away side's score for each innings. Cricket only.
+          items:
+            $ref: "#/components/schemas/CricketInningsScore"
+        cricket_runs_home:
+          type: integer
+          description: Runs scored by the home side. Cricket only; omitted when zero.
+        cricket_runs_away:
+          type: integer
+          description: Runs scored by the away side. Cricket only; omitted when zero.
+        cricket_wickets_home:
+          type: integer
+          description: Wickets lost by the home side. Cricket only; omitted when zero.
+        cricket_wickets_away:
+          type: integer
+          description: Wickets lost by the away side. Cricket only; omitted when zero.
+        cricket_overs_home:
+          type: number
+          description: Overs faced by the home side, such as 8.3 for eight overs and three balls. Cricket only; omitted when zero.
+        cricket_overs_away:
+          type: number
+          description: Overs faced by the away side, such as 8.3 for eight overs and three balls. Cricket only; omitted when zero.
       description: Event score, status and clock information.
+    CricketInningsScore:
+      type: object
+      description: One side's score in one innings of a cricket match.
+      properties:
+        inning:
+          type: integer
+          description: Innings number, starting at 1.
+        runs:
+          type: integer
+          description: Runs scored in the innings.
+        wickets:
+          type: integer
+          description: Wickets lost in the innings.
+        overs:
+          type: number
+          description: Overs faced in the innings, such as 8.3 for eight overs and three balls.
+    ScoreTransition:
+      type: object
+      description: Clock or period transition metadata carried on WebSocket score delta frames when a game-state boundary occurs.
+      properties:
+        type:
+          type: string
+          description: Transition kind, such as clock_start, period_start, period_end or halftime.
+        period:
+          type: integer
+          description: Period number associated with the transition.
     Schedule:
       type: object
       properties:
@@ -18034,7 +18755,7 @@ components:
         Real-time game-state snapshot embedded on live event payloads.
         Requires the live game state entitlement (Ultra plan or higher);
         keys without it never receive this field. Sport-specific blocks
-        (`mlb`, `football`, `basketball`, `hockey`) are present only for
+        (`mlb`, `football`, `basketball`, `hockey`, `soccer`, `tennis`) are present only for
         the relevant sport.
       properties:
         event_id:
@@ -18045,7 +18766,7 @@ components:
           description: Sport identifier returned by the sports directory.
         sport:
           type: string
-          description: "Sport slug: `mlb`, `nba`, `nba-summer`, `ncaab`, `nfl`, `ncaaf`, `nhl`, `wnba`, or `soccer`"
+          description: "Sport slug: `mlb`, `nba`, `nba-summer`, `ncaab`, `nfl`, `ncaaf`, `nhl`, `wnba`, `soccer`, or `tennis`"
           example: mlb
         period:
           type: integer
@@ -18180,8 +18901,78 @@ components:
               description: Whether the home goalie is currently pulled.
             away_goalie_pulled:
               type: boolean
-
               description: Whether the away goalie is currently pulled.
+        soccer:
+          type: object
+          description: Soccer-only snapshot
+          properties:
+            home_yellow_cards:
+              type: integer
+              description: Yellow cards shown to the home team.
+            away_yellow_cards:
+              type: integer
+              description: Yellow cards shown to the away team.
+            home_red_cards:
+              type: integer
+              description: Red cards shown to the home team.
+            away_red_cards:
+              type: integer
+              description: Red cards shown to the away team.
+            stoppage_time:
+              type: integer
+              description: Stoppage time announced for the current half, in minutes. Omitted until it is announced.
+            home_possession_pct:
+              type: number
+              description: Share of possession held by the home team, in percent.
+            away_possession_pct:
+              type: number
+              description: Share of possession held by the away team, in percent.
+            home_shots:
+              type: integer
+              description: Shots by the home team.
+            away_shots:
+              type: integer
+              description: Shots by the away team.
+            home_shots_on_target:
+              type: integer
+              description: Shots on target by the home team.
+            away_shots_on_target:
+              type: integer
+              description: Shots on target by the away team.
+            home_corners:
+              type: integer
+              description: Corner kicks taken by the home team.
+            away_corners:
+              type: integer
+              description: Corner kicks taken by the away team.
+        tennis:
+          type: object
+          description: Tennis-only snapshot
+          properties:
+            serving_team_id:
+              type: integer
+              description: Team ID of the side serving. Matches the event's home or away team ID.
+            away_games:
+              type: integer
+              description: Games won by the away side in the current set.
+            home_games:
+              type: integer
+              description: Games won by the home side in the current set.
+            away_points:
+              type: string
+              description: Points of the away side in the current game, such as "0", "15", "30", "40" or "AD". Omitted during a tiebreak.
+            home_points:
+              type: string
+              description: Points of the home side in the current game, such as "0", "15", "30", "40" or "AD". Omitted during a tiebreak.
+            away_tiebreak:
+              type: integer
+              description: Tiebreak points of the away side. Present during a tiebreak.
+            home_tiebreak:
+              type: integer
+              description: Tiebreak points of the home side. Present during a tiebreak.
+            status_text:
+              type: string
+              description: Free-text note on the match situation, such as the reason for a suspension.
     LastPlayRef:
       type: object
       description: Reference to the most recent play, mirrored from the play-by-play timeline
@@ -19348,7 +20139,6 @@ components:
       required:
         - event_id
         - market_id
-        - period_id
       properties:
         event_id:
           type: string
@@ -19358,7 +20148,7 @@ components:
           description: Required market-definition ID for this leg; zero is rejected.
         period_id:
           type: integer
-          description: Market period identifier; 0 is full game.
+          description: Optional market period identifier; defaults to 0 (full game) when omitted.
         participant_id:
           type: integer
           description: Identifier of the team, player or other selection participant.
@@ -19371,7 +20161,7 @@ components:
           description: Identifier of the event-market participant row.
         side:
           type: string
-          description: Use over or under for total-style markets.
+          description: Ranking hint for total-style markets (over ranks the lowest line first, under ranks the highest line first). It does not choose between Over and Under; pass participant_id or line to select the side.
           enum:
             - over
             - under
@@ -19749,6 +20539,165 @@ components:
           items:
             $ref: "#/components/schemas/RestNewConsensusMarket"
       description: BulkConsensus response.
+    RestNewDislocationRow:
+      type: object
+      properties:
+        event_id:
+          type: string
+          description: TheRundown event identifier.
+        sport_id:
+          type: integer
+          description: TheRundown sport or league identifier.
+        market_id:
+          type: integer
+          description: Prematch two-way market identifier.
+        period_id:
+          type: integer
+          description: Market period identifier; 0 is full game.
+        line:
+          type: string
+          description: Stored line value or selection label when present.
+        side:
+          type: string
+          description: Matched side within the two-way proposition (side_a or side_b).
+        participant_id:
+          type: integer
+          description: Participant identifier for the dislocated side.
+        participant_type:
+          type: integer
+          description: Participant type identifier when present.
+        market_participant_id:
+          type: integer
+          format: int64
+          description: Market participant identifier when present.
+        affiliate_id:
+          type: integer
+          description: Venue affiliate identifier.
+        affiliate_name:
+          type: string
+          description: Display name of the exchange or sportsbook quoting the price.
+        venue_type:
+          type: string
+          enum:
+            - exchange
+            - sportsbook
+          description: Venue classification (exchange or sportsbook).
+        posted_price:
+          type: string
+          description: Quoted price at the venue.
+        posted_decimal:
+          type: number
+          description: Decimal payout multiplier of the quoted price.
+        posted_implied_probability:
+          type: number
+          description: Implied win probability of the quoted price (1 / posted_decimal).
+        fair_probability:
+          type: number
+          description: De-vigged fair win probability from the sportsbook consensus core.
+        fair_decimal:
+          type: number
+          description: Fair decimal odds (1 / fair_probability).
+        fair_price:
+          type: number
+          description: Fair American price corresponding to fair_probability.
+        dislocation_bps:
+          type: integer
+          description: Positive probability edge in basis points.
+        ev_pct:
+          type: number
+          description: Expected value percentage relative to fair_probability.
+        kelly_fraction:
+          type: number
+          description: Full Kelly staking fraction for the dislocation.
+        liquidity_usd:
+          type: number
+          description: Top-of-book available stake in USD when reported by an exchange.
+        executable_stake_usd:
+          type: number
+          description: Executable stake size in USD at top of book.
+        estimated_executable_profit_usd:
+          type: number
+          description: Estimated expected profit in USD at top of book.
+        liquidity_depth_level:
+          type: string
+          description: Liquidity depth basis (top_of_book when exchange liquidity is present).
+        independent_books_used:
+          type: integer
+          description: Number of independent sportsbook clusters in the fair consensus.
+        devig_method:
+          type: string
+          description: Margin-removal method used (power, multiplicative, shin, or curve).
+        updated_at:
+          type: string
+          format: date-time
+          description: UTC timestamp of the venue quote.
+      description: Ranked positive-edge price dislocation compared against fair-value sportsbook consensus.
+    RestNewDislocationsResponse:
+      type: object
+      properties:
+        meta:
+          description: Response source, freshness, result count and diagnostic metadata.
+          $ref: "#/components/schemas/RestNewOddsDiscoveryMeta"
+        dislocations:
+          type: array
+          description: Ranked positive-edge dislocation rows.
+          items:
+            $ref: "#/components/schemas/RestNewDislocationRow"
+      description: Cross-venue dislocations response.
+    RestNewOddsSampleUpgradeOption:
+      type: object
+      properties:
+        plan:
+          type: string
+          description: Plan key (starter_weekly, starter, ultra_weekly).
+        price:
+          type: string
+          description: Display price and cadence.
+        allowance:
+          type: string
+          description: Included data-point allowance for the plan cadence.
+        highlights:
+          type: string
+          description: Summary of capabilities included on the plan.
+        url:
+          type: string
+          description: Relative pricing page URL.
+    RestNewOddsSampleResponse:
+      type: object
+      properties:
+        sample:
+          type: boolean
+          description: Always true; identifies a fixed showcase fixture rather than live odds.
+        description:
+          type: string
+          description: Explanation of the fixed showcase fixture and its evaluation scope.
+        upgrade_options:
+          type: array
+          items:
+            $ref: "#/components/schemas/RestNewOddsSampleUpgradeOption"
+        event:
+          type: object
+          description: Sample event metadata and teams.
+        markets:
+          type: array
+          description: Sample Moneyline and Player Points market trees with sharp sportsbooks and prediction exchanges.
+          items:
+            type: object
+        openers:
+          type: object
+          description: Sample opening line snapshot (Starter+).
+        closing:
+          type: object
+          description: Sample closing line snapshot (Starter+).
+        consensus:
+          type: object
+          description: Sample fair-value sportsbook consensus with exchange cross-checks (Ultra+).
+        dislocations:
+          type: array
+          description: Sample ranked positive-edge cross-venue dislocation rows (Ultra+).
+          items:
+            $ref: "#/components/schemas/RestNewDislocationRow"
+      description: Fixed single-event V2 odds showcase response (0 data points).
     RestNewPublicOddsResponse:
       type: object
       properties:
@@ -19877,224 +20826,20 @@ components:
                 description: Scheduled event start in UTC.
                 format: date-time
               score:
-                type: object
-                properties:
-                  event_id:
-                    type: string
-                    description: TheRundown event identifier.
-                  event_status:
-                    type: string
-                    description: Source-normalized event status code.
-                  team_id_away:
-                    type: integer
-                    description: Away team identifier.
-                  team_id_home:
-                    type: integer
-                    description: Home team identifier.
-                  winner_away:
-                    type: integer
-                    description: 1 when the away team is the declared winner; 0 otherwise.
-                  winner_home:
-                    type: integer
-                    description: 1 when the home team is the declared winner; 0 otherwise.
-                  score_away:
-                    type: integer
-                    description: Away team score.
-                  score_home:
-                    type: integer
-                    description: Home team score.
-                  score_away_by_period:
-                    type: array
-                    description: Away scores by period, in period order.
-                    items:
-                      type: integer
-                      description: Away score for this period, in the array’s period order.
-                  score_home_by_period:
-                    type: array
-                    description: Home scores by period, in period order.
-                    items:
-                      type: integer
-                      description: Home score for this period, in the array’s period order.
-                  venue_name:
-                    type: string
-                    description: Venue name.
-                  venue_location:
-                    type: string
-                    description: Venue city/region string.
-                  game_clock:
-                    type: integer
-                    description: Source game-clock value in seconds.
-                  display_clock:
-                    type: string
-                    description: Human-readable game clock.
-                  game_period:
-                    type: integer
-                    description: Current source game period number.
-                  broadcast:
-                    type: string
-                    description: Broadcast network or streaming service names.
-                  event_status_detail:
-                    type: string
-                    description: Human-readable event status detail.
-                  updated_at:
-                    type: string
-                    description: UTC timestamp when this score or game-state record was updated.
-                    format: date-time
+                $ref: "#/components/schemas/Score"
                 description: Event status, scores and venue/broadcast metadata available for this snapshot.
               teams:
                 type: array
-                description: Legacy team representation; use teams_normalized for new integrations.
+                description: Teams or individual competitors associated with the event.
                 items:
-                  type: object
-                  properties:
-                    team_id:
-                      type: integer
-                      description: TheRundown team identifier.
-                    name:
-                      type: string
-                      description: Display name of the team, competition, book or market represented by this object.
-                    mascot:
-                      type: string
-                      description: Team nickname or mascot; may be empty.
-                    abbreviation:
-                      type: string
-                      description: Display abbreviation for the team or competitor.
-                    conference_id:
-                      type: integer
-                      description: TheRundown conference identifier.
-                    division_id:
-                      type: integer
-                      description: TheRundown division identifier.
-                    ranking:
-                      type: integer
-                      description: Team poll ranking; 99 represents unranked in the public schedule.
-                    record:
-                      type: string
-                      description: Human-readable season record.
-                    is_away:
-                      type: boolean
-                      description: True for the designated away team.
-                    is_home:
-                      type: boolean
-                      description: True for the designated home team.
-                    conference:
-                      type: object
-                      properties:
-                        conference_id:
-                          type: integer
-                          description: TheRundown conference identifier.
-                        sport_id:
-                          type: integer
-                          description: TheRundown sport or league identifier; see the Sports reference.
-                        name:
-                          type: string
-                          description: Display name of the team, competition, book or market represented by this object.
-                      description: Conference membership, when supplied.
-                    division:
-                      type: object
-                      properties:
-                        division_id:
-                          type: integer
-                          description: TheRundown division identifier.
-                        conference_id:
-                          type: integer
-                          description: TheRundown conference identifier.
-                        sport_id:
-                          type: integer
-                          description: TheRundown sport or league identifier; see the Sports reference.
-                        name:
-                          type: string
-                          description: Display name of the team, competition, book or market represented by this object.
-                      description: Division membership, when supplied.
+                  $ref: "#/components/schemas/TeamNormalized"
               teams_normalized:
                 type: array
                 description: Normalized teams or competitors for the event.
                 items:
-                  type: object
-                  properties:
-                    team_id:
-                      type: integer
-                      description: TheRundown team identifier.
-                    name:
-                      type: string
-                      description: Display name of the team, competition, book or market represented by this object.
-                    mascot:
-                      type: string
-                      description: Team nickname or mascot; may be empty.
-                    abbreviation:
-                      type: string
-                      description: Display abbreviation for the team or competitor.
-                    conference_id:
-                      type: integer
-                      description: TheRundown conference identifier.
-                    division_id:
-                      type: integer
-                      description: TheRundown division identifier.
-                    ranking:
-                      type: integer
-                      description: Team poll ranking; 99 represents unranked in the public schedule.
-                    record:
-                      type: string
-                      description: Human-readable season record.
-                    is_away:
-                      type: boolean
-                      description: True for the designated away team.
-                    is_home:
-                      type: boolean
-                      description: True for the designated home team.
-                    conference:
-                      type: object
-                      properties:
-                        conference_id:
-                          type: integer
-                          description: TheRundown conference identifier.
-                        sport_id:
-                          type: integer
-                          description: TheRundown sport or league identifier; see the Sports reference.
-                        name:
-                          type: string
-                          description: Display name of the team, competition, book or market represented by this object.
-                      description: Conference membership, when supplied.
-                    division:
-                      type: object
-                      properties:
-                        division_id:
-                          type: integer
-                          description: TheRundown division identifier.
-                        conference_id:
-                          type: integer
-                          description: TheRundown conference identifier.
-                        sport_id:
-                          type: integer
-                          description: TheRundown sport or league identifier; see the Sports reference.
-                        name:
-                          type: string
-                          description: Display name of the team, competition, book or market represented by this object.
-                      description: Division membership, when supplied.
+                  $ref: "#/components/schemas/TeamNormalized"
               schedule:
-                type: object
-                properties:
-                  league_name:
-                    type: string
-                    description: Display name of the league.
-                  conference_competition:
-                    type: boolean
-                    description: Whether the fixture is a conference matchup.
-                  season_type:
-                    type: string
-                    description: Source season phase label.
-                  season_year:
-                    type: integer
-                    description: Season year identifier.
-                  event_headline:
-                    type: string
-                    description: Optional short headline identifying a special event or round.
-                  event_name:
-                    type: string
-                    description: Display name of the fixture.
-                  attendance:
-                    type: string
-                    description: Reported attendance as a source-formatted string.
+                $ref: "#/components/schemas/Schedule"
                 description: Season and fixture metadata.
               markets:
                 type: array
@@ -20192,6 +20937,9 @@ components:
             timezone:
               type: string
               description: Timezone used to choose the snapshot’s calendar-day window (America/Chicago).
+            ranking_source:
+              type: string
+              description: Which poll the team rankings come from. Sent for college basketball only.
           description: Response source, freshness, result count and diagnostic metadata.
         upcoming:
           type: array
@@ -20209,90 +20957,19 @@ components:
                 type: string
                 description: Scheduled event start in UTC.
                 format: date-time
+              neutral_site:
+                type: boolean
+                description: True when the game is played at a neutral site. Omitted otherwise.
               score:
-                type: object
-                properties:
-                  event_status:
-                    type: string
-                    description: Source-normalized event status code.
-                  venue_name:
-                    type: string
-                    description: Venue name.
-                  venue_location:
-                    type: string
-                    description: Venue city/region string.
-                  broadcast:
-                    type: string
-                    description: Broadcast network or streaming service names.
-                  event_status_detail:
-                    type: string
-                    description: Human-readable event status detail.
+                $ref: "#/components/schemas/Score"
                 description: Event status, scores and venue/broadcast metadata available for this snapshot.
               teams_normalized:
                 type: array
                 description: Normalized teams or competitors for the event.
                 items:
-                  type: object
-                  properties:
-                    team_id:
-                      type: integer
-                      description: TheRundown team identifier.
-                    name:
-                      type: string
-                      description: Display name of the team, competition, book or market represented by this object.
-                    mascot:
-                      type: string
-                      description: Team nickname or mascot; may be empty.
-                    abbreviation:
-                      type: string
-                      description: Display abbreviation for the team or competitor.
-                    ranking:
-                      type: integer
-                      description: Team poll ranking; 99 represents unranked in the public schedule.
-                    record:
-                      type: string
-                      description: Human-readable season record.
-                    is_away:
-                      type: boolean
-                      description: True for the designated away team.
-                    is_home:
-                      type: boolean
-                      description: True for the designated home team.
-                    conference:
-                      type: object
-                      properties:
-                        conference_id:
-                          type: integer
-                          description: TheRundown conference identifier.
-                        name:
-                          type: string
-                          description: Display name of the team, competition, book or market represented by this object.
-                      description: Conference membership, when supplied.
-                    division:
-                      type: object
-                      properties:
-                        division_id:
-                          type: integer
-                          description: TheRundown division identifier.
-                        name:
-                          type: string
-                          description: Display name of the team, competition, book or market represented by this object.
-                      description: Division membership, when supplied.
+                  $ref: "#/components/schemas/TeamNormalized"
               schedule:
-                type: object
-                properties:
-                  season_year:
-                    type: integer
-                    description: Season year identifier.
-                  season_type:
-                    type: string
-                    description: Source season phase label.
-                  event_name:
-                    type: string
-                    description: Display name of the fixture.
-                  event_headline:
-                    type: string
-                    description: Optional short headline identifying a special event or round.
+                $ref: "#/components/schemas/Schedule"
                 description: Season and fixture metadata.
         finals:
           type: array
@@ -20310,99 +20987,19 @@ components:
                 type: string
                 description: Scheduled event start in UTC.
                 format: date-time
+              neutral_site:
+                type: boolean
+                description: True when the game was played at a neutral site. Omitted otherwise.
               score:
-                type: object
-                properties:
-                  event_status:
-                    type: string
-                    description: Source-normalized event status code.
-                  event_status_detail:
-                    type: string
-                    description: Human-readable event status detail.
-                  venue_name:
-                    type: string
-                    description: Venue name.
-                  venue_location:
-                    type: string
-                    description: Venue city/region string.
-                  broadcast:
-                    type: string
-                    description: Broadcast network or streaming service names.
-                  score_away:
-                    type: integer
-                    description: Away team score.
-                  score_home:
-                    type: integer
-                    description: Home team score.
-                  winner_away:
-                    type: integer
-                    description: 1 when the away team is the declared winner; 0 otherwise.
-                  winner_home:
-                    type: integer
-                    description: 1 when the home team is the declared winner; 0 otherwise.
+                $ref: "#/components/schemas/Score"
                 description: Event status, scores and venue/broadcast metadata available for this snapshot.
               teams_normalized:
                 type: array
                 description: Normalized teams or competitors for the event.
                 items:
-                  type: object
-                  properties:
-                    team_id:
-                      type: integer
-                      description: TheRundown team identifier.
-                    name:
-                      type: string
-                      description: Display name of the team, competition, book or market represented by this object.
-                    mascot:
-                      type: string
-                      description: Team nickname or mascot; may be empty.
-                    abbreviation:
-                      type: string
-                      description: Display abbreviation for the team or competitor.
-                    ranking:
-                      type: integer
-                      description: Team poll ranking; 99 represents unranked in the public schedule.
-                    record:
-                      type: string
-                      description: Human-readable season record.
-                    is_away:
-                      type: boolean
-                      description: True for the designated away team.
-                    is_home:
-                      type: boolean
-                      description: True for the designated home team.
-                    conference:
-                      type: object
-                      properties:
-                        conference_id:
-                          type: integer
-                          description: TheRundown conference identifier.
-                        name:
-                          type: string
-                          description: Display name of the team, competition, book or market represented by this object.
-                      description: Conference membership, when supplied.
-                    division:
-                      type: object
-                      properties:
-                        division_id:
-                          type: integer
-                          description: TheRundown division identifier.
-                        name:
-                          type: string
-                          description: Display name of the team, competition, book or market represented by this object.
-                      description: Division membership, when supplied.
+                  $ref: "#/components/schemas/TeamNormalized"
               schedule:
-                type: object
-                properties:
-                  season_year:
-                    type: integer
-                    description: Season year identifier.
-                  season_type:
-                    type: string
-                    description: Source season phase label.
-                  event_name:
-                    type: string
-                    description: Display name of the fixture.
+                $ref: "#/components/schemas/Schedule"
                 description: Season and fixture metadata.
       description: PublicSchedule response.
     RestNewPublicScheduleEventResponse:
@@ -20427,6 +21024,9 @@ components:
             timezone:
               type: string
               description: Timezone used to choose the snapshot’s calendar-day window (America/Chicago).
+            ranking_source:
+              type: string
+              description: Which poll the team rankings come from. Sent for college basketball only.
           description: Response source, freshness, result count and diagnostic metadata.
         list:
           type: string
@@ -20584,99 +21184,19 @@ components:
               type: string
               description: Scheduled event start in UTC.
               format: date-time
+            neutral_site:
+              type: boolean
+              description: True when the game is played at a neutral site. Omitted otherwise.
             score:
-              type: object
-              properties:
-                event_status:
-                  type: string
-                  description: Source-normalized event status code.
-                event_status_detail:
-                  type: string
-                  description: Human-readable event status detail.
-                venue_name:
-                  type: string
-                  description: Venue name.
-                venue_location:
-                  type: string
-                  description: Venue city/region string.
-                broadcast:
-                  type: string
-                  description: Broadcast network or streaming service names.
-                score_away:
-                  type: integer
-                  description: Away team score.
-                score_home:
-                  type: integer
-                  description: Home team score.
-                winner_away:
-                  type: integer
-                  description: 1 when the away team is the declared winner; 0 otherwise.
-                winner_home:
-                  type: integer
-                  description: 1 when the home team is the declared winner; 0 otherwise.
+              $ref: "#/components/schemas/Score"
               description: Event status, scores and venue/broadcast metadata available for this snapshot.
             teams_normalized:
               type: array
               description: Normalized teams or competitors for the event.
               items:
-                type: object
-                properties:
-                  team_id:
-                    type: integer
-                    description: TheRundown team identifier.
-                  name:
-                    type: string
-                    description: Display name of the team, competition, book or market represented by this object.
-                  mascot:
-                    type: string
-                    description: Team nickname or mascot; may be empty.
-                  abbreviation:
-                    type: string
-                    description: Display abbreviation for the team or competitor.
-                  ranking:
-                    type: integer
-                    description: Team poll ranking; 99 represents unranked in the public schedule.
-                  record:
-                    type: string
-                    description: Human-readable season record.
-                  is_away:
-                    type: boolean
-                    description: True for the designated away team.
-                  is_home:
-                    type: boolean
-                    description: True for the designated home team.
-                  conference:
-                    type: object
-                    properties:
-                      conference_id:
-                        type: integer
-                        description: TheRundown conference identifier.
-                      name:
-                        type: string
-                        description: Display name of the team, competition, book or market represented by this object.
-                    description: Conference membership, when supplied.
-                  division:
-                    type: object
-                    properties:
-                      division_id:
-                        type: integer
-                        description: TheRundown division identifier.
-                      name:
-                        type: string
-                        description: Display name of the team, competition, book or market represented by this object.
-                    description: Division membership, when supplied.
+                $ref: "#/components/schemas/TeamNormalized"
             schedule:
-              type: object
-              properties:
-                season_year:
-                  type: integer
-                  description: Season year identifier.
-                season_type:
-                  type: string
-                  description: Source season phase label.
-                event_name:
-                  type: string
-                  description: Display name of the fixture.
+              $ref: "#/components/schemas/Schedule"
               description: Season and fixture metadata.
           description: The selected public schedule entry.
       description: PublicScheduleEvent response.
@@ -20707,160 +21227,20 @@ components:
                 description: Scheduled event start in UTC.
                 format: date-time
               score:
-                type: object
-                properties:
-                  event_id:
-                    type: string
-                    description: TheRundown event identifier.
-                  event_status:
-                    type: string
-                    description: Source-normalized event status code.
-                  team_id_away:
-                    type: integer
-                    description: Away team identifier.
-                  team_id_home:
-                    type: integer
-                    description: Home team identifier.
-                  winner_away:
-                    type: integer
-                    description: 1 when the away team is the declared winner; 0 otherwise.
-                  winner_home:
-                    type: integer
-                    description: 1 when the home team is the declared winner; 0 otherwise.
-                  score_away:
-                    type: integer
-                    description: Away team score.
-                  score_home:
-                    type: integer
-                    description: Home team score.
-                  score_away_by_period:
-                    type: array
-                    description: Away scores by period, in period order.
-                    items:
-                      type: integer
-                      description: Away score for this period, in the array’s period order.
-                  score_home_by_period:
-                    type: array
-                    description: Home scores by period, in period order.
-                    items:
-                      type: integer
-                      description: Home score for this period, in the array’s period order.
-                  venue_name:
-                    type: string
-                    description: Venue name.
-                  venue_location:
-                    type: string
-                    description: Venue city/region string.
-                  game_clock:
-                    type: integer
-                    description: Source game-clock value in seconds.
-                  display_clock:
-                    type: string
-                    description: Human-readable game clock.
-                  game_period:
-                    type: integer
-                    description: Current source game period number.
-                  broadcast:
-                    type: string
-                    description: Broadcast network or streaming service names.
-                  event_status_detail:
-                    type: string
-                    description: Human-readable event status detail.
-                  updated_at:
-                    type: string
-                    description: UTC timestamp when this score or game-state record was updated.
-                    format: date-time
+                $ref: "#/components/schemas/Score"
                 description: Event status, scores and venue/broadcast metadata available for this snapshot.
               teams:
                 type: array
-                description: Legacy team representation; use teams_normalized for new integrations.
+                description: Teams or individual competitors associated with the event.
                 items:
-                  type: object
-                  properties:
-                    team_id:
-                      type: integer
-                      description: TheRundown team identifier.
-                    name:
-                      type: string
-                      description: Display name of the team, competition, book or market represented by this object.
-                    mascot:
-                      type: string
-                      description: Team nickname or mascot; may be empty.
-                    abbreviation:
-                      type: string
-                      description: Display abbreviation for the team or competitor.
-                    conference_id:
-                      type: integer
-                      description: TheRundown conference identifier.
-                    record:
-                      type: string
-                      description: Human-readable season record.
-                    is_away:
-                      type: boolean
-                      description: True for the designated away team.
-                    is_home:
-                      type: boolean
-                      description: True for the designated home team.
-                    division_id:
-                      type: integer
-                      description: TheRundown division identifier.
-                    ranking:
-                      type: integer
-                      description: Team poll ranking; 99 represents unranked in the public schedule.
+                  $ref: "#/components/schemas/TeamNormalized"
               teams_normalized:
                 type: array
                 description: Normalized teams or competitors for the event.
                 items:
-                  type: object
-                  properties:
-                    team_id:
-                      type: integer
-                      description: TheRundown team identifier.
-                    name:
-                      type: string
-                      description: Display name of the team, competition, book or market represented by this object.
-                    mascot:
-                      type: string
-                      description: Team nickname or mascot; may be empty.
-                    abbreviation:
-                      type: string
-                      description: Display abbreviation for the team or competitor.
-                    conference_id:
-                      type: integer
-                      description: TheRundown conference identifier.
-                    record:
-                      type: string
-                      description: Human-readable season record.
-                    is_away:
-                      type: boolean
-                      description: True for the designated away team.
-                    is_home:
-                      type: boolean
-                      description: True for the designated home team.
-                    division_id:
-                      type: integer
-                      description: TheRundown division identifier.
-                    ranking:
-                      type: integer
-                      description: Team poll ranking; 99 represents unranked in the public schedule.
+                  $ref: "#/components/schemas/TeamNormalized"
               schedule:
-                type: object
-                properties:
-                  conference_competition:
-                    type: boolean
-                    description: Whether the fixture is a conference matchup.
-                  season_type:
-                    type: string
-                    description: Source season phase label.
-                  season_year:
-                    type: integer
-                    description: Season year identifier.
-                  event_name:
-                    type: string
-                    description: Display name of the fixture.
-                  attendance:
-                    type: string
-                    description: Reported attendance as a source-formatted string.
+                $ref: "#/components/schemas/Schedule"
                 description: Season and fixture metadata.
               markets:
                 type: array

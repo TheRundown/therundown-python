@@ -96,8 +96,8 @@ class Resources:
     market deltas.
     """
     odds: Odds
-    """Derived odds views: best price, consensus, steamers, outliers and same-book parlay
-    prices.
+    """Derived odds views: best price, consensus, dislocations, steamers, outliers, sample
+    showcase and same-book parlay prices.
     """
     futures: Futures
     """Futures and outright competitions such as championship and tournament winners."""
@@ -168,8 +168,8 @@ class AsyncResources:
     market deltas.
     """
     odds: AsyncOdds
-    """Derived odds views: best price, consensus, steamers, outliers and same-book parlay
-    prices.
+    """Derived odds views: best price, consensus, dislocations, steamers, outliers, sample
+    showcase and same-book parlay prices.
     """
     futures: AsyncFutures
     """Futures and outright competitions such as championship and tournament winners."""

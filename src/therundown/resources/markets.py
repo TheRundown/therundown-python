@@ -149,9 +149,9 @@ class Markets(SyncResource):
                 TYPE_RESULT. Other values are treated as no type filter.
             hide_closed_markets: Set to 1 to omit definitions without matching open
                 prices; omitted or other values include closed-market definitions.
-            include_counts: Set to 1 to add distinct enabled matching sportsbook
-                coverage in book_count. Omitted and all other values keep the legacy
-                response shape.
+            include_counts: Set to 1 to add event_count and open_event_count to each
+                market definition. Omitted and all other values keep the legacy response
+                shape.
             offset: UTC offset in minutes for the date boundary. US zone values change
                 with daylight saving time (daylight / standard), so use the value in
                 effect on the date you request. Eastern `240` / `300`, Central `300` /
@@ -222,9 +222,9 @@ class Markets(SyncResource):
                 TYPE_RESULT. Other values are treated as no type filter.
             hide_closed_markets: Set to 1 to omit definitions without matching open
                 prices; omitted or other values include closed-market definitions.
-            include_counts: Set to 1 to add distinct enabled matching sportsbook
-                coverage in book_count. Omitted and all other values keep the legacy
-                response shape.
+            include_counts: Set to 1 to add event_count and open_event_count to each
+                market definition. Omitted and all other values keep the legacy response
+                shape.
             offset: UTC offset in minutes for the date boundary. US zone values change
                 with daylight saving time (daylight / standard), so use the value in
                 effect on the date you request. Eastern `240` / `300`, Central `300` /
@@ -918,9 +918,9 @@ class AsyncMarkets(AsyncResource):
                 TYPE_RESULT. Other values are treated as no type filter.
             hide_closed_markets: Set to 1 to omit definitions without matching open
                 prices; omitted or other values include closed-market definitions.
-            include_counts: Set to 1 to add distinct enabled matching sportsbook
-                coverage in book_count. Omitted and all other values keep the legacy
-                response shape.
+            include_counts: Set to 1 to add event_count and open_event_count to each
+                market definition. Omitted and all other values keep the legacy response
+                shape.
             offset: UTC offset in minutes for the date boundary. US zone values change
                 with daylight saving time (daylight / standard), so use the value in
                 effect on the date you request. Eastern `240` / `300`, Central `300` /
@@ -991,9 +991,9 @@ class AsyncMarkets(AsyncResource):
                 TYPE_RESULT. Other values are treated as no type filter.
             hide_closed_markets: Set to 1 to omit definitions without matching open
                 prices; omitted or other values include closed-market definitions.
-            include_counts: Set to 1 to add distinct enabled matching sportsbook
-                coverage in book_count. Omitted and all other values keep the legacy
-                response shape.
+            include_counts: Set to 1 to add event_count and open_event_count to each
+                market definition. Omitted and all other values keep the legacy response
+                shape.
             offset: UTC offset in minutes for the date boundary. US zone values change
                 with daylight saving time (daylight / standard), so use the value in
                 effect on the date you request. Eastern `240` / `300`, Central `300` /

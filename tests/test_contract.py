@@ -26,9 +26,9 @@ def arguments_for(row: Dict[str, Any]) -> Tuple[List[Any], Dict[str, Any]]:
     return args, kwargs
 
 
-def test_table_has_78_rows() -> None:
-    assert len(OPERATIONS) == 78
-    assert len(set(ROW_IDS)) == 78
+def test_table_has_82_rows() -> None:
+    assert len(OPERATIONS) == 82
+    assert len(set(ROW_IDS)) == 82
 
 
 def test_every_operation_has_a_fixture(load_fixture: Any) -> None:

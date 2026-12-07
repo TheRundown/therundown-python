@@ -1,5 +1,5 @@
 # Generated from the OpenAPI file by codegen/generate.py. Change the generator or naming.yaml, not this file.
-"""Derived odds views: best price, consensus, steamers, outliers and same-book parlay prices."""
+"""Derived odds views: best price, consensus, dislocations, steamers, outliers, sample showcase and same-book parlay prices."""
 
 from __future__ import annotations
 
@@ -15,6 +15,8 @@ from ..models import (
     BestPricesResponse,
     BulkConsensusResponse,
     ConsensusResponse,
+    DislocationsResponse,
+    OddsSampleResponse,
     OutlierResponse,
     ParlayBookRequest,
     ParlayBookResponse,
@@ -22,16 +24,18 @@ from ..models import (
 )
 from ..types import (
     DevigMethod,
+    DislocationSort,
     OddsFormat,
     TotalSide,
+    VenueType,
 )
 
 __all__ = ["Odds", "AsyncOdds"]
 
 
 class Odds(SyncResource):
-    """Derived odds views: best price, consensus, steamers, outliers and same-book parlay
-    prices.
+    """Derived odds views: best price, consensus, dislocations, steamers, outliers, sample
+    showcase and same-book parlay prices.
 
     Reach it as `client.odds`.
     """
@@ -649,6 +653,317 @@ class Odds(SyncResource):
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
+    def dislocations(
+        self,
+        *,
+        event_id: str,
+        odds_format: Optional[OddsFormat] = None,
+        market_id: Optional[int] = None,
+        period_id: Optional[int] = None,
+        line: Optional[Union[int, str]] = None,
+        include_alternates: Optional[bool] = None,
+        affiliate_ids: Optional[IdList] = None,
+        venue_type: Optional[VenueType] = None,
+        min_edge_bps: Optional[int] = None,
+        min_liquidity_usd: Optional[float] = None,
+        sort: Optional[DislocationSort] = None,
+        devig: Optional[DevigMethod] = None,
+        min_books: Optional[int] = None,
+        limit: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+    ) -> APIResult[DislocationsResponse]:
+        """Get cross-venue dislocations.
+
+        Scan a single event for ranked positive-edge dislocations where prediction
+        exchanges or retail sportsbooks quote a price richer than the de-vigged
+        fair-value sportsbook consensus for prematch two-way markets. Authenticate with
+        X-TheRundown-Key (recommended) or key=. Requires Ultra+ API access (Ultra,
+        Super, Mega, Max or Enterprise); web access separately admits Pro+ and active
+        HedgeMaker pass or add-on sessions. Exchanges never vote in the sportsbook
+        consensus core.
+
+        `GET /api/v2/odds/dislocations`
+
+        Args:
+            event_id: Required event identifier.
+            odds_format: Odds representation for REST prices (american, decimal,
+                fractional, probability). Default: american.
+            market_id: Prematch two-way market ID. Defaults to 1 (moneyline); live
+                markets are rejected with 400.
+            period_id: Period ID; omitted or malformed uses 0 (full game). Live periods
+                are rejected with 400. Default: 0.
+            line: Exact stored line string to match, after whitespace trimming.
+            include_alternates: Consider alternate/extended lines when no exact line is
+                specified. Default: false.
+            affiliate_ids: Positive affiliate IDs to filter participating quotes.
+            venue_type: Target venue class to score against sportsbook fair consensus.
+                Defaults to exchange.
+            min_edge_bps: Minimum positive probability dislocation in basis points
+                (non-negative integer). Defaults to 50.
+            min_liquidity_usd: Minimum top-of-book USD liquidity for exchange quotes
+                (non-negative number). Suppresses thin exchange noise. Defaults to 100.
+            sort: Ranking order for returned dislocations. Defaults to edge
+                (dislocation_bps descending).
+            devig: Method to remove sportsbook margin. Unsupported values return 400.
+                Default: power.
+            min_books: Minimum independent books required for consensus.
+                Missing/invalid/below 3 uses 3; values above 20 are capped at 20.
+                Default: 3.
+            limit: Maximum dislocation rows to return. Missing/invalid/below 1 uses 250;
+                capped at 1000. Default: 250.
+            timeout: Seconds allowed for each attempt of this call.
+            max_retries: How many times this call is tried again after a failure.
+            extra_headers: Extra request headers for this call.
+
+        Returns:
+            An `APIResult`: `data` is the parsed body and `response` has the status,
+            headers and usage.
+        """
+        return self._client._request(
+            "GET",
+            "/api/v2/odds/dislocations",
+            query=[
+                ("event_id", q.text(event_id)),
+                ("odds_format", q.text(odds_format)),
+                ("market_id", q.text(market_id)),
+                ("period_id", q.text(period_id)),
+                ("line", q.text(line)),
+                ("include_alternates", q.boolean(include_alternates)),
+                ("affiliate_ids", q.csv(affiliate_ids)),
+                ("venue_type", q.text(venue_type)),
+                ("min_edge_bps", q.text(min_edge_bps)),
+                ("min_liquidity_usd", q.text(min_liquidity_usd)),
+                ("sort", q.text(sort)),
+                ("devig", q.text(devig)),
+                ("min_books", q.text(min_books)),
+                ("limit", q.text(limit)),
+            ],
+            response_type=DislocationsResponse,
+            operation_id="v2GetDislocations",
+            options=RequestOptions(timeout, max_retries, extra_headers),
+        )
+
+    def dislocations_for_event(
+        self,
+        event_id: str,
+        *,
+        odds_format: Optional[OddsFormat] = None,
+        market_id: Optional[int] = None,
+        period_id: Optional[int] = None,
+        line: Optional[Union[int, str]] = None,
+        include_alternates: Optional[bool] = None,
+        affiliate_ids: Optional[IdList] = None,
+        venue_type: Optional[VenueType] = None,
+        min_edge_bps: Optional[int] = None,
+        min_liquidity_usd: Optional[float] = None,
+        sort: Optional[DislocationSort] = None,
+        devig: Optional[DevigMethod] = None,
+        min_books: Optional[int] = None,
+        limit: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+    ) -> APIResult[DislocationsResponse]:
+        """Get event cross-venue dislocations.
+
+        Path-parameter equivalent of GET /api/v2/odds/dislocations. Scans a single event
+        for ranked positive-edge dislocations across prediction exchanges and/or retail
+        sportsbooks versus de-vigged fair-value sportsbook consensus. Authenticate with
+        X-TheRundown-Key (recommended) or key=. Requires Ultra+ API access; web access
+        separately admits Pro+ and active HedgeMaker pass or add-on sessions.
+
+        `GET /api/v2/events/{eventID}/odds/dislocations`
+
+        Args:
+            event_id: Canonical V2 event identifier.
+            odds_format: Odds representation for REST prices (american, decimal,
+                fractional, probability). Default: american.
+            market_id: Prematch two-way market ID. Defaults to 1 (moneyline); live
+                markets return 400.
+            period_id: Period ID; omitted or malformed uses 0 (full game). Live periods
+                return 400. Default: 0.
+            line: Exact stored line string to match, after whitespace trimming.
+            include_alternates: Consider alternate/extended lines when no exact line is
+                specified. Default: false.
+            affiliate_ids: Positive affiliate IDs to filter participating quotes.
+            venue_type: Target venue class to score against sportsbook fair consensus.
+                Defaults to exchange.
+            min_edge_bps: Minimum positive probability dislocation in basis points.
+                Defaults to 50.
+            min_liquidity_usd: Minimum top-of-book USD liquidity for exchange quotes.
+                Defaults to 100.
+            sort: Ranking order for returned dislocations (edge, ev, profit). Defaults
+                to edge.
+            devig: Method to remove sportsbook margin. Default: power.
+            min_books: Minimum independent books required for consensus (3..20).
+                Defaults to 3.
+            limit: Maximum dislocation rows to return (1..1000). Defaults to 250.
+            timeout: Seconds allowed for each attempt of this call.
+            max_retries: How many times this call is tried again after a failure.
+            extra_headers: Extra request headers for this call.
+
+        Returns:
+            An `APIResult`: `data` is the parsed body and `response` has the status,
+            headers and usage.
+        """
+        return self._client._request(
+            "GET",
+            path("/api/v2/events/{}/odds/dislocations", event_id),
+            query=[
+                ("odds_format", q.text(odds_format)),
+                ("market_id", q.text(market_id)),
+                ("period_id", q.text(period_id)),
+                ("line", q.text(line)),
+                ("include_alternates", q.boolean(include_alternates)),
+                ("affiliate_ids", q.csv(affiliate_ids)),
+                ("venue_type", q.text(venue_type)),
+                ("min_edge_bps", q.text(min_edge_bps)),
+                ("min_liquidity_usd", q.text(min_liquidity_usd)),
+                ("sort", q.text(sort)),
+                ("devig", q.text(devig)),
+                ("min_books", q.text(min_books)),
+                ("limit", q.text(limit)),
+            ],
+            response_type=DislocationsResponse,
+            operation_id="v2GetEventDislocations",
+            options=RequestOptions(timeout, max_retries, extra_headers),
+        )
+
+    def dislocations_by_date(
+        self,
+        sport_id: int,
+        date: DateInput,
+        *,
+        offset: Optional[int] = None,
+        odds_format: Optional[OddsFormat] = None,
+        market_id: Optional[int] = None,
+        period_id: Optional[int] = None,
+        line: Optional[Union[int, str]] = None,
+        include_alternates: Optional[bool] = None,
+        affiliate_ids: Optional[IdList] = None,
+        venue_type: Optional[VenueType] = None,
+        min_edge_bps: Optional[int] = None,
+        min_liquidity_usd: Optional[float] = None,
+        sort: Optional[DislocationSort] = None,
+        devig: Optional[DevigMethod] = None,
+        min_books: Optional[int] = None,
+        sample_limit: Optional[int] = None,
+        limit: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+    ) -> APIResult[DislocationsResponse]:
+        """Get cross-venue dislocations by sport and date.
+
+        Scan an entire prematch sport/date slate for ranked positive-edge dislocations
+        across prediction exchanges and/or retail sportsbooks versus de-vigged
+        fair-value sportsbook consensus. Authenticate with X-TheRundown-Key
+        (recommended) or key=. Requires Ultra+ API access; web access separately admits
+        Pro+ and active HedgeMaker pass or add-on sessions. Each returned dislocation
+        row costs one data point (minimum 1 for an empty response).
+
+        `GET /api/v2/sports/{sportID}/odds/dislocations/{date}`
+
+        Args:
+            sport_id: Sport ID, such as 2 for NFL, 4 for NBA or 6 for NHL. The sports
+                list returns every ID.
+            date: Target slate date in YYYY-MM-DD format.
+            offset: Timezone offset in minutes from UTC (-840..840). Defaults to 0.
+            odds_format: Odds representation for REST prices (american, decimal,
+                fractional, probability). Default: american.
+            market_id: Prematch two-way market ID. Defaults to 1 (moneyline); live
+                markets return 400.
+            period_id: Period ID; omitted or malformed uses 0 (full game). Live periods
+                return 400. Default: 0.
+            line: Exact stored line string to match, after whitespace trimming.
+            include_alternates: Consider alternate/extended lines when no exact line is
+                specified. Default: false.
+            affiliate_ids: Positive affiliate IDs to filter participating quotes.
+            venue_type: Target venue class to score against sportsbook fair consensus.
+                Defaults to exchange.
+            min_edge_bps: Minimum positive probability dislocation in basis points.
+                Defaults to 50.
+            min_liquidity_usd: Minimum top-of-book USD liquidity for exchange quotes.
+                Defaults to 100.
+            sort: Ranking order for returned dislocations (edge, ev, profit). Defaults
+                to edge.
+            devig: Method to remove sportsbook margin. Default: power.
+            min_books: Minimum independent books required for consensus (3..20).
+                Defaults to 3.
+            sample_limit: Raw candidate read cap. Missing/invalid/below 1 uses 10000;
+                capped at 20000. Default: 10000.
+            limit: Maximum dislocation rows to return (1..1000). Defaults to 250.
+            timeout: Seconds allowed for each attempt of this call.
+            max_retries: How many times this call is tried again after a failure.
+            extra_headers: Extra request headers for this call.
+
+        Returns:
+            An `APIResult`: `data` is the parsed body and `response` has the status,
+            headers and usage.
+        """
+        return self._client._request(
+            "GET",
+            path("/api/v2/sports/{}/odds/dislocations/{}", sport_id, q.date(date)),
+            query=[
+                ("offset", q.text(offset)),
+                ("odds_format", q.text(odds_format)),
+                ("market_id", q.text(market_id)),
+                ("period_id", q.text(period_id)),
+                ("line", q.text(line)),
+                ("include_alternates", q.boolean(include_alternates)),
+                ("affiliate_ids", q.csv(affiliate_ids)),
+                ("venue_type", q.text(venue_type)),
+                ("min_edge_bps", q.text(min_edge_bps)),
+                ("min_liquidity_usd", q.text(min_liquidity_usd)),
+                ("sort", q.text(sort)),
+                ("devig", q.text(devig)),
+                ("min_books", q.text(min_books)),
+                ("sample_limit", q.text(sample_limit)),
+                ("limit", q.text(limit)),
+            ],
+            response_type=DislocationsResponse,
+            operation_id="v2GetDislocationsBySportAndDate",
+            options=RequestOptions(timeout, max_retries, extra_headers),
+        )
+
+    def sample(
+        self,
+        *,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+    ) -> APIResult[OddsSampleResponse]:
+        """Get a fixed V2 odds showcase sample.
+
+        Returns a fixed, marked single-event V2 odds showcase for schema and coverage
+        evaluation. Authenticate with X-TheRundown-Key (recommended) or key=. Returns
+        X-Datapoints: 0 and consumes zero data points. Accessible even after a Free API
+        key reaches its daily or monthly data-point cap. Demonstrates sharp and US
+        sportsbooks (including Pinnacle), prediction exchanges (Kalshi, Polymarket,
+        Polymarket US, Novig, ProphetX), player props, openers and closing snapshots,
+        fair-value consensus, and cross-venue dislocations.
+
+        `GET /api/v2/odds/sample`
+
+        Args:
+            timeout: Seconds allowed for each attempt of this call.
+            max_retries: How many times this call is tried again after a failure.
+            extra_headers: Extra request headers for this call.
+
+        Returns:
+            An `APIResult`: `data` is the parsed body and `response` has the status,
+            headers and usage.
+        """
+        return self._client._request(
+            "GET",
+            "/api/v2/odds/sample",
+            response_type=OddsSampleResponse,
+            operation_id="v2GetOddsSample",
+            options=RequestOptions(timeout, max_retries, extra_headers),
+        )
+
     def steamers(
         self,
         *,
@@ -1099,8 +1414,8 @@ class Odds(SyncResource):
 
 
 class AsyncOdds(AsyncResource):
-    """Derived odds views: best price, consensus, steamers, outliers and same-book parlay
-    prices.
+    """Derived odds views: best price, consensus, dislocations, steamers, outliers, sample
+    showcase and same-book parlay prices.
 
     Reach it as `client.odds` on an `AsyncTheRundown`.
     """
@@ -1715,6 +2030,317 @@ class AsyncOdds(AsyncResource):
             ],
             response_type=BulkConsensusResponse,
             operation_id="v2GetConsensusBySportAndDate",
+            options=RequestOptions(timeout, max_retries, extra_headers),
+        )
+
+    async def dislocations(
+        self,
+        *,
+        event_id: str,
+        odds_format: Optional[OddsFormat] = None,
+        market_id: Optional[int] = None,
+        period_id: Optional[int] = None,
+        line: Optional[Union[int, str]] = None,
+        include_alternates: Optional[bool] = None,
+        affiliate_ids: Optional[IdList] = None,
+        venue_type: Optional[VenueType] = None,
+        min_edge_bps: Optional[int] = None,
+        min_liquidity_usd: Optional[float] = None,
+        sort: Optional[DislocationSort] = None,
+        devig: Optional[DevigMethod] = None,
+        min_books: Optional[int] = None,
+        limit: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+    ) -> APIResult[DislocationsResponse]:
+        """Get cross-venue dislocations.
+
+        Scan a single event for ranked positive-edge dislocations where prediction
+        exchanges or retail sportsbooks quote a price richer than the de-vigged
+        fair-value sportsbook consensus for prematch two-way markets. Authenticate with
+        X-TheRundown-Key (recommended) or key=. Requires Ultra+ API access (Ultra,
+        Super, Mega, Max or Enterprise); web access separately admits Pro+ and active
+        HedgeMaker pass or add-on sessions. Exchanges never vote in the sportsbook
+        consensus core.
+
+        `GET /api/v2/odds/dislocations`
+
+        Args:
+            event_id: Required event identifier.
+            odds_format: Odds representation for REST prices (american, decimal,
+                fractional, probability). Default: american.
+            market_id: Prematch two-way market ID. Defaults to 1 (moneyline); live
+                markets are rejected with 400.
+            period_id: Period ID; omitted or malformed uses 0 (full game). Live periods
+                are rejected with 400. Default: 0.
+            line: Exact stored line string to match, after whitespace trimming.
+            include_alternates: Consider alternate/extended lines when no exact line is
+                specified. Default: false.
+            affiliate_ids: Positive affiliate IDs to filter participating quotes.
+            venue_type: Target venue class to score against sportsbook fair consensus.
+                Defaults to exchange.
+            min_edge_bps: Minimum positive probability dislocation in basis points
+                (non-negative integer). Defaults to 50.
+            min_liquidity_usd: Minimum top-of-book USD liquidity for exchange quotes
+                (non-negative number). Suppresses thin exchange noise. Defaults to 100.
+            sort: Ranking order for returned dislocations. Defaults to edge
+                (dislocation_bps descending).
+            devig: Method to remove sportsbook margin. Unsupported values return 400.
+                Default: power.
+            min_books: Minimum independent books required for consensus.
+                Missing/invalid/below 3 uses 3; values above 20 are capped at 20.
+                Default: 3.
+            limit: Maximum dislocation rows to return. Missing/invalid/below 1 uses 250;
+                capped at 1000. Default: 250.
+            timeout: Seconds allowed for each attempt of this call.
+            max_retries: How many times this call is tried again after a failure.
+            extra_headers: Extra request headers for this call.
+
+        Returns:
+            An `APIResult`: `data` is the parsed body and `response` has the status,
+            headers and usage.
+        """
+        return await self._client._request(
+            "GET",
+            "/api/v2/odds/dislocations",
+            query=[
+                ("event_id", q.text(event_id)),
+                ("odds_format", q.text(odds_format)),
+                ("market_id", q.text(market_id)),
+                ("period_id", q.text(period_id)),
+                ("line", q.text(line)),
+                ("include_alternates", q.boolean(include_alternates)),
+                ("affiliate_ids", q.csv(affiliate_ids)),
+                ("venue_type", q.text(venue_type)),
+                ("min_edge_bps", q.text(min_edge_bps)),
+                ("min_liquidity_usd", q.text(min_liquidity_usd)),
+                ("sort", q.text(sort)),
+                ("devig", q.text(devig)),
+                ("min_books", q.text(min_books)),
+                ("limit", q.text(limit)),
+            ],
+            response_type=DislocationsResponse,
+            operation_id="v2GetDislocations",
+            options=RequestOptions(timeout, max_retries, extra_headers),
+        )
+
+    async def dislocations_for_event(
+        self,
+        event_id: str,
+        *,
+        odds_format: Optional[OddsFormat] = None,
+        market_id: Optional[int] = None,
+        period_id: Optional[int] = None,
+        line: Optional[Union[int, str]] = None,
+        include_alternates: Optional[bool] = None,
+        affiliate_ids: Optional[IdList] = None,
+        venue_type: Optional[VenueType] = None,
+        min_edge_bps: Optional[int] = None,
+        min_liquidity_usd: Optional[float] = None,
+        sort: Optional[DislocationSort] = None,
+        devig: Optional[DevigMethod] = None,
+        min_books: Optional[int] = None,
+        limit: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+    ) -> APIResult[DislocationsResponse]:
+        """Get event cross-venue dislocations.
+
+        Path-parameter equivalent of GET /api/v2/odds/dislocations. Scans a single event
+        for ranked positive-edge dislocations across prediction exchanges and/or retail
+        sportsbooks versus de-vigged fair-value sportsbook consensus. Authenticate with
+        X-TheRundown-Key (recommended) or key=. Requires Ultra+ API access; web access
+        separately admits Pro+ and active HedgeMaker pass or add-on sessions.
+
+        `GET /api/v2/events/{eventID}/odds/dislocations`
+
+        Args:
+            event_id: Canonical V2 event identifier.
+            odds_format: Odds representation for REST prices (american, decimal,
+                fractional, probability). Default: american.
+            market_id: Prematch two-way market ID. Defaults to 1 (moneyline); live
+                markets return 400.
+            period_id: Period ID; omitted or malformed uses 0 (full game). Live periods
+                return 400. Default: 0.
+            line: Exact stored line string to match, after whitespace trimming.
+            include_alternates: Consider alternate/extended lines when no exact line is
+                specified. Default: false.
+            affiliate_ids: Positive affiliate IDs to filter participating quotes.
+            venue_type: Target venue class to score against sportsbook fair consensus.
+                Defaults to exchange.
+            min_edge_bps: Minimum positive probability dislocation in basis points.
+                Defaults to 50.
+            min_liquidity_usd: Minimum top-of-book USD liquidity for exchange quotes.
+                Defaults to 100.
+            sort: Ranking order for returned dislocations (edge, ev, profit). Defaults
+                to edge.
+            devig: Method to remove sportsbook margin. Default: power.
+            min_books: Minimum independent books required for consensus (3..20).
+                Defaults to 3.
+            limit: Maximum dislocation rows to return (1..1000). Defaults to 250.
+            timeout: Seconds allowed for each attempt of this call.
+            max_retries: How many times this call is tried again after a failure.
+            extra_headers: Extra request headers for this call.
+
+        Returns:
+            An `APIResult`: `data` is the parsed body and `response` has the status,
+            headers and usage.
+        """
+        return await self._client._request(
+            "GET",
+            path("/api/v2/events/{}/odds/dislocations", event_id),
+            query=[
+                ("odds_format", q.text(odds_format)),
+                ("market_id", q.text(market_id)),
+                ("period_id", q.text(period_id)),
+                ("line", q.text(line)),
+                ("include_alternates", q.boolean(include_alternates)),
+                ("affiliate_ids", q.csv(affiliate_ids)),
+                ("venue_type", q.text(venue_type)),
+                ("min_edge_bps", q.text(min_edge_bps)),
+                ("min_liquidity_usd", q.text(min_liquidity_usd)),
+                ("sort", q.text(sort)),
+                ("devig", q.text(devig)),
+                ("min_books", q.text(min_books)),
+                ("limit", q.text(limit)),
+            ],
+            response_type=DislocationsResponse,
+            operation_id="v2GetEventDislocations",
+            options=RequestOptions(timeout, max_retries, extra_headers),
+        )
+
+    async def dislocations_by_date(
+        self,
+        sport_id: int,
+        date: DateInput,
+        *,
+        offset: Optional[int] = None,
+        odds_format: Optional[OddsFormat] = None,
+        market_id: Optional[int] = None,
+        period_id: Optional[int] = None,
+        line: Optional[Union[int, str]] = None,
+        include_alternates: Optional[bool] = None,
+        affiliate_ids: Optional[IdList] = None,
+        venue_type: Optional[VenueType] = None,
+        min_edge_bps: Optional[int] = None,
+        min_liquidity_usd: Optional[float] = None,
+        sort: Optional[DislocationSort] = None,
+        devig: Optional[DevigMethod] = None,
+        min_books: Optional[int] = None,
+        sample_limit: Optional[int] = None,
+        limit: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+    ) -> APIResult[DislocationsResponse]:
+        """Get cross-venue dislocations by sport and date.
+
+        Scan an entire prematch sport/date slate for ranked positive-edge dislocations
+        across prediction exchanges and/or retail sportsbooks versus de-vigged
+        fair-value sportsbook consensus. Authenticate with X-TheRundown-Key
+        (recommended) or key=. Requires Ultra+ API access; web access separately admits
+        Pro+ and active HedgeMaker pass or add-on sessions. Each returned dislocation
+        row costs one data point (minimum 1 for an empty response).
+
+        `GET /api/v2/sports/{sportID}/odds/dislocations/{date}`
+
+        Args:
+            sport_id: Sport ID, such as 2 for NFL, 4 for NBA or 6 for NHL. The sports
+                list returns every ID.
+            date: Target slate date in YYYY-MM-DD format.
+            offset: Timezone offset in minutes from UTC (-840..840). Defaults to 0.
+            odds_format: Odds representation for REST prices (american, decimal,
+                fractional, probability). Default: american.
+            market_id: Prematch two-way market ID. Defaults to 1 (moneyline); live
+                markets return 400.
+            period_id: Period ID; omitted or malformed uses 0 (full game). Live periods
+                return 400. Default: 0.
+            line: Exact stored line string to match, after whitespace trimming.
+            include_alternates: Consider alternate/extended lines when no exact line is
+                specified. Default: false.
+            affiliate_ids: Positive affiliate IDs to filter participating quotes.
+            venue_type: Target venue class to score against sportsbook fair consensus.
+                Defaults to exchange.
+            min_edge_bps: Minimum positive probability dislocation in basis points.
+                Defaults to 50.
+            min_liquidity_usd: Minimum top-of-book USD liquidity for exchange quotes.
+                Defaults to 100.
+            sort: Ranking order for returned dislocations (edge, ev, profit). Defaults
+                to edge.
+            devig: Method to remove sportsbook margin. Default: power.
+            min_books: Minimum independent books required for consensus (3..20).
+                Defaults to 3.
+            sample_limit: Raw candidate read cap. Missing/invalid/below 1 uses 10000;
+                capped at 20000. Default: 10000.
+            limit: Maximum dislocation rows to return (1..1000). Defaults to 250.
+            timeout: Seconds allowed for each attempt of this call.
+            max_retries: How many times this call is tried again after a failure.
+            extra_headers: Extra request headers for this call.
+
+        Returns:
+            An `APIResult`: `data` is the parsed body and `response` has the status,
+            headers and usage.
+        """
+        return await self._client._request(
+            "GET",
+            path("/api/v2/sports/{}/odds/dislocations/{}", sport_id, q.date(date)),
+            query=[
+                ("offset", q.text(offset)),
+                ("odds_format", q.text(odds_format)),
+                ("market_id", q.text(market_id)),
+                ("period_id", q.text(period_id)),
+                ("line", q.text(line)),
+                ("include_alternates", q.boolean(include_alternates)),
+                ("affiliate_ids", q.csv(affiliate_ids)),
+                ("venue_type", q.text(venue_type)),
+                ("min_edge_bps", q.text(min_edge_bps)),
+                ("min_liquidity_usd", q.text(min_liquidity_usd)),
+                ("sort", q.text(sort)),
+                ("devig", q.text(devig)),
+                ("min_books", q.text(min_books)),
+                ("sample_limit", q.text(sample_limit)),
+                ("limit", q.text(limit)),
+            ],
+            response_type=DislocationsResponse,
+            operation_id="v2GetDislocationsBySportAndDate",
+            options=RequestOptions(timeout, max_retries, extra_headers),
+        )
+
+    async def sample(
+        self,
+        *,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+    ) -> APIResult[OddsSampleResponse]:
+        """Get a fixed V2 odds showcase sample.
+
+        Returns a fixed, marked single-event V2 odds showcase for schema and coverage
+        evaluation. Authenticate with X-TheRundown-Key (recommended) or key=. Returns
+        X-Datapoints: 0 and consumes zero data points. Accessible even after a Free API
+        key reaches its daily or monthly data-point cap. Demonstrates sharp and US
+        sportsbooks (including Pinnacle), prediction exchanges (Kalshi, Polymarket,
+        Polymarket US, Novig, ProphetX), player props, openers and closing snapshots,
+        fair-value consensus, and cross-venue dislocations.
+
+        `GET /api/v2/odds/sample`
+
+        Args:
+            timeout: Seconds allowed for each attempt of this call.
+            max_retries: How many times this call is tried again after a failure.
+            extra_headers: Extra request headers for this call.
+
+        Returns:
+            An `APIResult`: `data` is the parsed body and `response` has the status,
+            headers and usage.
+        """
+        return await self._client._request(
+            "GET",
+            "/api/v2/odds/sample",
+            response_type=OddsSampleResponse,
+            operation_id="v2GetOddsSample",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 

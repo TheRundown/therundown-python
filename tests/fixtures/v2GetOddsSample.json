@@ -1,0 +1,11 @@
+{
+  "sample": true,
+  "description": "Fixed single-event V2 odds showcase for schema and coverage evaluation (0 data points).",
+  "event": {
+    "event_id": "sample-nba-bos-nyk-20261206",
+    "sport_id": 4,
+    "sport_name": "NBA",
+    "date_event": "2026-12-06T00:30:00Z",
+    "event_status": "STATUS_FINAL"
+  }
+}

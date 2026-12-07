@@ -1,0 +1,41 @@
+{
+  "meta": {
+    "source": "redis",
+    "as_of": "2026-12-06T18:30:00Z",
+    "count": 1,
+    "sport_id": 4,
+    "date": "2026-12-06"
+  },
+  "dislocations": [
+    {
+      "event_id": "1a8bcd066bbf23306db3403ae621f279",
+      "sport_id": 4,
+      "market_id": 1,
+      "period_id": 0,
+      "line": "",
+      "side": "side_a",
+      "participant_id": 101,
+      "participant_type": 1,
+      "market_participant_id": 9001,
+      "affiliate_id": 24,
+      "affiliate_name": "Kalshi",
+      "venue_type": "exchange",
+      "posted_price": "+118",
+      "posted_decimal": 2.18,
+      "posted_implied_probability": 0.4587,
+      "fair_probability": 0.495,
+      "fair_decimal": 2.0202,
+      "fair_price": 102,
+      "dislocation_bps": 363,
+      "ev_pct": 7.91,
+      "kelly_fraction": 0.067,
+      "liquidity_usd": 1250.0,
+      "executable_stake_usd": 1250.0,
+      "estimated_executable_profit_usd": 98.88,
+      "liquidity_depth_level": "top_of_book",
+      "independent_books_used": 8,
+      "devig_method": "power",
+      "updated_at": "2026-12-06T18:29:55Z"
+    }
+  ]
+}

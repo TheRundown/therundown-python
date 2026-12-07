@@ -855,6 +855,20 @@ def apply_patches(spec: dict, patches: dict) -> None:
                     "file now; remove the patch"
                 )
             parameters.append(parameter)
+        if "response_example" in patch:
+            media = (
+                by_id[op_id]
+                .setdefault("responses", {})
+                .setdefault("200", {})
+                .setdefault("content", {})
+                .setdefault("application/json", {})
+            )
+            if "example" in media:
+                raise SystemExit(
+                    f"patches.yaml: {op_id} 200 response example is in the OpenAPI "
+                    "file now; remove the patch"
+                )
+            media["example"] = copy.deepcopy(patch["response_example"])
 
 
 def load(spec_path: str, naming_path: str, streaming_path: Optional[str] = None) -> Api:

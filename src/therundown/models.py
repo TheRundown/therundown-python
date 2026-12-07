@@ -93,6 +93,10 @@ __all__ = [
     "ConsensusMarket",
     "ConsensusResponse",
     "BulkConsensusResponse",
+    "DislocationRow",
+    "DislocationsResponse",
+    "OddsSampleUpgradeOption",
+    "OddsSampleResponse",
     "SteamerResponse",
     "OutlierPrice",
     "OutlierResponse",
@@ -138,12 +142,6 @@ __all__ = [
     "PublicOddsOpeningMarketLine",
     "PublicOddsOpeningMarketParticipant",
     "PublicOddsOpeningMarket",
-    "PublicOddsScore",
-    "PublicOddsConference",
-    "PublicOddsDivision",
-    "PublicOddsTeam",
-    "PublicOddsNormalizedTeam",
-    "PublicOddsSchedule",
     "PublicOddsMarketPrice",
     "PublicOddsMarketLine",
     "PublicOddsMarketParticipant",
@@ -151,14 +149,7 @@ __all__ = [
     "PublicOddsEvent",
     "PublicOddsResponse",
     "PublicScheduleMeta",
-    "PublicScheduleUpcomingEventScore",
-    "PublicScheduleConference",
-    "PublicScheduleDivision",
-    "PublicScheduleNormalizedTeam",
-    "PublicScheduleUpcomingEventSchedule",
     "PublicScheduleUpcomingEvent",
-    "PublicScheduleFinalEventScore",
-    "PublicScheduleFinalEventSchedule",
     "PublicScheduleFinalEvent",
     "PublicScheduleResponse",
     "PublicScheduleEventMeta",
@@ -167,17 +158,8 @@ __all__ = [
     "PublicScheduleEventParticipant",
     "PublicScheduleEventClosingMarket",
     "PublicScheduleEventOpeningMarket",
-    "PublicScheduleEventScore",
-    "PublicScheduleEventConference",
-    "PublicScheduleEventDivision",
-    "PublicScheduleEventNormalizedTeam",
-    "PublicScheduleEventSchedule",
     "PublicScheduleEventDetail",
     "PublicScheduleEventResponse",
-    "PublicTournamentScore",
-    "PublicTournamentTeam",
-    "PublicTournamentNormalizedTeam",
-    "PublicTournamentSchedule",
     "PublicTournamentEvent",
     "PublicTournamentResponse",
     "ScheduledEvent",
@@ -909,7 +891,7 @@ class LiveGameStateTennis(Model):
     """Tennis-only snapshot"""
 
     serving_team_id: Optional[int] = None
-    """Team ID of the side serving. It matches the event's home or away team ID."""
+    """Team ID of the side serving. Matches the event's home or away team ID."""
 
     away_games: Optional[int] = None
     """Games won by the away side in the current set."""
@@ -940,8 +922,8 @@ class LiveGameStateTennis(Model):
 class LiveGameState(Model):
     """Real-time game-state snapshot embedded on live event payloads. Requires the live
     game state entitlement (Ultra plan or higher); keys without it never receive this
-    field. Sport-specific blocks (`mlb`, `football`, `basketball`, `hockey`) are present
-    only for the relevant sport.
+    field. Sport-specific blocks (`mlb`, `football`, `basketball`, `hockey`, `soccer`,
+    `tennis`) are present only for the relevant sport.
     """
 
     event_id: Optional[str] = None
@@ -951,8 +933,8 @@ class LiveGameState(Model):
     """Sport identifier returned by the sports directory."""
 
     sport: Optional[str] = None
-    """Sport slug: `mlb`, `nba`, `nba-summer`, `ncaab`, `nfl`, `ncaaf`, `nhl`, `wnba`, or
-    `soccer`.
+    """Sport slug: `mlb`, `nba`, `nba-summer`, `ncaab`, `nfl`, `ncaaf`, `nhl`, `wnba`,
+    `soccer`, or `tennis`.
     """
 
     period: Optional[int] = None
@@ -2325,6 +2307,157 @@ class BulkConsensusResponse(Model):
     """
 
 
+class DislocationRow(Model):
+    """Ranked positive-edge price dislocation compared against fair-value sportsbook
+    consensus.
+    """
+
+    event_id: Optional[str] = None
+    """TheRundown event identifier."""
+
+    sport_id: Optional[int] = None
+    """TheRundown sport or league identifier."""
+
+    market_id: Optional[int] = None
+    """Prematch two-way market identifier."""
+
+    period_id: Optional[int] = None
+    """Market period identifier; 0 is full game."""
+
+    line: Optional[str] = None
+    """Stored line value or selection label when present."""
+
+    side: Optional[str] = None
+    """Matched side within the two-way proposition (side_a or side_b)."""
+
+    participant_id: Optional[int] = None
+    """Participant identifier for the dislocated side."""
+
+    participant_type: Optional[int] = None
+    """Participant type identifier when present."""
+
+    market_participant_id: Optional[int] = None
+    """Market participant identifier when present."""
+
+    affiliate_id: Optional[int] = None
+    """Venue affiliate identifier."""
+
+    affiliate_name: Optional[str] = None
+    """Display name of the exchange or sportsbook quoting the price."""
+
+    venue_type: Optional[str] = None
+    """Venue classification (exchange or sportsbook)."""
+
+    posted_price: Optional[str] = None
+    """Quoted price at the venue."""
+
+    posted_decimal: Optional[float] = None
+    """Decimal payout multiplier of the quoted price."""
+
+    posted_implied_probability: Optional[float] = None
+    """Implied win probability of the quoted price (1 / posted_decimal)."""
+
+    fair_probability: Optional[float] = None
+    """De-vigged fair win probability from the sportsbook consensus core."""
+
+    fair_decimal: Optional[float] = None
+    """Fair decimal odds (1 / fair_probability)."""
+
+    fair_price: Optional[float] = None
+    """Fair American price corresponding to fair_probability."""
+
+    dislocation_bps: Optional[int] = None
+    """Positive probability edge in basis points."""
+
+    ev_pct: Optional[float] = None
+    """Expected value percentage relative to fair_probability."""
+
+    kelly_fraction: Optional[float] = None
+    """Full Kelly staking fraction for the dislocation."""
+
+    liquidity_usd: Optional[float] = None
+    """Top-of-book available stake in USD when reported by an exchange."""
+
+    executable_stake_usd: Optional[float] = None
+    """Executable stake size in USD at top of book."""
+
+    estimated_executable_profit_usd: Optional[float] = None
+    """Estimated expected profit in USD at top of book."""
+
+    liquidity_depth_level: Optional[str] = None
+    """Liquidity depth basis (top_of_book when exchange liquidity is present)."""
+
+    independent_books_used: Optional[int] = None
+    """Number of independent sportsbook clusters in the fair consensus."""
+
+    devig_method: Optional[str] = None
+    """Margin-removal method used (power, multiplicative, shin, or curve)."""
+
+    updated_at: Optional[str] = None
+    """UTC timestamp of the venue quote."""
+
+
+class DislocationsResponse(Model):
+    """Cross-venue dislocations response."""
+
+    meta: Optional[OddsDiscoveryMeta] = None
+    """Response source, freshness, result count and diagnostic metadata."""
+
+    dislocations: Optional[List[DislocationRow]] = None
+    """Ranked positive-edge dislocation rows."""
+
+
+class OddsSampleUpgradeOption(Model):
+    """OddsSampleUpgradeOption."""
+
+    plan: Optional[str] = None
+    """Plan key (starter_weekly, starter, ultra_weekly)."""
+
+    price: Optional[str] = None
+    """Display price and cadence."""
+
+    allowance: Optional[str] = None
+    """Included data-point allowance for the plan cadence."""
+
+    highlights: Optional[str] = None
+    """Summary of capabilities included on the plan."""
+
+    url: Optional[str] = None
+    """Relative pricing page URL."""
+
+
+class OddsSampleResponse(Model):
+    """Fixed single-event V2 odds showcase response (0 data points)."""
+
+    sample: Optional[bool] = None
+    """Always true; identifies a fixed showcase fixture rather than live odds."""
+
+    description: Optional[str] = None
+    """Explanation of the fixed showcase fixture and its evaluation scope."""
+
+    upgrade_options: Optional[List[OddsSampleUpgradeOption]] = None
+
+    event: Optional[Dict[str, Any]] = None
+    """Sample event metadata and teams."""
+
+    markets: Optional[List[Dict[str, Any]]] = None
+    """Sample Moneyline and Player Points market trees with sharp sportsbooks and
+    prediction exchanges.
+    """
+
+    openers: Optional[Dict[str, Any]] = None
+    """Sample opening line snapshot (Starter+)."""
+
+    closing: Optional[Dict[str, Any]] = None
+    """Sample closing line snapshot (Starter+)."""
+
+    consensus: Optional[Dict[str, Any]] = None
+    """Sample fair-value sportsbook consensus with exchange cross-checks (Ultra+)."""
+
+    dislocations: Optional[List[DislocationRow]] = None
+    """Sample ranked positive-edge cross-venue dislocation rows (Ultra+)."""
+
+
 class SteamerResponse(Model):
     """Steamer response."""
 
@@ -2487,7 +2620,7 @@ class ParlayLegRequest(Model):
     """Required market-definition ID for this leg; zero is rejected."""
 
     period_id: Optional[int] = None
-    """Market period identifier; 0 is full game."""
+    """Optional market period identifier; defaults to 0 (full game) when omitted."""
 
     participant_id: Optional[int] = None
     """Identifier of the team, player or other selection participant."""
@@ -2499,7 +2632,10 @@ class ParlayLegRequest(Model):
     """Identifier of the event-market participant row."""
 
     side: Optional[str] = None
-    """Use over or under for total-style markets."""
+    """Ranking hint for total-style markets (over ranks the lowest line first, under ranks
+    the highest line first). It does not choose between Over and Under; pass
+    participant_id or line to select the side.
+    """
 
     line: Optional[str] = None
     """Stored line value or selection label. Exact-line filters compare this string after
@@ -3433,272 +3569,6 @@ class PublicOddsOpeningMarket(Model):
     """Selections offered for this market."""
 
 
-class PublicOddsScore(Model):
-    """Event status, scores and venue/broadcast metadata available for this snapshot."""
-
-    event_id: Optional[str] = None
-    """TheRundown event identifier."""
-
-    event_status: Optional[str] = None
-    """Source-normalized event status code."""
-
-    team_id_away: Optional[int] = None
-    """Away team identifier."""
-
-    team_id_home: Optional[int] = None
-    """Home team identifier."""
-
-    winner_away: Optional[int] = None
-    """1 when the away team is the declared winner; 0 otherwise."""
-
-    winner_home: Optional[int] = None
-    """1 when the home team is the declared winner; 0 otherwise."""
-
-    score_away: Optional[int] = None
-    """Away team score."""
-
-    score_home: Optional[int] = None
-    """Home team score."""
-
-    score_away_by_period: Optional[List[int]] = None
-    """Away scores by period, in period order."""
-
-    score_home_by_period: Optional[List[int]] = None
-    """Home scores by period, in period order."""
-
-    venue_name: Optional[str] = None
-    """Venue name."""
-
-    venue_location: Optional[str] = None
-    """Venue city/region string."""
-
-    game_clock: Optional[int] = None
-    """Source game-clock value in seconds."""
-
-    display_clock: Optional[str] = None
-    """Human-readable game clock."""
-
-    game_period: Optional[int] = None
-    """Current source game period number."""
-
-    broadcast: Optional[str] = None
-    """Broadcast network or streaming service names."""
-
-    event_status_detail: Optional[str] = None
-    """Human-readable event status detail."""
-
-    updated_at: Optional[str] = None
-    """UTC timestamp when this score or game-state record was updated."""
-
-    is_clock_running: Optional[bool] = None
-    """Clock-running flag when supplied. Omitted when unavailable."""
-
-    cricket_score_home_by_period: Optional[List[CricketInningsScore]] = None
-    """Home side's score for each innings. Cricket only."""
-
-    cricket_score_away_by_period: Optional[List[CricketInningsScore]] = None
-    """Away side's score for each innings. Cricket only."""
-
-    cricket_runs_home: Optional[int] = None
-    """Runs scored by the home side. Cricket only; omitted when zero."""
-
-    cricket_runs_away: Optional[int] = None
-    """Runs scored by the away side. Cricket only; omitted when zero."""
-
-    cricket_wickets_home: Optional[int] = None
-    """Wickets lost by the home side. Cricket only; omitted when zero."""
-
-    cricket_wickets_away: Optional[int] = None
-    """Wickets lost by the away side. Cricket only; omitted when zero."""
-
-    cricket_overs_home: Optional[float] = None
-    """Overs faced by the home side, such as 8.3 for eight overs and three balls. Cricket
-    only; omitted when zero.
-    """
-
-    cricket_overs_away: Optional[float] = None
-    """Overs faced by the away side, such as 8.3 for eight overs and three balls. Cricket
-    only; omitted when zero.
-    """
-
-
-class PublicOddsConference(Model):
-    """Conference membership, when supplied."""
-
-    conference_id: Optional[int] = None
-    """TheRundown conference identifier."""
-
-    sport_id: Optional[int] = None
-    """TheRundown sport or league identifier; see the Sports reference."""
-
-    name: Optional[str] = None
-    """Display name of the team, competition, book or market represented by this object.
-    """
-
-    division_id: Optional[int] = None
-    """Division the conference belongs to, when set (for example `1`, FBS, in NCAA
-    Football). Omitted otherwise.
-    """
-
-
-class PublicOddsDivision(Model):
-    """Division membership, when supplied."""
-
-    division_id: Optional[int] = None
-    """TheRundown division identifier."""
-
-    conference_id: Optional[int] = None
-    """TheRundown conference identifier."""
-
-    sport_id: Optional[int] = None
-    """TheRundown sport or league identifier; see the Sports reference."""
-
-    name: Optional[str] = None
-    """Display name of the team, competition, book or market represented by this object.
-    """
-
-
-class PublicOddsTeam(Model):
-    """One item of `teams` in `PublicOddsEvent`."""
-
-    team_id: Optional[int] = None
-    """TheRundown team identifier."""
-
-    name: Optional[str] = None
-    """Display name of the team, competition, book or market represented by this object.
-    """
-
-    mascot: Optional[str] = None
-    """Team nickname or mascot; may be empty."""
-
-    abbreviation: Optional[str] = None
-    """Display abbreviation for the team or competitor."""
-
-    conference_id: Optional[int] = None
-    """TheRundown conference identifier."""
-
-    division_id: Optional[int] = None
-    """TheRundown division identifier."""
-
-    ranking: Optional[int] = None
-    """Team poll ranking; 99 represents unranked in the public schedule."""
-
-    record: Optional[str] = None
-    """Human-readable season record."""
-
-    is_away: Optional[bool] = None
-    """True for the designated away team."""
-
-    is_home: Optional[bool] = None
-    """True for the designated home team."""
-
-    conference: Optional[PublicOddsConference] = None
-    """Conference membership, when supplied."""
-
-    division: Optional[PublicOddsDivision] = None
-    """Division membership, when supplied."""
-
-    country_code: Optional[str] = None
-    """Optional lowercase three-letter nationality code for an athlete represented as a
-    team (for example usa). Omitted when unavailable; ordinary team-sport teams are
-    unaffected.
-    """
-
-
-class PublicOddsNormalizedTeam(Model):
-    """One item of `teams_normalized` in `PublicOddsEvent`."""
-
-    team_id: Optional[int] = None
-    """TheRundown team identifier."""
-
-    name: Optional[str] = None
-    """Display name of the team, competition, book or market represented by this object.
-    """
-
-    mascot: Optional[str] = None
-    """Team nickname or mascot; may be empty."""
-
-    abbreviation: Optional[str] = None
-    """Display abbreviation for the team or competitor."""
-
-    conference_id: Optional[int] = None
-    """TheRundown conference identifier."""
-
-    division_id: Optional[int] = None
-    """TheRundown division identifier."""
-
-    ranking: Optional[int] = None
-    """Team poll ranking; 99 represents unranked in the public schedule."""
-
-    record: Optional[str] = None
-    """Human-readable season record."""
-
-    is_away: Optional[bool] = None
-    """True for the designated away team."""
-
-    is_home: Optional[bool] = None
-    """True for the designated home team."""
-
-    conference: Optional[PublicOddsConference] = None
-    """Conference membership, when supplied."""
-
-    division: Optional[PublicOddsDivision] = None
-    """Division membership, when supplied."""
-
-    country_code: Optional[str] = None
-    """Optional lowercase three-letter nationality code for an athlete represented as a
-    team (for example usa). Omitted when unavailable; ordinary team-sport teams are
-    unaffected.
-    """
-
-
-class PublicOddsSchedule(Model):
-    """Season and fixture metadata."""
-
-    league_name: Optional[str] = None
-    """Display name of the league."""
-
-    conference_competition: Optional[bool] = None
-    """Whether the fixture is a conference matchup."""
-
-    season_type: Optional[str] = None
-    """Source season phase label."""
-
-    season_year: Optional[int] = None
-    """Season year identifier."""
-
-    event_headline: Optional[str] = None
-    """Optional short headline identifying a special event or round."""
-
-    event_name: Optional[str] = None
-    """Display name of the fixture."""
-
-    attendance: Optional[str] = None
-    """Reported attendance as a source-formatted string."""
-
-    conference_name: Optional[str] = None
-    """Display name of the conference associated with the event."""
-
-    game_number: Optional[int] = None
-    """Game number for a true MLB doubleheader. Omitted for ordinary and standalone makeup
-    games.
-    """
-
-    game_type: Optional[str] = None
-    """Structured MLB doubleheader or makeup classification. Omitted for ordinary games.
-    Known values: `doubleheader`, `makeup`, `doubleheader_makeup`.
-    """
-
-    week: Optional[int] = None
-    """Numeric week identifier within the season, when applicable."""
-
-    week_name: Optional[str] = None
-    """Display name of the week or round."""
-
-    week_detail: Optional[str] = None
-    """Additional week or round detail, when available."""
-
-
 class PublicOddsMarketPrice(Model):
     """One value of the `prices` map in `PublicOddsMarketLine`."""
 
@@ -3802,16 +3672,16 @@ class PublicOddsEvent(Model):
     event_date: Optional[str] = None
     """Scheduled event start in UTC."""
 
-    score: Optional[PublicOddsScore] = None
+    score: Optional[Score] = None
     """Event status, scores and venue/broadcast metadata available for this snapshot."""
 
-    teams: Optional[List[PublicOddsTeam]] = None
-    """Legacy team representation; use teams_normalized for new integrations."""
+    teams: Optional[List[TeamNormalized]] = None
+    """Teams or individual competitors associated with the event."""
 
-    teams_normalized: Optional[List[PublicOddsNormalizedTeam]] = None
+    teams_normalized: Optional[List[TeamNormalized]] = None
     """Normalized teams or competitors for the event."""
 
-    schedule: Optional[PublicOddsSchedule] = None
+    schedule: Optional[Schedule] = None
     """Season and fixture metadata."""
 
     markets: Optional[List[PublicOddsMarket]] = None
@@ -3854,101 +3724,6 @@ class PublicScheduleMeta(Model):
     """Which poll the team rankings come from. Sent for college basketball only."""
 
 
-class PublicScheduleUpcomingEventScore(Model):
-    """Event status, scores and venue/broadcast metadata available for this snapshot."""
-
-    event_status: Optional[str] = None
-    """Source-normalized event status code."""
-
-    venue_name: Optional[str] = None
-    """Venue name."""
-
-    venue_location: Optional[str] = None
-    """Venue city/region string."""
-
-    broadcast: Optional[str] = None
-    """Broadcast network or streaming service names."""
-
-    event_status_detail: Optional[str] = None
-    """Human-readable event status detail."""
-
-
-class PublicScheduleConference(Model):
-    """Conference membership, when supplied."""
-
-    conference_id: Optional[int] = None
-    """TheRundown conference identifier."""
-
-    name: Optional[str] = None
-    """Display name of the team, competition, book or market represented by this object.
-    """
-
-
-class PublicScheduleDivision(Model):
-    """Division membership, when supplied."""
-
-    division_id: Optional[int] = None
-    """TheRundown division identifier."""
-
-    name: Optional[str] = None
-    """Display name of the team, competition, book or market represented by this object.
-    """
-
-
-class PublicScheduleNormalizedTeam(Model):
-    """One item of `teams_normalized` in `PublicScheduleUpcomingEvent`."""
-
-    team_id: Optional[int] = None
-    """TheRundown team identifier."""
-
-    name: Optional[str] = None
-    """Display name of the team, competition, book or market represented by this object.
-    """
-
-    mascot: Optional[str] = None
-    """Team nickname or mascot; may be empty."""
-
-    abbreviation: Optional[str] = None
-    """Display abbreviation for the team or competitor."""
-
-    ranking: Optional[int] = None
-    """Team poll ranking; 99 represents unranked in the public schedule."""
-
-    record: Optional[str] = None
-    """Human-readable season record."""
-
-    is_away: Optional[bool] = None
-    """True for the designated away team."""
-
-    is_home: Optional[bool] = None
-    """True for the designated home team."""
-
-    conference: Optional[PublicScheduleConference] = None
-    """Conference membership, when supplied."""
-
-    division: Optional[PublicScheduleDivision] = None
-    """Division membership, when supplied."""
-
-
-class PublicScheduleUpcomingEventSchedule(Model):
-    """Season and fixture metadata."""
-
-    season_year: Optional[int] = None
-    """Season year identifier."""
-
-    season_type: Optional[str] = None
-    """Source season phase label."""
-
-    event_name: Optional[str] = None
-    """Display name of the fixture."""
-
-    event_headline: Optional[str] = None
-    """Optional short headline identifying a special event or round."""
-
-    week: Optional[int] = None
-    """Week of the season, for sports scheduled by week. Omitted otherwise."""
-
-
 class PublicScheduleUpcomingEvent(Model):
     """One item of `upcoming` in `PublicScheduleResponse`."""
 
@@ -3961,69 +3736,17 @@ class PublicScheduleUpcomingEvent(Model):
     event_date: Optional[str] = None
     """Scheduled event start in UTC."""
 
-    score: Optional[PublicScheduleUpcomingEventScore] = None
-    """Event status, scores and venue/broadcast metadata available for this snapshot."""
-
-    teams_normalized: Optional[List[PublicScheduleNormalizedTeam]] = None
-    """Normalized teams or competitors for the event."""
-
-    schedule: Optional[PublicScheduleUpcomingEventSchedule] = None
-    """Season and fixture metadata."""
-
     neutral_site: Optional[bool] = None
     """True when the game is played at a neutral site. Omitted otherwise."""
 
-
-class PublicScheduleFinalEventScore(Model):
+    score: Optional[Score] = None
     """Event status, scores and venue/broadcast metadata available for this snapshot."""
 
-    event_status: Optional[str] = None
-    """Source-normalized event status code."""
+    teams_normalized: Optional[List[TeamNormalized]] = None
+    """Normalized teams or competitors for the event."""
 
-    event_status_detail: Optional[str] = None
-    """Human-readable event status detail."""
-
-    venue_name: Optional[str] = None
-    """Venue name."""
-
-    venue_location: Optional[str] = None
-    """Venue city/region string."""
-
-    broadcast: Optional[str] = None
-    """Broadcast network or streaming service names."""
-
-    score_away: Optional[int] = None
-    """Away team score."""
-
-    score_home: Optional[int] = None
-    """Home team score."""
-
-    winner_away: Optional[int] = None
-    """1 when the away team is the declared winner; 0 otherwise."""
-
-    winner_home: Optional[int] = None
-    """1 when the home team is the declared winner; 0 otherwise."""
-
-
-class PublicScheduleFinalEventSchedule(Model):
+    schedule: Optional[Schedule] = None
     """Season and fixture metadata."""
-
-    season_year: Optional[int] = None
-    """Season year identifier."""
-
-    season_type: Optional[str] = None
-    """Source season phase label."""
-
-    event_name: Optional[str] = None
-    """Display name of the fixture."""
-
-    week: Optional[int] = None
-    """Week of the season, for sports scheduled by week. Omitted otherwise."""
-
-    event_headline: Optional[str] = None
-    """Optional short headline for the fixture, such as a cup round. Omitted when there is
-    none.
-    """
 
 
 class PublicScheduleFinalEvent(Model):
@@ -4038,17 +3761,17 @@ class PublicScheduleFinalEvent(Model):
     event_date: Optional[str] = None
     """Scheduled event start in UTC."""
 
-    score: Optional[PublicScheduleFinalEventScore] = None
-    """Event status, scores and venue/broadcast metadata available for this snapshot."""
-
-    teams_normalized: Optional[List[PublicScheduleNormalizedTeam]] = None
-    """Normalized teams or competitors for the event."""
-
-    schedule: Optional[PublicScheduleFinalEventSchedule] = None
-    """Season and fixture metadata."""
-
     neutral_site: Optional[bool] = None
     """True when the game was played at a neutral site. Omitted otherwise."""
+
+    score: Optional[Score] = None
+    """Event status, scores and venue/broadcast metadata available for this snapshot."""
+
+    teams_normalized: Optional[List[TeamNormalized]] = None
+    """Normalized teams or competitors for the event."""
+
+    schedule: Optional[Schedule] = None
+    """Season and fixture metadata."""
 
 
 class PublicScheduleResponse(Model):
@@ -4190,115 +3913,6 @@ class PublicScheduleEventOpeningMarket(Model):
     """Selections offered for this market."""
 
 
-class PublicScheduleEventScore(Model):
-    """Event status, scores and venue/broadcast metadata available for this snapshot."""
-
-    event_status: Optional[str] = None
-    """Source-normalized event status code."""
-
-    event_status_detail: Optional[str] = None
-    """Human-readable event status detail."""
-
-    venue_name: Optional[str] = None
-    """Venue name."""
-
-    venue_location: Optional[str] = None
-    """Venue city/region string."""
-
-    broadcast: Optional[str] = None
-    """Broadcast network or streaming service names."""
-
-    score_away: Optional[int] = None
-    """Away team score."""
-
-    score_home: Optional[int] = None
-    """Home team score."""
-
-    winner_away: Optional[int] = None
-    """1 when the away team is the declared winner; 0 otherwise."""
-
-    winner_home: Optional[int] = None
-    """1 when the home team is the declared winner; 0 otherwise."""
-
-
-class PublicScheduleEventConference(Model):
-    """Conference membership, when supplied."""
-
-    conference_id: Optional[int] = None
-    """TheRundown conference identifier."""
-
-    name: Optional[str] = None
-    """Display name of the team, competition, book or market represented by this object.
-    """
-
-
-class PublicScheduleEventDivision(Model):
-    """Division membership, when supplied."""
-
-    division_id: Optional[int] = None
-    """TheRundown division identifier."""
-
-    name: Optional[str] = None
-    """Display name of the team, competition, book or market represented by this object.
-    """
-
-
-class PublicScheduleEventNormalizedTeam(Model):
-    """One item of `teams_normalized` in `PublicScheduleEventDetail`."""
-
-    team_id: Optional[int] = None
-    """TheRundown team identifier."""
-
-    name: Optional[str] = None
-    """Display name of the team, competition, book or market represented by this object.
-    """
-
-    mascot: Optional[str] = None
-    """Team nickname or mascot; may be empty."""
-
-    abbreviation: Optional[str] = None
-    """Display abbreviation for the team or competitor."""
-
-    ranking: Optional[int] = None
-    """Team poll ranking; 99 represents unranked in the public schedule."""
-
-    record: Optional[str] = None
-    """Human-readable season record."""
-
-    is_away: Optional[bool] = None
-    """True for the designated away team."""
-
-    is_home: Optional[bool] = None
-    """True for the designated home team."""
-
-    conference: Optional[PublicScheduleEventConference] = None
-    """Conference membership, when supplied."""
-
-    division: Optional[PublicScheduleEventDivision] = None
-    """Division membership, when supplied."""
-
-
-class PublicScheduleEventSchedule(Model):
-    """Season and fixture metadata."""
-
-    season_year: Optional[int] = None
-    """Season year identifier."""
-
-    season_type: Optional[str] = None
-    """Source season phase label."""
-
-    event_name: Optional[str] = None
-    """Display name of the fixture."""
-
-    week: Optional[int] = None
-    """Week of the season, for sports scheduled by week. Omitted otherwise."""
-
-    event_headline: Optional[str] = None
-    """Optional short headline for the fixture, such as a cup round. Omitted when there is
-    none.
-    """
-
-
 class PublicScheduleEventDetail(Model):
     """The selected public schedule entry."""
 
@@ -4321,17 +3935,17 @@ class PublicScheduleEventDetail(Model):
     event_date: Optional[str] = None
     """Scheduled event start in UTC."""
 
-    score: Optional[PublicScheduleEventScore] = None
-    """Event status, scores and venue/broadcast metadata available for this snapshot."""
-
-    teams_normalized: Optional[List[PublicScheduleEventNormalizedTeam]] = None
-    """Normalized teams or competitors for the event."""
-
-    schedule: Optional[PublicScheduleEventSchedule] = None
-    """Season and fixture metadata."""
-
     neutral_site: Optional[bool] = None
     """True when the game is played at a neutral site. Omitted otherwise."""
+
+    score: Optional[Score] = None
+    """Event status, scores and venue/broadcast metadata available for this snapshot."""
+
+    teams_normalized: Optional[List[TeamNormalized]] = None
+    """Normalized teams or competitors for the event."""
+
+    schedule: Optional[Schedule] = None
+    """Season and fixture metadata."""
 
 
 class PublicScheduleEventResponse(Model):
@@ -4345,236 +3959,6 @@ class PublicScheduleEventResponse(Model):
 
     event: Optional[PublicScheduleEventDetail] = None
     """The selected public schedule entry."""
-
-
-class PublicTournamentScore(Model):
-    """Event status, scores and venue/broadcast metadata available for this snapshot."""
-
-    event_id: Optional[str] = None
-    """TheRundown event identifier."""
-
-    event_status: Optional[str] = None
-    """Source-normalized event status code."""
-
-    team_id_away: Optional[int] = None
-    """Away team identifier."""
-
-    team_id_home: Optional[int] = None
-    """Home team identifier."""
-
-    winner_away: Optional[int] = None
-    """1 when the away team is the declared winner; 0 otherwise."""
-
-    winner_home: Optional[int] = None
-    """1 when the home team is the declared winner; 0 otherwise."""
-
-    score_away: Optional[int] = None
-    """Away team score."""
-
-    score_home: Optional[int] = None
-    """Home team score."""
-
-    score_away_by_period: Optional[List[int]] = None
-    """Away scores by period, in period order."""
-
-    score_home_by_period: Optional[List[int]] = None
-    """Home scores by period, in period order."""
-
-    venue_name: Optional[str] = None
-    """Venue name."""
-
-    venue_location: Optional[str] = None
-    """Venue city/region string."""
-
-    game_clock: Optional[int] = None
-    """Source game-clock value in seconds."""
-
-    display_clock: Optional[str] = None
-    """Human-readable game clock."""
-
-    game_period: Optional[int] = None
-    """Current source game period number."""
-
-    broadcast: Optional[str] = None
-    """Broadcast network or streaming service names."""
-
-    event_status_detail: Optional[str] = None
-    """Human-readable event status detail."""
-
-    updated_at: Optional[str] = None
-    """UTC timestamp when this score or game-state record was updated."""
-
-    is_clock_running: Optional[bool] = None
-    """Clock-running flag when supplied. Omitted when unavailable."""
-
-    cricket_score_home_by_period: Optional[List[CricketInningsScore]] = None
-    """Home side's score for each innings. Cricket only."""
-
-    cricket_score_away_by_period: Optional[List[CricketInningsScore]] = None
-    """Away side's score for each innings. Cricket only."""
-
-    cricket_runs_home: Optional[int] = None
-    """Runs scored by the home side. Cricket only; omitted when zero."""
-
-    cricket_runs_away: Optional[int] = None
-    """Runs scored by the away side. Cricket only; omitted when zero."""
-
-    cricket_wickets_home: Optional[int] = None
-    """Wickets lost by the home side. Cricket only; omitted when zero."""
-
-    cricket_wickets_away: Optional[int] = None
-    """Wickets lost by the away side. Cricket only; omitted when zero."""
-
-    cricket_overs_home: Optional[float] = None
-    """Overs faced by the home side, such as 8.3 for eight overs and three balls. Cricket
-    only; omitted when zero.
-    """
-
-    cricket_overs_away: Optional[float] = None
-    """Overs faced by the away side, such as 8.3 for eight overs and three balls. Cricket
-    only; omitted when zero.
-    """
-
-
-class PublicTournamentTeam(Model):
-    """One item of `teams` in `PublicTournamentEvent`."""
-
-    team_id: Optional[int] = None
-    """TheRundown team identifier."""
-
-    name: Optional[str] = None
-    """Display name of the team, competition, book or market represented by this object.
-    """
-
-    mascot: Optional[str] = None
-    """Team nickname or mascot; may be empty."""
-
-    abbreviation: Optional[str] = None
-    """Display abbreviation for the team or competitor."""
-
-    conference_id: Optional[int] = None
-    """TheRundown conference identifier."""
-
-    record: Optional[str] = None
-    """Human-readable season record."""
-
-    is_away: Optional[bool] = None
-    """True for the designated away team."""
-
-    is_home: Optional[bool] = None
-    """True for the designated home team."""
-
-    division_id: Optional[int] = None
-    """TheRundown division identifier."""
-
-    ranking: Optional[int] = None
-    """Team poll ranking; 99 represents unranked in the public schedule."""
-
-    conference: Optional[Conference] = None
-    """Conference information for this team, when available."""
-
-    division: Optional[Division] = None
-    """Division information for this team, when available."""
-
-    country_code: Optional[str] = None
-    """Optional lowercase three-letter nationality code for an athlete represented as a
-    team (for example usa). Omitted when unavailable; ordinary team-sport teams are
-    unaffected.
-    """
-
-
-class PublicTournamentNormalizedTeam(Model):
-    """One item of `teams_normalized` in `PublicTournamentEvent`."""
-
-    team_id: Optional[int] = None
-    """TheRundown team identifier."""
-
-    name: Optional[str] = None
-    """Display name of the team, competition, book or market represented by this object.
-    """
-
-    mascot: Optional[str] = None
-    """Team nickname or mascot; may be empty."""
-
-    abbreviation: Optional[str] = None
-    """Display abbreviation for the team or competitor."""
-
-    conference_id: Optional[int] = None
-    """TheRundown conference identifier."""
-
-    record: Optional[str] = None
-    """Human-readable season record."""
-
-    is_away: Optional[bool] = None
-    """True for the designated away team."""
-
-    is_home: Optional[bool] = None
-    """True for the designated home team."""
-
-    division_id: Optional[int] = None
-    """TheRundown division identifier."""
-
-    ranking: Optional[int] = None
-    """Team poll ranking; 99 represents unranked in the public schedule."""
-
-    conference: Optional[Conference] = None
-    """Conference information for this team, when available."""
-
-    division: Optional[Division] = None
-    """Division information for this team, when available."""
-
-    country_code: Optional[str] = None
-    """Optional lowercase three-letter nationality code for an athlete represented as a
-    team (for example usa). Omitted when unavailable; ordinary team-sport teams are
-    unaffected.
-    """
-
-
-class PublicTournamentSchedule(Model):
-    """Season and fixture metadata."""
-
-    conference_competition: Optional[bool] = None
-    """Whether the fixture is a conference matchup."""
-
-    season_type: Optional[str] = None
-    """Source season phase label."""
-
-    season_year: Optional[int] = None
-    """Season year identifier."""
-
-    event_name: Optional[str] = None
-    """Display name of the fixture."""
-
-    attendance: Optional[str] = None
-    """Reported attendance as a source-formatted string."""
-
-    conference_name: Optional[str] = None
-    """Display name of the conference associated with the event."""
-
-    league_name: Optional[str] = None
-    """Display name of the league or competition."""
-
-    event_headline: Optional[str] = None
-    """Short event headline, when available."""
-
-    game_number: Optional[int] = None
-    """Game number for a true MLB doubleheader. Omitted for ordinary and standalone makeup
-    games.
-    """
-
-    game_type: Optional[str] = None
-    """Structured MLB doubleheader or makeup classification. Omitted for ordinary games.
-    Known values: `doubleheader`, `makeup`, `doubleheader_makeup`.
-    """
-
-    week: Optional[int] = None
-    """Numeric week identifier within the season, when applicable."""
-
-    week_name: Optional[str] = None
-    """Display name of the week or round."""
-
-    week_detail: Optional[str] = None
-    """Additional week or round detail, when available."""
 
 
 class PublicTournamentEvent(Model):
@@ -4592,16 +3976,16 @@ class PublicTournamentEvent(Model):
     event_date: Optional[str] = None
     """Scheduled event start in UTC."""
 
-    score: Optional[PublicTournamentScore] = None
+    score: Optional[Score] = None
     """Event status, scores and venue/broadcast metadata available for this snapshot."""
 
-    teams: Optional[List[PublicTournamentTeam]] = None
-    """Legacy team representation; use teams_normalized for new integrations."""
+    teams: Optional[List[TeamNormalized]] = None
+    """Teams or individual competitors associated with the event."""
 
-    teams_normalized: Optional[List[PublicTournamentNormalizedTeam]] = None
+    teams_normalized: Optional[List[TeamNormalized]] = None
     """Normalized teams or competitors for the event."""
 
-    schedule: Optional[PublicTournamentSchedule] = None
+    schedule: Optional[Schedule] = None
     """Season and fixture metadata."""
 
     markets: Optional[List[Dict[str, Any]]] = None
