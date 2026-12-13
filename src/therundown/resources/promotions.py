@@ -101,7 +101,6 @@ class Promotions(SyncResource):
                 ("cursor", q.text(cursor)),
             ],
             response_type=PromotionsResponse,
-            operation_id="v2GetPromotions",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -254,7 +253,6 @@ class AsyncPromotions(AsyncResource):
                 ("cursor", q.text(cursor)),
             ],
             response_type=PromotionsResponse,
-            operation_id="v2GetPromotions",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 

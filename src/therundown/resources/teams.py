@@ -58,7 +58,6 @@ class Teams(SyncResource):
             "GET",
             path("/api/v2/teams/{}/", team_id),
             response_type=TeamsResponse,
-            operation_id="v2GetTeamByID",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -95,7 +94,6 @@ class Teams(SyncResource):
             "GET",
             path("/api/v2/teams/{}/players", team_id),
             response_type=PlayersResponse,
-            operation_id="v2GetPlayersByTeam",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -151,7 +149,6 @@ class Teams(SyncResource):
                 ("stat_ids", q.csv(stat_ids)),
             ],
             response_type=List[TeamStats],
-            operation_id="v2GetTeamStats",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -211,7 +208,6 @@ class Teams(SyncResource):
                 ("stat_ids", q.csv(stat_ids)),
             ],
             response_type=List[PlayerStatResponse],
-            operation_id="v2GetPlayerStatsByTeam",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -254,7 +250,6 @@ class AsyncTeams(AsyncResource):
             "GET",
             path("/api/v2/teams/{}/", team_id),
             response_type=TeamsResponse,
-            operation_id="v2GetTeamByID",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -291,7 +286,6 @@ class AsyncTeams(AsyncResource):
             "GET",
             path("/api/v2/teams/{}/players", team_id),
             response_type=PlayersResponse,
-            operation_id="v2GetPlayersByTeam",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -347,7 +341,6 @@ class AsyncTeams(AsyncResource):
                 ("stat_ids", q.csv(stat_ids)),
             ],
             response_type=List[TeamStats],
-            operation_id="v2GetTeamStats",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -407,6 +400,5 @@ class AsyncTeams(AsyncResource):
                 ("stat_ids", q.csv(stat_ids)),
             ],
             response_type=List[PlayerStatResponse],
-            operation_id="v2GetPlayerStatsByTeam",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )

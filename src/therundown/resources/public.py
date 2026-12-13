@@ -74,7 +74,6 @@ class Public(SyncResource):
             ],
             response_type=PublicOddsResponse,
             keyless=True,
-            operation_id="v2GetPublicOdds",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -125,7 +124,6 @@ class Public(SyncResource):
             ],
             response_type=PublicScheduleResponse,
             keyless=True,
-            operation_id="v2GetPublicSchedule",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -179,7 +177,6 @@ class Public(SyncResource):
             ],
             response_type=PublicScheduleEventResponse,
             keyless=True,
-            operation_id="v2GetPublicScheduleEvent",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -229,7 +226,6 @@ class Public(SyncResource):
             ],
             response_type=PublicTournamentResponse,
             keyless=True,
-            operation_id="v2GetPublicTournament",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -286,7 +282,6 @@ class AsyncPublic(AsyncResource):
             ],
             response_type=PublicOddsResponse,
             keyless=True,
-            operation_id="v2GetPublicOdds",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -337,7 +332,6 @@ class AsyncPublic(AsyncResource):
             ],
             response_type=PublicScheduleResponse,
             keyless=True,
-            operation_id="v2GetPublicSchedule",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -391,7 +385,6 @@ class AsyncPublic(AsyncResource):
             ],
             response_type=PublicScheduleEventResponse,
             keyless=True,
-            operation_id="v2GetPublicScheduleEvent",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -441,6 +434,5 @@ class AsyncPublic(AsyncResource):
             ],
             response_type=PublicTournamentResponse,
             keyless=True,
-            operation_id="v2GetPublicTournament",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )

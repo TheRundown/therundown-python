@@ -10,7 +10,6 @@ import asyncio
 import contextlib
 import inspect
 import json
-import pathlib
 import threading
 from http import HTTPStatus
 from typing import (
@@ -36,8 +35,6 @@ from websockets.exceptions import ConnectionClosed
 
 from therundown import AsyncTheRundown, RetryOptions, TheRundown
 
-TESTS_DIR = pathlib.Path(__file__).parent
-FIXTURES_DIR = TESTS_DIR / "fixtures"
 KEY = "test-key-123"
 TINY_RETRY = RetryOptions(initial_delay=0.001, max_delay=0.005)
 
@@ -54,34 +51,6 @@ def _clean_key_env(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("RUNDOWN_KEY", raising=False)
 
 
-# ---- data files ------------------------------------------------------------------------
-
-
-def _load_operations() -> List[Dict[str, Any]]:
-    rows = json.loads((TESTS_DIR / "operations.json").read_text(encoding="utf-8"))
-    assert isinstance(rows, list)
-    return rows
-
-
-OPERATIONS = _load_operations()
-
-
-@pytest.fixture(scope="session")
-def operations() -> List[Dict[str, Any]]:
-    """The rows of `tests/operations.json`."""
-    return OPERATIONS
-
-
-@pytest.fixture(scope="session")
-def load_fixture() -> Callable[[str], Any]:
-    """Loads the example response of an operation by its operation id."""
-
-    def load(operation_id: str) -> Any:
-        return json.loads((FIXTURES_DIR / f"{operation_id}.json").read_text(encoding="utf-8"))
-
-    return load
-
-
 def dump(value: Any) -> Any:
     """Turns parsed models back into plain JSON data, through lists and dicts."""
     if isinstance(value, BaseModel):
@@ -93,22 +62,12 @@ def dump(value: Any) -> Any:
     return value
 
 
-@pytest.fixture(scope="session")
-def dump_data() -> Callable[[Any], Any]:
-    return dump
-
-
 def resolve(client: Any, call: str) -> Callable[..., Any]:
     """Follows a dotted attribute path such as `v1.lines.best` on a client."""
     target = client
     for part in call.split("."):
         target = getattr(target, part)
     return target  # type: ignore[no-any-return]
-
-
-@pytest.fixture(scope="session")
-def resolve_call() -> Callable[[Any, str], Callable[..., Any]]:
-    return resolve
 
 
 # ---- fake HTTP -------------------------------------------------------------------------

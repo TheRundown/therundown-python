@@ -135,7 +135,6 @@ class Futures(SyncResource):
                 ("hide_closed", q.boolean(hide_closed)),
             ],
             response_type=FuturesEventsResponse,
-            operation_id="v2GetFuturesForSport",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -319,7 +318,6 @@ class Futures(SyncResource):
                 ("hide_closed", q.boolean(hide_closed)),
             ],
             response_type=FuturesEventDetailResponse,
-            operation_id="v2GetFuturesEventByID",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -435,7 +433,6 @@ class AsyncFutures(AsyncResource):
                 ("hide_closed", q.boolean(hide_closed)),
             ],
             response_type=FuturesEventsResponse,
-            operation_id="v2GetFuturesForSport",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -619,6 +616,5 @@ class AsyncFutures(AsyncResource):
                 ("hide_closed", q.boolean(hide_closed)),
             ],
             response_type=FuturesEventDetailResponse,
-            operation_id="v2GetFuturesEventByID",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )

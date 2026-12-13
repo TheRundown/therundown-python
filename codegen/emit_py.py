@@ -392,7 +392,6 @@ def request_call(op: Operation, awaited: bool, used: Dict[str, set]) -> str:
     lines.append(f"            response_type={py_type(op.response)},")
     if op.keyless:
         lines.append("            keyless=True,")
-    lines.append(f'            operation_id="{op.id}",')
     lines.append("            options=RequestOptions(timeout, max_retries, extra_headers),")
     prefix = "return await" if awaited else "return"
     return f"        {prefix} self._client._request(\n" + "\n".join(lines) + "\n        )\n"

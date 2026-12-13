@@ -154,7 +154,6 @@ class TheRundown(BaseClient, Resources):
         body: Any = None,
         response_type: Any = Any,
         keyless: bool = False,
-        operation_id: Optional[str] = None,
         options: RequestOptions = NO_OPTIONS,
     ) -> APIResult[Any]:
         request = self._prepare(
@@ -319,7 +318,6 @@ class AsyncTheRundown(BaseClient, AsyncResources):
         body: Any = None,
         response_type: Any = Any,
         keyless: bool = False,
-        operation_id: Optional[str] = None,
         options: RequestOptions = NO_OPTIONS,
     ) -> APIResult[Any]:
         request = self._prepare(

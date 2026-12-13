@@ -120,7 +120,6 @@ class V1Events(SyncResource):
                 ("market_ids", q.csv(market_ids)),
             ],
             response_type=V1EventsResponse,
-            operation_id="v1GetEventsBySportAndDate",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -185,7 +184,6 @@ class V1Events(SyncResource):
                 ("market_ids", q.csv(market_ids)),
             ],
             response_type=V1Event,
-            operation_id="v1GetEventByID",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -250,7 +248,6 @@ class V1Events(SyncResource):
                 ("market_ids", q.csv(market_ids)),
             ],
             response_type=V1Event,
-            operation_id="v1GetByLineID",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -345,7 +342,6 @@ class V1Events(SyncResource):
                 ("market_ids", q.csv(market_ids)),
             ],
             response_type=V1EventsResponse,
-            operation_id="v1GetOpenersBySportAndDate",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -439,7 +435,6 @@ class V1Events(SyncResource):
                 ("market_ids", q.csv(market_ids)),
             ],
             response_type=V1EventsResponse,
-            operation_id="v1GetClosingBySportAndDate",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -515,7 +510,6 @@ class V1Events(SyncResource):
                 ("affiliate_visibility_token", q.text(affiliate_visibility_token)),
             ],
             response_type=V1EventsResponse,
-            operation_id="v1GetDelta",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -582,7 +576,6 @@ class V1Events(SyncResource):
                 ("affiliate_visibility_token", q.text(affiliate_visibility_token)),
             ],
             response_type=DeltasResponse,
-            operation_id="v1GetDeltaV2",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -683,7 +676,6 @@ class AsyncV1Events(AsyncResource):
                 ("market_ids", q.csv(market_ids)),
             ],
             response_type=V1EventsResponse,
-            operation_id="v1GetEventsBySportAndDate",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -748,7 +740,6 @@ class AsyncV1Events(AsyncResource):
                 ("market_ids", q.csv(market_ids)),
             ],
             response_type=V1Event,
-            operation_id="v1GetEventByID",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -813,7 +804,6 @@ class AsyncV1Events(AsyncResource):
                 ("market_ids", q.csv(market_ids)),
             ],
             response_type=V1Event,
-            operation_id="v1GetByLineID",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -908,7 +898,6 @@ class AsyncV1Events(AsyncResource):
                 ("market_ids", q.csv(market_ids)),
             ],
             response_type=V1EventsResponse,
-            operation_id="v1GetOpenersBySportAndDate",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -1002,7 +991,6 @@ class AsyncV1Events(AsyncResource):
                 ("market_ids", q.csv(market_ids)),
             ],
             response_type=V1EventsResponse,
-            operation_id="v1GetClosingBySportAndDate",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -1078,7 +1066,6 @@ class AsyncV1Events(AsyncResource):
                 ("affiliate_visibility_token", q.text(affiliate_visibility_token)),
             ],
             response_type=V1EventsResponse,
-            operation_id="v1GetDelta",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -1145,6 +1132,5 @@ class AsyncV1Events(AsyncResource):
                 ("affiliate_visibility_token", q.text(affiliate_visibility_token)),
             ],
             response_type=DeltasResponse,
-            operation_id="v1GetDeltaV2",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
