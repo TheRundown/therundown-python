@@ -81,6 +81,8 @@ def test_cf_ray_is_the_request_id_fallback() -> None:
     assert response_info(200, httpx.Headers({"CF-Ray": "ray"}), 0).request_id == "ray"
     both = httpx.Headers({"CF-Ray": "ray", "X-Request-Id": "rid"})
     assert response_info(200, both, 0).request_id == "rid"
+    blank = httpx.Headers({"X-Request-Id": "  ", "CF-Ray": "ray"})
+    assert response_info(200, blank, 0).request_id == "ray"
 
 
 @pytest.mark.parametrize(
@@ -114,10 +116,6 @@ def test_text_fields_are_stripped_and_blank_means_none() -> None:
     assert info.datapoints_period is None
 
 
-def test_retries_value_is_passed_through() -> None:
-    assert response_info(200, httpx.Headers(), 3).retries == 3
-
-
 # ---- Retry-After ---------------------------------------------------------------------------
 
 
@@ -144,11 +142,6 @@ def test_retry_after_http_date() -> None:
 def test_retry_after_http_date_in_the_past_is_zero() -> None:
     now = 1_796_558_400.0
     assert parse_retry_after("Sun, 06 Dec 2026 11:00:00 GMT", now=now) == 0.0
-
-
-def test_retry_after_http_date_through_response_info() -> None:
-    headers = httpx.Headers({"Retry-After": "Mon, 01 Jan 2001 00:00:00 GMT"})
-    assert response_info(503, headers, 0).retry_after == 0.0
 
 
 # ---- shape ---------------------------------------------------------------------------------

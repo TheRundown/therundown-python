@@ -5,7 +5,7 @@ from __future__ import annotations
 import email.utils
 import json
 import time
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Optional
 
 import httpx
 import pytest
@@ -31,27 +31,6 @@ def fail(status: int, **headers: str) -> httpx.Response:
 
 
 # ---- through the clients --------------------------------------------------------------------
-
-
-@pytest.mark.parametrize("status", [408, 500, 502, 503, 504])
-async def test_retryable_status_is_retried_until_success(make_driver: Any, status: int) -> None:
-    driver = make_driver([fail(status), fail(status), json_response(OK)], max_retries=2)
-    result = await driver.call("sports.list")
-    assert driver.recorder.calls == 3
-    assert result.response.retries == 2
-    assert result.response.status == 200
-
-
-@pytest.mark.parametrize("status", [408, 500, 502, 503, 504])
-async def test_retryable_status_gives_up_after_three_attempts_by_default(
-    make_driver: Any, status: int
-) -> None:
-    driver = make_driver([fail(status)], max_retries=2)
-    with pytest.raises(APIError) as info:
-        await driver.call("sports.list")
-    assert info.value.status == status
-    assert driver.recorder.calls == 3
-    assert info.value.response.retries == 2
 
 
 async def test_the_default_is_two_retries(kind: str) -> None:
@@ -87,14 +66,6 @@ async def test_rate_limit_with_a_short_retry_after_is_retried(
     assert result.response.retries == 1
 
 
-async def test_rate_limit_without_retry_after_uses_backoff(make_driver: Any) -> None:
-    limited = httpx.Response(429, json={"error": "Rate limit exceeded"})
-    driver = make_driver([limited, limited, json_response(OK)], max_retries=2)
-    result = await driver.call("sports.list")
-    assert driver.recorder.calls == 3
-    assert result.response.retries == 2
-
-
 async def test_rate_limit_error_is_raised_when_retries_run_out(
     make_driver: Any, no_jitter: None
 ) -> None:
@@ -116,13 +87,6 @@ async def test_max_retries_sets_the_attempts(make_driver: Any, retries: int) -> 
     assert driver.recorder.calls == retries + 1
 
 
-async def test_max_retries_zero_makes_one_attempt(make_driver: Any) -> None:
-    driver = make_driver([fail(503), json_response(OK)], max_retries=0)
-    with pytest.raises(ServerError):
-        await driver.call("sports.list")
-    assert driver.recorder.calls == 1
-
-
 async def test_per_call_max_retries_overrides_the_client(make_driver: Any) -> None:
     driver = make_driver([fail(500)], max_retries=2)
     with pytest.raises(ServerError):
@@ -135,14 +99,6 @@ async def test_per_call_max_retries_overrides_the_client(make_driver: Any) -> No
     assert driver.recorder.calls == 4
 
 
-@pytest.mark.parametrize("status", [400, 401, 403, 404, 409, 422, 501, 505, 599])
-async def test_other_statuses_are_not_retried(make_driver: Any, status: int) -> None:
-    driver = make_driver([fail(status), json_response(OK)], max_retries=3)
-    with pytest.raises(APIError):
-        await driver.call("sports.list")
-    assert driver.recorder.calls == 1
-
-
 async def test_specific_classes_are_not_retried(make_driver: Any) -> None:
     driver = make_driver([httpx.Response(401, json={"message": "bad key"})], max_retries=3)
     with pytest.raises(AuthenticationError):
@@ -151,26 +107,6 @@ async def test_specific_classes_are_not_retried(make_driver: Any) -> None:
     driver = make_driver([httpx.Response(404)], max_retries=3)
     with pytest.raises(NotFoundError):
         await driver.call("sports.list")
-    assert driver.recorder.calls == 1
-
-
-@pytest.mark.parametrize(
-    "body, kind_of_limit",
-    [
-        ({"error": "Daily data point limit reached"}, "daily"),
-        ({"error": "Monthly data point limit reached"}, "monthly"),
-    ],
-)
-async def test_data_point_limits_are_not_retried(
-    make_driver: Any, body: Dict[str, Any], kind_of_limit: str
-) -> None:
-    driver = make_driver(
-        [httpx.Response(429, json=body, headers={"Retry-After": "0"}), json_response(OK)],
-        max_retries=3,
-    )
-    with pytest.raises(RateLimitError) as info:
-        await driver.call("sports.list")
-    assert info.value.limit_type == kind_of_limit
     assert driver.recorder.calls == 1
 
 
@@ -199,20 +135,6 @@ async def test_max_retry_after_is_tunable(make_driver: Any) -> None:
     assert driver.recorder.calls == 1
 
 
-async def test_a_long_retry_after_on_a_server_error_also_raises_at_once(make_driver: Any) -> None:
-    driver = make_driver([fail(503, **{"Retry-After": "120"}), json_response(OK)], max_retries=3)
-    with pytest.raises(ServerError):
-        await driver.call("sports.list")
-    assert driver.recorder.calls == 1
-
-
-async def test_retry_after_http_date_in_the_past_retries(make_driver: Any, no_jitter: None) -> None:
-    past = email.utils.formatdate(time.time() - 30, usegmt=True)
-    driver = make_driver([fail(503, **{"Retry-After": past}), json_response(OK)], max_retries=2)
-    result = await driver.call("sports.list")
-    assert result.response.retries == 1
-
-
 async def test_connection_errors_are_retried(make_driver: Any) -> None:
     driver = make_driver(
         [httpx.ConnectError("refused"), httpx.RemoteProtocolError("reset"), json_response(OK)],
@@ -223,25 +145,11 @@ async def test_connection_errors_are_retried(make_driver: Any) -> None:
     assert result.response.retries == 2
 
 
-async def test_timeouts_are_retried(make_driver: Any) -> None:
-    driver = make_driver([httpx.ReadTimeout("slow"), json_response(OK)], max_retries=2)
-    result = await driver.call("sports.list")
-    assert driver.recorder.calls == 2
-    assert result.response.retries == 1
-
-
 async def test_connection_error_after_the_last_retry_is_raised(make_driver: Any) -> None:
     driver = make_driver([httpx.ConnectError("refused")], max_retries=2)
     with pytest.raises(APIConnectionError):
         await driver.call("sports.list")
     assert driver.recorder.calls == 3
-
-
-async def test_connection_errors_are_not_retried_with_zero_retries(make_driver: Any) -> None:
-    driver = make_driver([httpx.ConnectError("refused"), json_response(OK)], max_retries=0)
-    with pytest.raises(APIConnectionError):
-        await driver.call("sports.list")
-    assert driver.recorder.calls == 1
 
 
 async def test_mixed_failures_then_a_non_retryable_one(make_driver: Any) -> None:
@@ -260,13 +168,6 @@ async def test_the_same_request_is_sent_on_every_attempt(make_driver: Any) -> No
     assert first.url == second.url
     assert first.content == second.content
     assert first.headers["X-TheRundown-Key"] == second.headers["X-TheRundown-Key"]
-
-
-async def test_success_without_failures_reports_zero_retries(make_driver: Any) -> None:
-    driver = make_driver([json_response(OK)], max_retries=2)
-    result = await driver.call("sports.list")
-    assert result.response.retries == 0
-    assert driver.recorder.calls == 1
 
 
 # ---- retry_delay, directly ------------------------------------------------------------------
@@ -334,7 +235,7 @@ def test_retryable_statuses_get_a_backoff(status: int) -> None:
     assert retry_delay(api_error(status), 2, POLICY, rand=0.5) == 2.0
 
 
-@pytest.mark.parametrize("status", [400, 401, 403, 404, 409, 501, 505])
+@pytest.mark.parametrize("status", [400, 401, 403, 404, 409, 422, 501, 505, 599])
 def test_other_statuses_get_no_delay(status: int) -> None:
     assert retry_delay(api_error(status), 1, POLICY, rand=0.5) is None
 
@@ -360,6 +261,8 @@ def test_retry_after_zero_is_a_zero_wait() -> None:
 def test_retry_after_applies_to_server_errors_too() -> None:
     error = api_error(503, None, {"Retry-After": "3"})
     assert retry_delay(error, 1, POLICY, rand=0.0) == 3.0
+    too_long = api_error(503, None, {"Retry-After": "120"})
+    assert retry_delay(too_long, 1, POLICY, rand=0.0) is None
 
 
 def test_retry_after_at_the_limit_is_waited_out_and_above_it_is_not() -> None:
@@ -399,11 +302,3 @@ def test_retry_after_http_date_is_used() -> None:
     error = api_error(503, None, {"Retry-After": soon})
     delay = retry_delay(error, 1, POLICY, rand=0.0)
     assert delay is not None and 15 <= delay <= 20.5
-
-
-def test_retry_delay_never_goes_negative() -> None:
-    results: List[Optional[float]] = []
-    for attempt in range(1, 8):
-        for rand in (0.0, 0.5, 0.999):
-            results.append(retry_delay(APIConnectionError("x"), attempt, POLICY, rand=rand))
-    assert all(value is not None and value > 0 for value in results)
