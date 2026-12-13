@@ -572,5 +572,4 @@ def emit(api: Api, out_dir: str) -> List[str]:
         write(path, text)
         written.append(path)
     written.extend(testdata.write_fixtures(api, os.path.join(out_dir, "tests", "fixtures")))
-    written.append(testdata.write_stream_frames(os.path.join(out_dir, "tests", "stream_frames.json")))
     return written

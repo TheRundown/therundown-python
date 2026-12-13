@@ -12,7 +12,6 @@ are written by hand.
 | `patches.yaml` | Fields the API returns that the OpenAPI description lacks, each confirmed against live responses. |
 | `core.py` | Reads the files above into one description of the API. |
 | `testdata.py` | Builds the test fixtures and the table of sample calls. |
-| `stream_frames.json` | Real WebSocket frames of every kind, captured from the live API and cut down, for the stream tests. |
 | `emit_*.py` | Writes the source files for one language. |
 | `generate.py` | The command that runs it all. |
 | `inspect_api.py` | Prints operations and models, for looking things up. |

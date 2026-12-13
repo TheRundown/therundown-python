@@ -46,23 +46,6 @@ def write_fixtures(api: Api, directory: str) -> List[str]:
     return written
 
 
-def write_stream_frames(path: str) -> str:
-    """Copies the captured WebSocket frames next to the other test data.
-
-    `stream_frames.json` holds real frames of every kind, captured from the live API, cut down
-    in size and with usage counters replaced by round numbers. Each entry names the stream it
-    came from and the kind of message an SDK must turn it into.
-    """
-    source = os.path.join(os.path.dirname(os.path.abspath(__file__)), "stream_frames.json")
-    with open(source, encoding="utf-8") as fh:
-        frames = json.load(fh)
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w", encoding="utf-8") as fh:
-        json.dump(_scrub(frames), fh, indent=1, ensure_ascii=True)
-        fh.write("\n")
-    return path
-
-
 def sample_path_value(p: Param) -> Tuple[Any, str]:
     """A sample argument for a path parameter and the path segment it must become."""
     if p.kind == "date" or p.name == "date":
