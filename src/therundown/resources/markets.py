@@ -102,7 +102,6 @@ class Markets(SyncResource):
                 ("sport_id", q.text(sport_id)),
             ],
             response_type=List[MarketDefinition],
-            operation_id="v2GetAllMarkets",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -178,7 +177,6 @@ class Markets(SyncResource):
                 ("offset", q.text(offset)),
             ],
             response_type=Dict[str, List[AvailableMarket]],
-            operation_id="v2GetMarketsBySportAndDate",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -251,7 +249,6 @@ class Markets(SyncResource):
                 ("offset", q.text(offset)),
             ],
             response_type=Dict[str, List[AvailableMarket]],
-            operation_id="v2GetMarketsByDate",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -348,7 +345,6 @@ class Markets(SyncResource):
                 ("include_counts", q.flag01(include_counts)),
             ],
             response_type=List[EventMarket],
-            operation_id="v2GetAvailableMarketsByEvent",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -431,7 +427,6 @@ class Markets(SyncResource):
                 ("main_line", q.boolean(main_line)),
             ],
             response_type=MarketHistoryResponse,
-            operation_id="v2GetMarketHistoryByEvent",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -491,7 +486,6 @@ class Markets(SyncResource):
                 ("affiliate_ids", q.csv(affiliate_ids)),
             ],
             response_type=OpeningPricesResponse,
-            operation_id="v2GetOpeningPricesByEvent",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -578,7 +572,6 @@ class Markets(SyncResource):
                 ("main_line", q.boolean(main_line)),
             ],
             response_type=ChartResponse,
-            operation_id="v2GetMarketLineHistoryByEvent",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -655,7 +648,6 @@ class Markets(SyncResource):
                 ("main_line", q.boolean(main_line)),
             ],
             response_type=MarketHistoryResponse,
-            operation_id="v2GetMarketLinePriceHistory",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -706,7 +698,6 @@ class Markets(SyncResource):
                 ("participant_type", q.text(participant_type)),
             ],
             response_type=MarketParticipantsResponse,
-            operation_id="v2GetMarketsParticipants",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -792,7 +783,6 @@ class Markets(SyncResource):
                 ("affiliate_visibility_token", q.text(affiliate_visibility_token)),
             ],
             response_type=MarketDeltaResponse,
-            operation_id="v2GetMarketsDelta",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -871,7 +861,6 @@ class AsyncMarkets(AsyncResource):
                 ("sport_id", q.text(sport_id)),
             ],
             response_type=List[MarketDefinition],
-            operation_id="v2GetAllMarkets",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -947,7 +936,6 @@ class AsyncMarkets(AsyncResource):
                 ("offset", q.text(offset)),
             ],
             response_type=Dict[str, List[AvailableMarket]],
-            operation_id="v2GetMarketsBySportAndDate",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -1020,7 +1008,6 @@ class AsyncMarkets(AsyncResource):
                 ("offset", q.text(offset)),
             ],
             response_type=Dict[str, List[AvailableMarket]],
-            operation_id="v2GetMarketsByDate",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -1117,7 +1104,6 @@ class AsyncMarkets(AsyncResource):
                 ("include_counts", q.flag01(include_counts)),
             ],
             response_type=List[EventMarket],
-            operation_id="v2GetAvailableMarketsByEvent",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -1200,7 +1186,6 @@ class AsyncMarkets(AsyncResource):
                 ("main_line", q.boolean(main_line)),
             ],
             response_type=MarketHistoryResponse,
-            operation_id="v2GetMarketHistoryByEvent",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -1260,7 +1245,6 @@ class AsyncMarkets(AsyncResource):
                 ("affiliate_ids", q.csv(affiliate_ids)),
             ],
             response_type=OpeningPricesResponse,
-            operation_id="v2GetOpeningPricesByEvent",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -1347,7 +1331,6 @@ class AsyncMarkets(AsyncResource):
                 ("main_line", q.boolean(main_line)),
             ],
             response_type=ChartResponse,
-            operation_id="v2GetMarketLineHistoryByEvent",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -1424,7 +1407,6 @@ class AsyncMarkets(AsyncResource):
                 ("main_line", q.boolean(main_line)),
             ],
             response_type=MarketHistoryResponse,
-            operation_id="v2GetMarketLinePriceHistory",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -1475,7 +1457,6 @@ class AsyncMarkets(AsyncResource):
                 ("participant_type", q.text(participant_type)),
             ],
             response_type=MarketParticipantsResponse,
-            operation_id="v2GetMarketsParticipants",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -1561,6 +1542,5 @@ class AsyncMarkets(AsyncResource):
                 ("affiliate_visibility_token", q.text(affiliate_visibility_token)),
             ],
             response_type=MarketDeltaResponse,
-            operation_id="v2GetMarketsDelta",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )

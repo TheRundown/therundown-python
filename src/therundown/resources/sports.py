@@ -60,7 +60,6 @@ class Sports(SyncResource):
             "/api/v2/sports",
             response_type=SportsResponse,
             keyless=True,
-            operation_id="v2GetSports",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -117,7 +116,6 @@ class Sports(SyncResource):
                 ("exclude_canceled", q.flag_true(exclude_canceled)),
             ],
             response_type=SportDates,
-            operation_id="v2GetDatesBySportID",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -176,7 +174,6 @@ class Sports(SyncResource):
                 ("exclude_canceled", q.flag_true(exclude_canceled)),
             ],
             response_type=Dict[str, SportDates],
-            operation_id="v2GetDatesBySportIDs",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -213,7 +210,6 @@ class Sports(SyncResource):
             "GET",
             path("/api/v2/sports/{}/teams", sport_id),
             response_type=TeamsResponse,
-            operation_id="v2GetTeamsBySport",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -250,7 +246,6 @@ class Sports(SyncResource):
             "GET",
             path("/api/v2/sports/{}/divisions", sport_id),
             response_type=DivisionsResponse,
-            operation_id="v2GetDivisionsBySport",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -287,7 +282,6 @@ class Sports(SyncResource):
             "GET",
             path("/api/v2/sports/{}/conferences", sport_id),
             response_type=ConferencesResponse,
-            operation_id="v2GetConferencesBySport",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -328,7 +322,6 @@ class AsyncSports(AsyncResource):
             "/api/v2/sports",
             response_type=SportsResponse,
             keyless=True,
-            operation_id="v2GetSports",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -385,7 +378,6 @@ class AsyncSports(AsyncResource):
                 ("exclude_canceled", q.flag_true(exclude_canceled)),
             ],
             response_type=SportDates,
-            operation_id="v2GetDatesBySportID",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -444,7 +436,6 @@ class AsyncSports(AsyncResource):
                 ("exclude_canceled", q.flag_true(exclude_canceled)),
             ],
             response_type=Dict[str, SportDates],
-            operation_id="v2GetDatesBySportIDs",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -481,7 +472,6 @@ class AsyncSports(AsyncResource):
             "GET",
             path("/api/v2/sports/{}/teams", sport_id),
             response_type=TeamsResponse,
-            operation_id="v2GetTeamsBySport",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -518,7 +508,6 @@ class AsyncSports(AsyncResource):
             "GET",
             path("/api/v2/sports/{}/divisions", sport_id),
             response_type=DivisionsResponse,
-            operation_id="v2GetDivisionsBySport",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -555,6 +544,5 @@ class AsyncSports(AsyncResource):
             "GET",
             path("/api/v2/sports/{}/conferences", sport_id),
             response_type=ConferencesResponse,
-            operation_id="v2GetConferencesBySport",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )

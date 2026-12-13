@@ -54,7 +54,6 @@ class Players(SyncResource):
             "GET",
             path("/api/v2/players/{}", player_id),
             response_type=PlayersResponse,
-            operation_id="v2GetPlayerByID",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -98,6 +97,5 @@ class AsyncPlayers(AsyncResource):
             "GET",
             path("/api/v2/players/{}", player_id),
             response_type=PlayersResponse,
-            operation_id="v2GetPlayerByID",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )

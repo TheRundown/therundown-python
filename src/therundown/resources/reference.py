@@ -72,7 +72,6 @@ class Reference(SyncResource):
             ],
             response_type=AffiliatesResponse,
             keyless=True,
-            operation_id="v2GetAffiliates",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -122,7 +121,6 @@ class Reference(SyncResource):
             ],
             response_type=AffiliatesResponse,
             keyless=True,
-            operation_id="v2GetSportsbooks",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -154,7 +152,6 @@ class Reference(SyncResource):
             "/api/v2/season_types",
             response_type=SeasonTypesResponse,
             keyless=True,
-            operation_id="v2GetSeasonTypes",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -211,7 +208,6 @@ class AsyncReference(AsyncResource):
             ],
             response_type=AffiliatesResponse,
             keyless=True,
-            operation_id="v2GetAffiliates",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -261,7 +257,6 @@ class AsyncReference(AsyncResource):
             ],
             response_type=AffiliatesResponse,
             keyless=True,
-            operation_id="v2GetSportsbooks",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -293,6 +288,5 @@ class AsyncReference(AsyncResource):
             "/api/v2/season_types",
             response_type=SeasonTypesResponse,
             keyless=True,
-            operation_id="v2GetSeasonTypes",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )

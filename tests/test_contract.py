@@ -3,16 +3,23 @@
 from __future__ import annotations
 
 import json
-from typing import Any, Dict, Iterator, List, Tuple
+from pathlib import Path
+from typing import Any, Dict, List, Tuple
 
-import httpx
 import pytest
 
-from conftest import KEY, OPERATIONS, Recorder, dump, json_response, resolve
-from therundown import AsyncTheRundown, MissingAPIKeyError, TheRundown
+from conftest import KEY, dump, json_response
+from therundown import MissingAPIKeyError
 
 BOOLEAN_KINDS = ("boolean", "flag01", "flag_true")
+TESTS_DIR = Path(__file__).parent
+OPERATIONS = json.loads((TESTS_DIR / "operations.json").read_text(encoding="utf-8"))
 ROW_IDS = [row["operationId"] for row in OPERATIONS]
+
+
+def load_fixture(operation_id: str) -> Any:
+    path = TESTS_DIR / "fixtures" / f"{operation_id}.json"
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def arguments_for(row: Dict[str, Any]) -> Tuple[List[Any], Dict[str, Any]]:
@@ -31,16 +38,10 @@ def test_table_has_82_rows() -> None:
     assert len(set(ROW_IDS)) == 82
 
 
-def test_every_operation_has_a_fixture(load_fixture: Any) -> None:
-    for row in OPERATIONS:
-        assert load_fixture(row["operationId"]) is not None
-
-
 @pytest.mark.parametrize("row", OPERATIONS, ids=ROW_IDS)
-async def test_operation_request_and_response(
-    row: Dict[str, Any], make_driver: Any, load_fixture: Any
-) -> None:
+async def test_operation_request_and_response(row: Dict[str, Any], make_driver: Any) -> None:
     fixture = load_fixture(row["operationId"])
+    assert fixture is not None
     driver = make_driver([json_response(fixture, headers={"X-Datapoints": "7", "X-Tier": "ultra"})])
     args, kwargs = arguments_for(row)
 
@@ -65,37 +66,13 @@ async def test_operation_request_and_response(
     assert dump(result.data) == fixture
 
 
-@pytest.fixture(scope="module")
-def shared_clients() -> Iterator[Tuple[TheRundown, AsyncTheRundown]]:
-    """One pair of clients on mock transports, built once for the many lookups below."""
-    recorder = Recorder()
-    http_sync = httpx.Client(transport=httpx.MockTransport(recorder))
-    http_async = httpx.AsyncClient(transport=httpx.MockTransport(recorder))
-    yield TheRundown(KEY, http_client=http_sync), AsyncTheRundown(KEY, http_client=http_async)
-    http_sync.close()
-
-
-@pytest.mark.parametrize("row", OPERATIONS, ids=ROW_IDS)
-def test_call_resolves_on_both_clients(
-    row: Dict[str, Any], shared_clients: Tuple[TheRundown, AsyncTheRundown]
-) -> None:
-    sync_client, async_client = shared_clients
-    assert callable(resolve(sync_client, row["call"]))
-    assert callable(resolve(async_client, row["call"]))
-    if row["paged"]:
-        assert callable(resolve(sync_client, row["call"] + "_all"))
-        assert callable(resolve(async_client, row["call"] + "_all"))
-
-
 def test_paged_rows_are_the_three_known_ones() -> None:
     paged = sorted(row["call"] for row in OPERATIONS if row["paged"])
     assert paged == ["futures.list", "promotions.list", "v1.sports.schedule"]
 
 
 @pytest.mark.parametrize("row", [r for r in OPERATIONS if r["keyless"]], ids=lambda r: r["call"])
-async def test_keyless_operation_works_without_a_key(
-    row: Dict[str, Any], make_driver: Any, load_fixture: Any
-) -> None:
+async def test_keyless_operation_works_without_a_key(row: Dict[str, Any], make_driver: Any) -> None:
     driver = make_driver([json_response(load_fixture(row["operationId"]))], api_key=None)
     assert driver.client.has_api_key is False
     args, kwargs = arguments_for(row)

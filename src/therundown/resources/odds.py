@@ -130,7 +130,6 @@ class Odds(SyncResource):
                 ("include_live", q.boolean(include_live)),
             ],
             response_type=BestPriceResponse,
-            operation_id="v2GetBestOdds",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -223,7 +222,6 @@ class Odds(SyncResource):
                 ("include_live", q.boolean(include_live)),
             ],
             response_type=BestPriceResponse,
-            operation_id="v2GetBestOddsByEvent",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -324,7 +322,6 @@ class Odds(SyncResource):
                 ("offset", q.text(offset)),
             ],
             response_type=BestPricesResponse,
-            operation_id="v2GetBestOddsBySportAndDate",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -428,7 +425,6 @@ class Odds(SyncResource):
                 ("side", q.text(side)),
             ],
             response_type=ConsensusResponse,
-            operation_id="v2GetConsensus",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -531,7 +527,6 @@ class Odds(SyncResource):
                 ("side", q.text(side)),
             ],
             response_type=ConsensusResponse,
-            operation_id="v2GetConsensusByEvent",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -649,7 +644,6 @@ class Odds(SyncResource):
                 ("limit", q.text(limit)),
             ],
             response_type=BulkConsensusResponse,
-            operation_id="v2GetConsensusBySportAndDate",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -741,7 +735,6 @@ class Odds(SyncResource):
                 ("limit", q.text(limit)),
             ],
             response_type=DislocationsResponse,
-            operation_id="v2GetDislocations",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -827,7 +820,6 @@ class Odds(SyncResource):
                 ("limit", q.text(limit)),
             ],
             response_type=DislocationsResponse,
-            operation_id="v2GetEventDislocations",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -924,7 +916,6 @@ class Odds(SyncResource):
                 ("limit", q.text(limit)),
             ],
             response_type=DislocationsResponse,
-            operation_id="v2GetDislocationsBySportAndDate",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -960,7 +951,6 @@ class Odds(SyncResource):
             "GET",
             "/api/v2/odds/sample",
             response_type=OddsSampleResponse,
-            operation_id="v2GetOddsSample",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -1030,7 +1020,6 @@ class Odds(SyncResource):
                 ("limit", q.text(limit)),
             ],
             response_type=SteamerResponse,
-            operation_id="v2GetSteamers",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -1098,7 +1087,6 @@ class Odds(SyncResource):
                 ("limit", q.text(limit)),
             ],
             response_type=SteamerResponse,
-            operation_id="v2GetSteamersBySportAndDate",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -1208,7 +1196,6 @@ class Odds(SyncResource):
                 ("limit", q.text(limit)),
             ],
             response_type=OutlierResponse,
-            operation_id="v2GetOutliers",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -1316,7 +1303,6 @@ class Odds(SyncResource):
                 ("limit", q.text(limit)),
             ],
             response_type=OutlierResponse,
-            operation_id="v2GetOutliersBySportAndDate",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -1362,7 +1348,6 @@ class Odds(SyncResource):
             ],
             body=body,
             response_type=ParlayBookResponse,
-            operation_id="v2GetParlayBook",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -1408,7 +1393,6 @@ class Odds(SyncResource):
             ],
             body=body,
             response_type=ParlayBookResponse,
-            operation_id="v2GetBestParlayBook",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -1510,7 +1494,6 @@ class AsyncOdds(AsyncResource):
                 ("include_live", q.boolean(include_live)),
             ],
             response_type=BestPriceResponse,
-            operation_id="v2GetBestOdds",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -1603,7 +1586,6 @@ class AsyncOdds(AsyncResource):
                 ("include_live", q.boolean(include_live)),
             ],
             response_type=BestPriceResponse,
-            operation_id="v2GetBestOddsByEvent",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -1704,7 +1686,6 @@ class AsyncOdds(AsyncResource):
                 ("offset", q.text(offset)),
             ],
             response_type=BestPricesResponse,
-            operation_id="v2GetBestOddsBySportAndDate",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -1808,7 +1789,6 @@ class AsyncOdds(AsyncResource):
                 ("side", q.text(side)),
             ],
             response_type=ConsensusResponse,
-            operation_id="v2GetConsensus",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -1911,7 +1891,6 @@ class AsyncOdds(AsyncResource):
                 ("side", q.text(side)),
             ],
             response_type=ConsensusResponse,
-            operation_id="v2GetConsensusByEvent",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -2029,7 +2008,6 @@ class AsyncOdds(AsyncResource):
                 ("limit", q.text(limit)),
             ],
             response_type=BulkConsensusResponse,
-            operation_id="v2GetConsensusBySportAndDate",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -2121,7 +2099,6 @@ class AsyncOdds(AsyncResource):
                 ("limit", q.text(limit)),
             ],
             response_type=DislocationsResponse,
-            operation_id="v2GetDislocations",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -2207,7 +2184,6 @@ class AsyncOdds(AsyncResource):
                 ("limit", q.text(limit)),
             ],
             response_type=DislocationsResponse,
-            operation_id="v2GetEventDislocations",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -2304,7 +2280,6 @@ class AsyncOdds(AsyncResource):
                 ("limit", q.text(limit)),
             ],
             response_type=DislocationsResponse,
-            operation_id="v2GetDislocationsBySportAndDate",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -2340,7 +2315,6 @@ class AsyncOdds(AsyncResource):
             "GET",
             "/api/v2/odds/sample",
             response_type=OddsSampleResponse,
-            operation_id="v2GetOddsSample",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -2410,7 +2384,6 @@ class AsyncOdds(AsyncResource):
                 ("limit", q.text(limit)),
             ],
             response_type=SteamerResponse,
-            operation_id="v2GetSteamers",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -2478,7 +2451,6 @@ class AsyncOdds(AsyncResource):
                 ("limit", q.text(limit)),
             ],
             response_type=SteamerResponse,
-            operation_id="v2GetSteamersBySportAndDate",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -2588,7 +2560,6 @@ class AsyncOdds(AsyncResource):
                 ("limit", q.text(limit)),
             ],
             response_type=OutlierResponse,
-            operation_id="v2GetOutliers",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -2696,7 +2667,6 @@ class AsyncOdds(AsyncResource):
                 ("limit", q.text(limit)),
             ],
             response_type=OutlierResponse,
-            operation_id="v2GetOutliersBySportAndDate",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -2742,7 +2712,6 @@ class AsyncOdds(AsyncResource):
             ],
             body=body,
             response_type=ParlayBookResponse,
-            operation_id="v2GetParlayBook",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -2788,6 +2757,5 @@ class AsyncOdds(AsyncResource):
             ],
             body=body,
             response_type=ParlayBookResponse,
-            operation_id="v2GetBestParlayBook",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )

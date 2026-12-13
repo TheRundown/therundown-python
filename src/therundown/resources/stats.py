@@ -64,7 +64,6 @@ class Stats(SyncResource):
                 ("sport_id", q.text(sport_id)),
             ],
             response_type=List[StatDefinition],
-            operation_id="v2GetAllStats",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -99,7 +98,6 @@ class Stats(SyncResource):
             "GET",
             "/api/v2/stats/sample",
             response_type=StatsSampleResponse,
-            operation_id="v2GetStatsSample",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -151,7 +149,6 @@ class Stats(SyncResource):
                 ("stat_ids", q.csv(stat_ids)),
             ],
             response_type=List[TeamGameStatResponse],
-            operation_id="v2GetStatsByEvent",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -204,7 +201,6 @@ class Stats(SyncResource):
                 ("stat_ids", q.csv(stat_ids)),
             ],
             response_type=List[PlayerGameStatResponse],
-            operation_id="v2GetPlayerStatsByEvent",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -253,7 +249,6 @@ class AsyncStats(AsyncResource):
                 ("sport_id", q.text(sport_id)),
             ],
             response_type=List[StatDefinition],
-            operation_id="v2GetAllStats",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -288,7 +283,6 @@ class AsyncStats(AsyncResource):
             "GET",
             "/api/v2/stats/sample",
             response_type=StatsSampleResponse,
-            operation_id="v2GetStatsSample",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -340,7 +334,6 @@ class AsyncStats(AsyncResource):
                 ("stat_ids", q.csv(stat_ids)),
             ],
             response_type=List[TeamGameStatResponse],
-            operation_id="v2GetStatsByEvent",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -393,6 +386,5 @@ class AsyncStats(AsyncResource):
                 ("stat_ids", q.csv(stat_ids)),
             ],
             response_type=List[PlayerGameStatResponse],
-            operation_id="v2GetPlayerStatsByEvent",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )

@@ -144,7 +144,6 @@ class Events(SyncResource):
                 ("include", q.repeat(include)),
             ],
             response_type=EventsResponse,
-            operation_id="v2GetEventsBySportAndDate",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -265,7 +264,6 @@ class Events(SyncResource):
                 ("include", q.repeat(include)),
             ],
             response_type=EventsResponse,
-            operation_id="v2GetEventsByDate",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -354,7 +352,6 @@ class Events(SyncResource):
                 ("include_live", q.boolean(include_live)),
             ],
             response_type=EventsResponse,
-            operation_id="v2GetEventByID",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -444,7 +441,6 @@ class Events(SyncResource):
                 ("hide_closed", q.boolean(hide_closed)),
             ],
             response_type=EventsResponse,
-            operation_id="v2GetOpenersBySportAndDate",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -534,7 +530,6 @@ class Events(SyncResource):
                 ("hide_closed", q.boolean(hide_closed)),
             ],
             response_type=EventsResponse,
-            operation_id="v2GetClosingBySportAndDate",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -605,7 +600,6 @@ class Events(SyncResource):
                 ("hide_closed", q.boolean(hide_closed)),
             ],
             response_type=EventsResponse,
-            operation_id="v2GetEventOpeners",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -677,7 +671,6 @@ class Events(SyncResource):
                 ("hide_closed", q.boolean(hide_closed)),
             ],
             response_type=EventsResponse,
-            operation_id="v2GetEventClosing",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -735,7 +728,6 @@ class Events(SyncResource):
                 ("affiliate_ids", q.csv(affiliate_ids)),
             ],
             response_type=BestLineResponse,
-            operation_id="v2GetBestLineByEvent",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -792,7 +784,6 @@ class Events(SyncResource):
                 ("after_sequence", q.text(after_sequence)),
             ],
             response_type=PlaysResponse,
-            operation_id="v2GetPlaysByEvent",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -847,7 +838,6 @@ class Events(SyncResource):
                 ("affiliate_visibility_token", q.text(affiliate_visibility_token)),
             ],
             response_type=DeltasResponse,
-            operation_id="v2GetDelta",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -969,7 +959,6 @@ class AsyncEvents(AsyncResource):
                 ("include", q.repeat(include)),
             ],
             response_type=EventsResponse,
-            operation_id="v2GetEventsBySportAndDate",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -1090,7 +1079,6 @@ class AsyncEvents(AsyncResource):
                 ("include", q.repeat(include)),
             ],
             response_type=EventsResponse,
-            operation_id="v2GetEventsByDate",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -1179,7 +1167,6 @@ class AsyncEvents(AsyncResource):
                 ("include_live", q.boolean(include_live)),
             ],
             response_type=EventsResponse,
-            operation_id="v2GetEventByID",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -1269,7 +1256,6 @@ class AsyncEvents(AsyncResource):
                 ("hide_closed", q.boolean(hide_closed)),
             ],
             response_type=EventsResponse,
-            operation_id="v2GetOpenersBySportAndDate",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -1359,7 +1345,6 @@ class AsyncEvents(AsyncResource):
                 ("hide_closed", q.boolean(hide_closed)),
             ],
             response_type=EventsResponse,
-            operation_id="v2GetClosingBySportAndDate",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -1430,7 +1415,6 @@ class AsyncEvents(AsyncResource):
                 ("hide_closed", q.boolean(hide_closed)),
             ],
             response_type=EventsResponse,
-            operation_id="v2GetEventOpeners",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -1502,7 +1486,6 @@ class AsyncEvents(AsyncResource):
                 ("hide_closed", q.boolean(hide_closed)),
             ],
             response_type=EventsResponse,
-            operation_id="v2GetEventClosing",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -1560,7 +1543,6 @@ class AsyncEvents(AsyncResource):
                 ("affiliate_ids", q.csv(affiliate_ids)),
             ],
             response_type=BestLineResponse,
-            operation_id="v2GetBestLineByEvent",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -1617,7 +1599,6 @@ class AsyncEvents(AsyncResource):
                 ("after_sequence", q.text(after_sequence)),
             ],
             response_type=PlaysResponse,
-            operation_id="v2GetPlaysByEvent",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -1672,6 +1653,5 @@ class AsyncEvents(AsyncResource):
                 ("affiliate_visibility_token", q.text(affiliate_visibility_token)),
             ],
             response_type=DeltasResponse,
-            operation_id="v2GetDelta",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )

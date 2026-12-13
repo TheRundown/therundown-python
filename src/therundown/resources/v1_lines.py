@@ -87,7 +87,6 @@ class V1Lines(SyncResource):
                 ("affiliate_ids", q.csv(affiliate_ids)),
             ],
             response_type=Dict[str, BestLineResponse],
-            operation_id="v1GetBestLineMulti",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -151,7 +150,6 @@ class V1Lines(SyncResource):
                 ("affiliate_ids", q.csv(affiliate_ids)),
             ],
             response_type=MoneylineHistoryResponse,
-            operation_id="v1GetMoneylines",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -215,7 +213,6 @@ class V1Lines(SyncResource):
                 ("affiliate_ids", q.csv(affiliate_ids)),
             ],
             response_type=SpreadHistoryResponse,
-            operation_id="v1GetSpreads",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -279,7 +276,6 @@ class V1Lines(SyncResource):
                 ("affiliate_ids", q.csv(affiliate_ids)),
             ],
             response_type=TotalHistoryResponse,
-            operation_id="v1GetTotals",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -339,7 +335,6 @@ class V1Lines(SyncResource):
                 ("affiliate_ids", q.csv(affiliate_ids)),
             ],
             response_type=TeamTotalHistoryResponse,
-            operation_id="v1GetTeamTotals",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -405,7 +400,6 @@ class AsyncV1Lines(AsyncResource):
                 ("affiliate_ids", q.csv(affiliate_ids)),
             ],
             response_type=Dict[str, BestLineResponse],
-            operation_id="v1GetBestLineMulti",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -469,7 +463,6 @@ class AsyncV1Lines(AsyncResource):
                 ("affiliate_ids", q.csv(affiliate_ids)),
             ],
             response_type=MoneylineHistoryResponse,
-            operation_id="v1GetMoneylines",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -533,7 +526,6 @@ class AsyncV1Lines(AsyncResource):
                 ("affiliate_ids", q.csv(affiliate_ids)),
             ],
             response_type=SpreadHistoryResponse,
-            operation_id="v1GetSpreads",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -597,7 +589,6 @@ class AsyncV1Lines(AsyncResource):
                 ("affiliate_ids", q.csv(affiliate_ids)),
             ],
             response_type=TotalHistoryResponse,
-            operation_id="v1GetTotals",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
@@ -657,6 +648,5 @@ class AsyncV1Lines(AsyncResource):
                 ("affiliate_ids", q.csv(affiliate_ids)),
             ],
             response_type=TeamTotalHistoryResponse,
-            operation_id="v1GetTeamTotals",
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
