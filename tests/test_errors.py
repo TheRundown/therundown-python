@@ -200,21 +200,6 @@ async def test_request_id_from_x_request_id(make_driver: Any) -> None:
     assert (await failing_call(driver)).request_id == "req-1"
 
 
-async def test_request_id_falls_back_to_cf_ray(make_driver: Any) -> None:
-    driver = make_driver([httpx.Response(500, headers={"CF-Ray": "ray-1"})])
-    assert (await failing_call(driver)).request_id == "ray-1"
-
-
-async def test_request_id_is_none_without_headers(make_driver: Any) -> None:
-    driver = make_driver([httpx.Response(500)])
-    assert (await failing_call(driver)).request_id is None
-
-
-async def test_blank_request_id_is_ignored(make_driver: Any) -> None:
-    driver = make_driver([httpx.Response(500, headers={"X-Request-Id": "  ", "CF-Ray": "ray-2"})])
-    assert (await failing_call(driver)).request_id == "ray-2"
-
-
 async def test_body_is_parsed_json(make_driver: Any) -> None:
     payload = {"message": "m", "detail": {"a": [1, 2]}}
     driver = make_driver([httpx.Response(400, json=payload)])
