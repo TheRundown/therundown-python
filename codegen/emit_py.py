@@ -16,7 +16,7 @@ from typing import Any, Dict, List, Optional
 
 import core
 import testdata
-from core import Api, Model, Operation, Param, T, pascal, snake, summarize
+from core import Api, Model, Operation, Param, T, pascal, summarize, words
 
 HEADER = "# Generated from the OpenAPI file by codegen/generate.py. Change the generator or naming.yaml, not this file.\n"
 WIDTH = 88
@@ -28,6 +28,10 @@ PATH_ARG_NAMES = {"id": "line_id"}
 # --------------------------------------------------------------------------
 # Small helpers
 # --------------------------------------------------------------------------
+
+
+def snake(name: str) -> str:
+    return "_".join(words(name))
 
 
 def by_name(names: Any) -> List[str]:
@@ -173,7 +177,7 @@ from ._models import Model
 
 
 def emit_models(api: Api) -> str:
-    models = core.used_models(api)
+    models = api.rest_models
     out = [HEADER, MODELS_INTRO]
     out.append("__all__ = [\n" + "".join(f'    "{m.name}",\n' for m in models) + "]\n\n\n")
     for model in models:
@@ -182,7 +186,7 @@ def emit_models(api: Api) -> str:
 
 
 def emit_stream_models(api: Api) -> str:
-    models = core.stream_models(api)
+    models = api.stream_models
     own = {m.name for m in models}
     imported: set = set()
     for model in models:
@@ -232,10 +236,6 @@ def resource_class(resource: List[str], prefix: str = "") -> str:
 
 def resource_module(resource: List[str]) -> str:
     return "_".join(resource)
-
-
-def accessor(op: Operation) -> str:
-    return "client." + ".".join(op.resource) + "." + op.method
 
 
 def path_arg_name(p: Param) -> str:
@@ -480,8 +480,8 @@ def emit_resource(resource: List[str], ops: List[Operation], doc: str) -> str:
     return "".join(out).rstrip() + "\n"
 
 
-def emit_resources_init(api: Api, naming: dict) -> str:
-    docs = naming.get("resource_docs") or {}
+def emit_resources_init(api: Api) -> str:
+    docs = api.resource_docs
     groups: Dict[str, List[List[str]]] = {}
     for resource in api.resources:
         if len(resource) > 1:
@@ -553,17 +553,17 @@ def write(path: str, text: str) -> None:
         fh.write(text)
 
 
-def emit(api: Api, naming: dict, out_dir: str) -> List[str]:
+def emit(api: Api, out_dir: str) -> List[str]:
     package = os.path.join(out_dir, "src", "therundown")
     files = {
         os.path.join(package, "models.py"): emit_models(api),
         os.path.join(package, "types.py"): emit_types(api),
         os.path.join(package, "stream", "payloads.py"): emit_stream_models(api),
-        os.path.join(package, "resources", "__init__.py"): emit_resources_init(api, naming),
+        os.path.join(package, "resources", "__init__.py"): emit_resources_init(api),
         os.path.join(out_dir, "tests", "operations.json"): emit_operations_json(api),
     }
     by_resource = core.operations_by_resource(api)
-    docs = naming.get("resource_docs") or {}
+    docs = api.resource_docs
     for resource in api.resources:
         key = ".".join(resource)
         files[os.path.join(package, "resources", resource_module(resource) + ".py")] = emit_resource(resource, by_resource[key], docs.get(key, f"The {key} endpoints."))

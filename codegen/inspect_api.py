@@ -3,7 +3,7 @@ import sys, collections
 sys.path.insert(0, ".")
 import core
 api = core.load("spec/openapi.yaml", "naming.yaml")
-models = core.used_models(api)
+models = api.rest_models
 def show(t):
     if t is None: return "-"
     n = "?" if t.nullable else ""

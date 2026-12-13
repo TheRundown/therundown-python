@@ -34,9 +34,6 @@ HTTP_METHODS = ("get", "post", "put", "patch", "delete")
 # Text helpers
 # --------------------------------------------------------------------------
 
-_SMALL_WORDS = {"id": "ID", "ids": "IDs", "url": "URL", "uuid": "UUID", "utc": "UTC"}
-
-
 def words(name: str) -> List[str]:
     """Split any identifier into lowercase words: fooBar, foo_bar, FooBAR, foo-bar."""
     name = re.sub(r"[^A-Za-z0-9]+", " ", name)
@@ -47,23 +44,6 @@ def words(name: str) -> List[str]:
 
 def pascal(name: str) -> str:
     return "".join(w[:1].upper() + w[1:] for w in words(name))
-
-
-def camel(name: str) -> str:
-    p = pascal(name)
-    return p[:1].lower() + p[1:]
-
-
-def snake(name: str) -> str:
-    return "_".join(words(name))
-
-
-def go_name(name: str) -> str:
-    """PascalCase with Go initialisms: sport_id -> SportID, deep_link_url -> DeepLinkURL."""
-    out = []
-    for w in words(name):
-        out.append(_SMALL_WORDS.get(w, w[:1].upper() + w[1:]))
-    return "".join(out)
 
 
 def singular(word: str) -> str:
@@ -221,13 +201,14 @@ class Operation:
 
 @dataclass
 class Api:
-    title: str
-    version: str
     models: Dict[str, Model]
     enums: Dict[str, Enum]
     operations: List[Operation]
     resources: List[List[str]]  # resource paths in display order
-    stream_roots: List[str] = field(default_factory=list)  # payload types of the WebSocket streams
+    resource_docs: Dict[str, str]
+    rest_models: List[Model]
+    stream_models: List[Model]  # payloads used only by WebSocket streams
+
 
 
 # --------------------------------------------------------------------------
@@ -677,15 +658,15 @@ class Builder:
             if key not in seen:
                 seen.append(key)
         ordered = [r for r in order if r in seen] + [r for r in seen if r not in order]
-        info = self.spec.get("info") or {}
+        rest, stream = ordered_models(models, operations, stream_roots)
         return Api(
-            title=info.get("title", ""),
-            version=str(info.get("version", "")),
             models=models,
             enums=self.enums,
             operations=operations,
             resources=[r.split(".") for r in ordered],
-            stream_roots=stream_roots,
+            resource_docs=self.naming.get("resource_docs") or {},
+            rest_models=rest,
+            stream_models=stream,
         )
 
 
@@ -908,43 +889,27 @@ def operations_by_resource(api: Api) -> Dict[str, List[Operation]]:
     return out
 
 
-def used_models(api: Api) -> List[Model]:
-    """Models reachable from a 200 response or a request body, in a stable, readable order."""
-    order: List[str] = []
-    seen: set = set()
+def ordered_models(
+    models: Dict[str, Model], operations: List[Operation], stream_roots: List[str]
+) -> Tuple[List[Model], List[Model]]:
+    """Visit dependencies before parents. A model shared by both protocols belongs to REST."""
+    ordered: List[Model] = []
+    seen = set()
 
     def visit(t: Optional[T]) -> None:
         while t is not None:
-            if t.kind == "ref" and t.ref and t.ref not in seen and t.ref in api.models:
+            if t.kind == "ref" and t.ref in models and t.ref not in seen:
                 seen.add(t.ref)
-                model = api.models[t.ref]
+                model = models[t.ref]
                 for f in model.fields:
                     visit(f.type)
-                order.append(t.ref)
+                ordered.append(model)
             t = t.items
 
-    for op in api.operations:
+    for op in operations:
         visit(op.response)
         visit(op.body)
-    return [api.models[n] for n in order]
-
-
-def stream_models(api: Api) -> List[Model]:
-    """Models that only the WebSocket payloads use, in dependency order."""
-    rest = {m.name for m in used_models(api)}
-    order: List[str] = []
-    seen: set = set()
-
-    def visit(t: Optional[T]) -> None:
-        while t is not None:
-            if t.kind == "ref" and t.ref and t.ref not in seen and t.ref in api.models:
-                seen.add(t.ref)
-                for f in api.models[t.ref].fields:
-                    visit(f.type)
-                if t.ref not in rest:
-                    order.append(t.ref)
-            t = t.items
-
-    for name in api.stream_roots:
+    rest_count = len(ordered)
+    for name in stream_roots:
         visit(T(kind="ref", ref=name))
-    return [api.models[n] for n in order]
+    return ordered[:rest_count], ordered[rest_count:]
