@@ -15,6 +15,7 @@ from pydantic import BaseModel
 from . import _query as q
 from ._errors import (
     APIConnectionError,
+    APIError,
     APITimeoutError,
     InvalidArgumentError,
     MissingAPIKeyError,
@@ -24,7 +25,7 @@ from ._errors import (
     redact,
 )
 from ._parse import parse_as
-from ._response import APIResult, response_info
+from ._response import APIResult, ResponseInfo, response_info
 from ._types import NO_OPTIONS, RequestOptions, RetryOptions
 from ._version import __version__
 
@@ -273,17 +274,21 @@ class BaseClient:
             return headers
         return httpx.Headers([(name, self._redact(value)) for name, value in headers.multi_items()])
 
+    def _api_error(self, text: str, info: ResponseInfo, method: str, path: str) -> APIError:
+        """The error for an answer that is not a success. An error page from a proxy can echo
+        the request URL, so the key is removed."""
+        error = error_from_response(self._redact(text), info, method, path)
+        error.message = self._redact(error.message)
+        error.args = (error.message,)
+        return error
+
     def _handle(
         self, request: PreparedRequest, response: httpx.Response, retries: int
     ) -> APIResult[Any]:
         info = response_info(response.status_code, self._safe_headers(response.headers), retries)
         text = response.text
         if not 200 <= response.status_code < 300:
-            # An error page from a proxy can echo the request URL, so the key is removed first.
-            error = error_from_response(self._redact(text), info, request.method, request.path)
-            error.message = self._redact(error.message)
-            error.args = (error.message,)
-            raise error
+            raise self._api_error(text, info, request.method, request.path)
         if text.strip() == "":
             raise UnexpectedResponseError("The API answered with an empty body", text, info)
         try:

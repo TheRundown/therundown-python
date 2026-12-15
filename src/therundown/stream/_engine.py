@@ -45,7 +45,6 @@ from .._errors import (
     InvalidArgumentError,
     RateLimitError,
     TheRundownError,
-    error_from_response,
 )
 from .._response import response_info
 from ._errors import StreamBufferOverflowError, StreamClosedError
@@ -524,10 +523,7 @@ class AsyncReconnectingStream(Generic[M]):
         body = (response.body or b"").decode("utf-8", "replace")
         headers = httpx.Headers(list(response.headers.raw_items()))
         info = response_info(response.status_code, self._client._safe_headers(headers), 0)
-        error = error_from_response(self._client._redact(body), info, "GET", self._path)
-        error.message = self._client._redact(error.message)
-        error.args = (error.message,)
-        return error
+        return self._client._api_error(body, info, "GET", self._path)
 
     def _on_raw(self, raw: Union[str, bytes]) -> None:
         if isinstance(raw, bytes):

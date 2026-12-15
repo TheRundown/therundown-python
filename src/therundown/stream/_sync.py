@@ -23,13 +23,12 @@ from ._errors import StreamClosedError
 from ._streams import (
     AsyncMarketsStream,
     AsyncMultiplexedStream,
+    AsyncStreams,
     AsyncV1Stream,
     Channel,
     MultiplexedStreamOptions,
     StreamOptions,
     SubscriptionParams,
-    markets_query,
-    v1_query,
 )
 from .messages import MarketsStreamMessage, MultiplexedStreamMessage, V1StreamMessage
 
@@ -366,7 +365,7 @@ class Streams:
     """
 
     def __init__(self, client: BaseClient) -> None:
-        self._client = client
+        self._streams = AsyncStreams(client)
 
     def markets(
         self,
@@ -400,17 +399,18 @@ class Streams:
             **options: Stream options such as `usage_frames`, `reconnect` and `on_close`. See
                 `StreamOptions`.
         """
-        query = markets_query(
-            sport_ids,
-            event_ids,
-            market_ids,
-            affiliate_ids,
-            main_line,
-            include_live,
-            exclude_liquidity_only,
-            exclude_alternates_affiliate_ids,
+        stream = self._streams.markets(
+            sport_ids=sport_ids,
+            event_ids=event_ids,
+            market_ids=market_ids,
+            affiliate_ids=affiliate_ids,
+            main_line=main_line,
+            include_live=include_live,
+            exclude_liquidity_only=exclude_liquidity_only,
+            exclude_alternates_affiliate_ids=exclude_alternates_affiliate_ids,
+            **options,
         )
-        return MarketsStream(AsyncMarketsStream(self._client, "/api/v2/ws/markets", query, options))
+        return MarketsStream(stream)
 
     def multiplexed(self, **options: Unpack[MultiplexedStreamOptions]) -> MultiplexedStream:
         """Opens the multiplexed stream.
@@ -422,7 +422,7 @@ class Streams:
             **options: Stream options such as `usage_frames`, `on_close` and `on_gap`. See
                 `MultiplexedStreamOptions`.
         """
-        return MultiplexedStream(AsyncMultiplexedStream(self._client, options))
+        return MultiplexedStream(self._streams.multiplexed(**options))
 
     def v1(
         self,
@@ -447,5 +447,12 @@ class Streams:
                 carries.
             **options: Stream options. See `StreamOptions`.
         """
-        query = v1_query(affiliate_ids, sport_ids, event_ids, date, v2_prices)
-        return V1Stream(AsyncV1Stream(self._client, "/api/v1/ws", query, options))
+        stream = self._streams.v1(
+            affiliate_ids=affiliate_ids,
+            sport_ids=sport_ids,
+            event_ids=event_ids,
+            date=date,
+            v2_prices=v2_prices,
+            **options,
+        )
+        return V1Stream(stream)
