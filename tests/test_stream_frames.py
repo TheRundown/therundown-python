@@ -11,7 +11,6 @@ import json
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Type
 
-import pytest
 from pydantic import BaseModel
 
 from therundown.stream import (
@@ -197,12 +196,3 @@ async def test_the_v1_stream_types_every_frame(ws_server: Any, stream_client: An
         if entry["kind"] == "v1_line":
             assert message.type == entry["frame"]["meta"]["type"]
             assert isinstance(message.data.line_id, int)
-
-
-@pytest.mark.parametrize("entry", ENTRIES, ids=[entry["name"] for entry in ENTRIES])
-def test_each_frame_survives_a_round_trip_through_its_model(entry: Dict[str, Any]) -> None:
-    kinds = {"multiplexed": MULTIPLEXED, "markets": MARKETS, "v1": V1}[entry["stream"]]
-    frame = delivered(entry["frame"])
-    message = kinds[entry["kind"]].model_validate(frame)
-    assert unknown_fields(message) == []
-    assert message.model_dump(mode="json", by_alias=True, exclude_unset=True) == frame

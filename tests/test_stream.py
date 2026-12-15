@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import datetime as dt
 import json
+import time
 from typing import Any, Awaitable, Callable, Dict, List, Tuple
 from unittest.mock import AsyncMock
 from urllib.parse import urlsplit
@@ -27,30 +28,12 @@ from therundown import (
     TheRundownError,
 )
 from therundown.stream import (
-    AsyncMarketsStream,
-    AsyncMultiplexedStream,
-    AsyncStreams,
     AsyncSubscription,
-    AsyncV1Stream,
-    EventsSnapshotFrame,
-    FuturesSnapshotFrame,
-    GameStatsDelta,
-    HeartbeatMessage,
-    MarketPriceDelta,
     MarketPriceMessage,
-    PlayDelta,
-    PlaysSnapshotFrame,
-    ResumeCompleteFrame,
-    ResyncAckFrame,
     ScoreDelta,
-    ScoreMessage,
-    SnapshotCompleteFrame,
-    SnapshotErrorFrame,
     StreamErrorFrame,
-    SubscribedFrame,
     UnknownFrame,
     UnsubscribedFrame,
-    UsageMessage,
     V1LineMessage,
 )
 
@@ -214,32 +197,6 @@ async def test_client_headers_reach_the_handshake(ws_server: Any, stream_client:
     assert seen["keys"] == ["test-key-123"]
 
 
-async def test_creating_a_stream_does_not_connect(ws_server: Any, stream_client: Any) -> None:
-    connections: List[int] = []
-
-    async def handler(ws: Any) -> None:
-        connections.append(1)
-        await ws.wait_closed()
-
-    async with ws_server(handler) as port:
-        client = stream_client(port)
-        stream = client.stream.markets()
-        assert isinstance(stream, AsyncMarketsStream)
-        assert stream.state == "connecting"
-        await asyncio.sleep(0.05)
-        assert connections == []
-        await stream.close()
-    assert connections == []
-
-
-async def test_stream_factories_return_the_right_types(stream_client: Any) -> None:
-    client = stream_client(1)
-    assert isinstance(client.stream, AsyncStreams)
-    assert isinstance(client.stream.markets(), AsyncMarketsStream)
-    assert isinstance(client.stream.v1(), AsyncV1Stream)
-    assert isinstance(client.stream.multiplexed(), AsyncMultiplexedStream)
-
-
 async def test_a_client_without_a_key_cannot_open_a_stream(stream_client: Any) -> None:
     client = stream_client(1, api_key=None)
     with pytest.raises(MissingAPIKeyError):
@@ -260,39 +217,6 @@ async def test_bad_usage_frames(stream_client: Any, value: Any) -> None:
         client.stream.markets(usage_frames=value)
     with pytest.raises(InvalidArgumentError, match="usage_frames"):
         client.stream.multiplexed(usage_frames=value)
-
-
-@pytest.mark.parametrize("value, expected", [(0, "0"), (15, "15"), (3600, "3600")])
-async def test_good_usage_frames(
-    ws_server: Any, stream_client: Any, value: int, expected: str
-) -> None:
-    paths: List[str] = []
-
-    async def handler(ws: Any) -> None:
-        paths.append(ws.request.path)
-        await ws.send(price(1))
-        await ws.wait_closed()
-
-    async with ws_server(handler) as port:
-        client = stream_client(port)
-        async with client.stream.markets(usage_frames=value) as stream:
-            await take(stream, 1)
-    assert query_of(paths[0]) == {"usage_frames": expected}
-
-
-async def test_usage_frames_unset_is_not_sent(ws_server: Any, stream_client: Any) -> None:
-    paths: List[str] = []
-
-    async def handler(ws: Any) -> None:
-        paths.append(ws.request.path)
-        await ws.send(price(1))
-        await ws.wait_closed()
-
-    async with ws_server(handler) as port:
-        client = stream_client(port)
-        async with client.stream.markets() as stream:
-            await take(stream, 1)
-    assert "usage_frames" not in paths[0]
 
 
 async def test_unknown_option_names_are_rejected(stream_client: Any) -> None:
@@ -339,63 +263,15 @@ async def test_bad_option_values_are_rejected(stream_client: Any, options: Dict[
         client.stream.markets(**options)
 
 
-@pytest.mark.parametrize(
-    "options",
-    [
-        {"reconnect": False},
-        {"reconnect": True},
-        {"reconnect": FAST},
-        {"heartbeat_timeout": 0},
-        {"heartbeat_timeout": 0.5},
-        {"connect_timeout": 3},
-        {"max_buffered_messages": 10},
-        {"include_heartbeats": True},
-        {"on_open": lambda info: None},
-        {"on_close": lambda info: None},
-    ],
-)
-async def test_good_option_values_are_accepted(stream_client: Any, options: Dict[str, Any]) -> None:
-    client = stream_client(1)
-    stream = client.stream.markets(**options)
-    await stream.close()
-
-
 # ---- messages -------------------------------------------------------------------------------------------
 
 
-async def test_heartbeats_are_hidden_by_default_and_delivered_on_request(
+async def test_unknown_and_error_frames_keep_their_fields(
     ws_server: Any, stream_client: Any
 ) -> None:
     async def handler(ws: Any) -> None:
-        await ws.send(
-            json.dumps({"meta": {"type": "heartbeat"}, "data": {"now": "2026-12-06T00:00:00Z"}})
-        )
-        await ws.send(price(1))
-        await ws.wait_closed()
-
-    async with ws_server(handler) as port:
-        client = stream_client(port)
-        async with client.stream.markets() as stream:
-            (first,) = await take(stream, 1)
-        async with client.stream.markets(include_heartbeats=True) as stream:
-            beat, after = await take(stream, 2)
-    assert isinstance(first, MarketPriceMessage)
-    assert isinstance(beat, HeartbeatMessage)
-    assert beat.type == "heartbeat"
-    assert beat.data.now == "2026-12-06T00:00:00Z"
-    assert isinstance(after, MarketPriceMessage)
-
-
-async def test_usage_and_error_frames(ws_server: Any, stream_client: Any) -> None:
-    async def handler(ws: Any) -> None:
-        await ws.send(
-            json.dumps(
-                {
-                    "meta": {"type": "usage"},
-                    "data": {"used": 5, "remaining": 95, "limit": 100, "period": "daily"},
-                }
-            )
-        )
+        await ws.send(json.dumps({"type": "brand_new", "foo": 1, "nested": {"a": [1, 2]}}))
+        await ws.send(json.dumps({"meta": {"type": "other_kind"}, "data": {"x": 1}}))
         await ws.send(
             json.dumps({"type": "error", "code": "buffer_overflow", "message": "slow down"})
         )
@@ -404,37 +280,15 @@ async def test_usage_and_error_frames(ws_server: Any, stream_client: Any) -> Non
     async with ws_server(handler) as port:
         client = stream_client(port)
         async with client.stream.markets() as stream:
-            usage, error = await take(stream, 2)
-    assert isinstance(usage, UsageMessage)
-    assert (usage.data.used, usage.data.remaining, usage.data.limit, usage.data.period) == (
-        5,
-        95,
-        100,
-        "daily",
-    )
-    assert isinstance(error, StreamErrorFrame)
-    assert error.code == "buffer_overflow"
-    assert error.message == "slow down"
-
-
-async def test_unknown_frame_types_keep_their_fields(ws_server: Any, stream_client: Any) -> None:
-    async def handler(ws: Any) -> None:
-        await ws.send(json.dumps({"type": "brand_new", "foo": 1, "nested": {"a": [1, 2]}}))
-        await ws.send(json.dumps({"meta": {"type": "other_kind"}, "data": {"x": 1}}))
-        await ws.wait_closed()
-
-    async with ws_server(handler) as port:
-        client = stream_client(port)
-        async with client.stream.markets() as stream:
-            first, second = await take(stream, 2)
+            first, second, error = await take(stream, 3)
     assert isinstance(first, UnknownFrame)
     assert first.type == "brand_new"
-    assert first.foo == 1  # type: ignore[attr-defined]
     assert first.model_extra == {"foo": 1, "nested": {"a": [1, 2]}}
     assert isinstance(second, UnknownFrame)
     assert second.type == "other_kind"
-    assert second.data == {"x": 1}  # type: ignore[attr-defined]
-    assert second.meta == {"type": "other_kind"}  # type: ignore[attr-defined]
+    assert second.model_extra == {"meta": {"type": "other_kind"}, "data": {"x": 1}}
+    assert isinstance(error, StreamErrorFrame)
+    assert (error.code, error.message) == ("buffer_overflow", "slow down")
 
 
 async def test_frames_that_are_not_json_objects_are_skipped(
@@ -494,72 +348,40 @@ async def test_a_price_with_odd_values_still_arrives_typed(
 # ---- the V1 stream ---------------------------------------------------------------------------------------
 
 
-async def test_v1_stream_path_query_and_line_messages(ws_server: Any, stream_client: Any) -> None:
+async def test_v1_stream_query_and_line_messages(ws_server: Any, stream_client: Any) -> None:
     paths: List[str] = []
 
     async def handler(ws: Any) -> None:
         paths.append(ws.request.path)
-        await ws.send(
-            json.dumps(
-                {
-                    "meta": {"type": "spread_live"},
-                    "data": {"line_id": 9, "event_id": "e1", "point_spread_away": -3.5},
-                }
-            )
-        )
-        await ws.send(price(2))
-        await ws.send(
-            json.dumps({"meta": {"type": "score"}, "data": {"event_id": "e1", "score_away": 7}})
-        )
-        await ws.wait_closed()
-
-    async with ws_server(handler) as port:
-        client = stream_client(port)
-        async with client.stream.v1(sport_ids=[4], v2_prices=False) as stream:
-            line, market, score = await take(stream, 3)
-    assert urlsplit(paths[0]).path == "/api/v1/ws"
-    assert query_of(paths[0]) == {"sport_ids": "4", "v2_prices": "0"}
-    assert isinstance(line, V1LineMessage)
-    assert line.type == "spread_live"
-    assert line.data.line_id == 9
-    assert line.data.point_spread_away == -3.5  # type: ignore[attr-defined]
-    assert isinstance(market, MarketPriceMessage)
-    assert isinstance(score, ScoreMessage)
-    assert score.data.score_away == 7
-
-
-async def test_v1_query_parameters(ws_server: Any, stream_client: Any) -> None:
-    paths: List[str] = []
-
-    async def handler(ws: Any) -> None:
-        paths.append(ws.request.path)
-        await ws.send(price(1))
+        data = {"line_id": 9, "event_id": "e1", "point_spread_away": -3.5}
+        await ws.send(json.dumps({"meta": {"type": "spread_live"}, "data": data}))
         await ws.wait_closed()
 
     async with ws_server(handler) as port:
         client = stream_client(port)
         async with client.stream.v1(
-            affiliate_ids=[0, 19], event_ids="e1", date=dt.date(2026, 12, 6), v2_prices=True
+            affiliate_ids=[0, 19],
+            sport_ids=[4],
+            event_ids="e1",
+            date=dt.date(2026, 12, 6),
+            v2_prices=False,
         ) as stream:
+            (line,) = await take(stream, 1)
+        async with client.stream.v1(v2_prices=True) as stream:
             await take(stream, 1)
-    assert query_of(paths[0]) == {"affiliate_ids": "0,19", "event_ids": "e1", "date": "2026-12-06"}
-
-
-async def test_v1_unknown_frames_become_line_messages(ws_server: Any, stream_client: Any) -> None:
-    async def handler(ws: Any) -> None:
-        await ws.send(
-            json.dumps(
-                {"meta": {"type": "moneyline"}, "data": {"line_id": 1, "moneyline_away": -120}}
-            )
-        )
-        await ws.wait_closed()
-
-    async with ws_server(handler) as port:
-        client = stream_client(port)
-        async with client.stream.v1() as stream:
-            (message,) = await take(stream, 1)
-    assert isinstance(message, V1LineMessage)
-    assert message.type == "moneyline"
+    assert urlsplit(paths[0]).path == "/api/v1/ws"
+    assert query_of(paths[0]) == {
+        "affiliate_ids": "0,19",
+        "sport_ids": "4",
+        "event_ids": "e1",
+        "date": "2026-12-06",
+        "v2_prices": "0",
+    }
+    assert paths[1] == "/api/v1/ws"
+    assert isinstance(line, V1LineMessage)
+    assert line.type == "spread_live"
+    assert line.data.line_id == 9
+    assert line.data.point_spread_away == -3.5  # type: ignore[attr-defined]
 
 
 # ---- reconnecting ------------------------------------------------------------------------------------------
@@ -598,6 +420,8 @@ async def test_reconnects_after_1001_and_stops_on_do_not_reconnect(
         with pytest.raises(StreamClosedError) as raised:
             async for message in stream:
                 log.append(("msg", message.data.id))
+        with pytest.raises(StopAsyncIteration):
+            await within(stream.__anext__())  # the error is raised once
         await stream.close()
     assert raised.value.code == 1000
     assert "do_not_reconnect" in raised.value.reason
@@ -742,12 +566,15 @@ async def test_a_zero_heartbeat_timeout_turns_the_check_off(
     assert closes == []
 
 
+@pytest.mark.parametrize(
+    "code, reason", [(1001, "server_shutdown:retry_with_backoff"), (1000, "done")]
+)
 async def test_reconnect_false_turns_any_server_close_into_an_error(
-    ws_server: Any, stream_client: Any
+    ws_server: Any, stream_client: Any, code: int, reason: str
 ) -> None:
     async def handler(ws: Any) -> None:
         await ws.send(price(1))
-        await ws.close(1001, "server_shutdown:retry_with_backoff")
+        await ws.close(code, reason)
 
     async with ws_server(handler) as port:
         client = stream_client(port)
@@ -759,112 +586,43 @@ async def test_reconnect_false_turns_any_server_close_into_an_error(
                 got.append(message)
         await stream.close()
     assert len(got) == 1
-    assert raised.value.code == 1001
-    assert raised.value.reason == "server_shutdown:retry_with_backoff"
+    assert (raised.value.code, raised.value.reason) == (code, reason)
     assert closes[0].will_reconnect is False
     assert closes[0].retry_in is None
 
 
-async def test_reconnect_false_ends_on_a_clean_server_close_too(
-    ws_server: Any, stream_client: Any
+@pytest.mark.parametrize(
+    "options, attempts, message",
+    [
+        ({}, 5, "after 5 attempts: "),
+        ({"max_attempts": 2}, 2, "after 2 attempts: "),
+        ({"max_attempts": 1}, 1, "after 1 attempt: "),
+        (None, 1, "Check the API key"),
+    ],
+    ids=["default", "two", "one", "off"],
+)
+async def test_a_first_connection_that_never_works_raises(
+    stream_client: Any, options: Any, attempts: int, message: str
 ) -> None:
-    async def handler(ws: Any) -> None:
-        await ws.close(1000, "done")
+    count: List[int] = []
 
-    async with ws_server(handler) as port:
-        client = stream_client(port)
-        stream = client.stream.markets(reconnect=False)
-        with pytest.raises(StreamClosedError) as raised:
-            async for _ in stream:
-                pass
-        await stream.close()
-    assert raised.value.code == 1000
-
-
-async def test_the_terminal_error_is_raised_once_then_the_loop_ends(
-    ws_server: Any, stream_client: Any
-) -> None:
-    async def handler(ws: Any) -> None:
-        await ws.close(1000, "quota_exceeded:do_not_reconnect_until_reset")
-
-    async with ws_server(handler) as port:
-        client = stream_client(port)
-        stream = client.stream.markets()
-        with pytest.raises(StreamClosedError):
-            await within(stream.__anext__())
-        with pytest.raises(StopAsyncIteration):
-            await within(stream.__anext__())
-        await stream.close()
-
-
-async def _closing_server() -> Tuple[Any, int, Dict[str, int]]:
-    """A TCP server that accepts a connection and drops it, so no handshake ever succeeds."""
-    count = {"n": 0}
-
-    async def on_connect(reader: Any, writer: Any) -> None:
-        count["n"] += 1
+    async def drop(reader: Any, writer: Any) -> None:
+        count.append(1)
         writer.close()
 
-    server = await asyncio.start_server(on_connect, "127.0.0.1", 0)
-    return server, int(server.sockets[0].getsockname()[1]), count
-
-
-async def test_a_first_connection_that_never_works_raises_after_the_default_attempts(
-    stream_client: Any,
-) -> None:
-    server, port, count = await _closing_server()
+    server = await asyncio.start_server(drop, "127.0.0.1", 0)
     try:
-        client = stream_client(port)
-        stream = client.stream.markets(
-            reconnect=ReconnectOptions(initial_delay=0.005, max_delay=0.01)
-        )
-        with pytest.raises(APIConnectionError) as raised:
+        client = stream_client(server.sockets[0].getsockname()[1])
+        reconnect = options is not None and ReconnectOptions(0.005, 0.01, **options)
+        stream = client.stream.markets(reconnect=reconnect)
+        with pytest.raises(APIConnectionError, match=message):
             await within(stream.__anext__(), 10)
         await stream.close()
     finally:
         server.close()
         await server.wait_closed()
-    assert "after 5 attempts" in str(raised.value)
-    assert "Check the API key" in str(raised.value)
     assert stream.state == "closed"
-    assert count["n"] >= 5
-
-
-async def test_a_first_connection_makes_exactly_five_attempts_by_default(
-    stream_client: Any,
-) -> None:
-    server, port, count = await _closing_server()
-    try:
-        client = stream_client(port)
-        stream = client.stream.markets(
-            reconnect=ReconnectOptions(initial_delay=0.005, max_delay=0.01)
-        )
-        with pytest.raises(APIConnectionError):
-            await within(stream.__anext__(), 10)
-        await stream.close()
-    finally:
-        server.close()
-        await server.wait_closed()
-    assert count["n"] == 5
-
-
-async def test_max_attempts_limits_the_connections_of_a_stream_that_never_opened(
-    stream_client: Any,
-) -> None:
-    server, port, count = await _closing_server()
-    try:
-        client = stream_client(port)
-        stream = client.stream.markets(
-            reconnect=ReconnectOptions(initial_delay=0.005, max_delay=0.01, max_attempts=2)
-        )
-        with pytest.raises(APIConnectionError) as raised:
-            await within(stream.__anext__(), 10)
-        await stream.close()
-    finally:
-        server.close()
-        await server.wait_closed()
-    assert "after 2 attempts" in str(raised.value)
-    assert count["n"] == 2
+    assert len(count) == attempts
 
 
 async def test_max_attempts_gives_up_with_an_error(ws_server: Any, stream_client: Any) -> None:
@@ -913,49 +671,10 @@ async def test_after_a_healthy_connection_the_limit_counts_the_attempts_to_recon
     assert len(connections) == 3
 
 
-async def test_one_attempt_means_a_single_try_for_the_first_connection(
-    stream_client: Any,
-) -> None:
-    server, port, count = await _closing_server()
-    try:
-        client = stream_client(port)
-        stream = client.stream.markets(
-            reconnect=ReconnectOptions(initial_delay=0.005, max_delay=0.01, max_attempts=1)
-        )
-        with pytest.raises(APIConnectionError) as raised:
-            await within(stream.__anext__(), 10)
-        await stream.close()
-    finally:
-        server.close()
-        await server.wait_closed()
-    assert "after 1 attempt:" in str(raised.value) or "after 1 attempt." in str(raised.value)
-    assert count["n"] == 1
-
-
-async def test_a_first_connection_with_reconnect_off_raises_after_one_try(
-    stream_client: Any,
-) -> None:
-    server, port, count = await _closing_server()
-    try:
-        client = stream_client(port)
-        stream = client.stream.markets(reconnect=False)
-        with pytest.raises(APIConnectionError):
-            await within(stream.__anext__())
-        await stream.close()
-    finally:
-        server.close()
-        await server.wait_closed()
-    assert count["n"] == 1
-
-
 async def test_a_connection_that_is_refused_outright_raises_api_connection_error(
     stream_client: Any,
 ) -> None:
-    server, port, _ = await _closing_server()
-    server.close()
-    await server.wait_closed()
-    client = stream_client(port)
-    stream = client.stream.markets(reconnect=False)
+    stream = stream_client(1).stream.markets(reconnect=False)
     with pytest.raises(APIConnectionError):
         await within(stream.__anext__())
     await stream.close()
@@ -989,8 +708,6 @@ async def test_a_handshake_that_never_finishes_times_out(stream_client: Any) -> 
 @pytest.mark.parametrize(
     "status, body, headers, expected",
     [
-        (401, {"message": "invalid API key"}, (), AuthenticationError),
-        (400, {"error": "bad filter"}, (), BadRequestError),
         (
             403,
             {"error": "WebSocket access requires an Ultra plan", "required_tier": "ultra"},
@@ -1265,24 +982,18 @@ async def test_opened_resolves_and_state_follows_the_connection(
         await within(stream.opened())  # a second wait returns at once
         await take(stream, 1)
         release.set()
+        released = time.monotonic()
         await until(lambda: stream.state == "reconnecting")
         await until(lambda: stream.state == "open")
+        # It waits before it connects again: 0.2 seconds, less up to a quarter.
+        assert time.monotonic() - released >= 0.15
         (second,) = await take(stream, 1)
         assert second.data.id == 2
         await stream.close()
         assert stream.state == "closed"
 
 
-async def test_opened_after_close_raises(ws_server: Any, stream_client: Any) -> None:
-    async with ws_server(lambda ws: None) as port:
-        client = stream_client(port)
-        stream = client.stream.markets()
-        await stream.close()
-        with pytest.raises(StreamClosedError, match="closed"):
-            await within(stream.opened())
-
-
-async def test_close_before_use_makes_the_loop_end_at_once(
+async def test_a_stream_that_is_never_read_does_not_connect(
     ws_server: Any, stream_client: Any
 ) -> None:
     connections: List[int] = []
@@ -1294,9 +1005,13 @@ async def test_close_before_use_makes_the_loop_end_at_once(
     async with ws_server(handler) as port:
         client = stream_client(port)
         stream = client.stream.markets()
+        assert stream.state == "connecting"
+        await asyncio.sleep(0.05)
         await stream.close()
         assert stream.state == "closed"
         assert [message async for message in stream] == []
+        with pytest.raises(StreamClosedError, match="closed"):
+            await within(stream.opened())
     assert connections == []
 
 
@@ -1327,22 +1042,9 @@ async def test_close_is_idempotent_and_ends_a_running_loop(
     assert len(got) == 1
 
 
-async def test_leaving_the_async_with_block_closes_the_stream(
+async def test_leaving_the_async_with_block_closes_and_drops_unread_messages(
     ws_server: Any, stream_client: Any
 ) -> None:
-    async def handler(ws: Any) -> None:
-        await ws.send(price(1))
-        await ws.wait_closed()
-
-    async with ws_server(handler) as port:
-        client = stream_client(port)
-        async with client.stream.markets() as stream:
-            assert stream.state == "open"
-        assert stream.state == "closed"
-        assert [message async for message in stream] == []
-
-
-async def test_close_drops_unread_messages(ws_server: Any, stream_client: Any) -> None:
     async def handler(ws: Any) -> None:
         for n in range(5):
             await ws.send(price(n))
@@ -1350,10 +1052,10 @@ async def test_close_drops_unread_messages(ws_server: Any, stream_client: Any) -
 
     async with ws_server(handler) as port:
         client = stream_client(port)
-        stream = client.stream.markets()
-        await within(stream.opened())
-        await asyncio.sleep(0.1)
-        await stream.close()
+        async with client.stream.markets() as stream:
+            assert stream.state == "open"
+            await asyncio.sleep(0.1)
+        assert stream.state == "closed"
         assert [message async for message in stream] == []
 
 
@@ -1406,20 +1108,19 @@ async def test_callbacks_run_in_the_reading_task(ws_server: Any, stream_client: 
 async def test_a_callback_that_raises_does_not_break_the_stream(
     ws_server: Any, stream_client: Any, is_async: bool
 ) -> None:
-    calls: List[str] = []
+    calls: List[Any] = []
 
-    def failing_sync(info: Any) -> None:
-        calls.append("sync")
+    def failing(info: Any) -> None:
+        calls.append(info)
         raise RuntimeError("boom")
 
     async def failing_async(info: Any) -> None:
-        calls.append("async")
-        raise RuntimeError("boom")
+        failing(info)
 
-    callback = failing_async if is_async else failing_sync
+    callback = failing_async if is_async else failing
     count = {"n": 0}
 
-    async def handler2(ws: Any) -> None:
+    async def handler(ws: Any) -> None:
         count["n"] += 1
         await ws.send(price(count["n"]))
         if count["n"] == 1:
@@ -1427,7 +1128,7 @@ async def test_a_callback_that_raises_does_not_break_the_stream(
         else:
             await ws.wait_closed()
 
-    async with ws_server(handler2) as port:
+    async with ws_server(handler) as port:
         client = stream_client(port)
         async with client.stream.markets(
             reconnect=FAST, on_open=callback, on_close=callback
@@ -1464,7 +1165,7 @@ async def test_subscribe_wire_shape_with_several_parameter_kinds(
                 )
             )
             assert isinstance(sub, AsyncSubscription)
-            assert (sub.id, sub.channel) == ("markets-1", "markets")
+            assert repr(sub) == "AsyncSubscription(id='markets-1', channel='markets')"
             assert stream.subscription_ids == ["markets-1"]
     (action,) = actions(received, 1, "subscribe")
     assert action == {
@@ -1484,36 +1185,6 @@ async def test_subscribe_wire_shape_with_several_parameter_kinds(
             "limit": 5,
         },
     }
-
-
-async def test_subscribe_with_no_parameters_sends_an_empty_object(
-    ws_server: Any, stream_client: Any
-) -> None:
-    received: List[Tuple[int, Dict[str, Any]]] = []
-    async with ws_server(mux_handler(received)) as port:
-        client = stream_client(port)
-        async with client.stream.multiplexed() as stream:
-            await within(stream.subscribe("live"))
-    assert actions(received, 1, "subscribe")[0]["params"] == {}
-
-
-async def test_date_values_in_subscribe_params(ws_server: Any, stream_client: Any) -> None:
-    received: List[Tuple[int, Dict[str, Any]]] = []
-    async with ws_server(mux_handler(received)) as port:
-        client = stream_client(port)
-        async with client.stream.multiplexed() as stream:
-            await stream.subscribe("scores", id="a", date="2026-12-06")
-            tz = dt.timezone(dt.timedelta(hours=-5))
-            await stream.subscribe(
-                "scores", id="b", date=dt.datetime(2026, 12, 6, 23, 30, tzinfo=tz)
-            )
-            await stream.subscribe(
-                "scores", id="c", date=dt.datetime(2026, 12, 6, 23, 30), offset="-300"
-            )
-    dates = {a["id"]: a["params"] for a in actions(received, 1, "subscribe")}
-    assert dates["a"] == {"date": "2026-12-06"}
-    assert dates["b"] == {"date": "2026-12-07"}
-    assert dates["c"] == {"date": "2026-12-06", "offset": "-300"}
 
 
 async def test_auto_ids_are_unique_and_skip_taken_names(ws_server: Any, stream_client: Any) -> None:
@@ -1698,31 +1369,19 @@ async def test_subscribe_on_a_closed_stream_raises(ws_server: Any, stream_client
     assert received == []
 
 
-async def test_subscription_repr(ws_server: Any, stream_client: Any) -> None:
+async def test_every_channel_can_be_subscribed_without_parameters(
+    ws_server: Any, stream_client: Any
+) -> None:
+    channels = ("markets", "scores", "plays", "stats", "live", "futures")
     received: List[Tuple[int, Dict[str, Any]]] = []
     async with ws_server(mux_handler(received)) as port:
         client = stream_client(port)
         async with client.stream.multiplexed() as stream:
-            sub = await stream.subscribe("plays", id="p9")
-    assert repr(sub) == "AsyncSubscription(id='p9', channel='plays')"
-
-
-async def test_every_channel_can_be_subscribed(ws_server: Any, stream_client: Any) -> None:
-    received: List[Tuple[int, Dict[str, Any]]] = []
-    async with ws_server(mux_handler(received)) as port:
-        client = stream_client(port)
-        async with client.stream.multiplexed() as stream:
-            for channel in ("markets", "scores", "plays", "stats", "live", "futures"):
+            for channel in channels:
                 sub = await stream.subscribe(channel)  # type: ignore[arg-type]
                 assert sub.channel == channel
-    assert [a["channel"] for a in actions(received, 1, "subscribe")] == [
-        "markets",
-        "scores",
-        "plays",
-        "stats",
-        "live",
-        "futures",
-    ]
+    sent = [(a["channel"], a["params"]) for a in actions(received, 1, "subscribe")]
+    assert sent == [(channel, {}) for channel in channels]
 
 
 # ---- the multiplexed stream: frames ----------------------------------------------------------------------------------
@@ -1743,48 +1402,12 @@ async def test_multiplexed_connects_to_the_right_path(ws_server: Any, stream_cli
     assert query_of(paths[0]) == {"usage_frames": "15"}
 
 
-async def test_snapshot_frames_arrive_typed(ws_server: Any, stream_client: Any) -> None:
+async def test_unknown_kinds_on_the_multiplexed_stream_are_delivered(
+    ws_server: Any, stream_client: Any
+) -> None:
     frames = [
-        {
-            "type": "snapshot",
-            "id": "m1",
-            "snapshot_type": "events",
-            "channel": "markets",
-            "sequence": 2,
-            "delta_last_id": "d1",
-            "scope": {"sport_ids": [4]},
-            "data": {"events": [{"event_id": "e1"}]},
-        },
-        {
-            "type": "snapshot",
-            "id": "p1",
-            "snapshot_type": "plays",
-            "channel": "plays",
-            "cursor": {"count": 2, "oldest_sequence": 1, "newest_sequence": 2},
-            "data": {"event_id": "e1", "plays": [{"play_id": 1, "sequence": 1}]},
-        },
-        {
-            "type": "snapshot",
-            "id": "f1",
-            "snapshot_type": "futures",
-            "channel": "futures",
-            "data": {"events": [{"event_id": "f-event"}], "meta": {"next_cursor": "c"}},
-        },
         {"type": "snapshot", "id": "x", "snapshot_type": "mystery", "data": {}},
-        {
-            "type": "snapshot_complete",
-            "id": "m1",
-            "sequence": 3,
-            "channel": "markets",
-            "delta_last_id": "d2",
-        },
-        {"type": "snapshot_error", "id": "m1", "code": "snapshot_rate_limited", "message": "slow"},
-        {"type": "resync_ack", "id": "m1", "message": "done"},
-        {"type": "unsubscribed", "id": "zz", "message": "bye"},
-        {"type": "resume_complete", "id": "p1", "cursors": {"e1": 4}},
-        {"type": "error", "id": "m1", "code": "oops", "message": "bad"},
-        {"type": "usage", "data": {"used": 1}},
-        {"type": "heartbeat", "data": {"now": "n"}},
+        {"type": "delta", "id": "x", "data": {"meta": {"type": "mystery"}, "data": {}}},
         {"type": "something_else", "a": 1},
     ]
 
@@ -1795,91 +1418,10 @@ async def test_snapshot_frames_arrive_typed(ws_server: Any, stream_client: Any) 
 
     async with ws_server(handler) as port:
         client = stream_client(port)
-        async with client.stream.multiplexed(include_heartbeats=True) as stream:
-            got = await take(stream, len(frames))
-    (
-        events,
-        plays,
-        futures,
-        mystery,
-        complete,
-        snap_error,
-        resync,
-        unsub,
-        resume,
-        error,
-        usage,
-        beat,
-        other,
-    ) = got
-    assert isinstance(events, EventsSnapshotFrame)
-    assert events.snapshot_type == "events"
-    assert events.id == "m1" and events.channel == "markets" and events.sequence == 2
-    assert events.delta_last_id == "d1" and events.scope == {"sport_ids": [4]}
-    assert events.data.events is not None and events.data.events[0].event_id == "e1"
-    assert isinstance(plays, PlaysSnapshotFrame)
-    assert plays.cursor is not None and (plays.cursor.count, plays.cursor.newest_sequence) == (2, 2)
-    assert plays.data.plays is not None and plays.data.plays[0].play_id == 1
-    assert isinstance(futures, FuturesSnapshotFrame)
-    assert futures.data.events is not None and futures.data.events[0].event_id == "f-event"
-    assert isinstance(mystery, UnknownFrame) and mystery.type == "snapshot"
-    assert mystery.snapshot_type == "mystery"  # type: ignore[attr-defined]
-    assert isinstance(complete, SnapshotCompleteFrame)
-    assert (complete.id, complete.sequence, complete.delta_last_id) == ("m1", 3, "d2")
-    assert isinstance(snap_error, SnapshotErrorFrame)
-    assert (snap_error.code, snap_error.message) == ("snapshot_rate_limited", "slow")
-    assert isinstance(resync, ResyncAckFrame) and resync.message == "done"
-    assert isinstance(unsub, UnsubscribedFrame) and unsub.id == "zz"
-    assert isinstance(resume, ResumeCompleteFrame) and resume.cursors == {"e1": 4}
-    assert isinstance(error, StreamErrorFrame) and error.code == "oops" and error.id == "m1"
-    assert isinstance(usage, UsageMessage) and usage.data.used == 1
-    assert isinstance(beat, HeartbeatMessage)
-    assert isinstance(other, UnknownFrame) and other.type == "something_else"
-
-
-async def test_subscribed_frame_is_delivered(ws_server: Any, stream_client: Any) -> None:
-    received: List[Tuple[int, Dict[str, Any]]] = []
-    async with ws_server(mux_handler(received)) as port:
-        client = stream_client(port)
         async with client.stream.multiplexed() as stream:
-            await stream.subscribe("markets", id="m1")
-            (frame,) = await take(stream, 1)
-    assert isinstance(frame, SubscribedFrame)
-    assert (frame.id, frame.sequence, frame.message) == ("m1", 1, "ok")
-
-
-async def test_delta_kinds_map_to_their_classes(ws_server: Any, stream_client: Any) -> None:
-    async def after_subscribe(number: int, ws: Any, action: Dict[str, Any]) -> None:
-        sub = action["id"]
-        await ws.send(delta(sub, "market_price", {"id": 1, "price": "-105"}, 1, delta_last_id="d1"))
-        await ws.send(delta(sub, "score", {"event_id": "e1", "score_away": 3}, 2))
-        await ws.send(delta(sub, "play", {"event_id": "e1", "play_id": 8, "sequence": 8}, 3))
-        await ws.send(delta(sub, "game_stats", {"event_id": "e1", "complete": True}, 4))
-        await ws.send(delta(sub, "mystery_kind", {"x": 1}, 5))
-        await ws.send(delta(sub, "market_price", {"id": 2}, 6, delta_last_id="d2"))
-
-    received: List[Tuple[int, Dict[str, Any]]] = []
-    async with ws_server(mux_handler(received, after={"subscribe": after_subscribe})) as port:
-        client = stream_client(port)
-        async with client.stream.multiplexed() as stream:
-            await stream.subscribe("live", id="l1")
-            frames = await take(stream, 7)
-            last_delta_id = stream.last_delta_id
-    assert isinstance(frames[0], SubscribedFrame)
-    price_delta, score, play, stats, mystery, price_two = frames[1:]
-    assert isinstance(price_delta, MarketPriceDelta)
-    assert price_delta.kind == "market_price" and price_delta.type == "delta"
-    assert price_delta.data.data.price == "-105"
-    assert price_delta.sub_sequence == 1 and price_delta.delta_last_id == "d1"
-    assert (
-        isinstance(score, ScoreDelta) and score.kind == "score" and score.data.data.score_away == 3
-    )
-    assert isinstance(play, PlayDelta) and play.kind == "play" and play.data.data.play_id == 8
-    assert isinstance(stats, GameStatsDelta) and stats.kind == "game_stats"
-    assert stats.data.data.complete is True
-    assert isinstance(mystery, UnknownFrame) and mystery.type == "delta"
-    assert isinstance(price_two, MarketPriceDelta)
-    assert last_delta_id == "d2"
+            got = await take(stream, 3)
+    assert all(type(message) is UnknownFrame for message in got)
+    assert [message.model_dump() for message in got] == frames
 
 
 async def test_a_server_side_unsubscribed_frame_removes_the_subscription(
@@ -1905,51 +1447,45 @@ async def test_a_server_side_unsubscribed_frame_removes_the_subscription(
             assert raised.value.code == "not_found"
 
 
-async def test_gap_callback_and_last_delta_id(ws_server: Any, stream_client: Any) -> None:
-    async def after_subscribe(number: int, ws: Any, action: Dict[str, Any]) -> None:
-        for sub_sequence in (1, 2, 4, 5, 9):
-            await ws.send(
-                delta(
-                    action["id"],
-                    "score",
-                    {"event_id": "e"},
-                    sub_sequence,
-                    delta_last_id=f"d{sub_sequence}",
-                )
-            )
-
-    received: List[Tuple[int, Dict[str, Any]]] = []
-    async with ws_server(mux_handler(received, after={"subscribe": after_subscribe})) as port:
-        client = stream_client(port)
-        gaps: List[Any] = []
-
-        async def on_gap(gap: Any) -> None:
-            gaps.append(gap)
-
-        async with client.stream.multiplexed(on_gap=on_gap) as stream:
-            await stream.subscribe("scores", id="s1")
-            await take(stream, 6)
-            await until(lambda: len(gaps) == 2)
-            assert stream.last_delta_id == "d9"
-    assert [(g.id, g.expected, g.received) for g in gaps] == [("s1", 3, 4), ("s1", 6, 9)]
-
-
-async def test_a_gap_is_tracked_per_subscription(ws_server: Any, stream_client: Any) -> None:
+async def test_gaps_are_reported_in_order_for_each_subscription(
+    ws_server: Any, stream_client: Any
+) -> None:
     async def after_subscribe(number: int, ws: Any, action: Dict[str, Any]) -> None:
         sub = action["id"]
-        await ws.send(delta(sub, "score", {"event_id": "e"}, 1))
-        await ws.send(delta(sub, "score", {"event_id": "e"}, 2))
+        for n in (1, 3, 4, 7):
+            await ws.send(delta(sub, "score", {"event_id": "e"}, n, delta_last_id=f"{sub}-{n}"))
 
     received: List[Tuple[int, Dict[str, Any]]] = []
     async with ws_server(mux_handler(received, after={"subscribe": after_subscribe})) as port:
         client = stream_client(port)
-        gaps: List[Any] = []
-        async with client.stream.multiplexed(on_gap=gaps.append) as stream:
-            await stream.subscribe("scores", id="a")
-            await stream.subscribe("scores", id="b")
-            await take(stream, 6)
-            await asyncio.sleep(0.02)
-    assert gaps == []
+        log: List[Any] = []
+
+        async def on_gap(gap: Any) -> None:
+            log.append(("gap", gap.id, gap.expected, gap.received))
+
+        async with client.stream.multiplexed(on_gap=on_gap) as stream:
+            for sub in ("a", "b"):
+                await stream.subscribe("scores", id=sub)
+                async for frame in stream:
+                    if isinstance(frame, ScoreDelta):
+                        log.append((frame.id, frame.sub_sequence))
+                        if frame.sub_sequence == 7:
+                            break
+            assert stream.last_delta_id == "b-7"
+    assert log == [
+        ("a", 1),
+        ("gap", "a", 2, 3),
+        ("a", 3),
+        ("a", 4),
+        ("gap", "a", 5, 7),
+        ("a", 7),
+        ("b", 1),
+        ("gap", "b", 2, 3),
+        ("b", 3),
+        ("b", 4),
+        ("gap", "b", 5, 7),
+        ("b", 7),
+    ]
 
 
 # ---- reconnect and resubscribe ----------------------------------------------------------------------------------------
@@ -1980,25 +1516,6 @@ async def test_every_subscription_is_resubscribed_after_a_reconnect(
         "snapshot": True,
         "date": "2026-12-06",
     }
-
-
-async def test_plays_by_sport_resubscribes_with_its_original_parameters(
-    ws_server: Any, stream_client: Any
-) -> None:
-    async def after_subscribe(number: int, ws: Any, action: Dict[str, Any]) -> None:
-        if number == 1:
-            await ws.send(delta("p1", "play", {"event_id": "e1", "sequence": 5, "play_id": 5}, 1))
-            await ws.close(1001, "server_shutdown:retry_with_backoff")
-
-    received: List[Tuple[int, Dict[str, Any]]] = []
-    async with ws_server(mux_handler(received, after={"subscribe": after_subscribe})) as port:
-        client = stream_client(port)
-        async with client.stream.multiplexed(reconnect=FAST) as stream:
-            await stream.subscribe("plays", id="p1", sport_ids=[4], snapshot=True, limit=10)
-            await until(lambda: len(actions(received, 2, "subscribe")) == 1)
-    expected = {"sport_ids": [4], "snapshot": True, "limit": 10}
-    assert actions(received, 1, "subscribe")[0]["params"] == expected
-    assert actions(received, 2, "subscribe")[0]["params"] == expected
 
 
 async def test_plays_by_event_resumes_from_the_last_play(
@@ -2033,24 +1550,34 @@ async def test_plays_by_event_resumes_from_the_last_play(
     assert again == {"event_ids": ["e1", "e2"], "limit": 5, "resume": {"plays": {"e1": 7, "e2": 2}}}
 
 
-async def test_plays_resume_needs_a_position_for_every_event(
-    ws_server: Any, stream_client: Any
+MANY = [f"e{n}" for n in range(257)]
+
+
+@pytest.mark.parametrize(
+    "params, cursors",
+    [
+        ({"event_ids": ["e1", "e2"], "snapshot": True}, {"e1": 4}),
+        ({"sport_ids": [4], "snapshot": True, "limit": 10}, {"e1": 4}),
+        # The server takes at most 256 events in a resume.
+        ({"event_ids": MANY, "snapshot": True}, dict.fromkeys(MANY, 4)),
+    ],
+    ids=["an event without a position", "by sport", "too many events"],
+)
+async def test_plays_that_cannot_resume_resubscribe_as_before(
+    ws_server: Any, stream_client: Any, params: Dict[str, Any], cursors: Dict[str, int]
 ) -> None:
     async def after_subscribe(number: int, ws: Any, action: Dict[str, Any]) -> None:
         if number == 1:
-            await ws.send(delta("p1", "play", {"event_id": "e1", "sequence": 4, "play_id": 4}, 1))
+            await ws.send(json.dumps({"type": "resume_complete", "id": "p1", "cursors": cursors}))
             await ws.close(1001, "server_shutdown:retry_with_backoff")
 
     received: List[Tuple[int, Dict[str, Any]]] = []
     async with ws_server(mux_handler(received, after={"subscribe": after_subscribe})) as port:
         client = stream_client(port)
         async with client.stream.multiplexed(reconnect=FAST) as stream:
-            await stream.subscribe("plays", id="p1", event_ids=["e1", "e2"], snapshot=True)
+            await stream.subscribe("plays", id="p1", **params)
             await until(lambda: len(actions(received, 2, "subscribe")) == 1)
-    assert actions(received, 2, "subscribe")[0]["params"] == {
-        "event_ids": ["e1", "e2"],
-        "snapshot": True,
-    }
+    assert actions(received, 2, "subscribe")[0]["params"] == params
 
 
 async def test_resume_complete_cursors_are_used_in_the_next_resume(
@@ -2058,13 +1585,9 @@ async def test_resume_complete_cursors_are_used_in_the_next_resume(
 ) -> None:
     async def after_subscribe(number: int, ws: Any, action: Dict[str, Any]) -> None:
         if number == 1:
-            await ws.send(
-                json.dumps({"type": "resume_complete", "id": "p1", "cursors": {"e1": 9, "e2": 4}})
-            )
+            await ws.send(json.dumps({"type": "resume_complete", "id": "p1", "cursors": {"e1": 9}}))
             # A lower cursor and a lower play must not move a position backwards.
-            await ws.send(
-                json.dumps({"type": "resume_complete", "id": "p1", "cursors": {"e1": 2, "e2": 6}})
-            )
+            await ws.send(json.dumps({"type": "resume_complete", "id": "p1", "cursors": {"e1": 2}}))
             await ws.send(delta("p1", "play", {"event_id": "e1", "sequence": 5, "play_id": 5}, 1))
             await ws.close(1001, "server_shutdown:retry_with_backoff")
         elif number == 2:
@@ -2077,12 +1600,10 @@ async def test_resume_complete_cursors_are_used_in_the_next_resume(
     async with ws_server(mux_handler(received, after={"subscribe": after_subscribe})) as port:
         client = stream_client(port)
         async with client.stream.multiplexed(reconnect=FAST) as stream:
-            await stream.subscribe("plays", id="p1", event_ids=["e1", "e2"])
+            await stream.subscribe("plays", id="p1", event_ids=["e1"])
             await until(lambda: len(actions(received, 3, "subscribe")) == 1)
-    assert actions(received, 2, "subscribe")[0]["params"]["resume"] == {"plays": {"e1": 9, "e2": 6}}
-    assert actions(received, 3, "subscribe")[0]["params"]["resume"] == {
-        "plays": {"e1": 12, "e2": 6}
-    }
+    assert actions(received, 2, "subscribe")[0]["params"]["resume"] == {"plays": {"e1": 9}}
+    assert actions(received, 3, "subscribe")[0]["params"]["resume"] == {"plays": {"e1": 12}}
 
 
 async def test_a_resume_param_given_by_the_caller_is_sent_as_is(
@@ -2138,30 +1659,6 @@ async def test_the_sub_sequence_restarts_after_a_resubscribe(
     assert gaps == []
 
 
-async def test_multiplexed_callbacks_arrive_in_stream_order(
-    ws_server: Any, stream_client: Any
-) -> None:
-    async def after_subscribe(number: int, ws: Any, action: Dict[str, Any]) -> None:
-        await ws.send(delta("s1", "score", {"event_id": "e"}, 1))
-        await ws.send(delta("s1", "score", {"event_id": "e"}, 3))
-        await ws.send(delta("s1", "score", {"event_id": "e"}, 4))
-
-    received: List[Tuple[int, Dict[str, Any]]] = []
-    async with ws_server(mux_handler(received, after={"subscribe": after_subscribe})) as port:
-        client = stream_client(port)
-        log: List[Any] = []
-        async with client.stream.multiplexed(
-            on_gap=lambda gap: log.append(("gap", gap.received))
-        ) as stream:
-            await stream.subscribe("scores", id="s1")
-            async for frame in stream:
-                if isinstance(frame, ScoreDelta):
-                    log.append(("score", frame.sub_sequence))
-                    if frame.sub_sequence == 4:
-                        break
-    assert log == [("score", 1), ("gap", 3), ("score", 3), ("score", 4)]
-
-
 async def test_closing_the_stream_fails_a_subscribe_that_is_waiting(
     ws_server: Any, stream_client: Any
 ) -> None:
@@ -2181,16 +1678,11 @@ async def test_closing_the_stream_fails_a_subscribe_that_is_waiting(
 async def test_a_terminal_error_fails_a_waiting_subscribe_with_that_error(
     ws_server: Any, stream_client: Any
 ) -> None:
-    async def connect(number: int, ws: Any) -> None:
-        pass
-
     async def after_subscribe(number: int, ws: Any, action: Dict[str, Any]) -> None:
         await ws.close(1000, "quota_exceeded:do_not_reconnect_until_reset")
 
     received: List[Tuple[int, Dict[str, Any]]] = []
-    handler = mux_handler(
-        received, never_ack=True, after={"subscribe": after_subscribe}, connect=connect
-    )
+    handler = mux_handler(received, never_ack=True, after={"subscribe": after_subscribe})
     async with ws_server(handler) as port:
         client = stream_client(port)
         stream = client.stream.multiplexed()

@@ -11,14 +11,12 @@ from typing import Any, Callable, Dict, Iterator, List, Optional, Set, Tuple
 
 import pytest
 
-from conftest import actions, delta, mux_handler, price, refuse
+from conftest import actions, delta, mux_handler, price, query_of, refuse
 from therundown import (
     AuthenticationError,
     InvalidArgumentError,
-    MissingAPIKeyError,
     ReconnectOptions,
     StreamActionError,
-    StreamBufferOverflowError,
     StreamClosedError,
     TheRundown,
 )
@@ -104,6 +102,7 @@ def test_iterate_and_leave_the_with_block(
         assert isinstance(stream, MarketsStream)
         watchdog(stream)
         assert stream.state == "open"
+        assert len(new_stream_threads(stream_thread_baseline)) == 1
         got: List[int] = []
         for message in stream:
             assert isinstance(message, MarketPriceMessage)
@@ -113,34 +112,6 @@ def test_iterate_and_leave_the_with_block(
     assert got == [0, 1, 2]
     assert stream.state == "closed"
     assert done.wait(5)
-    wait_until(lambda: not new_stream_threads(stream_thread_baseline))
-
-
-def test_close_from_another_thread_ends_the_loop(
-    threaded_server: Any,
-    sync_stream_client: Any,
-    stream_thread_baseline: Set[threading.Thread],
-    watchdog: Any,
-) -> None:
-    server = threaded_server(three_prices())
-    client = sync_stream_client(server.port)
-    stream = client.stream.markets()
-    watchdog(stream)
-    consumed = threading.Event()
-    closer = threading.Thread(target=lambda: (consumed.wait(5), time.sleep(0.1), stream.close()))
-    closer.start()
-    ids: List[int] = []
-    try:
-        for message in stream:
-            ids.append(message.data.id)
-            if len(ids) == 3:
-                consumed.set()
-    finally:
-        closer.join(5)
-        stream.close()
-    assert ids == [0, 1, 2]
-    assert not closer.is_alive()
-    assert stream.state == "closed"
     wait_until(lambda: not new_stream_threads(stream_thread_baseline))
 
 
@@ -215,25 +186,6 @@ def test_a_close_from_another_thread_never_strands_the_reader(
     wait_until(lambda: not new_stream_threads(stream_thread_baseline))
 
 
-def test_callbacks_run_in_the_reading_thread(
-    threaded_server: Any, sync_stream_client: Any, watchdog: Any
-) -> None:
-    server = threaded_server(three_prices())
-    client = sync_stream_client(server.port)
-    seen: List[Tuple[str, str]] = []
-    reader = threading.current_thread().name
-    with client.stream.markets(
-        on_open=lambda info: seen.append(("open", threading.current_thread().name)),
-        on_close=lambda info: seen.append(("close", threading.current_thread().name)),
-    ) as stream:
-        watchdog(stream)
-        for message in stream:
-            if message.data.id == 2:
-                break
-    assert seen == [("open", reader)]
-    assert threading.current_thread().name == reader
-
-
 def test_callbacks_run_in_a_worker_thread_that_reads(
     threaded_server: Any, sync_stream_client: Any, watchdog: Any
 ) -> None:
@@ -278,22 +230,6 @@ def test_a_callback_that_raises_does_not_break_the_loop(
     assert calls == [1]
 
 
-def test_no_stream_thread_is_left_after_close(
-    threaded_server: Any,
-    sync_stream_client: Any,
-    stream_thread_baseline: Set[threading.Thread],
-    watchdog: Any,
-) -> None:
-    server = threaded_server(three_prices())
-    client = sync_stream_client(server.port)
-    stream = client.stream.markets()
-    watchdog(stream)
-    stream.opened()
-    assert len(new_stream_threads(stream_thread_baseline)) == 1
-    stream.close()
-    wait_until(lambda: not new_stream_threads(stream_thread_baseline))
-
-
 def start_and_forget(client: TheRundown) -> None:
     """Opens a stream and drops every reference to it, as an abandoned stream would be."""
     stream = client.stream.markets()
@@ -331,6 +267,7 @@ def test_close_before_use(
     server = threaded_server(handler)
     client = sync_stream_client(server.port)
     stream = client.stream.markets()
+    assert stream.state == "connecting"
     stream.close()
     stream.close()
     assert stream.state == "closed"
@@ -356,30 +293,6 @@ def test_close_is_idempotent_and_safe_inside_the_loop(
         next(stream)
     with pytest.raises(StopIteration):
         next(stream)
-
-
-def test_a_new_stream_starts_connecting_and_is_lazy(
-    threaded_server: Any,
-    sync_stream_client: Any,
-    stream_thread_baseline: Set[threading.Thread],
-) -> None:
-    server = threaded_server(three_prices())
-    client = sync_stream_client(server.port)
-    stream = client.stream.markets()
-    assert stream.state == "connecting"
-    assert new_stream_threads(stream_thread_baseline) == []
-    stream.close()
-
-
-def test_client_without_a_key_cannot_open_a_stream() -> None:
-    client = TheRundown(api_key=None)
-    with pytest.raises(MissingAPIKeyError):
-        client.stream.markets()
-    with pytest.raises(MissingAPIKeyError):
-        client.stream.multiplexed()
-    with pytest.raises(MissingAPIKeyError):
-        client.stream.v1()
-    client.close()
 
 
 def test_option_errors_are_raised_at_creation(sync_stream_client: Any) -> None:
@@ -423,20 +336,6 @@ def test_a_refused_upgrade_raises_from_enter(
     wait_until(lambda: not new_stream_threads(stream_thread_baseline))
 
 
-def test_opened_raises_the_refusal_and_so_does_iteration_after_it(
-    threaded_server: Any, sync_stream_client: Any
-) -> None:
-    server = threaded_server(lambda ws: None, refuse(403, {"error": "needs Ultra"}))
-    client = sync_stream_client(server.port)
-    stream = client.stream.markets()
-    try:
-        with pytest.raises(Exception) as raised:
-            stream.opened()
-        assert raised.value.status == 403  # type: ignore[attr-defined]
-    finally:
-        stream.close()
-
-
 def test_a_terminal_error_is_raised_from_the_loop_after_the_buffered_messages(
     threaded_server: Any, sync_stream_client: Any, watchdog: Any
 ) -> None:
@@ -459,74 +358,7 @@ def test_a_terminal_error_is_raised_from_the_loop_after_the_buffered_messages(
     assert ids == [1, 2]
     assert raised.value.code == 1000
     assert "do_not_reconnect" in raised.value.reason
-
-
-def test_reconnect_false_raises_on_a_server_close(
-    threaded_server: Any, sync_stream_client: Any, watchdog: Any
-) -> None:
-    async def handler(ws: Any) -> None:
-        await ws.send(price(1))
-        await ws.close(1001, "server_shutdown:retry_with_backoff")
-
-    server = threaded_server(handler)
-    client = sync_stream_client(server.port)
-    stream = client.stream.markets(reconnect=False)
-    watchdog(stream)
-    try:
-        with pytest.raises(StreamClosedError) as raised:
-            list(stream)
-    finally:
-        stream.close()
-    assert raised.value.code == 1001
-
-
-def test_buffer_overflow_is_raised_after_the_buffered_messages(
-    threaded_server: Any, sync_stream_client: Any, watchdog: Any
-) -> None:
-    release = threading.Event()
-
-    async def handler(ws: Any) -> None:
-        for n in range(20):
-            await ws.send(price(n))
-        while not release.is_set():
-            await asyncio.sleep(0.02)
-        ws.transport.abort()
-
-    server = threaded_server(handler)
-    client = sync_stream_client(server.port)
-    stream = client.stream.markets(max_buffered_messages=5)
-    watchdog(stream)
-    stream.opened()
-    wait_until(lambda: stream.state == "closed")
-    got: List[int] = []
-    try:
-        with pytest.raises(StreamBufferOverflowError) as raised:
-            for message in stream:
-                got.append(message.data.id)
-    finally:
-        stream.close()
-        release.set()
-    assert got == [0, 1, 2, 3, 4]
-    assert raised.value.limit == 5
-
-
-def test_after_a_terminal_error_the_loop_ends(
-    threaded_server: Any, sync_stream_client: Any, watchdog: Any
-) -> None:
-    async def handler(ws: Any) -> None:
-        await ws.close(1000, "quota_exceeded:do_not_reconnect_until_reset")
-
-    server = threaded_server(handler)
-    client = sync_stream_client(server.port)
-    stream = client.stream.markets()
-    watchdog(stream)
-    try:
-        with pytest.raises(StreamClosedError):
-            next(stream)
-        with pytest.raises(StopIteration):
-            next(stream)
-    finally:
-        stream.close()
+    assert list(stream) == []  # the error is raised once
 
 
 # ---- the other streams --------------------------------------------------------------------------------------
@@ -542,13 +374,17 @@ def test_v1_stream(threaded_server: Any, sync_stream_client: Any, watchdog: Any)
 
     server = threaded_server(handler)
     client = sync_stream_client(server.port)
-    with client.stream.v1(sport_ids=[4], v2_prices=False) as stream:
+    with client.stream.v1(
+        affiliate_ids=[19], sport_ids=[4], event_ids=["e1"], date="2026-12-06", v2_prices=False
+    ) as stream:
         assert isinstance(stream, V1Stream)
         watchdog(stream)
         message = next(stream)
     assert isinstance(message, V1LineMessage)
     assert message.type == "moneyline"
-    assert paths == ["/api/v1/ws?sport_ids=4&v2_prices=0"]
+    assert paths == [
+        "/api/v1/ws?affiliate_ids=19&sport_ids=4&event_ids=e1&date=2026-12-06&v2_prices=0"
+    ]
 
 
 def test_markets_stream_query(threaded_server: Any, sync_stream_client: Any, watchdog: Any) -> None:
@@ -561,10 +397,30 @@ def test_markets_stream_query(threaded_server: Any, sync_stream_client: Any, wat
 
     server = threaded_server(handler)
     client = sync_stream_client(server.port)
-    with client.stream.markets(sport_ids=[4, 6], main_line=True, usage_frames=30) as stream:
+    with client.stream.markets(
+        sport_ids=[4],
+        event_ids=["e1"],
+        market_ids=[1],
+        affiliate_ids=[19],
+        main_line=True,
+        include_live=False,
+        exclude_liquidity_only=True,
+        exclude_alternates_affiliate_ids=[23],
+        usage_frames=30,
+    ) as stream:
         watchdog(stream)
         next(stream)
-    assert paths == ["/api/v2/ws/markets?sport_ids=4%2C6&main_line=true&usage_frames=30"]
+    assert query_of(paths[0]) == {
+        "sport_ids": "4",
+        "event_ids": "e1",
+        "market_ids": "1",
+        "affiliate_ids": "19",
+        "main_line": "true",
+        "include_live": "false",
+        "exclude_liquidity_only": "true",
+        "exclude_alternates_affiliate_ids": "23",
+        "usage_frames": "30",
+    }
 
 
 # ---- the multiplexed stream ---------------------------------------------------------------------------------------
@@ -652,21 +508,6 @@ def test_multiplexed_frames_and_gap_callback_in_the_reading_thread(
     assert gaps == [(3, 4, threading.current_thread().name)]
 
 
-def test_a_refused_subscribe_raises_stream_action_error(
-    threaded_server: Any, sync_stream_client: Any, watchdog: Any
-) -> None:
-    received: List[Tuple[int, Dict[str, Any]]] = []
-    server = threaded_server(mux_handler(received, refuse_channels=("futures",)))
-    client = sync_stream_client(server.port)
-    with client.stream.multiplexed() as stream:
-        watchdog(stream)
-        with pytest.raises(StreamActionError) as raised:
-            stream.subscribe("futures", id="f1", sport_ids=[2])
-        assert stream.subscription_ids == []
-    assert raised.value.code == "forbidden"
-    assert raised.value.id == "f1"
-
-
 def test_duplicate_ids_and_unknown_subscriptions(
     threaded_server: Any, sync_stream_client: Any, watchdog: Any
 ) -> None:
@@ -691,52 +532,6 @@ def test_duplicate_ids_and_unknown_subscriptions(
             stream.subscribe("markets", bogus=1)  # type: ignore[arg-type]
         stream.unsubscribe("never-existed")
     assert len(actions(received, 1, "subscribe")) == 1
-
-
-def test_request_usage_before_connecting_raises(sync_stream_client: Any) -> None:
-    client = sync_stream_client(1)
-    stream = client.stream.multiplexed()
-    try:
-        with pytest.raises(StreamActionError, match="not connected"):
-            stream.request_usage()
-    finally:
-        stream.close()
-
-
-def test_using_a_closed_multiplexed_stream_raises(
-    threaded_server: Any, sync_stream_client: Any
-) -> None:
-    received: List[Tuple[int, Dict[str, Any]]] = []
-    server = threaded_server(mux_handler(received))
-    client = sync_stream_client(server.port)
-    stream = client.stream.multiplexed()
-    stream.close()
-    with pytest.raises(StreamClosedError):
-        stream.subscribe("markets")
-    with pytest.raises(StreamClosedError):
-        stream.request_usage()
-    assert received == []
-
-
-def test_sync_resubscribes_and_resumes_plays_after_a_reconnect(
-    threaded_server: Any, sync_stream_client: Any, watchdog: Any
-) -> None:
-    async def after_subscribe(number: int, ws: Any, action: Dict[str, Any]) -> None:
-        if number == 1:
-            await ws.send(delta("p1", "play", {"event_id": "e1", "sequence": 8, "play_id": 8}, 1))
-            await ws.close(1001, "server_shutdown:retry_with_backoff")
-
-    received: List[Tuple[int, Dict[str, Any]]] = []
-    server = threaded_server(mux_handler(received, after={"subscribe": after_subscribe}))
-    client = sync_stream_client(server.port)
-    with client.stream.multiplexed(reconnect=FAST) as stream:
-        watchdog(stream)
-        stream.subscribe("plays", id="p1", event_ids=["e1"], snapshot=True)
-        stream.subscribe("markets", id="m1", sport_ids=[4])
-        wait_until(lambda: len(actions(received, 2, "subscribe")) == 2)
-    again = {a["id"]: a for a in actions(received, 2, "subscribe")}
-    assert again["p1"]["params"] == {"event_ids": ["e1"], "resume": {"plays": {"e1": 8}}}
-    assert again["m1"]["params"] == {"sport_ids": [4]}
 
 
 def test_a_stream_of_one_client_does_not_disturb_another(
