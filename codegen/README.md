@@ -14,7 +14,6 @@ are written by hand.
 | `testdata.py` | Builds the test fixtures and the table of sample calls. |
 | `emit_*.py` | Writes the source files for one language. |
 | `generate.py` | The command that runs it all. |
-| `inspect_api.py` | Prints operations and models, for looking things up. |
 
 Run it from the repository root (Python 3.9 or later with PyYAML):
 

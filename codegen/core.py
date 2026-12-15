@@ -59,7 +59,6 @@ def singular(word: str) -> str:
 
 DOCS_URL = "https://docs.therundown.io"
 
-_DASHES = {"—": ", ", "–": " to ", "‒": "-", "―": ", "}
 _QUOTES = {"‘": "'", "’": "'", "“": '"', "”": '"', " ": " ", "→": ">", "≥": ">=", "≤": "<="}
 
 
@@ -164,7 +163,6 @@ class Param:
     doc: str = ""
     enum: Optional[Enum] = None
     default: Any = None
-    fmt: Optional[str] = None
 
 
 @dataclass
@@ -181,7 +179,6 @@ class Operation:
     id: str
     http_method: str
     path: str
-    tag: str
     resource: List[str]  # e.g. ["events"] or ["v1", "lines"]
     method: str  # snake_case method name
     summary: str
@@ -189,12 +186,10 @@ class Operation:
     path_params: List[Param]
     query_params: List[Param]
     body: Optional[T]
-    body_doc: str
     response: T
     keyless: bool
     deprecated: bool = False
     pagination: Optional[Pagination] = None
-    docs_url: str = ""
     example: Any = None  # the spec's 200 example, used for test fixtures
     body_example: Any = None  # the spec's request example
 
@@ -473,7 +468,7 @@ class Builder:
         doc = clean_text(raw.get("description"))
         docs = self.naming.get("param_docs") or {}
         doc = docs.get(f"{op_id}.{name}") or docs.get(f"{raw['in']}:{name}") or doc
-        p = Param(name=name, location=raw["in"], kind="string", required=bool(raw.get("required")), doc=doc, default=schema.get("default"), fmt=schema.get("format"))
+        p = Param(name=name, location=raw["in"], kind="string", required=bool(raw.get("required")), doc=doc, default=schema.get("default"))
         override = ((self.naming.get("param_kinds") or {}).get(f"{op_id}.{name}")) or ((self.naming.get("param_kinds") or {}).get(name))
         typ = schema.get("type")
         values = schema.get("enum")
@@ -493,8 +488,6 @@ class Builder:
             return p
         if typ == "integer":
             p.kind = "integer"
-            if values and p.location == "path":
-                p.doc = doc
             return p
         if typ == "number":
             p.kind = "number"
@@ -564,27 +557,22 @@ class Builder:
             first = next(iter(content["examples"].values()))
             example = first.get("value") if isinstance(first, dict) else None
 
-        body, body_doc = None, ""
+        body = None
         if "requestBody" in op:
             body_schema = ((op["requestBody"].get("content") or {}).get("application/json") or {}).get("schema") or {}
             body = self.type_of(body_schema, pascal(method) + "Request", f"op:{op_id}:body")
-            body_doc = clean_text(op["requestBody"].get("description"))
             if body.kind == "ref":
                 self._mark_request(body.ref or "")
 
-        security = op.get("security")
-        keyless = security == []
         pagination = None
         if entry.get("paginate"):
             pg = entry["paginate"]
             pagination = Pagination(kind=pg.get("kind", "cursor"), param=pg["param"], next_path=pg["next"].split("."), items=pg["items"])
 
-        tag = (op.get("tags") or [""])[0]
         return Operation(
             id=op_id,
             http_method=http_method.upper(),
             path=path,
-            tag=tag,
             resource=resource,
             method=method,
             summary=clean_text(op.get("summary")),
@@ -592,13 +580,11 @@ class Builder:
             path_params=path_params,
             query_params=query_params,
             body=body,
-            body_doc=body_doc,
             body_example=(((op.get("requestBody") or {}).get("content") or {}).get("application/json") or {}).get("example"),
             response=response,
-            keyless=keyless,
+            keyless=op.get("security") == [],
             deprecated=bool(op.get("deprecated")),
             pagination=pagination,
-            docs_url=entry.get("docs", ""),
             example=example,
         )
 
@@ -790,7 +776,7 @@ def apply_patches(spec: dict, patches: dict) -> None:
 
     `schemas` adds properties to a schema, `new_schemas` adds whole schemas, `same_as` gives an
     object the fields it lacks from the schema of the type the API really sends there, and
-    `operations` adds parameters."""
+    `operations` adds response examples."""
     schemas = spec.setdefault("components", {}).setdefault("schemas", {})
     for name, schema in (patches.get("new_schemas") or {}).items():
         if name in schemas:
@@ -827,53 +813,30 @@ def apply_patches(spec: dict, patches: dict) -> None:
     for op_id, patch in (patches.get("operations") or {}).items():
         if op_id not in by_id:
             raise SystemExit(f"patches.yaml: {op_id} is not an operation in the OpenAPI file")
-        parameters = by_id[op_id].setdefault("parameters", [])
-        known = {(p.get("name"), p.get("in")) for p in parameters if isinstance(p, dict)}
-        for parameter in patch.get("parameters") or []:
-            if (parameter.get("name"), parameter.get("in")) in known:
-                raise SystemExit(
-                    f"patches.yaml: {op_id} parameter {parameter.get('name')} is in the OpenAPI "
-                    "file now; remove the patch"
-                )
-            parameters.append(parameter)
-        if "response_example" in patch:
-            media = (
-                by_id[op_id]
-                .setdefault("responses", {})
-                .setdefault("200", {})
-                .setdefault("content", {})
-                .setdefault("application/json", {})
+        media = by_id[op_id]["responses"]["200"]["content"]["application/json"]
+        if "example" in media:
+            raise SystemExit(
+                f"patches.yaml: {op_id} 200 response example is in the OpenAPI file now; remove the patch"
             )
-            if "example" in media:
-                raise SystemExit(
-                    f"patches.yaml: {op_id} 200 response example is in the OpenAPI "
-                    "file now; remove the patch"
-                )
-            media["example"] = copy.deepcopy(patch["response_example"])
+        media["example"] = patch["response_example"]
 
 
-def load(spec_path: str, naming_path: str, streaming_path: Optional[str] = None) -> Api:
-    with open(spec_path, encoding="utf-8") as fh:
-        spec = yaml.safe_load(fh)
-    with open(naming_path, encoding="utf-8") as fh:
-        naming = yaml.safe_load(fh)
-    if streaming_path is None:
-        streaming_path = os.path.join(os.path.dirname(os.path.abspath(naming_path)), "streaming.yaml")
-    if os.path.exists(streaming_path):
-        # The stream payloads join the spec's schemas, so they can refer to REST types.
-        with open(streaming_path, encoding="utf-8") as fh:
-            streaming = yaml.safe_load(fh) or {}
-        schemas = spec.setdefault("components", {}).setdefault("schemas", {})
-        for name, schema in (streaming.get("schemas") or {}).items():
-            if name in schemas:
-                raise SystemExit(f"streaming.yaml: {name} is already a schema in the OpenAPI file")
-            schemas[name] = schema
-        naming = dict(naming)
-        naming["_stream_schemas"] = list((streaming.get("schemas") or {}).keys())
-    patches_path = os.path.join(os.path.dirname(os.path.abspath(naming_path)), "patches.yaml")
-    if os.path.exists(patches_path):
-        with open(patches_path, encoding="utf-8") as fh:
-            apply_patches(spec, yaml.safe_load(fh) or {})
+def load(spec_path: str, naming_path: str) -> Api:
+    def read(path: str) -> dict:
+        with open(path, encoding="utf-8") as fh:
+            return yaml.safe_load(fh)
+
+    spec, naming = read(spec_path), read(naming_path)
+    here = os.path.dirname(os.path.abspath(naming_path))
+    # The stream payloads join the spec's schemas, so they can refer to REST types.
+    streaming = read(os.path.join(here, "streaming.yaml"))["schemas"]
+    schemas = spec["components"]["schemas"]
+    for name, schema in streaming.items():
+        if name in schemas:
+            raise SystemExit(f"streaming.yaml: {name} is already a schema in the OpenAPI file")
+        schemas[name] = schema
+    naming["_stream_schemas"] = list(streaming)
+    apply_patches(spec, read(os.path.join(here, "patches.yaml")))
     # First pass finds every inline object; second pass builds with their final names.
     scout = Builder(spec, naming)
     scout.build()
