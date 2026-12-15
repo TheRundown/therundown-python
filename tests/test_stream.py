@@ -6,6 +6,7 @@ import asyncio
 import datetime as dt
 import json
 from typing import Any, Awaitable, Callable, Dict, List, Tuple
+from unittest.mock import AsyncMock
 from urllib.parse import urlsplit
 
 import pytest
@@ -23,6 +24,7 @@ from therundown import (
     StreamActionError,
     StreamBufferOverflowError,
     StreamClosedError,
+    TheRundownError,
 )
 from therundown.stream import (
     AsyncMarketsStream,
@@ -1062,7 +1064,7 @@ async def test_the_key_never_shows_in_an_upgrade_error_under_query_auth(
         "echo": "test-key-123",
     }
     async with ws_server(
-        lambda ws: None, refuse(400, body, (("X-Echo", "?key=test-key-123"),))
+        lambda ws: None, refuse(400, body, (("X-Echo", "café ?key=test-key-123"),))
     ) as port:
         client = stream_client(port, auth="query")
         stream = client.stream.markets()
@@ -1072,12 +1074,25 @@ async def test_the_key_never_shows_in_an_upgrade_error_under_query_auth(
     error = raised.value
     assert "test-key-123" not in str(error)
     assert "test-key-123" not in repr(error.body)
-    assert "test-key-123" not in error.headers["X-Echo"]
+    assert error.headers["X-Echo"] == "café ?key=[redacted]"
+
+
+@pytest.mark.parametrize("text", ["plain", "holds test-key-123"])
+async def test_an_internal_error_ends_the_stream_and_hides_the_key(
+    stream_client: Any, text: str
+) -> None:
+    defect = RuntimeError(text)
+    stream = stream_client(1).stream.markets()
+    stream._session = AsyncMock(side_effect=defect)
+    with pytest.raises(TheRundownError, match="The stream stopped on an internal error") as raised:
+        await within(stream.opened())
+    assert "test-key-123" not in str(raised.value)
+    assert raised.value.__cause__ is (defect if text == "plain" else None)
 
 
 async def test_a_server_error_at_the_upgrade_is_retried(ws_server: Any, stream_client: Any) -> None:
     attempts = {"n": 0}
-    reject = refuse(503, {"message": "busy"})
+    reject = refuse(503, {"message": "busy"}, (("X-Note", "café"),))
 
     def flaky(connection: Any, request: Any) -> Any:
         attempts["n"] += 1
