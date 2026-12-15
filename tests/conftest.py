@@ -253,7 +253,6 @@ def mux_handler(
     refuse_channels: Tuple[str, ...] = (),
     never_ack: bool = False,
     after: Optional[Dict[str, Callable[..., Awaitable[Any]]]] = None,
-    connect: Optional[Callable[..., Awaitable[Any]]] = None,
 ) -> Callable[..., Any]:
     """A multiplexed-stream server that records every action and accepts every subscribe.
 
@@ -265,8 +264,6 @@ def mux_handler(
     async def handler(ws: Any) -> None:
         state["n"] += 1
         number = state["n"]
-        if connect is not None:
-            await connect(number, ws)
         try:
             async for raw in ws:
                 action = json.loads(raw)
