@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import re
-from typing import TYPE_CHECKING, Any, Optional
+from typing import TYPE_CHECKING, Any, Dict, Optional, Type
 
 if TYPE_CHECKING:
     import httpx
@@ -227,6 +227,14 @@ _REASONS = {
     504: "Gateway Timeout",
 }
 
+_ERROR_CLASSES: Dict[int, Type[APIError]] = {
+    400: BadRequestError,
+    401: AuthenticationError,
+    403: PermissionDeniedError,
+    404: NotFoundError,
+    429: RateLimitError,
+}
+
 
 def error_from_response(body_text: str, response: ResponseInfo, method: str, path: str) -> APIError:
     """Builds the right error class for an error response."""
@@ -243,21 +251,7 @@ def error_from_response(body_text: str, response: ResponseInfo, method: str, pat
             message = "The API answered with a redirect, which the client does not follow"
         else:
             message = _REASONS.get(status, f"HTTP {status}")
-    cls: type[APIError]
-    if status == 400:
-        cls = BadRequestError
-    elif status == 401:
-        cls = AuthenticationError
-    elif status == 403:
-        cls = PermissionDeniedError
-    elif status == 404:
-        cls = NotFoundError
-    elif status == 429:
-        cls = RateLimitError
-    elif status >= 500:
-        cls = ServerError
-    else:
-        cls = APIError
+    cls = _ERROR_CLASSES.get(status, ServerError if status >= 500 else APIError)
     return cls(message, body=body, response=response, method=method, path=path)
 
 

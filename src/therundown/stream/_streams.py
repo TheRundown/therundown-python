@@ -556,46 +556,6 @@ def _is_int(value: Any) -> TypeGuard[int]:
     return isinstance(value, int) and not isinstance(value, bool)
 
 
-def markets_query(
-    sport_ids: Optional[IdList],
-    event_ids: Optional[StringList],
-    market_ids: Optional[IdList],
-    affiliate_ids: Optional[IdList],
-    main_line: Optional[bool],
-    include_live: Optional[bool],
-    exclude_liquidity_only: Optional[bool],
-    exclude_alternates_affiliate_ids: Optional[IdList],
-) -> List[q.QueryEntry]:
-    """The query string of the markets stream."""
-    return [
-        ("sport_ids", q.csv(sport_ids)),
-        ("event_ids", q.csv(event_ids)),
-        ("market_ids", q.csv(market_ids)),
-        ("affiliate_ids", q.csv(affiliate_ids)),
-        ("main_line", q.flag_true(main_line)),
-        ("include_live", q.boolean(include_live)),
-        ("exclude_liquidity_only", q.flag_true(exclude_liquidity_only)),
-        ("exclude_alternates_affiliate_ids", q.csv(exclude_alternates_affiliate_ids)),
-    ]
-
-
-def v1_query(
-    affiliate_ids: Optional[IdList],
-    sport_ids: Optional[IdList],
-    event_ids: Optional[StringList],
-    date: Optional[DateInput],
-    v2_prices: Optional[bool],
-) -> List[q.QueryEntry]:
-    """The query string of the V1 stream."""
-    return [
-        ("affiliate_ids", q.csv(affiliate_ids)),
-        ("sport_ids", q.csv(sport_ids)),
-        ("event_ids", q.csv(event_ids)),
-        ("date", q.date(date)),
-        ("v2_prices", "0" if q.boolean(v2_prices) == "false" else None),
-    ]
-
-
 class AsyncStreams:
     """The WebSocket streams of the async client. Reach it as `client.stream`.
 
@@ -637,16 +597,16 @@ class AsyncStreams:
             **options: Stream options such as `usage_frames`, `reconnect` and `on_close`. See
                 `StreamOptions`.
         """
-        query = markets_query(
-            sport_ids,
-            event_ids,
-            market_ids,
-            affiliate_ids,
-            main_line,
-            include_live,
-            exclude_liquidity_only,
-            exclude_alternates_affiliate_ids,
-        )
+        query: List[q.QueryEntry] = [
+            ("sport_ids", q.csv(sport_ids)),
+            ("event_ids", q.csv(event_ids)),
+            ("market_ids", q.csv(market_ids)),
+            ("affiliate_ids", q.csv(affiliate_ids)),
+            ("main_line", q.flag_true(main_line)),
+            ("include_live", q.boolean(include_live)),
+            ("exclude_liquidity_only", q.flag_true(exclude_liquidity_only)),
+            ("exclude_alternates_affiliate_ids", q.csv(exclude_alternates_affiliate_ids)),
+        ]
         return AsyncMarketsStream(self._client, "/api/v2/ws/markets", query, options)
 
     def multiplexed(self, **options: Unpack[MultiplexedStreamOptions]) -> AsyncMultiplexedStream:
@@ -684,5 +644,11 @@ class AsyncStreams:
                 carries.
             **options: Stream options. See `StreamOptions`.
         """
-        query = v1_query(affiliate_ids, sport_ids, event_ids, date, v2_prices)
+        query: List[q.QueryEntry] = [
+            ("affiliate_ids", q.csv(affiliate_ids)),
+            ("sport_ids", q.csv(sport_ids)),
+            ("event_ids", q.csv(event_ids)),
+            ("date", q.date(date)),
+            ("v2_prices", "0" if q.boolean(v2_prices) == "false" else None),
+        ]
         return AsyncV1Stream(self._client, "/api/v1/ws", query, options)
