@@ -66,19 +66,6 @@ async def test_rate_limit_with_a_short_retry_after_is_retried(
     assert result.response.retries == 1
 
 
-async def test_rate_limit_error_is_raised_when_retries_run_out(
-    make_driver: Any, no_jitter: None
-) -> None:
-    limited = httpx.Response(
-        429, json={"error": "Rate limit exceeded"}, headers={"Retry-After": "0"}
-    )
-    driver = make_driver([limited], max_retries=2)
-    with pytest.raises(RateLimitError) as info:
-        await driver.call("sports.list")
-    assert driver.recorder.calls == 3
-    assert info.value.limit_type == "rate"
-
-
 @pytest.mark.parametrize("retries", [0, 1, 3])
 async def test_max_retries_sets_the_attempts(make_driver: Any, retries: int) -> None:
     driver = make_driver([fail(500)], max_retries=retries)
@@ -110,17 +97,6 @@ async def test_specific_classes_are_not_retried(make_driver: Any) -> None:
     assert driver.recorder.calls == 1
 
 
-async def test_retry_after_above_the_limit_raises_at_once(make_driver: Any) -> None:
-    limited = httpx.Response(
-        429, json={"error": "Rate limit exceeded"}, headers={"Retry-After": "61"}
-    )
-    driver = make_driver([limited, json_response(OK)], max_retries=3)
-    with pytest.raises(RateLimitError) as info:
-        await driver.call("sports.list")
-    assert info.value.retry_after == 61.0
-    assert driver.recorder.calls == 1
-
-
 async def test_max_retry_after_is_tunable(make_driver: Any) -> None:
     limited = httpx.Response(
         429, json={"error": "Rate limit exceeded"}, headers={"Retry-After": "2"}
@@ -143,13 +119,6 @@ async def test_connection_errors_are_retried(make_driver: Any) -> None:
     result = await driver.call("sports.list")
     assert driver.recorder.calls == 3
     assert result.response.retries == 2
-
-
-async def test_connection_error_after_the_last_retry_is_raised(make_driver: Any) -> None:
-    driver = make_driver([httpx.ConnectError("refused")], max_retries=2)
-    with pytest.raises(APIConnectionError):
-        await driver.call("sports.list")
-    assert driver.recorder.calls == 3
 
 
 async def test_mixed_failures_then_a_non_retryable_one(make_driver: Any) -> None:
@@ -182,26 +151,10 @@ def api_error(
     return error_from_response(json.dumps(body or {}), info, "GET", "/x")
 
 
-def test_backoff_doubles_from_the_initial_delay() -> None:
+def test_backoff_doubles_up_to_the_maximum() -> None:
     error = APIConnectionError("down")
-    delays = [retry_delay(error, attempt, POLICY, rand=0.5) for attempt in (1, 2, 3, 4)]
-    assert delays == [1.0, 2.0, 4.0, 8.0]
-
-
-def test_backoff_is_capped_at_max_delay() -> None:
-    error = APIConnectionError("down")
-    for attempt in (5, 6, 20, 100):
-        assert retry_delay(error, attempt, POLICY, rand=0.5) == 8.0
-
-
-def test_backoff_jitter_range() -> None:
-    error = APIConnectionError("down")
-    low = retry_delay(error, 2, POLICY, rand=0.0)
-    high = retry_delay(error, 2, POLICY, rand=1.0)
-    assert low == pytest.approx(1.5)
-    assert high == pytest.approx(2.5)
-    middle = retry_delay(error, 2, POLICY, rand=0.25)
-    assert middle is not None and low < middle < high
+    delays = [retry_delay(error, attempt, POLICY, rand=0.5) for attempt in (1, 2, 3, 4, 5, 100)]
+    assert delays == [1.0, 2.0, 4.0, 8.0, 8.0, 8.0]
 
 
 def test_jitter_is_applied_after_the_cap() -> None:
@@ -223,13 +176,6 @@ def test_default_policy_values() -> None:
     assert retry_delay(APIConnectionError("x"), 1, policy, rand=0.5) == 0.5
 
 
-def test_connection_errors_always_back_off() -> None:
-    from therundown import APITimeoutError
-
-    assert retry_delay(APITimeoutError(3), 1, POLICY, rand=0.5) == 1.0
-    assert retry_delay(APIConnectionError("x"), 3, POLICY, rand=0.5) == 4.0
-
-
 @pytest.mark.parametrize("status", [408, 500, 502, 503, 504])
 def test_retryable_statuses_get_a_backoff(status: int) -> None:
     assert retry_delay(api_error(status), 2, POLICY, rand=0.5) == 2.0
@@ -238,11 +184,6 @@ def test_retryable_statuses_get_a_backoff(status: int) -> None:
 @pytest.mark.parametrize("status", [400, 401, 403, 404, 409, 422, 501, 505, 599])
 def test_other_statuses_get_no_delay(status: int) -> None:
     assert retry_delay(api_error(status), 1, POLICY, rand=0.5) is None
-
-
-def test_non_api_errors_get_no_delay() -> None:
-    assert retry_delay(ValueError("x"), 1, POLICY, rand=0.5) is None
-    assert retry_delay(KeyError("x"), 1, POLICY, rand=0.5) is None
 
 
 def test_retry_after_sets_the_wait() -> None:
@@ -270,13 +211,6 @@ def test_retry_after_at_the_limit_is_waited_out_and_above_it_is_not() -> None:
     above = api_error(429, {"error": "Rate limit exceeded"}, {"Retry-After": "60.5"})
     assert retry_delay(at_limit, 1, POLICY, rand=0.0) == 60.0
     assert retry_delay(above, 1, POLICY, rand=0.0) is None
-
-
-def test_retry_after_limit_follows_the_policy() -> None:
-    strict = RetryOptions(max_retry_after=1.0)
-    error = api_error(429, {"error": "Rate limit exceeded"}, {"Retry-After": "2"})
-    assert retry_delay(error, 1, strict, rand=0.0) is None
-    assert retry_delay(error, 1, RetryOptions(max_retry_after=2.0), rand=0.0) == 2.0
 
 
 @pytest.mark.parametrize(

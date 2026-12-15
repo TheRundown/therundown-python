@@ -85,7 +85,7 @@ class TheRundown(BaseClient, Resources):
         if http_client is not None and not isinstance(http_client, httpx.Client):
             raise InvalidArgumentError("http_client must be an httpx.Client")
         self._owns_http = http_client is None
-        self._http = http_client or httpx.Client(follow_redirects=False)
+        self._http = http_client or httpx.Client()
         self._init_resources()
         self.stream = Streams(self)
 
@@ -260,7 +260,7 @@ class AsyncTheRundown(BaseClient, AsyncResources):
         if http_client is not None and not isinstance(http_client, httpx.AsyncClient):
             raise InvalidArgumentError("http_client must be an httpx.AsyncClient")
         self._owns_http = http_client is None
-        self._http = http_client or httpx.AsyncClient(follow_redirects=False)
+        self._http = http_client or httpx.AsyncClient()
         self._init_resources()
         self.stream = AsyncStreams(self)
 

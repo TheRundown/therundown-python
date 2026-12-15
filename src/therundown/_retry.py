@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import random
-from typing import Optional
+from typing import Optional, Union
 
 from ._errors import APIConnectionError, APIError, RateLimitError
 from ._types import RetryOptions
@@ -12,7 +12,10 @@ _RETRYABLE_STATUS = frozenset({408, 500, 502, 503, 504})
 
 
 def retry_delay(
-    error: BaseException, attempt: int, policy: RetryOptions, rand: Optional[float] = None
+    error: Union[APIError, APIConnectionError],
+    attempt: int,
+    policy: RetryOptions,
+    rand: Optional[float] = None,
 ) -> Optional[float]:
     """The wait before the next attempt, in seconds, or None when the error must not be retried.
 
@@ -31,8 +34,6 @@ def retry_delay(
         rand = random.random()
     if isinstance(error, APIConnectionError):
         return _backoff(attempt, policy, rand)
-    if not isinstance(error, APIError):
-        return None
     if isinstance(error, RateLimitError):
         if error.limit_type in ("daily", "monthly"):
             return None
