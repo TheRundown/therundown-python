@@ -30,15 +30,18 @@ pip install therundown
 3. Make your first call:
 
 ```python
-from datetime import date
+from datetime import datetime, timedelta, timezone
 
 from therundown import TheRundown
 
 client = TheRundown()  # reads THERUNDOWN_API_KEY
 
+OFFSET = 300  # minutes behind UTC: US Eastern standard time
+today = (datetime.now(timezone.utc) - timedelta(minutes=OFFSET)).date()
+
 # Today's NBA games with moneyline, spread and total main lines from two sportsbooks.
 result = client.events.list(
-    4, date.today(), market_ids=[1, 2, 3], affiliate_ids=[19, 23], main_line=True
+    4, today, offset=OFFSET, market_ids=[1, 2, 3], affiliate_ids=[19, 23], main_line=True
 )
 
 for event in result.data.events or []:
@@ -56,6 +59,8 @@ for event in result.data.events or []:
 print(f"Data points used by this call: {result.response.datapoints}")
 ```
 
+`offset` is in minutes behind UTC. With 300 the day starts at 05:00 UTC, which is midnight Eastern standard time. Without it the day starts at midnight UTC, and an evening game in the United States is usually on the next date. Take the date with the same minutes subtracted, as above.
+
 Sport IDs, sportsbook (affiliate) IDs and market IDs are listed in the [reference tables](https://docs.therundown.io/reference/sports), and the SDK can fetch them too: `client.sports.list()`, `client.reference.affiliates()` and `client.markets.list()`.
 
 ## Async
@@ -64,16 +69,20 @@ Sport IDs, sportsbook (affiliate) IDs and market IDs are listed in the [referenc
 
 ```python
 import asyncio
-from datetime import date
+from datetime import datetime, timedelta, timezone
 
 from therundown import AsyncTheRundown
 
 
+OFFSET = 300  # minutes behind UTC: US Eastern standard time
+
+
 async def main() -> None:
+    today = (datetime.now(timezone.utc) - timedelta(minutes=OFFSET)).date()
     async with AsyncTheRundown() as client:
         nba, nfl = await asyncio.gather(
-            client.events.list(4, date.today(), market_ids=[1], main_line=True),
-            client.events.list(2, date.today(), market_ids=[1], main_line=True),
+            client.events.list(4, today, offset=OFFSET, market_ids=[1], main_line=True),
+            client.events.list(2, today, offset=OFFSET, market_ids=[1], main_line=True),
         )
         print(len(nba.data.events or []), "NBA events,", len(nfl.data.events or []), "NFL events")
 
@@ -111,12 +120,16 @@ Keep the key on your server. Do not ship it in client-side code, and do not comm
 Every call returns an `APIResult` with two attributes. `data` is the typed response body, a [pydantic](https://docs.pydantic.dev) model. `response` describes the HTTP response, including the usage figures the API sends in headers:
 
 ```python
-from datetime import date
+from datetime import datetime, timedelta, timezone
 
 from therundown import TheRundown
 
 client = TheRundown()
-result = client.events.list(4, date.today(), market_ids=[1], main_line=True)
+
+OFFSET = 300  # minutes behind UTC: US Eastern standard time
+today = (datetime.now(timezone.utc) - timedelta(minutes=OFFSET)).date()
+
+result = client.events.list(4, today, offset=OFFSET, market_ids=[1], main_line=True)
 
 print(len(result.data.events or []), "events")
 print(result.response.status)  # 200
@@ -157,14 +170,17 @@ With the async client, use `async for`. The plain method (`client.futures.list`)
 Load prices once, then ask only for what changed since. The first call hands you a cursor and each later call hands you the next one:
 
 ```python
-from datetime import date
+from datetime import datetime, timedelta, timezone
 
 from therundown import TheRundown
 
 client = TheRundown()
 
+OFFSET = 300  # minutes behind UTC: US Eastern standard time
+today = (datetime.now(timezone.utc) - timedelta(minutes=OFFSET)).date()
+
 # Load today's NBA moneylines, spreads and totals once, and keep the cursor that comes with them.
-snapshot = client.events.list(4, date.today(), market_ids=[1, 2, 3])
+snapshot = client.events.list(4, today, offset=OFFSET, market_ids=[1, 2, 3])
 meta = snapshot.data.meta
 if meta is None or meta.delta_last_id is None:
     raise SystemExit("this response has no cursor")
@@ -274,15 +290,18 @@ with client.stream.markets(sport_ids=[2, 4], market_ids=[1, 2, 3], main_line=Tru
 One connection that carries several subscriptions: `markets`, `scores`, `plays`, `stats`, `live` and `futures`. Ask for a snapshot to receive the current state first, then live updates:
 
 ```python
-from datetime import date
+from datetime import datetime, timedelta, timezone
 
 from therundown import TheRundown
 from therundown.stream import EventsSnapshotFrame, MarketPriceDelta, ScoreDelta
 
 client = TheRundown()
 
+OFFSET = 300  # minutes behind UTC: US Eastern standard time
+today = (datetime.now(timezone.utc) - timedelta(minutes=OFFSET)).date()
+
 with client.stream.multiplexed() as stream:
-    stream.subscribe("scores", sport_ids=[4], date=date.today(), snapshot=True)
+    stream.subscribe("scores", sport_ids=[4], date=today, offset=OFFSET, snapshot=True)
     stream.subscribe("markets", sport_ids=[4], market_ids=[1, 2, 3], main_line=True)
 
     updates = 0
@@ -344,14 +363,17 @@ The [WebSocket guide](https://docs.therundown.io/guides/websocket-streaming) and
 Best available moneyline price for an upcoming game, across sportsbooks:
 
 ```python
-from datetime import date
+from datetime import datetime, timedelta, timezone
 
 from therundown import TheRundown
 
 client = TheRundown()
 
+OFFSET = 300  # minutes behind UTC: US Eastern standard time
+today = (datetime.now(timezone.utc) - timedelta(minutes=OFFSET)).date()
+
 schedule = client.events.list(
-    4, date.today(), market_ids=[1], main_line=True, event_status="STATUS_SCHEDULED"
+    4, today, offset=OFFSET, market_ids=[1], main_line=True, event_status="STATUS_SCHEDULED"
 )
 events = schedule.data.events or []
 if events and events[0].event_id:
@@ -365,13 +387,16 @@ if events and events[0].event_id:
 Price history for an event:
 
 ```python
-from datetime import date
+from datetime import datetime, timedelta, timezone
 
 from therundown import TheRundown
 
 client = TheRundown()
 
-schedule = client.events.list(4, date.today(), market_ids=[1], main_line=True)
+OFFSET = 300  # minutes behind UTC: US Eastern standard time
+today = (datetime.now(timezone.utc) - timedelta(minutes=OFFSET)).date()
+
+schedule = client.events.list(4, today, offset=OFFSET, market_ids=[1], main_line=True)
 events = schedule.data.events or []
 if events and events[0].event_id:
     history = client.markets.history(
