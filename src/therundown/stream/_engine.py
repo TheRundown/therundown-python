@@ -414,8 +414,10 @@ class AsyncReconnectingStream(Generic[M]):
             raise
         except Exception as error:
             # A defect in the SDK must end the stream loudly, never stall it.
-            failure = TheRundownError(f"The stream stopped on an internal error: {error!r}")
-            failure.__cause__ = error
+            detail = repr(error)
+            safe = self._client._redact(detail)
+            failure = TheRundownError(f"The stream stopped on an internal error: {safe}")
+            failure.__cause__ = error if safe == detail else None
             self._fail(failure)
 
     async def _session(self) -> Tuple[int, str, Optional[APIError], bool, bool]:
@@ -521,7 +523,13 @@ class AsyncReconnectingStream(Generic[M]):
     def _upgrade_error(self, refused: InvalidStatus) -> APIError:
         response = refused.response
         body = (response.body or b"").decode("utf-8", "replace")
-        headers = httpx.Headers(list(response.headers.raw_items()))
+        # Back to bytes: given text, httpx takes only ASCII and raises on any other header.
+        headers = httpx.Headers(
+            [
+                (name.encode(), value.encode("latin-1", "surrogateescape"))
+                for name, value in response.headers.raw_items()
+            ]
+        )
         info = response_info(response.status_code, self._client._safe_headers(headers), 0)
         return self._client._api_error(body, info, "GET", self._path)
 
