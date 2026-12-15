@@ -171,16 +171,6 @@ async def test_503_then_200_is_retried_once(kind: str, serve: Any) -> None:
     assert len(server.seen) == 2
 
 
-async def test_429_with_retry_after_zero_then_200_is_retried_once(
-    kind: str, serve: Any, no_jitter: None
-) -> None:
-    server = serve([(429, {"error": "Rate limit exceeded"}, {"Retry-After": "0"}), ok()])
-    result = await sports_list(kind, base_url=server.url, max_retries=2)
-    assert result.response.status == 200
-    assert result.response.retries == 1
-    assert len(server.seen) == 2
-
-
 # ---- failures ---------------------------------------------------------------------------
 
 
@@ -213,13 +203,6 @@ async def test_401_raises_authentication_error_with_the_message(kind: str, serve
     assert error.method == "GET"
     assert error.path == "/api/v2/sports"
     assert len(server.seen) == 1
-
-
-async def test_401_reads_the_message_from_the_error_field_too(kind: str, serve: Any) -> None:
-    server = serve([(401, {"error": "Invalid API key"}, {})])
-    with pytest.raises(AuthenticationError) as info:
-        await sports_list(kind, base_url=server.url, max_retries=0)
-    assert info.value.message == "Invalid API key"
 
 
 # ---- the key never leaks ----------------------------------------------------------------

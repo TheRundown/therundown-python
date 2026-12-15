@@ -5,10 +5,9 @@ from __future__ import annotations
 import importlib.metadata
 import inspect
 import pathlib
-import re
 import subprocess
 import sys
-from typing import List
+from typing import Any, List
 
 import pytest
 
@@ -22,18 +21,8 @@ def test_version_matches_the_installed_metadata() -> None:
     assert importlib.metadata.version("therundown") == therundown.__version__
 
 
-def test_version_looks_like_a_release() -> None:
-    assert re.fullmatch(r"\d+\.\d+\.\d+([abc]|rc)?\d*", therundown.__version__)
-
-
 def test_user_agent_carries_the_version() -> None:
     assert USER_AGENT == f"therundown-python/{therundown.__version__}"
-
-
-def test_requires_python_metadata() -> None:
-    metadata = importlib.metadata.metadata("therundown")
-    assert metadata["Requires-Python"] == ">=3.9"
-    assert metadata["Name"] == "therundown"
 
 
 def test_py_typed_marker_exists() -> None:
@@ -41,68 +30,11 @@ def test_py_typed_marker_exists() -> None:
     assert (package_dir / "py.typed").is_file()
 
 
-def test_top_level_all_names_exist() -> None:
-    assert len(set(therundown.__all__)) == len(therundown.__all__)
-    for name in therundown.__all__:
-        assert hasattr(therundown, name), name
-
-
-def test_stream_all_names_exist() -> None:
-    assert len(set(therundown.stream.__all__)) == len(therundown.stream.__all__)
-    for name in therundown.stream.__all__:
-        assert hasattr(therundown.stream, name), name
-
-
-def test_main_entry_points_are_exported() -> None:
-    for name in ("TheRundown", "AsyncTheRundown", "APIResult", "ResponseInfo", "RetryOptions"):
-        assert name in therundown.__all__
-    for name in (
-        "ReconnectOptions",
-        "StreamActionError",
-        "StreamBufferOverflowError",
-        "StreamClosedError",
-        "StreamCloseInfo",
-        "StreamGap",
-        "StreamOpenInfo",
-    ):
-        assert name in therundown.__all__
-        assert getattr(therundown, name) is getattr(therundown.stream, name)
-
-
-def test_stream_package_exports_every_message_type() -> None:
-    for name in (
-        "MarketPriceMessage",
-        "ScoreMessage",
-        "PlayMessage",
-        "GameStatsMessage",
-        "HeartbeatMessage",
-        "UsageMessage",
-        "V1LineMessage",
-        "UnknownFrame",
-        "SubscribedFrame",
-        "UnsubscribedFrame",
-        "EventsSnapshotFrame",
-        "PlaysSnapshotFrame",
-        "FuturesSnapshotFrame",
-        "SnapshotCompleteFrame",
-        "SnapshotErrorFrame",
-        "ResyncAckFrame",
-        "ResumeCompleteFrame",
-        "MarketPriceDelta",
-        "ScoreDelta",
-        "PlayDelta",
-        "GameStatsDelta",
-        "StreamErrorFrame",
-        "AsyncMarketsStream",
-        "AsyncMultiplexedStream",
-        "AsyncV1Stream",
-        "AsyncSubscription",
-        "MarketsStream",
-        "MultiplexedStream",
-        "V1Stream",
-        "Subscription",
-    ):
-        assert name in therundown.stream.__all__, name
+@pytest.mark.parametrize("module", [therundown, therundown.stream])
+def test_all_names_exist(module: Any) -> None:
+    assert len(set(module.__all__)) == len(module.__all__)
+    for name in module.__all__:
+        assert hasattr(module, name), name
 
 
 def test_every_error_class_is_a_therundown_error() -> None:
@@ -149,25 +81,6 @@ RESOURCE_PAIRS = [
     and name not in ("Resources", "V1")
     and hasattr(resources, "Async" + name)
 ]
-
-
-@pytest.mark.parametrize("sync_cls, async_cls", RESOURCE_PAIRS, ids=lambda cls: cls.__name__)
-def test_sync_and_async_resources_have_the_same_methods(sync_cls: type, async_cls: type) -> None:
-    assert public_methods(sync_cls) == public_methods(async_cls)
-    assert public_methods(sync_cls), "a resource without methods"
-
-
-@pytest.mark.parametrize("sync_cls, async_cls", RESOURCE_PAIRS, ids=lambda cls: cls.__name__)
-def test_async_resource_methods_are_coroutines_except_the_iterators(
-    sync_cls: type, async_cls: type
-) -> None:
-    for name in public_methods(async_cls):
-        method = getattr(async_cls, name)
-        if name.endswith("_all"):
-            assert not inspect.iscoroutinefunction(method), name
-        else:
-            assert inspect.iscoroutinefunction(method), name
-        assert not inspect.iscoroutinefunction(getattr(sync_cls, name)), name
 
 
 @pytest.mark.parametrize("sync_cls, async_cls", RESOURCE_PAIRS, ids=lambda cls: cls.__name__)

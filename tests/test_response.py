@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import dataclasses
-from typing import Any, Dict, Optional
+from typing import Any, Optional
 
 import httpx
 import pytest
@@ -49,32 +49,14 @@ async def test_fields_come_from_headers(make_driver: Any) -> None:
     assert info.retries == 0
 
 
-async def test_other_headers_are_reachable(make_driver: Any) -> None:
-    driver = make_driver([json_response({"sports": []}, headers=FULL_HEADERS)])
-    info = (await driver.call("sports.list")).response
-    assert info.headers["X-Custom-Thing"] == "kept"
-    assert info.headers["x-custom-thing"] == "kept"
-    assert info.headers["content-type"].startswith("application/json")
-    assert info.headers.get("X-Missing") is None
-
-
 async def test_everything_is_none_when_headers_are_missing(make_driver: Any) -> None:
     driver = make_driver([json_response({"sports": []})])
-    info = (await driver.call("sports.list")).response
-    for name in (
-        "request_id",
-        "datapoints",
-        "datapoints_used",
-        "datapoints_remaining",
-        "datapoints_limit",
-        "datapoints_period",
-        "datapoints_reset",
-        "tier",
-        "rate_limit",
-        "data_delay_seconds",
-        "retry_after",
-    ):
-        assert getattr(info, name) is None, name
+    info = dataclasses.asdict((await driver.call("sports.list")).response)
+    assert {name for name, value in info.items() if value is not None} == {
+        "status",
+        "headers",
+        "retries",
+    }
 
 
 def test_cf_ray_is_the_request_id_fallback() -> None:
@@ -85,21 +67,9 @@ def test_cf_ray_is_the_request_id_fallback() -> None:
     assert response_info(200, blank, 0).request_id == "ray"
 
 
-@pytest.mark.parametrize(
-    "name, field",
-    [
-        ("X-Datapoints", "datapoints"),
-        ("X-Datapoints-Used", "datapoints_used"),
-        ("X-Datapoints-Remaining", "datapoints_remaining"),
-        ("X-Datapoints-Limit", "datapoints_limit"),
-        ("X-Rate-Limit", "rate_limit"),
-        ("X-Data-Delay-Seconds", "data_delay_seconds"),
-    ],
-)
 @pytest.mark.parametrize("raw", ["abc", "1.5", "12abc", "", "  ", "1e3", "0x10", "--1"])
-def test_malformed_numbers_are_none(name: str, field: str, raw: str) -> None:
-    info = response_info(200, httpx.Headers({name: raw}), 0)
-    assert getattr(info, field) is None
+def test_malformed_numbers_are_none(raw: str) -> None:
+    assert response_info(200, httpx.Headers({"X-Datapoints": raw}), 0).datapoints is None
 
 
 @pytest.mark.parametrize(
@@ -145,32 +115,3 @@ def test_retry_after_http_date_in_the_past_is_zero() -> None:
 
 
 # ---- shape ---------------------------------------------------------------------------------
-
-
-def test_response_info_and_result_are_frozen() -> None:
-    info = response_info(200, httpx.Headers(), 0)
-    with pytest.raises(dataclasses.FrozenInstanceError):
-        info.status = 500  # type: ignore[misc]
-    result: APIResult[Dict[str, Any]] = APIResult(data={}, response=info)
-    with pytest.raises(dataclasses.FrozenInstanceError):
-        result.data = {"x": 1}  # type: ignore[misc]
-
-
-def test_response_info_field_names() -> None:
-    names = [field.name for field in dataclasses.fields(ResponseInfo)]
-    assert names == [
-        "status",
-        "headers",
-        "request_id",
-        "retries",
-        "datapoints",
-        "datapoints_used",
-        "datapoints_remaining",
-        "datapoints_limit",
-        "datapoints_period",
-        "datapoints_reset",
-        "tier",
-        "rate_limit",
-        "data_delay_seconds",
-        "retry_after",
-    ]

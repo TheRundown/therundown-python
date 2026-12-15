@@ -238,12 +238,11 @@ _ERROR_CLASSES: Dict[int, Type[APIError]] = {
 
 def error_from_response(body_text: str, response: ResponseInfo, method: str, path: str) -> APIError:
     """Builds the right error class for an error response."""
-    body: Any = body_text if body_text != "" else None
-    if body_text != "":
-        try:
-            body = json.loads(body_text)
-        except ValueError:
-            pass  # An HTML or text page from a proxy: keep the text.
+    body: Any = body_text or None
+    try:
+        body = json.loads(body_text)
+    except ValueError:
+        pass  # Empty, or an HTML or text page from a proxy: keep the text.
     status = response.status
     message = _text(body, "message") or _text(body, "error")
     if message is None:

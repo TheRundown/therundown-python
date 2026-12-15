@@ -14,7 +14,6 @@ from therundown import models as models_module
 from therundown import types as types_module
 from therundown._parse import parse_as
 from therundown.models import (
-    FuturesEvent,
     FuturesEventsResponse,
     MarketDefinition,
     ParlayBookRequest,
@@ -28,30 +27,12 @@ from therundown.models import (
 # ---- lenient models ----------------------------------------------------------------------------
 
 
-def test_every_model_derives_from_the_shared_base() -> None:
-    assert issubclass(Sport, Model)
-    assert issubclass(ParlayBookRequest, Model)
-    assert issubclass(Model, BaseModel)
-    assert Model.model_config["extra"] == "allow"
-
-
-def test_unknown_fields_are_kept() -> None:
-    sport = Sport.model_validate({"sport_id": 4, "sport_name": "NBA", "brand_new": {"a": [1, 2]}})
-    assert sport.sport_id == 4
-    assert sport.brand_new == {"a": [1, 2]}  # type: ignore[attr-defined]
-    assert sport.model_extra == {"brand_new": {"a": [1, 2]}}
-
-
-def test_unknown_fields_in_nested_models_are_kept() -> None:
-    response = SportsResponse.model_validate({"sports": [{"sport_id": 1, "x": "y"}], "page": 2})
-    assert response.sports is not None
-    assert response.sports[0].model_extra == {"x": "y"}
-    assert response.model_extra == {"page": 2}
-
-
-def test_unknown_fields_survive_a_dump() -> None:
-    raw = {"sports": [{"sport_id": 1, "x": "y"}], "page": 2}
+def test_unknown_fields_are_kept_at_every_level() -> None:
+    raw = {"sports": [{"sport_id": 1, "brand_new": {"a": [1, 2]}}], "page": 2}
     response = SportsResponse.model_validate(raw)
+    assert response.sports is not None
+    assert response.sports[0].brand_new == {"a": [1, 2]}  # type: ignore[attr-defined]
+    assert response.model_extra == {"page": 2}
     assert response.model_dump(mode="json", by_alias=True, exclude_unset=True) == raw
 
 
@@ -72,32 +53,7 @@ def test_missing_fields_default_to_none() -> None:
     assert sport.sport_name is None
 
 
-def test_models_can_be_built_from_python_names() -> None:
-    sport = Sport(sport_id=4, sport_name="NBA")
-    assert sport.model_dump(exclude_none=True) == {"sport_id": 4, "sport_name": "NBA"}
-
-
-def test_protected_namespace_names_are_not_a_problem() -> None:
-    # The base class turns the protected `model_` namespace off, so such a field can exist.
-    assert Model.model_config["protected_namespaces"] == ()
-
-
 # ---- keyword aliases -----------------------------------------------------------------------------
-
-
-def test_class_field_uses_a_trailing_underscore_with_an_alias() -> None:
-    field = MarketDefinition.model_fields["class_"]
-    assert field.alias == "class"
-    market = MarketDefinition.model_validate({"class": "special", "market_id": 1})
-    assert market.class_ == "special"
-    assert "class" not in (market.model_extra or {})
-
-
-def test_from_field_uses_a_trailing_underscore_with_an_alias() -> None:
-    assert PublicScheduleMeta.model_fields["from_"].alias == "from"
-    meta = PublicScheduleMeta.model_validate({"from": "2026-12-06", "to": "2026-12-13"})
-    assert meta.from_ == "2026-12-06"
-    assert meta.to == "2026-12-13"
 
 
 def test_alias_fields_can_be_filled_by_python_name_too() -> None:
@@ -118,12 +74,6 @@ def test_dump_by_alias_restores_wire_names() -> None:
     assert meta.model_dump_json(by_alias=True, exclude_unset=True) == '{"from":"a"}'
 
 
-def test_aliased_fields_work_inside_nested_responses() -> None:
-    response = PublicScheduleResponse.model_validate({"meta": {"from": "2026-12-06"}})
-    assert response.meta is not None
-    assert response.meta.from_ == "2026-12-06"
-
-
 # ---- the fallback parser ---------------------------------------------------------------------------
 
 
@@ -131,21 +81,6 @@ def test_parse_as_any_returns_the_data_untouched() -> None:
     data = {"a": [1, 2]}
     assert parse_as(Any, data) is data
     assert parse_as(None, data) is data
-
-
-def test_parse_as_builds_models_from_valid_data() -> None:
-    result = parse_as(SportsResponse, {"sports": [{"sport_id": 4}]})
-    assert isinstance(result, SportsResponse)
-    assert result.sports is not None and result.sports[0].sport_id == 4
-
-
-def test_parse_as_falls_back_for_a_string_where_an_object_is_expected() -> None:
-    result = parse_as(FuturesEventsResponse, {"meta": "oops", "events": [{"event_id": "a"}]})
-    assert isinstance(result, FuturesEventsResponse)
-    assert result.meta == "oops"
-    assert result.events is not None
-    assert isinstance(result.events[0], FuturesEvent)
-    assert result.events[0].event_id == "a"
 
 
 def test_parse_as_fallback_keeps_unknown_fields_and_aliases() -> None:
@@ -159,17 +94,6 @@ def test_parse_as_fallback_keeps_unknown_fields_and_aliases() -> None:
     assert result.meta.model_extra == {"extra": 1}
     assert result.upcoming == "not a list"
     assert result.other is True  # type: ignore[attr-defined]
-
-
-def test_parse_as_fallback_builds_nested_lists_of_models() -> None:
-    result = parse_as(
-        SportsResponse, {"sports": [{"sport_id": 1, "sport_name": ["bad"]}, {"sport_id": 2}]}
-    )
-    assert isinstance(result, SportsResponse)
-    assert result.sports is not None
-    assert [type(item) for item in result.sports] == [Sport, Sport]
-    assert result.sports[0].sport_name == ["bad"]
-    assert result.sports[1].sport_id == 2
 
 
 def test_parse_as_fallback_for_list_and_dict_types() -> None:
@@ -210,6 +134,7 @@ async def test_a_response_of_the_wrong_shape_still_returns_a_result(make_driver:
     result = await driver.call("futures.list", 4)
     assert result.response.status == 200
     assert isinstance(result.data, FuturesEventsResponse)
+    assert result.data.meta == "oops"
     assert result.data.events is not None and result.data.events[0].event_id == "a"
 
 

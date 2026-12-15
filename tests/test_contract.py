@@ -10,6 +10,7 @@ import pytest
 
 from conftest import KEY, dump, json_response
 from therundown import MissingAPIKeyError
+from therundown._base_client import USER_AGENT
 
 BOOLEAN_KINDS = ("boolean", "flag01", "flag_true")
 TESTS_DIR = Path(__file__).parent
@@ -54,6 +55,7 @@ async def test_operation_request_and_response(row: Dict[str, Any], make_driver: 
     assert [list(pair) for pair in request.url.params.multi_items()] == row["expectedQuery"]
     assert request.headers["X-TheRundown-Key"] == KEY
     assert request.headers["Accept"] == "application/json"
+    assert request.headers["User-Agent"] == USER_AGENT
     if row["hasBody"]:
         assert json.loads(request.content) == row["body"]
         assert request.headers["Content-Type"] == "application/json"

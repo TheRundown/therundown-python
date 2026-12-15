@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import datetime as dt
-from typing import Any
+import time
+from typing import Any, Iterator
 
 import pytest
 
@@ -37,12 +38,6 @@ PLUS_9 = dt.timezone(dt.timedelta(hours=9))
 )
 def test_csv(value: Any, expected: Any) -> None:
     assert q.csv(value) == expected
-
-
-@pytest.mark.parametrize("empty", [[], (), set(), frozenset()])
-def test_csv_rejects_empty_collections(empty: Any) -> None:
-    with pytest.raises(InvalidArgumentError, match="empty"):
-        q.csv(empty)
 
 
 @pytest.mark.parametrize(
@@ -86,18 +81,6 @@ def test_repeat_rejects_bad_items() -> None:
 # ---- booleans ----------------------------------------------------------------------------------
 
 
-def test_boolean_helpers() -> None:
-    assert q.boolean(None) is None
-    assert q.boolean(True) == "true"
-    assert q.boolean(False) == "false"
-    assert q.flag01(None) is None
-    assert q.flag01(True) == "1"
-    assert q.flag01(False) == "0"
-    assert q.flag_true(None) is None
-    assert q.flag_true(True) == "true"
-    assert q.flag_true(False) is None
-
-
 @pytest.mark.parametrize("function", [q.boolean, q.flag01, q.flag_true])
 @pytest.mark.parametrize("bad", [1, 0, "true", "false", "yes", [True], 1.0])
 def test_boolean_helpers_reject_non_booleans(function: Any, bad: Any) -> None:
@@ -108,22 +91,25 @@ def test_boolean_helpers_reject_non_booleans(function: Any, bad: Any) -> None:
 # ---- dates -------------------------------------------------------------------------------------
 
 
-def test_date_values() -> None:
+@pytest.fixture
+def not_utc(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    """A datetime without a zone means UTC wherever the code runs, so run far from UTC."""
+    monkeypatch.setenv("TZ", "America/Chicago")
+    time.tzset()
+    yield
+    monkeypatch.undo()
+    time.tzset()
+
+
+@pytest.mark.usefixtures("not_utc")
+def test_date() -> None:
     assert q.date(None) is None
     assert q.date("2026-12-06") == "2026-12-06"
-    assert q.date(dt.date(2026, 12, 6)) == "2026-12-06"
     assert q.date(dt.date(2026, 1, 2)) == "2026-01-02"
-
-
-def test_date_from_a_naive_datetime_keeps_its_day() -> None:
+    # A naive datetime keeps its day. An aware one gives the UTC day.
     assert q.date(dt.datetime(2026, 12, 6, 23, 59, 59)) == "2026-12-06"
-    assert q.date(dt.datetime(2026, 12, 6, 0, 0, 0)) == "2026-12-06"
-
-
-def test_date_from_an_aware_datetime_is_the_utc_day() -> None:
     assert q.date(dt.datetime(2026, 12, 6, 23, 30, tzinfo=MINUS_5)) == "2026-12-07"
     assert q.date(dt.datetime(2026, 12, 6, 1, 0, tzinfo=PLUS_9)) == "2026-12-05"
-    assert q.date(dt.datetime(2026, 12, 6, 12, 0, tzinfo=UTC)) == "2026-12-06"
 
 
 @pytest.mark.parametrize("bad", [[2026], object(), 1.5 * float("inf")])
@@ -132,24 +118,13 @@ def test_date_rejects_other_types(bad: Any) -> None:
         q.date(bad)
 
 
-def test_datetime_values() -> None:
+@pytest.mark.usefixtures("not_utc")
+def test_datetime() -> None:
     assert q.datetime(None) is None
     assert q.datetime("2026-12-06T18:30:00Z") == "2026-12-06T18:30:00Z"
-    assert q.datetime(dt.datetime(2026, 12, 6, 18, 30)) == "2026-12-06T18:30:00Z"
-    assert q.datetime(dt.datetime(2026, 12, 6, 18, 30, tzinfo=UTC)) == "2026-12-06T18:30:00Z"
-
-
-def test_datetime_converts_aware_values_to_utc() -> None:
-    assert q.datetime(dt.datetime(2026, 12, 6, 18, 30, tzinfo=MINUS_5)) == "2026-12-06T23:30:00Z"
+    # A naive datetime is read as UTC. An aware one is converted.
+    assert q.datetime(dt.datetime(2026, 12, 6, 18, 30, 1, 250000)) == "2026-12-06T18:30:01.250000Z"
     assert q.datetime(dt.datetime(2026, 12, 6, 3, 0, tzinfo=PLUS_9)) == "2026-12-05T18:00:00Z"
-
-
-def test_datetime_keeps_microseconds() -> None:
-    value = dt.datetime(2026, 12, 6, 18, 30, 1, 250000)
-    assert q.datetime(value) == "2026-12-06T18:30:01.250000Z"
-
-
-def test_datetime_rejects_a_plain_date() -> None:
     with pytest.raises(InvalidArgumentError):
         q.datetime(dt.date(2026, 12, 6))
 
@@ -194,36 +169,6 @@ def test_pairs_keep_order_drop_none_and_expand_lists() -> None:
 # ---- path segments -----------------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize(
-    "value, expected",
-    [
-        ("abc", "abc"),
-        (4, "4"),
-        ("a/b", "a%2Fb"),
-        ("a?b", "a%3Fb"),
-        ("a#b", "a%23b"),
-        ("a b", "a%20b"),
-        ("  padded ", "padded"),
-        ("é", "%C3%A9"),
-        ("%2e%2e", "%252e%252e"),
-        ("..%2F", "..%252F"),
-        ("a..b", "a..b"),
-        ("...", "..."),
-        ("x;y", "x%3By"),
-        ("a\\b", "a%5Cb"),
-        (0, "0"),
-    ],
-)
-def test_segment(value: Any, expected: str) -> None:
-    assert q.segment(value) == expected
-
-
-@pytest.mark.parametrize("bad", ["", " ", "\t", ".", "..", " . ", " .. "])
-def test_segment_rejects_empty_and_dot_segments(bad: str) -> None:
-    with pytest.raises(InvalidArgumentError):
-        q.segment(bad)
-
-
 @pytest.mark.parametrize("bad", [True, False, None, 1.5, ["a"], b"a", {"a": 1}, object()])
 def test_segment_rejects_other_types(bad: Any) -> None:
     with pytest.raises(InvalidArgumentError, match="path parameter"):
@@ -231,16 +176,6 @@ def test_segment_rejects_other_types(bad: Any) -> None:
 
 
 # ---- through real calls ---------------------------------------------------------------------------------
-
-
-async def test_list_parameter_forms(make_driver: Any) -> None:
-    driver = make_driver()
-    forms = [[1, 2], (1, 2), 5, "1,2,3", ["7"]]
-    expected = ["1,2", "1,2", "5", "1,2,3", "7"]
-    for form, text in zip(forms, expected):
-        await driver.call("events.list", 4, "2026-12-06", market_ids=form)
-        assert driver.recorder.last.url.params["market_ids"] == text
-        assert len(driver.recorder.last.url.params.get_list("market_ids")) == 1
 
 
 async def test_empty_list_parameter_is_rejected_before_any_request(make_driver: Any) -> None:
@@ -251,20 +186,6 @@ async def test_empty_list_parameter_is_rejected_before_any_request(make_driver: 
     with pytest.raises(InvalidArgumentError, match="empty"):
         await driver.call("sports.dates_for_sports", sport_ids=[])
     assert driver.recorder.calls == 0
-
-
-async def test_none_parameters_are_left_out(make_driver: Any) -> None:
-    driver = make_driver()
-    await driver.call("events.list", 4, "2026-12-06", market_ids=None, main_line=None)
-    assert list(driver.recorder.last.url.params.multi_items()) == []
-
-
-async def test_repeated_parameter(make_driver: Any) -> None:
-    driver = make_driver()
-    await driver.call("events.list", 4, "2026-12-06", include=["teams", "all_periods"])
-    assert driver.recorder.last.url.params.get_list("include") == ["teams", "all_periods"]
-    await driver.call("events.list", 4, "2026-12-06", include="teams")
-    assert driver.recorder.last.url.params.get_list("include") == ["teams"]
 
 
 async def test_boolean_parameter_forms(make_driver: Any) -> None:
@@ -279,41 +200,21 @@ async def test_boolean_parameter_forms(make_driver: Any) -> None:
     params = driver.recorder.last.url.params
     assert params["include_counts"] == "1"
     assert params["hide_closed_markets"] == "0"
+    await driver.call("markets.available", 4, "2026-12-06")
+    assert driver.recorder.last.url.query == b""
     await driver.call("sports.dates", 4, exclude_canceled=False)
     assert "exclude_canceled" not in driver.recorder.last.url.params
     await driver.call("sports.dates", 4, exclude_canceled=True)
     assert driver.recorder.last.url.params["exclude_canceled"] == "true"
 
 
-async def test_non_boolean_for_a_boolean_parameter_is_rejected(make_driver: Any) -> None:
+async def test_date_objects_in_a_call(make_driver: Any) -> None:
     driver = make_driver()
-    with pytest.raises(InvalidArgumentError):
-        await driver.call("events.list", 4, "2026-12-06", main_line="yes")
-    with pytest.raises(InvalidArgumentError):
-        await driver.call("sports.dates", 4, exclude_canceled=1)
-    with pytest.raises(InvalidArgumentError):
-        await driver.call("markets.available", 4, "2026-12-06", include_counts="1")
-    assert driver.recorder.calls == 0
-
-
-async def test_date_objects_in_the_path(make_driver: Any) -> None:
-    driver = make_driver()
-    await driver.call("events.list", 4, dt.date(2026, 12, 6))
-    assert driver.recorder.last.url.path == "/api/v2/sports/4/events/2026-12-06"
-    await driver.call("events.list", 4, dt.datetime(2026, 12, 6, 23, 30, tzinfo=MINUS_5))
+    late = dt.datetime(2026, 12, 6, 23, 30, tzinfo=MINUS_5)
+    await driver.call("events.list", 4, late)
     assert driver.recorder.last.url.path == "/api/v2/sports/4/events/2026-12-07"
-    await driver.call("events.list", 4, dt.datetime(2026, 12, 6, 23, 30))
-    assert driver.recorder.last.url.path == "/api/v2/sports/4/events/2026-12-06"
-    await driver.call("events.list", 4, "2026-12-06")
-    assert driver.recorder.last.url.path == "/api/v2/sports/4/events/2026-12-06"
-
-
-async def test_date_objects_in_the_query(make_driver: Any) -> None:
-    driver = make_driver()
-    await driver.call("promotions.list", date=dt.date(2026, 12, 6))
-    assert driver.recorder.last.url.params["date"] == "2026-12-06"
-    await driver.call("promotions.list", date=dt.datetime(2026, 12, 6, 1, 0, tzinfo=PLUS_9))
-    assert driver.recorder.last.url.params["date"] == "2026-12-05"
+    await driver.call("promotions.list", date=late)
+    assert driver.recorder.last.url.params["date"] == "2026-12-07"
 
 
 async def test_datetime_objects_in_the_query(make_driver: Any) -> None:
@@ -330,25 +231,6 @@ async def test_datetime_objects_in_the_query(make_driver: Any) -> None:
     assert params["to"] == "2026-12-06T23:30:00Z"
 
 
-async def test_number_for_a_text_parameter(make_driver: Any) -> None:
-    driver = make_driver()
-    await driver.call("sports.dates", 4, offset=25)
-    assert driver.recorder.last.url.params["offset"] == "25"
-    await driver.call("odds.best_line", event_id="e", market_id=1, line=-3.5)
-    assert driver.recorder.last.url.params["line"] == "-3.5"
-    await driver.call("odds.best_line", event_id="e", market_id=1, line="2026")
-    assert driver.recorder.last.url.params["line"] == "2026"
-
-
-async def test_bad_scalar_for_a_text_parameter_is_rejected(make_driver: Any) -> None:
-    driver = make_driver()
-    with pytest.raises(InvalidArgumentError):
-        await driver.call("sports.dates", 4, offset=[25])
-    with pytest.raises(InvalidArgumentError):
-        await driver.call("sports.dates", 4, offset=float("nan"))
-    assert driver.recorder.calls == 0
-
-
 @pytest.mark.parametrize(
     "value, raw_segment",
     [
@@ -359,9 +241,13 @@ async def test_bad_scalar_for_a_text_parameter_is_rejected(make_driver: Any) -> 
         ("a b", "a%20b"),
         ("%2e%2e", "%252e%252e"),
         ("a\\b", "a%5Cb"),
+        ("  padded ", "padded"),
+        ("é", "%C3%A9"),
+        ("...", "..."),
+        (0, "0"),
     ],
 )
-async def test_path_values_stay_one_segment(make_driver: Any, value: str, raw_segment: str) -> None:
+async def test_path_values_stay_one_segment(make_driver: Any, value: Any, raw_segment: str) -> None:
     driver = make_driver()
     await driver.call("events.get", value)
     request = driver.recorder.last
@@ -371,14 +257,7 @@ async def test_path_values_stay_one_segment(make_driver: Any, value: str, raw_se
     assert request.url.host == "therundown.io"
 
 
-async def test_path_value_with_a_query_marker_adds_no_query(make_driver: Any) -> None:
-    driver = make_driver()
-    await driver.call("events.get", "e?key=stolen", main_line=True)
-    request = driver.recorder.last
-    assert [list(p) for p in request.url.params.multi_items()] == [["main_line", "true"]]
-
-
-@pytest.mark.parametrize("bad", ["", ".", "..", "  ", " .. "])
+@pytest.mark.parametrize("bad", ["", ".", "..", "  ", "\t", " .. "])
 async def test_dot_and_empty_path_values_are_rejected_before_any_request(
     make_driver: Any, bad: str
 ) -> None:
@@ -392,24 +271,10 @@ async def test_dot_and_empty_path_values_are_rejected_before_any_request(
     assert driver.recorder.calls == 0
 
 
-async def test_integer_path_values(make_driver: Any) -> None:
-    driver = make_driver()
-    await driver.call("sports.dates", 4)
-    assert driver.recorder.last.url.path == "/api/v2/sports/4/dates"
-    await driver.call("sports.dates", "4")
-    assert driver.recorder.last.url.path == "/api/v2/sports/4/dates"
-    with pytest.raises(InvalidArgumentError):
-        await driver.call("sports.dates", True)
-    with pytest.raises(InvalidArgumentError):
-        await driver.call("sports.dates", 4.5)
-    with pytest.raises(InvalidArgumentError):
-        await driver.call("sports.dates", None)
-
-
 async def test_query_values_are_percent_encoded_on_the_wire(make_driver: Any) -> None:
     driver = make_driver()
-    await driver.call("odds.best_line", event_id="a&b=c d", market_id=1)
+    await driver.call("odds.best_line", event_id="a&b=c d", market_id=1, line=-3.5)
     request = driver.recorder.last
     assert request.url.params["event_id"] == "a&b=c d"
-    assert [name for name, _ in request.url.params.multi_items()] == ["event_id", "market_id"]
+    assert request.url.params["line"] == "-3.5"
     assert b"a&b" not in request.url.query

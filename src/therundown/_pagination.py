@@ -56,15 +56,10 @@ async def paginate_async(
 def dig(value: Any, *names: str) -> Optional[str]:
     """Follows attribute names into a model and returns the text found there, or None."""
     for name in names:
-        if value is None:
-            return None
         value = getattr(value, name, None)
-    return value if isinstance(value, str) and value != "" else None
+    return value if isinstance(value, str) else None
 
 
 def last_item_cursor(items: Optional[Sequence[Any]], field: str) -> Optional[str]:
     """The cursor for endpoints that page by the last item of the previous page."""
-    if not items:
-        return None
-    value = getattr(items[-1], field, None)
-    return value if isinstance(value, str) and value != "" else None
+    return dig(items[-1], field) if items else None

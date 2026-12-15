@@ -270,9 +270,8 @@ class BaseClient:
         a value is replaced in a copy, so an error that is logged never shows the key."""
         if self._auth != "query" or self._api_key is None:
             return headers
-        if all(self._redact(value) == value for value in headers.values()):
-            return headers
-        return httpx.Headers([(name, self._redact(value)) for name, value in headers.multi_items()])
+        safe = [(name, self._redact(value)) for name, value in headers.multi_items()]
+        return httpx.Headers(safe, encoding=headers.encoding)
 
     def _api_error(self, text: str, info: ResponseInfo, method: str, path: str) -> APIError:
         """The error for an answer that is not a success. An error page from a proxy can echo
