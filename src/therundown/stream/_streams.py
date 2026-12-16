@@ -390,7 +390,7 @@ class AsyncMultiplexedStream(AsyncReconnectingStream[MultiplexedStreamMessage]):
         self._start()
         self._subscriptions[id] = registered
         try:
-            await self._send_subscribe(registered, False)
+            await self._send_subscribe(registered)
             await asyncio.wait_for(registered.answer, ACK_TIMEOUT)
         except (Exception, asyncio.CancelledError) as error:
             await self._cancel(registered)
@@ -451,10 +451,10 @@ class AsyncMultiplexedStream(AsyncReconnectingStream[MultiplexedStreamMessage]):
             del self._subscriptions[registered.id]
             await self._send_json({"action": "unsubscribe", "id": registered.id})
 
-    async def _send_subscribe(self, registered: _Registered, after_reconnect: bool) -> None:
+    async def _send_subscribe(self, registered: _Registered) -> None:
         params = registered.params
-        if after_reconnect and registered.channel == "plays":
-            # Lossless replay needs a position for every subscribed event.
+        if registered.channel == "plays":
+            # Lossless replay after a reconnect needs a position for every subscribed event.
             events = params.get("event_ids", [])
             cursors = registered.play_cursors
             if 0 < len(events) <= MAX_RESUME_EVENTS and all(event in cursors for event in events):
@@ -474,9 +474,9 @@ class AsyncMultiplexedStream(AsyncReconnectingStream[MultiplexedStreamMessage]):
             }
         )
 
-    async def _on_connected(self, reconnected: bool) -> None:
+    async def _on_connected(self) -> None:
         for registered in list(self._subscriptions.values()):
-            await self._send_subscribe(registered, reconnected)
+            await self._send_subscribe(registered)
 
     def _on_ended(self, error: Optional[BaseException]) -> None:
         for registered in self._subscriptions.values():

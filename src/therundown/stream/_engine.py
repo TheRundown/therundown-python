@@ -294,7 +294,7 @@ class AsyncReconnectingStream(Generic[M]):
         """Turns a decoded frame into the message to deliver."""
         raise NotImplementedError
 
-    async def _on_connected(self, reconnected: bool) -> None:
+    async def _on_connected(self) -> None:
         """Runs each time a connection opens, before any message is delivered."""
 
     def _on_ended(self, error: Optional[BaseException]) -> None:
@@ -357,10 +357,9 @@ class AsyncReconnectingStream(Generic[M]):
 
     def _start(self) -> None:
         """Starts the reader on the running loop, the first time the stream is used."""
-        if self._task is not None or self._state == "closed":
-            return
-        self._wake = asyncio.Event()
-        self._task = asyncio.create_task(self._run())
+        if self._task is None:
+            self._wake = asyncio.Event()
+            self._task = asyncio.create_task(self._run())
 
     async def _run(self) -> None:
         try:
@@ -419,7 +418,7 @@ class AsyncReconnectingStream(Generic[M]):
         code, reason = 1006, ""
         try:
             self._arm_heartbeat(ws)
-            await self._on_connected(reconnected)
+            await self._on_connected()
             self._notify()
             self._emit_callback(self._on_open, StreamOpenInfo(reconnected))
             while self._state != "closed":

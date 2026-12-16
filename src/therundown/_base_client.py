@@ -262,8 +262,6 @@ class BaseClient:
     def _safe_headers(self, headers: httpx.Headers) -> httpx.Headers:
         """With the key in the URL, a response header such as `Location` could repeat it. Such
         a value is replaced in a copy, so an error that is logged never shows the key."""
-        if self._auth != "query" or self._api_key is None:
-            return headers
         safe = [(name, self._redact(value)) for name, value in headers.multi_items()]
         return httpx.Headers(safe, encoding=headers.encoding)
 
