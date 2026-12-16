@@ -81,6 +81,8 @@ async def test_subscribe(server):
     assert details(taken.value) == (StreamActionError, message, "duplicate_id", "live-5")
     await sent_nothing(stream, conn)
     assert stream.subscription_ids == ids
+    await stream.close()
+    assert stream.subscription_ids == []
 
 
 def test_parameters_as_the_api_reads_them():
@@ -295,10 +297,10 @@ async def test_plays_resume_after_a_reconnect(server):
         # A resume needs a position for every event.
         ([play("e1", 12)], as_before),
         # A position only moves forward.
-        ([play("e2", 7), play("e1", 15), play("e1", 13)], resume(e1=15, e2=7)),
+        ([play("e2", 1), play("e1", 15), play("e1", 13)], resume(e1=15, e2=1)),
         (
-            [{"type": "resume_complete", "id": "a", "cursors": {"e1": 30, "e2": 5}}],
-            resume(e1=30, e2=7),
+            [{"type": "resume_complete", "id": "a", "cursors": {"e1": 30, "e2": 0}}],
+            resume(e1=30, e2=1),
         ),
     ):
         await conn.send(*frames)

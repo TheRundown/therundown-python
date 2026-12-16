@@ -1,9 +1,11 @@
 """The sync streams: an async stream in a thread of its own, behind plain calls."""
 
 import asyncio
+import concurrent.futures
 import gc
 import socket
 import threading
+from unittest.mock import Mock
 
 import pytest
 
@@ -41,8 +43,12 @@ async def test_reading_a_stream_until_it_is_closed(server):
         with stream as opened:
             assert opened is stream
             assert stream.state == "open"
-            assert len(threads()) == 1
-            return next(stream).data.id, next(stream).data.id
+            # A program that forgets its stream can still exit.
+            assert [thread.daemon for thread in threads()] == [True]
+            read = next(stream).data.id, next(stream).data.id
+        # The close has waited for the end of the connection.
+        assert threads() == set()
+        return read
 
     reading = asyncio.ensure_future(in_thread(loop))
     conn = await server.next()
@@ -144,6 +150,20 @@ async def test_a_close_ends_every_call_that_waits(server):
         await in_thread(stream.close)
         with pytest.raises(StreamClosedError):
             await opening
+
+
+async def test_an_interrupted_read_takes_no_message(server, monkeypatch):
+    stream = server.client(TheRundown).stream.markets()
+    await in_thread(stream.opened)
+    # Ctrl-C raises in the thread that waits.
+    with monkeypatch.context() as patch:
+        patch.setattr(concurrent.futures.Future, "result", Mock(side_effect=KeyboardInterrupt))
+        with pytest.raises(KeyboardInterrupt):
+            next(stream)
+    await (await server.next()).send(price(1))
+    await until(lambda: stream._inner._buffered_messages == 1)
+    assert (await in_thread(next, stream)).data.id == 1
+    await in_thread(stream.close)
 
 
 async def test_no_event_loop_for_a_stream(monkeypatch):
