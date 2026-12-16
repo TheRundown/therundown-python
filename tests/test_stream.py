@@ -280,8 +280,8 @@ QUOTA = "quota_exceeded:do_not_reconnect_until_reset"
 @pytest.mark.parametrize(
     "ever_opened, reconnect, events, want",
     [
-        # The wait doubles up to the longest.
-        (True, True, [LOST] * 8, [0.5, 1, 2, 4, 8, 16, 30, 30]),
+        # The wait doubles up to the longest, also in an outage of many hours.
+        (True, True, [LOST] * 1100, [0.5, 1, 2, 4, 8, 16] + [30] * 1094),
         (True, ReconnectOptions(0.01, 0.03), [LOST] * 3, [0.01, 0.02, 0.03]),
         # A connection that lasted starts the count again.
         (

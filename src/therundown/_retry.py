@@ -41,5 +41,6 @@ def retry_delay(
 
 def backoff(attempt: int, initial_delay: float, max_delay: float) -> float:
     """The wait after `attempt` failures in a row: it doubles each time, with jitter."""
-    base = min(max_delay, initial_delay * 2 ** (attempt - 1))
+    # A stream may try for days. The power stops growing before it is too large for a float.
+    base = min(max_delay, initial_delay * 2 ** min(attempt - 1, 64))
     return float(base * (0.75 + random.random() * 0.5))
