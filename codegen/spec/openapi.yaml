@@ -3,7 +3,7 @@ info:
   title: TheRundown Sports API
   version: 2.0.0
   description: |
-    TheRundown is a sports data API: odds from 25+ books, scores, stats and play-by-play in one schema, over REST on every plan and WebSocket on Ultra and above.
+    TheRundown is a sports data API: odds from 30+ books, scores, stats and play-by-play in one schema, over REST on every plan and WebSocket on Ultra and above.
 
     **Resolve the event first.** Ambiguous date, team, player, or timezone? The agent asks instead of guessing.
 
@@ -140,7 +140,7 @@ paths:
             type: integer
             default: 0
             example: 300
-          description: UTC offset in **minutes** for the date boundary. US zone values change with daylight saving time (daylight / standard), so use the value in effect on the date you request. Eastern `240` / `300`, Central `300` / `360`, Mountain `360` / `420`, Pacific `420` / `480`. Without this, the API day boundary is midnight UTC.
+          description: Minutes behind UTC for the date boundary. Positive in the United States, negative for time zones ahead of UTC. US zone values change with daylight saving time (daylight / standard), so use the value in effect on the date you request. Eastern `240` / `300`, Central `300` / `360`, Mountain `360` / `420`, Pacific `420` / `480`. Without this, the API day boundary is midnight UTC.
         - name: format
           in: query
           schema:
@@ -297,7 +297,7 @@ paths:
             type: integer
             default: 0
             example: 300
-          description: UTC offset in **minutes** for the date boundary. US zone values change with daylight saving time (daylight / standard), so use the value in effect on the date you request. Eastern `240` / `300`, Central `300` / `360`, Mountain `360` / `420`, Pacific `420` / `480`. Without this, the API day boundary is midnight UTC.
+          description: Minutes behind UTC for the date boundary. Positive in the United States, negative for time zones ahead of UTC. US zone values change with daylight saving time (daylight / standard), so use the value in effect on the date you request. Eastern `240` / `300`, Central `300` / `360`, Mountain `360` / `420`, Pacific `420` / `480`. Without this, the API day boundary is midnight UTC.
         - name: market_ids
           in: query
           schema:
@@ -956,7 +956,7 @@ paths:
             type: integer
             default: 0
             example: 300
-          description: UTC offset in **minutes** for the date boundary. US zone values change with daylight saving time (daylight / standard), so use the value in effect on the date you request. Eastern `240` / `300`, Central `300` / `360`, Mountain `360` / `420`, Pacific `420` / `480`. Without this, the API day boundary is midnight UTC.
+          description: Minutes behind UTC for the date boundary. Positive in the United States, negative for time zones ahead of UTC. US zone values change with daylight saving time (daylight / standard), so use the value in effect on the date you request. Eastern `240` / `300`, Central `300` / `360`, Mountain `360` / `420`, Pacific `420` / `480`. Without this, the API day boundary is midnight UTC.
       responses:
         '200':
           description: Markets keyed by sport ID
@@ -1203,7 +1203,7 @@ paths:
             type: integer
             default: 0
             example: 300
-          description: UTC offset in **minutes** for the date boundary. US zone values change with daylight saving time (daylight / standard), so use the value in effect on the date you request. Eastern `240` / `300`, Central `300` / `360`, Mountain `360` / `420`, Pacific `420` / `480`. Without this, the API day boundary is midnight UTC.
+          description: Minutes behind UTC for the date boundary. Positive in the United States, negative for time zones ahead of UTC. US zone values change with daylight saving time (daylight / standard), so use the value in effect on the date you request. Eastern `240` / `300`, Central `300` / `360`, Mountain `360` / `420`, Pacific `420` / `480`. Without this, the API day boundary is midnight UTC.
         - name: market_ids
           in: query
           schema:
@@ -1998,7 +1998,7 @@ paths:
             type: integer
             default: 0
             example: 300
-          description: UTC offset in **minutes** for the date boundary. US zone values change with daylight saving time (daylight / standard), so use the value in effect on the date you request. Eastern `240` / `300`, Central `300` / `360`, Mountain `360` / `420`, Pacific `420` / `480`. Without this, the API day boundary is midnight UTC.
+          description: Minutes behind UTC for the date boundary. Positive in the United States, negative for time zones ahead of UTC. US zone values change with daylight saving time (daylight / standard), so use the value in effect on the date you request. Eastern `240` / `300`, Central `300` / `360`, Mountain `360` / `420`, Pacific `420` / `480`. Without this, the API day boundary is midnight UTC.
         - name: format
           in: query
           schema:
@@ -2262,7 +2262,7 @@ paths:
             type: integer
             default: 0
             example: 300
-          description: UTC offset in **minutes** for the date boundary. US zone values change with daylight saving time (daylight / standard), so use the value in effect on the date you request. Eastern `240` / `300`, Central `300` / `360`, Mountain `360` / `420`, Pacific `420` / `480`. Without this, the API day boundary is midnight UTC.
+          description: Minutes behind UTC for the date boundary. Positive in the United States, negative for time zones ahead of UTC. US zone values change with daylight saving time (daylight / standard), so use the value in effect on the date you request. Eastern `240` / `300`, Central `300` / `360`, Mountain `360` / `420`, Pacific `420` / `480`. Without this, the API day boundary is midnight UTC.
         - name: market_ids
           in: query
           schema:
@@ -2862,7 +2862,7 @@ paths:
             type: integer
             default: 0
             example: 300
-          description: UTC offset in **minutes** for the date boundary. US zone values change with daylight saving time (daylight / standard), so use the value in effect on the date you request. Eastern `240` / `300`, Central `300` / `360`, Mountain `360` / `420`, Pacific `420` / `480`. Without this, the API day boundary is midnight UTC.
+          description: Minutes behind UTC for the date boundary. Positive in the United States, negative for time zones ahead of UTC. US zone values change with daylight saving time (daylight / standard), so use the value in effect on the date you request. Eastern `240` / `300`, Central `300` / `360`, Mountain `360` / `420`, Pacific `420` / `480`. Without this, the API day boundary is midnight UTC.
         - name: market_ids
           in: query
           schema:
@@ -3492,7 +3492,7 @@ paths:
             type: integer
             default: 0
             example: 300
-          description: UTC offset in **minutes** for the date boundary. US zone values change with daylight saving time (daylight / standard), so use the value in effect on the date you request. Eastern `240` / `300`, Central `300` / `360`, Mountain `360` / `420`, Pacific `420` / `480`. Without this, the API day boundary is midnight UTC.
+          description: Minutes behind UTC for the date boundary. Positive in the United States, negative for time zones ahead of UTC. US zone values change with daylight saving time (daylight / standard), so use the value in effect on the date you request. Eastern `240` / `300`, Central `300` / `360`, Mountain `360` / `420`, Pacific `420` / `480`. Without this, the API day boundary is midnight UTC.
       responses:
         '200':
           description: Markets for this sport
@@ -4857,7 +4857,7 @@ paths:
       tags:
         - V2 Markets
       summary: Get market price history for an event
-      description: "Returns recorded price changes for the requested markets and sportsbooks, subject to your plan's historical-data access. Data can be available before, during, or after an event as prices are recorded. Each response is bounded by the requested limit.\n\nEach market is read on its own. `affiliate_ids` is optional and takes any number of sportsbook ids; omitted means every sportsbook your plan includes. `limit` applies to each market, and one response carries at most 15,000 rows (more than 3 markets lowers each market's limit to 15,000 divided by the number of markets).\n\nWith `main_line=true`, `affiliate_ids` is required and takes 1 to 3 sportsbook ids, for example `19`, `19,23`, or `19,23,22`, and `limit` caps the whole response. Repeated ids count once. Omitting the parameter, a blank value, `0`, or a non-numeric id returns HTTP 400: `affiliate_ids is required with main_line=true; pass 1 to 3 sportsbook ids`. More than 3 distinct ids returns HTTP 400: `with main_line=true, affiliate_ids accepts at most 3 sportsbook ids per request`. These requests are rejected before any history read. `affiliate_ids=0` is not a scores-only sentinel here.\n\n\nAuthenticate server-side using X-TheRundown-Key, or the legacy key query parameter. Availability, bookmaker/period filters, history depth and data delay follow the API key’s plan. Historical data requires Starter or higher and is constrained by the plan’s history window. Returned history rows or chart points are metered; X-Datapoints reports the response total."
+      description: "Returns recorded price changes for the requested markets and sportsbooks, subject to your plan's historical-data access. Data can be available before, during, or after an event as prices are recorded. Each page is bounded by the requested limit. While `meta.has_more` is `true`, older rows are left to read: send the same request again with `cursor` set to `meta.next_cursor`.\n\nEach market is read on its own. `affiliate_ids` is optional and takes any number of sportsbook ids; omitted means every sportsbook your plan includes. `limit` applies to each market, and one response carries at most 15,000 rows (with more than 3 markets, each market returns at most 15,000 divided by the number of markets).\n\nWith `main_line=true`, `affiliate_ids` is required and takes 1 to 3 sportsbook ids, for example `19`, `19,23`, or `19,23,22`, and `limit` caps the whole response. Repeated ids count once. Omitting the parameter, a blank value, `0`, or a non-numeric id returns HTTP 400: `affiliate_ids is required with main_line=true; pass 1 to 3 sportsbook ids`. More than 3 distinct ids returns HTTP 400: `with main_line=true, affiliate_ids accepts at most 3 sportsbook ids per request`. These requests are rejected before any history read. `affiliate_ids=0` is not a scores-only sentinel here.\n\n\nAuthenticate server-side using X-TheRundown-Key, or the legacy key query parameter. Availability, bookmaker/period filters, history depth and data delay follow the API key’s plan. Historical data requires Starter or higher and is constrained by the plan’s history window. Returned history rows or chart points are metered; X-Datapoints reports the response total."
       parameters:
         - name: odds_format
           in: query
@@ -4908,7 +4908,13 @@ paths:
             default: 1000
             maximum: 5000
             minimum: 1
-          description: 'Maximum rows: 1–5000, default 1000; invalid or out-of-range input reverts to 1000. Without main_line this is applied per requested market; main-line reads enforce their own bounded result selection.'
+          description: 'Maximum rows on each page, default 1000. A value above 5000 returns up to 5000 rows; zero, a negative number, or a non-numeric value uses 1000. Without `main_line`, the limit applies to each requested market, and one response carries at most 15,000 rows. With `main_line=true`, it applies to the whole response.'
+        - name: cursor
+          in: query
+          required: false
+          schema:
+            type: string
+          description: 'Page token. Leave it out for the first page. While `meta.has_more` is `true`, send the same request again with `cursor` set to `meta.next_cursor` to read older rows. The token is opaque, so pass it back unchanged. An invalid token, or one used with a different `main_line` setting, returns HTTP 400.'
         - name: main_line
           in: query
           schema:
@@ -4920,7 +4926,7 @@ paths:
           description: "When `true`, return only history rows (or chart points) that were the sportsbook's main line when written: `is_main_line` = true on history rows, `m` = true on chart points. Sorted by time, each change of the line value for a participant is a main-line move at that timestamp. For this event-wide route, main_line=true requires an explicit list of one to three allowed affiliate_ids; omitted/blank/disallowed or larger selections return 400. The server can return 400 while this main-line read path is unavailable."
       responses:
         '200':
-          description: Market price history, newest first across markets. There is no paging cursor or truncation flag; narrow the request scope or time window if a market reaches its limit.
+          description: One page of market price history, newest first across markets. `meta.has_more` is `true` when older rows are left to read; pass `meta.next_cursor` as `cursor` to get them. Without `main_line`, later pages carry only the markets that have older rows, so sort by `updated_at` after joining pages. The last page can be empty.
           content:
             application/json:
               schema:
@@ -4929,6 +4935,7 @@ paths:
                 meta:
                   event_id: 0cee9236b5436d45d3b83581e3536bff
                   count: 12
+                  has_more: false
                 history:
                   - id: 8235097984
                     market_line_price_id: 734374261
@@ -4959,7 +4966,7 @@ paths:
                     is_main_line: true
                     updated_at: "2026-12-04T00:41:25Z"
         '400':
-          description: "With `main_line=true`, `affiliate_ids` is missing, blank, zero, non-numeric, or lists more than 3 distinct sportsbooks; no history read runs. Also returned when the request covers more current or closed lines than the per-request limit (20,000 without `main_line`, 2,000 with it), or the reader times out.\n"
+          description: "With `main_line=true`, `affiliate_ids` is missing, blank, zero, non-numeric, or lists more than 3 distinct sportsbooks; no history read runs. Also returned when the request covers more current or closed lines than the per-request limit (20,000 without `main_line`, 2,000 with it), or when `cursor` is not a valid page token.\n"
           content:
             application/json:
               schema:
@@ -4977,6 +4984,10 @@ paths:
                   summary: More than 3 sportsbook ids
                   value:
                     error: with main_line=true, affiliate_ids accepts at most 3 sportsbook ids per request
+                invalid_cursor:
+                  summary: Invalid page token
+                  value:
+                    error: 'invalid cursor: not a valid page token (use meta.next_cursor verbatim)'
                 too_wide:
                   summary: More current or closed lines than the per-request limit
                   value:
@@ -5242,7 +5253,7 @@ paths:
             default: 1000
             maximum: 5000
             minimum: 1
-          description: Maximum history rows (per market for the event-wide history route); valid range 1–5000, default1000. Nonnumeric/out-of-range values revert to1000.
+          description: 'Maximum points across all returned sportsbooks, default 1000. A value above 5000 returns up to 5000 points; zero, a negative number, or a non-numeric value uses 1000.'
         - name: main_line
           in: query
           schema:
@@ -6101,7 +6112,7 @@ paths:
       tags:
         - V2 Markets
       summary: Get market price changes since a given ID
-      description: "Returns recorded changes to market line prices since the specified `last_id`.\n\nA `change_type: \"liquidity\"` row reports a recorded size change at unchanged odds. Its `price` equals its `previous_price`. This endpoint omits `liquidity_usd`. Read a scoped [current V2 price snapshot](/reference/data-model#price-object) for the latest size. Some [WebSocket size updates](/api-reference/v2/websocket#liquidity-and-max-stake) have no matching REST delta row.\n\n**Bootstrap flow:** On known zero-delay access, call `GET /api/v2/sports/{sportID}/events/{date}` with the snapshot scope you need. Use its positive whole-integer `meta.delta_last_id` only when that response explicitly reports `X-Data-Delay-Seconds: 0`, then pass it as `last_id`. If the header is positive, absent, or invalid, keep using scoped snapshots; do not substitute `0`.\n\n**Cursor age:** The endpoint does not reject a cursor for its age. An older `last_id` pages forward through the changes after it; keep polling while `meta.has_more` is `true`, continuing from each response's `meta.delta_last_id`. A `400` means a missing or malformed parameter, so fix the request instead of re-bootstrapping. If you lose your cursor, take at most one fresh scoped snapshot and resume only when it meets the same zero-delay and valid-cursor conditions. Do not loop bootstrap requests.\n\n**Core live markets:** Event snapshots expand `market_ids=1,2,3` to include in-play IDs. This delta endpoint filters IDs literally, so poll `1,2,3,41,42,43` to receive full-game core updates before and during play. Returned rows retain their actual market IDs.\n\n\nAuthenticate server-side using X-TheRundown-Key, or the legacy key query parameter. Availability, bookmaker/period filters, history depth and data delay follow the API key’s plan. Each returned delta row counts as one odds data point; empty or reset-required responses cost zero."
+      description: "Returns recorded changes to market line prices since the specified `last_id`.\n\nA `change_type: \"liquidity\"` row reports a recorded size change at unchanged odds. Its `price` equals its `previous_price`. This endpoint omits `liquidity_usd`. Read a scoped [current V2 price snapshot](/reference/data-model#price-object) for the latest size. Some [WebSocket size updates](/api-reference/v2/websocket#liquidity-and-max-stake) have no matching REST delta row.\n\n**Bootstrap flow:** On known zero-delay access, call `GET /api/v2/sports/{sportID}/events/{date}` with the snapshot scope you need. Use its positive whole-integer `meta.delta_last_id` only when that response explicitly reports `X-Data-Delay-Seconds: 0`, then pass it as `last_id`. If the header is positive, absent, or invalid, keep using scoped snapshots; do not substitute `0`.\n\n**Cursor age:** The endpoint does not reject a cursor for its age. An older `last_id` pages forward through the changes after it; keep polling while `meta.has_more` is `true`, continuing from each response's `meta.delta_last_id`. A `400` means a missing or malformed parameter, so fix the request instead of re-bootstrapping. If you lose your cursor, take at most one fresh scoped snapshot and resume only when it meets the same zero-delay and valid-cursor conditions. Do not loop bootstrap requests.\n\n**Visibility token:** Send the snapshot's `meta.affiliate_visibility_token` as `affiliate_visibility_token` on every poll. A `409` means the token is out of date: load a new snapshot and continue with its cursor and token. See [Send the visibility token](/guides/efficient-polling#send-the-visibility-token).\n\n**Core live markets:** Event snapshots expand `market_ids=1,2,3` to include in-play IDs. This delta endpoint filters IDs literally, so poll `1,2,3,41,42,43` to receive full-game core updates before and during play. Returned rows retain their actual market IDs.\n\n\nAuthenticate server-side using X-TheRundown-Key, or the legacy key query parameter. Availability, bookmaker/period filters, history depth and data delay follow the API key’s plan. Each returned delta row counts as one odds data point, so an empty response costs zero."
       parameters:
         - name: odds_format
           in: query
@@ -6155,7 +6166,7 @@ paths:
         - name: affiliate_visibility_token
           in: query
           required: false
-          description: Echo meta.affiliate_visibility_token from the snapshot and every subsequent delta response. A changed enabled-book set returns reset_required; replace retained data from a fresh snapshot rather than continuing the old cursor.
+          description: 'The `meta.affiliate_visibility_token` from the response that gave you your starting cursor. Send it on every poll. It identifies the set of sportsbooks that were available at that time. Without it, the request still returns changes, but every response sets `meta.reset_required` to `true`. If the set has changed since, the API returns HTTP 409 with no changes. Load a new snapshot and continue with its cursor and token.'
           schema:
             type: string
       responses:
@@ -6169,7 +6180,6 @@ paths:
                 meta:
                   delta_last_id: "38168"
                   affiliate_visibility_token: enabled-e58a0874d7c63bd8
-                  reset_required: true
                   count: 942
                   has_more: true
                 deltas:
@@ -6246,6 +6256,21 @@ paths:
                 $ref: "#/components/schemas/COS126V2Error"
               example:
                 error: Account suspended
+        '409':
+          description: The `affiliate_visibility_token` is out of date because the set of available sportsbooks changed. No changes are returned. Load a new snapshot and continue with its cursor and token.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeltaConflict"
+              example:
+                meta:
+                  delta_last_id: "38168"
+                  affiliate_visibility_token: enabled-e58a0874d7c63bd8
+                  reset_required: true
+                  count: 0
+                  has_more: false
+                deltas: []
+                error: affiliate visibility changed; re-bootstrap from a fresh snapshot before polling again
         '429':
           description: Burst throttle or data-point cap reached. Honor Retry-After when returned.
           content:
@@ -6324,7 +6349,7 @@ paths:
             default: 1000
             maximum: 5000
             minimum: 1
-          description: Maximum history rows (per market for the event-wide history route); valid range 1–5000, default1000. Nonnumeric/out-of-range values revert to1000.
+          description: 'Maximum rows across all requested IDs, newest first, default 1000. A value above 5000 returns up to 5000 rows; zero, a negative number, or a non-numeric value uses 1000. This route has no paging and its `meta.has_more` is always `false`: when `meta.count` equals your limit, use `from` and `to` to read the older rows.'
         - name: affiliate_ids
           in: query
           schema:
@@ -6349,6 +6374,7 @@ paths:
               example:
                 meta:
                   count: 36
+                  has_more: false
                 history:
                   - id: 8333714382
                     market_line_price_id: 729892685
@@ -6592,7 +6618,7 @@ paths:
             type: integer
             default: 0
             example: 300
-          description: UTC offset in **minutes** for the date boundary. US zone values change with daylight saving time (daylight / standard), so use the value in effect on the date you request. Eastern `240` / `300`, Central `300` / `360`, Mountain `360` / `420`, Pacific `420` / `480`. Without this, the API day boundary is midnight UTC.
+          description: Minutes behind UTC for the date boundary. Positive in the United States, negative for time zones ahead of UTC. US zone values change with daylight saving time (daylight / standard), so use the value in effect on the date you request. Eastern `240` / `300`, Central `300` / `360`, Mountain `360` / `420`, Pacific `420` / `480`. Without this, the API day boundary is midnight UTC.
         - name: limit
           in: query
           schema:
@@ -8168,7 +8194,7 @@ paths:
       tags:
         - V2 Events
       summary: Get event changes since a delta ID
-      description: "Returns the changes since `last_id`, one entry per change. Each entry is a raw delta producer envelope: an object with `meta` and `data`. `meta.type` names what changed, a line (`moneyline`, `spread` or `total`, with live and period variants such as `moneyline_live` or `spread_first_half`) or a `score`. `data` is structured JSON, not a JSON-encoded string, and holds that one change for one event: the current values, a `_delta` field for each value with its change since the previous update, and the identifiers to apply it (`event_id`, plus `line_id` for lines). The field names are V1-style, not V2 market objects. Apply each entry to the event you already hold, and fetch the full event when an entry names an event you do not hold or when `meta.reset_required` is `true`.\n\nThe response is wrapped in a `meta` object containing the `delta_last_id` cursor for subsequent polling.\n\n\nAuthenticate server-side using X-TheRundown-Key, or the legacy key query parameter. Availability, bookmaker/period filters, history depth and data delay follow the API key’s plan. Returned changed odds data is metered; use the X-Datapoints response header rather than inferring charges from JSON size."
+      description: "Returns the changes since `last_id`, one entry per change. Each entry is a raw delta producer envelope: an object with `meta` and `data`. `meta.type` names what changed, a line (`moneyline`, `spread` or `total`, with live and period variants such as `moneyline_live` or `spread_first_half`) or a `score`. `data` is structured JSON, not a JSON-encoded string, and holds that one change for one event: the current values, a `_delta` field for each value with its change since the previous update, and the identifiers to apply it (`event_id`, plus `line_id` for lines). The field names are V1-style, not V2 market objects. Apply each entry to the event you already hold, and fetch the full event when an entry names an event you do not hold. Send `affiliate_visibility_token` on every poll. After a `409`, take a new cursor and reload the events you hold.\n\nThe response is wrapped in a `meta` object containing the `delta_last_id` cursor for subsequent polling.\n\n\nAuthenticate server-side using X-TheRundown-Key, or the legacy key query parameter. Availability, bookmaker/period filters, history depth and data delay follow the API key’s plan. Returned changed odds data is metered; use the X-Datapoints response header rather than inferring charges from JSON size."
       parameters:
         - name: last_id
           in: query
@@ -8191,7 +8217,7 @@ paths:
         - name: affiliate_visibility_token
           in: query
           required: false
-          description: Echo meta.affiliate_visibility_token from the snapshot and every subsequent delta response. A changed enabled-book set returns reset_required; replace retained data from a fresh snapshot rather than continuing the old cursor.
+          description: 'The `meta.affiliate_visibility_token` from the response that gave you your starting cursor. Send it on every poll. It identifies the set of sportsbooks that were available at that time. Without it, the request still returns changes, but every response sets `meta.reset_required` to `true`. If the set has changed since, the API returns HTTP 409 with no changes. Load a new snapshot and continue with its cursor and token.'
           schema:
             type: string
       responses:
@@ -8222,6 +8248,19 @@ paths:
                 $ref: "#/components/schemas/COS126V2Error"
               example:
                 error: Account suspended
+        '409':
+          description: The `affiliate_visibility_token` is out of date because the set of available sportsbooks changed. No changes are returned. Load a new snapshot and continue with its cursor and token.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeltaConflict"
+              example:
+                meta:
+                  delta_last_id: 11f1-f047-c6836fd5-8313-32d9e45258bc
+                  affiliate_visibility_token: enabled-e58a0874d7c63bd8
+                  reset_required: true
+                deltas: []
+                error: affiliate visibility changed; re-bootstrap from a fresh snapshot before polling again
         '429':
           description: Burst throttle or data-point cap reached. Honor Retry-After when returned.
           content:
@@ -8499,7 +8538,7 @@ paths:
     get:
       operationId: v2WebSocketMultiplexed
       tags: [V2 WebSocket]
-      summary: "Multiplexed WebSocket: subscribe to markets, scores, plays, stats, and live channels"
+      summary: "Multiplexed WebSocket: subscribe to markets, scores, plays, stats, live, futures, and dislocations channels"
       description: |
         Establishes a single WebSocket connection carrying multiple logical channels.
         Instead of query-parameter filters, send JSON subscribe messages after connecting.
@@ -8509,7 +8548,8 @@ paths:
         Authenticate the WebSocket upgrade with `X-TheRundown-Key: $THERUNDOWN_API_KEY`
         from a server-side client. Native browser WebSocket clients cannot set custom
         headers; use an authenticated backend relay for browser consumers. WebSocket
-        access requires an Ultra plan or higher.
+        access requires an Ultra plan or higher (Web HedgeMaker pass holders may also
+        connect strictly for the `dislocations` and `hedge` channels).
 
         **Channels**:
         - `markets`: market price updates (same payloads as `/api/v2/ws/markets`)
@@ -8525,6 +8565,14 @@ paths:
         - `live`: score/status deltas including `live_game_state`, play-by-play deltas,
           and game-stat deltas, on one subscription. **Requires an Ultra plan or higher**;
           `live_game_state` and `game_state` are accepted aliases.
+        - `futures`: futures/outright `market_price` updates for competition boards.
+        - `dislocations`: real-time ranked cross-venue and retail sportsbook dislocations
+          against de-vigged fair consensus across all prematch markets (moneyline, spread,
+          total, halves/quarters, team totals, player props, and 3-way). Sends an initial
+          ranked `snapshot` + `snapshot_complete` (default `snapshot: true`) followed by
+          event-driven `add`, `update`, and `remove` deltas with both legs atomic in every
+          frame (`opposing_leg`) and strictly monotonic `sub_sequence` (`resync` supported).
+          Requires Ultra+ API access, Pro+ web access, or an active Web HedgeMaker pass.
 
         **Subscribe** (client → server):
         ```json
@@ -12021,7 +12069,7 @@ paths:
         - name: affiliate_visibility_token
           in: query
           required: false
-          description: Echo the `meta.affiliate_visibility_token` from the snapshot or prior delta. If enabled sportsbook membership changes, the response asks the client to replace retained state with a fresh snapshot. Omission is accepted for legacy clients but marks the retained view unverified.
+          description: 'The `meta.affiliate_visibility_token` from the response that gave you your starting cursor. Send it on every poll. It identifies the set of sportsbooks that were available at that time. Without it, the request still returns changes, but every response sets `meta.reset_required` to `true`. If the set has changed since, the API returns HTTP 409 with no changes. Load a new snapshot and continue with its cursor and token.'
           schema:
             type: string
       responses:
@@ -12035,7 +12083,6 @@ paths:
                 meta:
                   delta_last_id: 11f1-f049-6050b1a0-87b9-49c5774c7327
                   affiliate_visibility_token: enabled-e58a0874d7c63bd8
-                  reset_required: true
                 events:
                   - event_id: 2122797058b29532f546258461ed0b33
                     event_uuid: 11f1-f9c1-c1c34400-8d57-112e959c0118
@@ -12422,6 +12469,19 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/V1RESTError"
+        '409':
+          description: The `affiliate_visibility_token` is out of date because the set of available sportsbooks changed. No changes are returned. Load a new snapshot and continue with its cursor and token.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeltaConflict"
+              example:
+                meta:
+                  delta_last_id: 11f1-f049-6050b1a0-87b9-49c5774c7327
+                  affiliate_visibility_token: enabled-e58a0874d7c63bd8
+                  reset_required: true
+                events: []
+                error: affiliate visibility changed; re-bootstrap from a fresh snapshot before polling again
         '429':
           description: Request-rate or data-point allowance exceeded. Respect Retry-After before retrying.
           content:
@@ -12481,7 +12541,7 @@ paths:
         - name: affiliate_visibility_token
           in: query
           required: false
-          description: Echo the `meta.affiliate_visibility_token` from the snapshot or prior delta. If enabled sportsbook membership changes, the response asks the client to replace retained state with a fresh snapshot. Omission is accepted for legacy clients but marks the retained view unverified.
+          description: 'The `meta.affiliate_visibility_token` from the response that gave you your starting cursor. Send it on every poll. It identifies the set of sportsbooks that were available at that time. Without it, the request still returns changes, but every response sets `meta.reset_required` to `true`. If the set has changed since, the API returns HTTP 409 with no changes. Load a new snapshot and continue with its cursor and token.'
           schema:
             type: string
       responses:
@@ -12516,6 +12576,19 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/V1RESTError"
+        '409':
+          description: The `affiliate_visibility_token` is out of date because the set of available sportsbooks changed. No changes are returned. Load a new snapshot and continue with its cursor and token.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeltaConflict"
+              example:
+                meta:
+                  delta_last_id: 11f1-f047-c6836fd5-8313-32d9e45258bc
+                  affiliate_visibility_token: enabled-e58a0874d7c63bd8
+                  reset_required: true
+                deltas: []
+                error: affiliate visibility changed; re-bootstrap from a fresh snapshot before polling again
         '429':
           description: Request-rate or data-point allowance exceeded. Respect Retry-After before retrying.
           content:
@@ -13397,13 +13470,7 @@ paths:
             minimum: 1
             maximum: 1000
             default: 250
-        - name: offset
-          in: query
-          required: false
-          description: Minutes from UTC used to interpret the requested date; defaults to 0.
-          schema:
-            type: integer
-            default: 0
+        - $ref: "#/components/parameters/OffsetQuery"
       responses:
         '200':
           description: Successful response. Arrays may be empty when no eligible records match.
@@ -13578,13 +13645,7 @@ paths:
           description: Event date as YYYY-MM-DD or Unix epoch timestamp. Omit for today, interpreted with offset.
           schema:
             type: string
-        - name: offset
-          in: query
-          required: false
-          description: Minutes from UTC used to interpret the requested date; defaults to 0.
-          schema:
-            type: integer
-            default: 0
+        - $ref: "#/components/parameters/OffsetQuery"
         - name: window_minutes
           in: query
           required: false
@@ -13722,13 +13783,7 @@ paths:
           description: Event date as YYYY-MM-DD or Unix epoch timestamp.
           schema:
             type: string
-        - name: offset
-          in: query
-          required: false
-          description: Minutes from UTC used to interpret the requested date; defaults to 0.
-          schema:
-            type: integer
-            default: 0
+        - $ref: "#/components/parameters/OffsetQuery"
         - name: window_minutes
           in: query
           required: false
@@ -13873,13 +13928,7 @@ paths:
           schema:
             type: integer
             minimum: 1
-        - name: offset
-          in: query
-          required: false
-          description: Minutes from UTC used to interpret the requested date; defaults to 0.
-          schema:
-            type: integer
-            default: 0
+        - $ref: "#/components/parameters/OffsetQuery"
         - name: market_id
           in: query
           required: false
@@ -14086,13 +14135,7 @@ paths:
           schema:
             type: integer
             minimum: 1
-        - name: offset
-          in: query
-          required: false
-          description: Minutes from UTC used to interpret the requested date; defaults to 0.
-          schema:
-            type: integer
-            default: 0
+        - $ref: "#/components/parameters/OffsetQuery"
         - name: market_id
           in: query
           required: false
@@ -14740,13 +14783,7 @@ paths:
           description: Event date as YYYY-MM-DD or Unix epoch timestamp.
           schema:
             type: string
-        - name: offset
-          in: query
-          required: false
-          description: Minutes from UTC used to interpret the requested date; defaults to 0.
-          schema:
-            type: integer
-            default: 0
+        - $ref: "#/components/parameters/OffsetQuery"
         - name: market_id
           in: query
           required: false
@@ -15035,7 +15072,7 @@ paths:
       summary: Get cross-venue dislocations
       tags:
         - V2 Odds
-      description: Scan a single event for ranked positive-edge dislocations where prediction exchanges or retail sportsbooks quote a price richer than the de-vigged fair-value sportsbook consensus for prematch two-way markets. Authenticate with X-TheRundown-Key (recommended) or key=. Requires Ultra+ API access (Ultra, Super, Mega, Max or Enterprise); web access separately admits Pro+ and active HedgeMaker pass or add-on sessions. Exchanges never vote in the sportsbook consensus core. Each returned dislocation row costs one data point (minimum 1 for an empty response). Events more than 10 minutes past scheduled start return an empty array with a warning.
+      description: Scan a single event for ranked positive-edge dislocations where prediction exchanges (Kalshi, Polymarket, Polymarket US, Novig, ProphetX, Gemini, Matchbook) or retail sportsbooks quote a price richer than the de-vigged fair-value sportsbook consensus across all prematch markets (moneyline, spread, total, halves/quarters, team totals, player props, and 3-way markets). Served from an event-driven in-memory engine (meta.source=memory). Authenticate with X-TheRundown-Key (recommended) or key=. Requires Ultra+ API access (Ultra, Super, Mega, Max or Enterprise); web access separately admits Pro+ and active HedgeMaker pass or add-on sessions. Exchanges never vote in the sportsbook consensus core. Each returned dislocation row costs one data point (minimum 1 for an empty response). Events more than 10 minutes past scheduled start return an empty array with a warning.
       security:
         - ApiKeyHeader: []
         - ApiKeyQuery: []
@@ -15061,18 +15098,17 @@ paths:
         - name: market_id
           in: query
           required: false
-          description: Prematch two-way market ID. Defaults to 1 (moneyline); live markets are rejected with 400.
+          description: Optional prematch market ID. Omit to scan all prematch markets (moneyline, spread, total, halves/quarters, team totals, player props, and 3-way); live markets are rejected with 400.
           schema:
             type: integer
-            default: 1
             minimum: 1
         - name: period_id
           in: query
           required: false
-          description: Period ID; omitted or malformed uses 0 (full game). Live periods are rejected with 400.
+          description: Optional non-live period ID (0 is full game). Omit to scan all non-live periods; live periods are rejected with 400.
           schema:
             type: integer
-            default: 0
+            minimum: 0
         - name: line
           in: query
           required: false
@@ -15222,7 +15258,7 @@ paths:
       summary: Get event cross-venue dislocations
       tags:
         - V2 Odds
-      description: Path-parameter equivalent of GET /api/v2/odds/dislocations. Scans a single event for ranked positive-edge dislocations across prediction exchanges and/or retail sportsbooks versus de-vigged fair-value sportsbook consensus. Authenticate with X-TheRundown-Key (recommended) or key=. Requires Ultra+ API access; web access separately admits Pro+ and active HedgeMaker pass or add-on sessions.
+      description: Path-parameter equivalent of GET /api/v2/odds/dislocations. Scans a single event for ranked positive-edge dislocations across prediction exchanges (Kalshi, Polymarket, Polymarket US, Novig, ProphetX, Gemini, Matchbook) and/or retail sportsbooks versus de-vigged fair-value sportsbook consensus across all prematch markets (moneyline, spread, total, halves/quarters, team totals, player props, and 3-way). Served from an event-driven in-memory engine (meta.source=memory). Authenticate with X-TheRundown-Key (recommended) or key=. Requires Ultra+ API access; web access separately admits Pro+ and active HedgeMaker pass or add-on sessions.
       security:
         - ApiKeyHeader: []
         - ApiKeyQuery: []
@@ -15248,18 +15284,17 @@ paths:
         - name: market_id
           in: query
           required: false
-          description: Prematch two-way market ID. Defaults to 1 (moneyline); live markets return 400.
+          description: Optional prematch market ID. Omit to scan all prematch markets (moneyline, spread, total, halves/quarters, team totals, player props, and 3-way); live markets return 400.
           schema:
             type: integer
-            default: 1
             minimum: 1
         - name: period_id
           in: query
           required: false
-          description: Period ID; omitted or malformed uses 0 (full game). Live periods return 400.
+          description: Optional non-live period ID (0 is full game). Omit to scan all non-live periods; live periods return 400.
           schema:
             type: integer
-            default: 0
+            minimum: 0
         - name: line
           in: query
           required: false
@@ -15402,7 +15437,7 @@ paths:
       summary: Get cross-venue dislocations by sport and date
       tags:
         - V2 Odds
-      description: Scan an entire prematch sport/date slate for ranked positive-edge dislocations across prediction exchanges and/or retail sportsbooks versus de-vigged fair-value sportsbook consensus. Authenticate with X-TheRundown-Key (recommended) or key=. Requires Ultra+ API access; web access separately admits Pro+ and active HedgeMaker pass or add-on sessions. Each returned dislocation row costs one data point (minimum 1 for an empty response).
+      description: Scan an entire prematch sport/date slate for ranked positive-edge dislocations across prediction exchanges (Kalshi, Polymarket, Polymarket US, Novig, ProphetX, Gemini, Matchbook) and/or retail sportsbooks versus de-vigged fair-value sportsbook consensus across all prematch markets (moneyline, spread, total, halves/quarters, team totals, player props, and 3-way). Served from an event-driven in-memory engine (meta.source=memory). Authenticate with X-TheRundown-Key (recommended) or key=. Requires Ultra+ API access; web access separately admits Pro+ and active HedgeMaker pass or add-on sessions. Each returned dislocation row costs one data point (minimum 1 for an empty response).
       security:
         - ApiKeyHeader: []
         - ApiKeyQuery: []
@@ -15421,15 +15456,7 @@ paths:
           schema:
             type: string
             format: date
-        - name: offset
-          in: query
-          required: false
-          description: Timezone offset in minutes from UTC (-840..840). Defaults to 0.
-          schema:
-            type: integer
-            default: 0
-            minimum: -840
-            maximum: 840
+        - $ref: "#/components/parameters/OffsetQuery"
         - name: odds_format
           in: query
           required: false
@@ -15445,18 +15472,17 @@ paths:
         - name: market_id
           in: query
           required: false
-          description: Prematch two-way market ID. Defaults to 1 (moneyline); live markets return 400.
+          description: Optional prematch market ID. Omit to scan all prematch markets (moneyline, spread, total, halves/quarters, team totals, player props, and 3-way); live markets return 400.
           schema:
             type: integer
-            default: 1
             minimum: 1
         - name: period_id
           in: query
           required: false
-          description: Period ID; omitted or malformed uses 0 (full game). Live periods return 400.
+          description: Optional non-live period ID (0 is full game). Omit to scan all non-live periods; live periods return 400.
           schema:
             type: integer
-            default: 0
+            minimum: 0
         - name: line
           in: query
           required: false
@@ -15792,7 +15818,7 @@ paths:
       summary: Get public delayed odds
       tags:
         - V2 Public
-      description: 'Get keyless, deliberately limited odds with prices delayed by at least 10 minutes. Only books 19 (DraftKings), 22 (BetMGM), and 23 (FanDuel) are exposed, at most 40 events and three delayed in-play games per sport. Upcoming games normally cover today through six days ahead in America/Chicago. Sport 45 is schedule-only, so its markets arrays are empty. Snapshot scope filters are ignored; odds_format changes presentation only. Each event may include opening_markets: the opening main line itself, not the first price of the line that is main now. NFL uses the main line standing at the last Sunday 5 PM Eastern at least 3.5 days before kickoff, or the first later main line if none stood then. Regular-season NCAAF uses the line standing at 11 PM Eastern on the game’s day one week earlier, or the first later line; bowls/playoffs and other sports use the first recorded main line. An opening is omitted before its applicable anchor or when no record exists. No authentication or data-point billing applies. Sport/tournament and book allowlists are fixed; requesting a wider scope does not expand them.'
+      description: 'Get keyless, deliberately limited odds with prices delayed by at least 10 minutes. Only books 19 (DraftKings), 22 (BetMGM), and 23 (FanDuel) are exposed, at most 40 events and three delayed in-play games per sport. Upcoming games normally cover today through six days ahead in America/Chicago. Sport 45 is schedule-only, so its markets arrays are empty. Snapshot scope filters are ignored; odds_format changes presentation only. Each event may include opening_markets: the opening main line itself, not the first price of the line that is main now. NFL uses the main line standing at the last Sunday 5 PM Eastern at least 3.5 days before kickoff, or the first later main line if none stood then. Regular-season NCAAF uses the line standing at 11 PM Eastern on the game’s day one week earlier, or the first later line; bowls/playoffs and other sports use the first recorded main line. An opening is omitted before its applicable anchor or when no record exists. No authentication or data-point billing applies. Sport/tournament and book allowlists are fixed; requesting a wider scope does not expand them. In the default odds format, every `200` carries an `ETag`. Send it back in `If-None-Match`, and an unchanged response returns `304` with no body.'
       security: []
       parameters:
         - name: sportID
@@ -15986,6 +16012,12 @@ paths:
               description: 'Public cache policy: max-age=60, stale-while-revalidate=120 for odds/schedule; tournament max-age=15.'
               schema:
                 type: string
+            ETag:
+              description: Weak tag for this exact response. Sent only in the default odds format.
+              schema:
+                type: string
+        '304':
+          description: Nothing has changed since the response whose `ETag` was sent in `If-None-Match`. No body.
         '400':
           description: Invalid, repeated or empty odds_format in the shared GET middleware.
           content:
@@ -16030,7 +16062,7 @@ paths:
       summary: Get public schedule and finals
       tags:
         - V2 Public
-      description: 'Get a keyless cached schedule without odds or bookmaker data: upcoming/in-progress games today through six days ahead, plus completed games from the past seven days in America/Chicago. Coupe de France (sport 45) looks 21 days ahead. FBS/Division I filters apply to NCAAF/NCAAB. Snapshots are built in five-minute generations; the newest available generation within 30 minutes may be served. Scope query filters are ignored. No authentication or data-point billing applies. Sport/tournament and book allowlists are fixed; requesting a wider scope does not expand them.'
+      description: 'Get a keyless cached schedule without odds or bookmaker data: upcoming/in-progress games today through six days ahead, plus completed games from the past seven days in America/Chicago. Coupe de France (sport 45) looks 21 days ahead. FBS/Division I filters apply to NCAAF/NCAAB. Snapshots are built in five-minute generations; the newest available generation within 30 minutes may be served. Scope query filters are ignored. No authentication or data-point billing applies. Sport/tournament and book allowlists are fixed; requesting a wider scope does not expand them. In the default odds format, every `200` carries an `ETag`. Send it back in `If-None-Match`, and an unchanged response returns `304` with no body.'
       security: []
       parameters:
         - name: sportID
@@ -16160,6 +16192,12 @@ paths:
               description: 'Public cache policy: max-age=60, stale-while-revalidate=120 for odds/schedule; tournament max-age=15.'
               schema:
                 type: string
+            ETag:
+              description: Weak tag for this exact response. Sent only in the default odds format.
+              schema:
+                type: string
+        '304':
+          description: Nothing has changed since the response whose `ETag` was sent in `If-None-Match`. No body.
         '400':
           description: Invalid, repeated or empty odds_format in the shared GET middleware.
           content:
@@ -16204,7 +16242,7 @@ paths:
       summary: Get one public schedule event
       tags:
         - V2 Public
-      description: Get one event from the keyless schedule snapshot. The list field identifies upcoming or finals. A final may include the three public books’ opening_markets and closing_markets for full-game markets 1/2/3; a missing book/market/side is omitted, and the final’s line cache can take about an hour to warm. The route does not read live database prices and returns 404 when the event is outside the stored window. No authentication or data-point billing applies. Sport/tournament and book allowlists are fixed; requesting a wider scope does not expand them.
+      description: 'Get one event from the keyless schedule snapshot. The list field identifies upcoming or finals. A final may include the three public books’ opening_markets and closing_markets for full-game markets 1/2/3; a missing book/market/side is omitted, and the final’s line cache can take about an hour to warm. The route does not read live database prices and returns 404 when the event is outside the stored window. No authentication or data-point billing applies. Sport/tournament and book allowlists are fixed; requesting a wider scope does not expand them. In the default odds format, every `200` carries an `ETag`. Send it back in `If-None-Match`, and an unchanged response returns `304` with no body.'
       security: []
       parameters:
         - name: sportID
@@ -16361,6 +16399,12 @@ paths:
               description: 'Public cache policy: max-age=60, stale-while-revalidate=120 for odds/schedule; tournament max-age=15.'
               schema:
                 type: string
+            ETag:
+              description: Weak tag for this exact response. Sent only in the default odds format.
+              schema:
+                type: string
+        '304':
+          description: Nothing has changed since the response whose `ETag` was sent in `If-None-Match`. No body.
         '400':
           description: Invalid, repeated or empty odds_format in the shared GET middleware.
           content:
@@ -16405,7 +16449,7 @@ paths:
       summary: Get a public tournament schedule
       tags:
         - V2 Public
-      description: Get the allowlisted tournament’s fixture schedule and scores without odds, markets or entitled live-game-state data. The current allowlist is fifa (FIFA World Cup 2026, June 11–July 19 inclusive UTC). The whole response is cached 15 seconds; score overlay has its own 10-second cache. This is a cached public schedule/score route, not a real-time priced data feed. No authentication or data-point billing applies. Sport/tournament and book allowlists are fixed; requesting a wider scope does not expand them.
+      description: 'Get the allowlisted tournament’s fixture schedule and scores without odds, markets or entitled live-game-state data. The current allowlist is fifa (FIFA World Cup 2026, June 11–July 19 inclusive UTC). The whole response is cached 15 seconds; score overlay has its own 10-second cache. This is a cached public schedule/score route, not a real-time priced data feed. No authentication or data-point billing applies. Sport/tournament and book allowlists are fixed; requesting a wider scope does not expand them. In the default odds format, every `200` carries an `ETag`. Send it back in `If-None-Match`, and an unchanged response returns `304` with no body.'
       security: []
       parameters:
         - name: tournament
@@ -16494,6 +16538,12 @@ paths:
               description: 'Public cache policy: max-age=60, stale-while-revalidate=120 for odds/schedule; tournament max-age=15.'
               schema:
                 type: string
+            ETag:
+              description: Weak tag for this exact response. Sent only in the default odds format.
+              schema:
+                type: string
+        '304':
+          description: Nothing has changed since the response whose `ETag` was sent in `If-None-Match`. No body.
         '400':
           description: Invalid, repeated or empty odds_format in the shared GET middleware.
           content:
@@ -16837,7 +16887,7 @@ components:
         type: integer
         default: 0
         example: 300
-      description: UTC offset in **minutes** for the date boundary. US zone values change with daylight saving time (daylight / standard), so use the value in effect on the date you request. Eastern `240` / `300`, Central `300` / `360`, Mountain `360` / `420`, Pacific `420` / `480`. Without this, the API day boundary is midnight UTC.
+      description: Minutes behind UTC for the date boundary. Positive in the United States, negative for time zones ahead of UTC. US zone values change with daylight saving time (daylight / standard), so use the value in effect on the date you request. Eastern `240` / `300`, Central `300` / `360`, Mountain `360` / `420`, Pacific `420` / `480`. Without this, the API day boundary is midnight UTC.
 
     DateFormatQuery:
       name: format
@@ -17525,7 +17575,7 @@ components:
           description: If true, the selection is carried by the participant and line values may be placeholders or labels. If false, the line value is meaningful and should be displayed when present.
         proposition:
           type: boolean
-          description: Whether this is a proposition/prop market
+          description: Not a player-prop marker. It is `true` for most markets, including the moneyline, the spread and the total. To list player markets, send `participant_type=TYPE_PLAYER`.
         period_id:
           type:
             - integer
@@ -17570,7 +17620,7 @@ components:
           description: If true, the selection is carried by the participant and line values may be placeholders or labels. If false, the line value is meaningful and should be displayed when present.
         proposition:
           type: boolean
-          description: Whether this is a proposition/prop market
+          description: Not a player-prop marker. It is `true` for most markets, including the moneyline, the spread and the total. Use `class` and `scope` to classify markets.
         period_id:
           type:
             - integer
@@ -17861,7 +17911,7 @@ components:
               description: Opaque enabled-sportsbook visibility token. Retain it with the snapshot and pass it to polling requests as affiliate_visibility_token; a changed token requires replacing retained state.
             reset_required:
               type: boolean
-              description: Present and true when the enabled-sportsbook set changed or the supplied baseline cannot be retained. Replace retained state using a fresh snapshot before resuming incremental updates.
+              description: 'Sent only by the delta endpoints. `true` when the request left out `affiliate_visibility_token` (HTTP 200, changes included) or sent one that is out of date (HTTP 409, no changes). After a 409, replace retained state from a new snapshot.'
           description: Response metadata, including continuation or snapshot information when available.
         deltas:
           type: array
@@ -17870,6 +17920,42 @@ components:
 
           description: Changed records included in this delta page.
       description: Page of changed market prices and its continuation metadata.
+    DeltaConflict:
+      type: object
+      description: HTTP 409 body of the delta endpoints, sent when the `affiliate_visibility_token` in the request is out of date.
+      properties:
+        error:
+          type: string
+          description: Why the request was refused.
+        meta:
+          type: object
+          description: Describes the refused request. Continue from a new snapshot, not from these values.
+          properties:
+            delta_last_id:
+              type: string
+              description: The cursor you sent, unchanged.
+            affiliate_visibility_token:
+              type: string
+              description: The current token. It does not match the data you hold, so use the token from a new snapshot.
+            reset_required:
+              type: boolean
+              description: Always `true`.
+            count:
+              type: integer
+              description: Always `0`. Only `/api/v2/markets/delta` sends it.
+            has_more:
+              type: boolean
+              description: Always `false`. Only `/api/v2/markets/delta` sends it.
+        deltas:
+          type: array
+          description: Always empty. `/api/v1/delta` sends `events` instead.
+          items:
+            type: object
+        events:
+          type: array
+          description: Always empty. Only `/api/v1/delta` sends it.
+          items:
+            type: object
     MarketDeltaEntry:
       type: object
       description: A single market line price change entry from the delta feed
@@ -17938,14 +18024,16 @@ components:
           properties:
             event_id:
               type: string
-              description: Canonical event identifier; preserve the exact string in subsequent requests.
-            market_id:
-              type: integer
-              format: int64
-              description: Market definition identifier returned by the markets directory.
+              description: Canonical event identifier. Sent on event history only.
             count:
               type: integer
               description: Number of records reported for this response.
+            has_more:
+              type: boolean
+              description: On event history, `true` when older rows are left to read. Always `false` on `GET /api/v2/markets/history`, which has no paging.
+            next_cursor:
+              type: string
+              description: Opaque token for the next page of event history. Present only when `has_more` is `true`. Pass it back unchanged as `cursor`.
           description: Response metadata, including continuation or snapshot information when available.
         history:
           type: array
@@ -18680,7 +18768,7 @@ components:
           description: Opaque enabled-sportsbook visibility token. Retain it with the snapshot and pass it to polling requests as affiliate_visibility_token; a changed token requires replacing retained state.
         reset_required:
           type: boolean
-          description: Present and true when the enabled-sportsbook set changed or the supplied baseline cannot be retained. Replace retained state using a fresh snapshot before resuming incremental updates.
+          description: 'Sent only by the delta endpoints. `true` when the request left out `affiliate_visibility_token` (HTTP 200, changes included) or sent one that is out of date (HTTP 409, no changes). After a 409, replace retained state from a new snapshot.'
       description: Legacy delta continuation metadata.
     MarketDeltaCursor:
       description: >-
@@ -20519,11 +20607,11 @@ components:
           description: Response source, freshness, result count and diagnostic metadata.
           $ref: "#/components/schemas/RestNewOddsDiscoveryMeta"
         consensus:
-          description: Primary consensus row for an event request, or the rows for a sport/date request.
+          description: Primary consensus row for the event. Left out when no market matches.
           $ref: "#/components/schemas/RestNewConsensusMarket"
         markets:
           type: array
-          description: Matching consensus market rows; an event response may have more than one line.
+          description: Matching consensus market rows; an event response may have more than one line. Left out when no market matches.
           items:
             $ref: "#/components/schemas/RestNewConsensusMarket"
       description: Consensus response.
@@ -20534,8 +20622,10 @@ components:
           description: Response source, freshness, result count and diagnostic metadata.
           $ref: "#/components/schemas/RestNewOddsDiscoveryMeta"
         consensus:
-          type: array
-          description: Primary consensus row for an event request, or the rows for a sport/date request.
+          type:
+            - array
+            - "null"
+          description: One consensus row per matching market. `null` or an empty array when no market matches.
           items:
             $ref: "#/components/schemas/RestNewConsensusMarket"
       description: BulkConsensus response.

@@ -79,11 +79,12 @@ class Events(SyncResource):
                 `probability` (a 0..1 fraction). Fractional odds are reduced ratio
                 strings. Decimal and probability values preserve the source number or
                 numeric-string type. Default: american.
-            offset: UTC offset in minutes for the date boundary. US zone values change
-                with daylight saving time (daylight / standard), so use the value in
-                effect on the date you request. Eastern `240` / `300`, Central `300` /
-                `360`, Mountain `360` / `420`, Pacific `420` / `480`. Without this, the
-                API day boundary is midnight UTC. Default: 0.
+            offset: Minutes behind UTC for the date boundary. Positive in the United
+                States, negative for time zones ahead of UTC. US zone values change with
+                daylight saving time (daylight / standard), so use the value in effect
+                on the date you request. Eastern `240` / `300`, Central `300` / `360`,
+                Mountain `360` / `420`, Pacific `420` / `480`. Without this, the API day
+                boundary is midnight UTC. Default: 0.
             market_ids: Market IDs. Defaults to `1,2,3` (Moneyline, Spread, Total); for
                 soccer leagues and NHL the default is `1,2,3,563`. The soccer 3-way
                 moneyline (home/draw/away) is served on market 1 as three participants;
@@ -196,11 +197,12 @@ class Events(SyncResource):
                 and duplicates removed; malformed, zero, negative, empty CSV entries or
                 out-of-range IDs return HTTP 400. Competition/futures events remain
                 excluded; use the futures endpoints for those.
-            offset: UTC offset in minutes for the date boundary. US zone values change
-                with daylight saving time (daylight / standard), so use the value in
-                effect on the date you request. Eastern `240` / `300`, Central `300` /
-                `360`, Mountain `360` / `420`, Pacific `420` / `480`. Without this, the
-                API day boundary is midnight UTC. Default: 0.
+            offset: Minutes behind UTC for the date boundary. Positive in the United
+                States, negative for time zones ahead of UTC. US zone values change with
+                daylight saving time (daylight / standard), so use the value in effect
+                on the date you request. Eastern `240` / `300`, Central `300` / `360`,
+                Mountain `360` / `420`, Pacific `420` / `480`. Without this, the API day
+                boundary is midnight UTC. Default: 0.
             market_ids: Market IDs, at most 12. If omitted, use the union of the
                 requested sports' full-game defaults: 1,2,3, plus 563 when the selection
                 includes soccer/NHL or sport_ids is omitted. Explicit market filters
@@ -395,11 +397,12 @@ class Events(SyncResource):
                 `probability` (a 0..1 fraction). Fractional odds are reduced ratio
                 strings. Decimal and probability values preserve the source number or
                 numeric-string type. Default: american.
-            offset: UTC offset in minutes for the date boundary. US zone values change
-                with daylight saving time (daylight / standard), so use the value in
-                effect on the date you request. Eastern `240` / `300`, Central `300` /
-                `360`, Mountain `360` / `420`, Pacific `420` / `480`. Without this, the
-                API day boundary is midnight UTC. Default: 0.
+            offset: Minutes behind UTC for the date boundary. Positive in the United
+                States, negative for time zones ahead of UTC. US zone values change with
+                daylight saving time (daylight / standard), so use the value in effect
+                on the date you request. Eastern `240` / `300`, Central `300` / `360`,
+                Mountain `360` / `420`, Pacific `420` / `480`. Without this, the API day
+                boundary is midnight UTC. Default: 0.
             market_ids: Market IDs. Defaults to `1,2,3` (Moneyline, Spread, Total); for
                 soccer leagues and NHL the default is `1,2,3,563`. The soccer 3-way
                 moneyline (home/draw/away) is served on market 1 as three participants;
@@ -484,11 +487,12 @@ class Events(SyncResource):
                 `probability` (a 0..1 fraction). Fractional odds are reduced ratio
                 strings. Decimal and probability values preserve the source number or
                 numeric-string type. Default: american.
-            offset: UTC offset in minutes for the date boundary. US zone values change
-                with daylight saving time (daylight / standard), so use the value in
-                effect on the date you request. Eastern `240` / `300`, Central `300` /
-                `360`, Mountain `360` / `420`, Pacific `420` / `480`. Without this, the
-                API day boundary is midnight UTC. Default: 0.
+            offset: Minutes behind UTC for the date boundary. Positive in the United
+                States, negative for time zones ahead of UTC. US zone values change with
+                daylight saving time (daylight / standard), so use the value in effect
+                on the date you request. Eastern `240` / `300`, Central `300` / `360`,
+                Mountain `360` / `420`, Pacific `420` / `480`. Without this, the API day
+                boundary is midnight UTC. Default: 0.
             market_ids: Market IDs. Defaults to `1,2,3` (Moneyline, Spread, Total); for
                 soccer leagues and NHL the default is `1,2,3,563`. The soccer 3-way
                 moneyline (home/draw/away) is served on market 1 as three participants;
@@ -816,10 +820,12 @@ class Events(SyncResource):
                 DraftKings (19), FanDuel (23), BetMGM (22), BookMaker (7), BetCRIS (9),
                 Pinnacle (3), Polymarket US (31), Circa Sports (32), Bet105 (33), and
                 Heritage Sports (34). Availability varies by sport and market.
-            affiliate_visibility_token: Echo meta.affiliate_visibility_token from the
-                snapshot and every subsequent delta response. A changed enabled-book set
-                returns reset_required; replace retained data from a fresh snapshot
-                rather than continuing the old cursor.
+            affiliate_visibility_token: The `meta.affiliate_visibility_token` from the
+                response that gave you your starting cursor. Send it on every poll. It
+                identifies the set of sportsbooks that were available at that time.
+                Without it, the request still returns changes, but every response sets
+                `meta.reset_required` to `true`. If the set has changed since, the API
+                returns HTTP 409 with no changes.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -894,11 +900,12 @@ class AsyncEvents(AsyncResource):
                 `probability` (a 0..1 fraction). Fractional odds are reduced ratio
                 strings. Decimal and probability values preserve the source number or
                 numeric-string type. Default: american.
-            offset: UTC offset in minutes for the date boundary. US zone values change
-                with daylight saving time (daylight / standard), so use the value in
-                effect on the date you request. Eastern `240` / `300`, Central `300` /
-                `360`, Mountain `360` / `420`, Pacific `420` / `480`. Without this, the
-                API day boundary is midnight UTC. Default: 0.
+            offset: Minutes behind UTC for the date boundary. Positive in the United
+                States, negative for time zones ahead of UTC. US zone values change with
+                daylight saving time (daylight / standard), so use the value in effect
+                on the date you request. Eastern `240` / `300`, Central `300` / `360`,
+                Mountain `360` / `420`, Pacific `420` / `480`. Without this, the API day
+                boundary is midnight UTC. Default: 0.
             market_ids: Market IDs. Defaults to `1,2,3` (Moneyline, Spread, Total); for
                 soccer leagues and NHL the default is `1,2,3,563`. The soccer 3-way
                 moneyline (home/draw/away) is served on market 1 as three participants;
@@ -1011,11 +1018,12 @@ class AsyncEvents(AsyncResource):
                 and duplicates removed; malformed, zero, negative, empty CSV entries or
                 out-of-range IDs return HTTP 400. Competition/futures events remain
                 excluded; use the futures endpoints for those.
-            offset: UTC offset in minutes for the date boundary. US zone values change
-                with daylight saving time (daylight / standard), so use the value in
-                effect on the date you request. Eastern `240` / `300`, Central `300` /
-                `360`, Mountain `360` / `420`, Pacific `420` / `480`. Without this, the
-                API day boundary is midnight UTC. Default: 0.
+            offset: Minutes behind UTC for the date boundary. Positive in the United
+                States, negative for time zones ahead of UTC. US zone values change with
+                daylight saving time (daylight / standard), so use the value in effect
+                on the date you request. Eastern `240` / `300`, Central `300` / `360`,
+                Mountain `360` / `420`, Pacific `420` / `480`. Without this, the API day
+                boundary is midnight UTC. Default: 0.
             market_ids: Market IDs, at most 12. If omitted, use the union of the
                 requested sports' full-game defaults: 1,2,3, plus 563 when the selection
                 includes soccer/NHL or sport_ids is omitted. Explicit market filters
@@ -1210,11 +1218,12 @@ class AsyncEvents(AsyncResource):
                 `probability` (a 0..1 fraction). Fractional odds are reduced ratio
                 strings. Decimal and probability values preserve the source number or
                 numeric-string type. Default: american.
-            offset: UTC offset in minutes for the date boundary. US zone values change
-                with daylight saving time (daylight / standard), so use the value in
-                effect on the date you request. Eastern `240` / `300`, Central `300` /
-                `360`, Mountain `360` / `420`, Pacific `420` / `480`. Without this, the
-                API day boundary is midnight UTC. Default: 0.
+            offset: Minutes behind UTC for the date boundary. Positive in the United
+                States, negative for time zones ahead of UTC. US zone values change with
+                daylight saving time (daylight / standard), so use the value in effect
+                on the date you request. Eastern `240` / `300`, Central `300` / `360`,
+                Mountain `360` / `420`, Pacific `420` / `480`. Without this, the API day
+                boundary is midnight UTC. Default: 0.
             market_ids: Market IDs. Defaults to `1,2,3` (Moneyline, Spread, Total); for
                 soccer leagues and NHL the default is `1,2,3,563`. The soccer 3-way
                 moneyline (home/draw/away) is served on market 1 as three participants;
@@ -1299,11 +1308,12 @@ class AsyncEvents(AsyncResource):
                 `probability` (a 0..1 fraction). Fractional odds are reduced ratio
                 strings. Decimal and probability values preserve the source number or
                 numeric-string type. Default: american.
-            offset: UTC offset in minutes for the date boundary. US zone values change
-                with daylight saving time (daylight / standard), so use the value in
-                effect on the date you request. Eastern `240` / `300`, Central `300` /
-                `360`, Mountain `360` / `420`, Pacific `420` / `480`. Without this, the
-                API day boundary is midnight UTC. Default: 0.
+            offset: Minutes behind UTC for the date boundary. Positive in the United
+                States, negative for time zones ahead of UTC. US zone values change with
+                daylight saving time (daylight / standard), so use the value in effect
+                on the date you request. Eastern `240` / `300`, Central `300` / `360`,
+                Mountain `360` / `420`, Pacific `420` / `480`. Without this, the API day
+                boundary is midnight UTC. Default: 0.
             market_ids: Market IDs. Defaults to `1,2,3` (Moneyline, Spread, Total); for
                 soccer leagues and NHL the default is `1,2,3,563`. The soccer 3-way
                 moneyline (home/draw/away) is served on market 1 as three participants;
@@ -1631,10 +1641,12 @@ class AsyncEvents(AsyncResource):
                 DraftKings (19), FanDuel (23), BetMGM (22), BookMaker (7), BetCRIS (9),
                 Pinnacle (3), Polymarket US (31), Circa Sports (32), Bet105 (33), and
                 Heritage Sports (34). Availability varies by sport and market.
-            affiliate_visibility_token: Echo meta.affiliate_visibility_token from the
-                snapshot and every subsequent delta response. A changed enabled-book set
-                returns reset_required; replace retained data from a fresh snapshot
-                rather than continuing the old cursor.
+            affiliate_visibility_token: The `meta.affiliate_visibility_token` from the
+                response that gave you your starting cursor. Send it on every poll. It
+                identifies the set of sportsbooks that were available at that time.
+                Without it, the request still returns changes, but every response sets
+                `meta.reset_required` to `true`. If the set has changed since, the API
+                returns HTTP 409 with no changes.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.

@@ -3,9 +3,10 @@
 
 from __future__ import annotations
 
-from typing import Dict, List, Mapping, Optional, Union
+from typing import AsyncIterator, Dict, Iterator, List, Mapping, Optional, Union
 
 from .. import _query as q
+from .._pagination import dig, paginate, paginate_async
 from .._query import DateInput, DateTimeInput, IdList, StringList
 from .._resource import AsyncResource, SyncResource, path
 from .._response import APIResult
@@ -17,6 +18,7 @@ from ..models import (
     MarketDefinition,
     MarketDeltaResponse,
     MarketHistoryResponse,
+    MarketLinePriceHistory,
     MarketParticipantsResponse,
     OpeningPricesResponse,
 )
@@ -151,11 +153,12 @@ class Markets(SyncResource):
             include_counts: Set to 1 to add event_count and open_event_count to each
                 market definition. Omitted and all other values keep the legacy response
                 shape.
-            offset: UTC offset in minutes for the date boundary. US zone values change
-                with daylight saving time (daylight / standard), so use the value in
-                effect on the date you request. Eastern `240` / `300`, Central `300` /
-                `360`, Mountain `360` / `420`, Pacific `420` / `480`. Without this, the
-                API day boundary is midnight UTC. Default: 0.
+            offset: Minutes behind UTC for the date boundary. Positive in the United
+                States, negative for time zones ahead of UTC. US zone values change with
+                daylight saving time (daylight / standard), so use the value in effect
+                on the date you request. Eastern `240` / `300`, Central `300` / `360`,
+                Mountain `360` / `420`, Pacific `420` / `480`. Without this, the API day
+                boundary is midnight UTC. Default: 0.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -223,11 +226,12 @@ class Markets(SyncResource):
             include_counts: Set to 1 to add event_count and open_event_count to each
                 market definition. Omitted and all other values keep the legacy response
                 shape.
-            offset: UTC offset in minutes for the date boundary. US zone values change
-                with daylight saving time (daylight / standard), so use the value in
-                effect on the date you request. Eastern `240` / `300`, Central `300` /
-                `360`, Mountain `360` / `420`, Pacific `420` / `480`. Without this, the
-                API day boundary is midnight UTC. Default: 0.
+            offset: Minutes behind UTC for the date boundary. Positive in the United
+                States, negative for time zones ahead of UTC. US zone values change with
+                daylight saving time (daylight / standard), so use the value in effect
+                on the date you request. Eastern `240` / `300`, Central `300` / `360`,
+                Mountain `360` / `420`, Pacific `420` / `480`. Without this, the API day
+                boundary is midnight UTC. Default: 0.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -358,6 +362,7 @@ class Markets(SyncResource):
         from_: Optional[DateTimeInput] = None,
         to: Optional[DateTimeInput] = None,
         limit: Optional[int] = None,
+        cursor: Optional[str] = None,
         main_line: Optional[bool] = None,
         timeout: Optional[float] = None,
         max_retries: Optional[int] = None,
@@ -367,10 +372,10 @@ class Markets(SyncResource):
 
         Returns recorded price changes for the requested markets and sportsbooks,
         subject to your plan's historical-data access. Data can be available before,
-        during, or after an event as prices are recorded. Each response is bounded by
-        the requested limit. Each market is read on its own. `affiliate_ids` is optional
-        and takes any number of sportsbook ids; omitted means every sportsbook your plan
-        includes.
+        during, or after an event as prices are recorded. Each page is bounded by the
+        requested limit. While `meta.has_more` is `true`, older rows are left to read:
+        send the same request again with `cursor` set to `meta.next_cursor`. Each market
+        is read on its own.
 
         `GET /api/v2/events/{eventID}/markets/history`
 
@@ -398,9 +403,16 @@ class Markets(SyncResource):
             to: Inclusive upper timestamp bound in RFC3339. Invalid timestamps are
                 ignored by the current handler; plan history/data-delay limits still
                 apply.
-            limit: Maximum rows: 1 to 5000, default 1000; invalid or out-of-range input
-                reverts to 1000. Without main_line this is applied per requested market;
-                main-line reads enforce their own bounded result selection.
+            limit: Maximum rows on each page, default 1000. A value above 5000 returns
+                up to 5000 rows; zero, a negative number, or a non-numeric value uses
+                1000. Without `main_line`, the limit applies to each requested market,
+                and one response carries at most 15,000 rows. With `main_line=true`, it
+                applies to the whole response.
+            cursor: Page token. Leave it out for the first page. While `meta.has_more`
+                is `true`, send the same request again with `cursor` set to
+                `meta.next_cursor` to read older rows. The token is opaque, so pass it
+                back unchanged. An invalid token, or one used with a different
+                `main_line` setting, returns HTTP 400.
             main_line: When `true`, return only history rows (or chart points) that were
                 the sportsbook's main line when written: `is_main_line` = true on
                 history rows, `m` = true on chart points. Sorted by time, each change of
@@ -424,10 +436,101 @@ class Markets(SyncResource):
                 ("from", q.datetime(from_)),
                 ("to", q.datetime(to)),
                 ("limit", q.text(limit)),
+                ("cursor", q.text(cursor)),
                 ("main_line", q.boolean(main_line)),
             ],
             response_type=MarketHistoryResponse,
             options=RequestOptions(timeout, max_retries, extra_headers),
+        )
+
+    def history_all(
+        self,
+        event_id: str,
+        *,
+        odds_format: Optional[OddsFormat] = None,
+        market_ids: Optional[IdList] = None,
+        affiliate_ids: Optional[IdList] = None,
+        from_: Optional[DateTimeInput] = None,
+        to: Optional[DateTimeInput] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        main_line: Optional[bool] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+    ) -> Iterator[MarketLinePriceHistory]:
+        """Iterate over every item that `history()` returns, following the cursor from page
+        to page.
+
+        Takes the same arguments as `history()`. Each page is one request, made when the
+        loop reaches it.
+
+        `GET /api/v2/events/{eventID}/markets/history`
+
+        Args:
+            event_id: Canonical V2 event ID from the `event_id` field returned by event
+                endpoints.
+            odds_format: Odds representation for supported REST prices. Omit the
+                parameter or use `american` to preserve the existing American format.
+                Supported values are `american`, `decimal`, `fractional`, and
+                `probability` (a 0..1 fraction). Fractional odds are reduced ratio
+                strings. Decimal and probability values preserve the source number or
+                numeric-string type. Default: american.
+            market_ids: Market IDs to filter. Defaults to `1,2,3`; maximum 12. Filtered
+                literally, so live IDs are not added automatically; pass `41,42,43,96`
+                for in-play history (for example `1,2,3,41,42,43,96`).
+            affiliate_ids: Optional comma-separated sportsbook ids, any number. Omitted
+                means every sportsbook your plan includes; ids your plan does not
+                include are left out. Repeated ids count once. Required with
+                `main_line=true`, where it takes 1 to 3 ids, for example `19`
+                (DraftKings), `19,23` (DraftKings and FanDuel), or `19,23,22`
+                (DraftKings, FanDuel, and BetMGM).
+            from_: Inclusive lower timestamp bound in RFC3339. Invalid timestamps are
+                ignored by the current handler; plan history/data-delay limits still
+                apply.
+            to: Inclusive upper timestamp bound in RFC3339. Invalid timestamps are
+                ignored by the current handler; plan history/data-delay limits still
+                apply.
+            limit: Maximum rows on each page, default 1000. A value above 5000 returns
+                up to 5000 rows; zero, a negative number, or a non-numeric value uses
+                1000. Without `main_line`, the limit applies to each requested market,
+                and one response carries at most 15,000 rows. With `main_line=true`, it
+                applies to the whole response.
+            cursor: Page token. Leave it out for the first page. While `meta.has_more`
+                is `true`, send the same request again with `cursor` set to
+                `meta.next_cursor` to read older rows. The token is opaque, so pass it
+                back unchanged. An invalid token, or one used with a different
+                `main_line` setting, returns HTTP 400.
+            main_line: When `true`, return only history rows (or chart points) that were
+                the sportsbook's main line when written: `is_main_line` = true on
+                history rows, `m` = true on chart points. Sorted by time, each change of
+                the line value for a participant is a main-line move at that timestamp.
+                Default: false.
+            timeout: Seconds allowed for each attempt of this call.
+            max_retries: How many times this call is tried again after a failure.
+            extra_headers: Extra request headers for this call.
+
+        Returns:
+            An iterator over every item, fetching pages as needed.
+        """
+        return paginate(
+            lambda cursor: self.history(
+                event_id,
+                odds_format=odds_format,
+                market_ids=market_ids,
+                affiliate_ids=affiliate_ids,
+                from_=from_,
+                to=to,
+                limit=limit,
+                cursor=cursor,
+                main_line=main_line,
+                timeout=timeout,
+                max_retries=max_retries,
+                extra_headers=extra_headers,
+            ),
+            lambda page: page.data.history or [],
+            lambda page: dig(page.data, "meta", "next_cursor"),
+            cursor,
         )
 
     def opening(
@@ -542,9 +645,9 @@ class Markets(SyncResource):
             to: Inclusive upper timestamp bound in RFC3339. Invalid timestamps are
                 ignored by the current handler; plan history/data-delay limits still
                 apply.
-            limit: Maximum history rows (per market for the event-wide history route);
-                valid range 1 to 5000, default 1000. Nonnumeric/out-of-range values
-                revert to1000.
+            limit: Maximum points across all returned sportsbooks, default 1000. A value
+                above 5000 returns up to 5000 points; zero, a negative number, or a
+                non-numeric value uses 1000.
             main_line: When `true`, return only history rows (or chart points) that were
                 the sportsbook's main line when written: `is_main_line` = true on
                 history rows, `m` = true on chart points. Sorted by time, each change of
@@ -615,9 +718,11 @@ class Markets(SyncResource):
             to: Inclusive upper timestamp bound in RFC3339. Invalid timestamps are
                 ignored by the current handler; plan history/data-delay limits still
                 apply.
-            limit: Maximum history rows (per market for the event-wide history route);
-                valid range 1 to 5000, default 1000. Nonnumeric/out-of-range values
-                revert to1000.
+            limit: Maximum rows across all requested IDs, newest first, default 1000. A
+                value above 5000 returns up to 5000 rows; zero, a negative number, or a
+                non-numeric value uses 1000. This route has no paging and its
+                `meta.has_more` is always `false`: when `meta.count` equals your limit,
+                use `from` and `to` to read the older rows.
             affiliate_ids: Sportsbook/affiliate IDs to filter. Common values include
                 DraftKings (19), FanDuel (23), BetMGM (22), BookMaker (7), BetCRIS (9),
                 Pinnacle (3), Polymarket US (31), Circa Sports (32), Bet105 (33), and
@@ -757,10 +862,12 @@ class Markets(SyncResource):
             event_id: Filter by event ID.
             limit: Maximum returned delta rows. Default1000; invalid or nonpositive
                 values use 1000 and values above 5000 are capped.
-            affiliate_visibility_token: Echo meta.affiliate_visibility_token from the
-                snapshot and every subsequent delta response. A changed enabled-book set
-                returns reset_required; replace retained data from a fresh snapshot
-                rather than continuing the old cursor.
+            affiliate_visibility_token: The `meta.affiliate_visibility_token` from the
+                response that gave you your starting cursor. Send it on every poll. It
+                identifies the set of sportsbooks that were available at that time.
+                Without it, the request still returns changes, but every response sets
+                `meta.reset_required` to `true`. If the set has changed since, the API
+                returns HTTP 409 with no changes.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -910,11 +1017,12 @@ class AsyncMarkets(AsyncResource):
             include_counts: Set to 1 to add event_count and open_event_count to each
                 market definition. Omitted and all other values keep the legacy response
                 shape.
-            offset: UTC offset in minutes for the date boundary. US zone values change
-                with daylight saving time (daylight / standard), so use the value in
-                effect on the date you request. Eastern `240` / `300`, Central `300` /
-                `360`, Mountain `360` / `420`, Pacific `420` / `480`. Without this, the
-                API day boundary is midnight UTC. Default: 0.
+            offset: Minutes behind UTC for the date boundary. Positive in the United
+                States, negative for time zones ahead of UTC. US zone values change with
+                daylight saving time (daylight / standard), so use the value in effect
+                on the date you request. Eastern `240` / `300`, Central `300` / `360`,
+                Mountain `360` / `420`, Pacific `420` / `480`. Without this, the API day
+                boundary is midnight UTC. Default: 0.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -982,11 +1090,12 @@ class AsyncMarkets(AsyncResource):
             include_counts: Set to 1 to add event_count and open_event_count to each
                 market definition. Omitted and all other values keep the legacy response
                 shape.
-            offset: UTC offset in minutes for the date boundary. US zone values change
-                with daylight saving time (daylight / standard), so use the value in
-                effect on the date you request. Eastern `240` / `300`, Central `300` /
-                `360`, Mountain `360` / `420`, Pacific `420` / `480`. Without this, the
-                API day boundary is midnight UTC. Default: 0.
+            offset: Minutes behind UTC for the date boundary. Positive in the United
+                States, negative for time zones ahead of UTC. US zone values change with
+                daylight saving time (daylight / standard), so use the value in effect
+                on the date you request. Eastern `240` / `300`, Central `300` / `360`,
+                Mountain `360` / `420`, Pacific `420` / `480`. Without this, the API day
+                boundary is midnight UTC. Default: 0.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -1117,6 +1226,7 @@ class AsyncMarkets(AsyncResource):
         from_: Optional[DateTimeInput] = None,
         to: Optional[DateTimeInput] = None,
         limit: Optional[int] = None,
+        cursor: Optional[str] = None,
         main_line: Optional[bool] = None,
         timeout: Optional[float] = None,
         max_retries: Optional[int] = None,
@@ -1126,10 +1236,10 @@ class AsyncMarkets(AsyncResource):
 
         Returns recorded price changes for the requested markets and sportsbooks,
         subject to your plan's historical-data access. Data can be available before,
-        during, or after an event as prices are recorded. Each response is bounded by
-        the requested limit. Each market is read on its own. `affiliate_ids` is optional
-        and takes any number of sportsbook ids; omitted means every sportsbook your plan
-        includes.
+        during, or after an event as prices are recorded. Each page is bounded by the
+        requested limit. While `meta.has_more` is `true`, older rows are left to read:
+        send the same request again with `cursor` set to `meta.next_cursor`. Each market
+        is read on its own.
 
         `GET /api/v2/events/{eventID}/markets/history`
 
@@ -1157,9 +1267,16 @@ class AsyncMarkets(AsyncResource):
             to: Inclusive upper timestamp bound in RFC3339. Invalid timestamps are
                 ignored by the current handler; plan history/data-delay limits still
                 apply.
-            limit: Maximum rows: 1 to 5000, default 1000; invalid or out-of-range input
-                reverts to 1000. Without main_line this is applied per requested market;
-                main-line reads enforce their own bounded result selection.
+            limit: Maximum rows on each page, default 1000. A value above 5000 returns
+                up to 5000 rows; zero, a negative number, or a non-numeric value uses
+                1000. Without `main_line`, the limit applies to each requested market,
+                and one response carries at most 15,000 rows. With `main_line=true`, it
+                applies to the whole response.
+            cursor: Page token. Leave it out for the first page. While `meta.has_more`
+                is `true`, send the same request again with `cursor` set to
+                `meta.next_cursor` to read older rows. The token is opaque, so pass it
+                back unchanged. An invalid token, or one used with a different
+                `main_line` setting, returns HTTP 400.
             main_line: When `true`, return only history rows (or chart points) that were
                 the sportsbook's main line when written: `is_main_line` = true on
                 history rows, `m` = true on chart points. Sorted by time, each change of
@@ -1183,10 +1300,101 @@ class AsyncMarkets(AsyncResource):
                 ("from", q.datetime(from_)),
                 ("to", q.datetime(to)),
                 ("limit", q.text(limit)),
+                ("cursor", q.text(cursor)),
                 ("main_line", q.boolean(main_line)),
             ],
             response_type=MarketHistoryResponse,
             options=RequestOptions(timeout, max_retries, extra_headers),
+        )
+
+    def history_all(
+        self,
+        event_id: str,
+        *,
+        odds_format: Optional[OddsFormat] = None,
+        market_ids: Optional[IdList] = None,
+        affiliate_ids: Optional[IdList] = None,
+        from_: Optional[DateTimeInput] = None,
+        to: Optional[DateTimeInput] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        main_line: Optional[bool] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+    ) -> AsyncIterator[MarketLinePriceHistory]:
+        """Iterate over every item that `history()` returns, following the cursor from page
+        to page.
+
+        Takes the same arguments as `history()`. Each page is one request, made when the
+        loop reaches it.
+
+        `GET /api/v2/events/{eventID}/markets/history`
+
+        Args:
+            event_id: Canonical V2 event ID from the `event_id` field returned by event
+                endpoints.
+            odds_format: Odds representation for supported REST prices. Omit the
+                parameter or use `american` to preserve the existing American format.
+                Supported values are `american`, `decimal`, `fractional`, and
+                `probability` (a 0..1 fraction). Fractional odds are reduced ratio
+                strings. Decimal and probability values preserve the source number or
+                numeric-string type. Default: american.
+            market_ids: Market IDs to filter. Defaults to `1,2,3`; maximum 12. Filtered
+                literally, so live IDs are not added automatically; pass `41,42,43,96`
+                for in-play history (for example `1,2,3,41,42,43,96`).
+            affiliate_ids: Optional comma-separated sportsbook ids, any number. Omitted
+                means every sportsbook your plan includes; ids your plan does not
+                include are left out. Repeated ids count once. Required with
+                `main_line=true`, where it takes 1 to 3 ids, for example `19`
+                (DraftKings), `19,23` (DraftKings and FanDuel), or `19,23,22`
+                (DraftKings, FanDuel, and BetMGM).
+            from_: Inclusive lower timestamp bound in RFC3339. Invalid timestamps are
+                ignored by the current handler; plan history/data-delay limits still
+                apply.
+            to: Inclusive upper timestamp bound in RFC3339. Invalid timestamps are
+                ignored by the current handler; plan history/data-delay limits still
+                apply.
+            limit: Maximum rows on each page, default 1000. A value above 5000 returns
+                up to 5000 rows; zero, a negative number, or a non-numeric value uses
+                1000. Without `main_line`, the limit applies to each requested market,
+                and one response carries at most 15,000 rows. With `main_line=true`, it
+                applies to the whole response.
+            cursor: Page token. Leave it out for the first page. While `meta.has_more`
+                is `true`, send the same request again with `cursor` set to
+                `meta.next_cursor` to read older rows. The token is opaque, so pass it
+                back unchanged. An invalid token, or one used with a different
+                `main_line` setting, returns HTTP 400.
+            main_line: When `true`, return only history rows (or chart points) that were
+                the sportsbook's main line when written: `is_main_line` = true on
+                history rows, `m` = true on chart points. Sorted by time, each change of
+                the line value for a participant is a main-line move at that timestamp.
+                Default: false.
+            timeout: Seconds allowed for each attempt of this call.
+            max_retries: How many times this call is tried again after a failure.
+            extra_headers: Extra request headers for this call.
+
+        Returns:
+            An iterator over every item, fetching pages as needed.
+        """
+        return paginate_async(
+            lambda cursor: self.history(
+                event_id,
+                odds_format=odds_format,
+                market_ids=market_ids,
+                affiliate_ids=affiliate_ids,
+                from_=from_,
+                to=to,
+                limit=limit,
+                cursor=cursor,
+                main_line=main_line,
+                timeout=timeout,
+                max_retries=max_retries,
+                extra_headers=extra_headers,
+            ),
+            lambda page: page.data.history or [],
+            lambda page: dig(page.data, "meta", "next_cursor"),
+            cursor,
         )
 
     async def opening(
@@ -1301,9 +1509,9 @@ class AsyncMarkets(AsyncResource):
             to: Inclusive upper timestamp bound in RFC3339. Invalid timestamps are
                 ignored by the current handler; plan history/data-delay limits still
                 apply.
-            limit: Maximum history rows (per market for the event-wide history route);
-                valid range 1 to 5000, default 1000. Nonnumeric/out-of-range values
-                revert to1000.
+            limit: Maximum points across all returned sportsbooks, default 1000. A value
+                above 5000 returns up to 5000 points; zero, a negative number, or a
+                non-numeric value uses 1000.
             main_line: When `true`, return only history rows (or chart points) that were
                 the sportsbook's main line when written: `is_main_line` = true on
                 history rows, `m` = true on chart points. Sorted by time, each change of
@@ -1374,9 +1582,11 @@ class AsyncMarkets(AsyncResource):
             to: Inclusive upper timestamp bound in RFC3339. Invalid timestamps are
                 ignored by the current handler; plan history/data-delay limits still
                 apply.
-            limit: Maximum history rows (per market for the event-wide history route);
-                valid range 1 to 5000, default 1000. Nonnumeric/out-of-range values
-                revert to1000.
+            limit: Maximum rows across all requested IDs, newest first, default 1000. A
+                value above 5000 returns up to 5000 rows; zero, a negative number, or a
+                non-numeric value uses 1000. This route has no paging and its
+                `meta.has_more` is always `false`: when `meta.count` equals your limit,
+                use `from` and `to` to read the older rows.
             affiliate_ids: Sportsbook/affiliate IDs to filter. Common values include
                 DraftKings (19), FanDuel (23), BetMGM (22), BookMaker (7), BetCRIS (9),
                 Pinnacle (3), Polymarket US (31), Circa Sports (32), Bet105 (33), and
@@ -1516,10 +1726,12 @@ class AsyncMarkets(AsyncResource):
             event_id: Filter by event ID.
             limit: Maximum returned delta rows. Default1000; invalid or nonpositive
                 values use 1000 and values above 5000 are capped.
-            affiliate_visibility_token: Echo meta.affiliate_visibility_token from the
-                snapshot and every subsequent delta response. A changed enabled-book set
-                returns reset_required; replace retained data from a fresh snapshot
-                rather than continuing the old cursor.
+            affiliate_visibility_token: The `meta.affiliate_visibility_token` from the
+                response that gave you your starting cursor. Send it on every poll. It
+                identifies the set of sportsbooks that were available at that time.
+                Without it, the request still returns changes, but every response sets
+                `meta.reset_required` to `true`. If the set has changed since, the API
+                returns HTTP 409 with no changes.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.

@@ -1,7 +1,8 @@
 {
   "meta": {
     "event_id": "0cee9236b5436d45d3b83581e3536bff",
-    "count": 12
+    "count": 12,
+    "has_more": false
   },
   "history": [
     {

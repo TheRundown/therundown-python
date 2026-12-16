@@ -291,8 +291,12 @@ class Odds(SyncResource):
             sample_limit: Maximum raw price rows to inspect before grouping. Default:
                 10000.
             limit: Maximum best-line rows to return. Default: 250.
-            offset: Minutes from UTC used to interpret the requested date; defaults to
-                0.
+            offset: Minutes behind UTC for the date boundary. Positive in the United
+                States, negative for time zones ahead of UTC. US zone values change with
+                daylight saving time (daylight / standard), so use the value in effect
+                on the date you request. Eastern `240` / `300`, Central `300` / `360`,
+                Mountain `360` / `420`, Pacific `420` / `480`. Without this, the API day
+                boundary is midnight UTC. Default: 0.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -579,8 +583,12 @@ class Odds(SyncResource):
                 placeholders (including 0 and 0.0001), nulls and nonnumeric sentinel
                 strings stay unchanged. Numeric values with absolute value below 100 are
                 not converted. Default: american.
-            offset: Minutes from UTC used to interpret the requested date; defaults to
-                0.
+            offset: Minutes behind UTC for the date boundary. Positive in the United
+                States, negative for time zones ahead of UTC. US zone values change with
+                daylight saving time (daylight / standard), so use the value in effect
+                on the date you request. Eastern `240` / `300`, Central `300` / `360`,
+                Mountain `360` / `420`, Pacific `420` / `480`. Without this, the API day
+                boundary is midnight UTC. Default: 0.
             market_id: Prematch two-way market ID. Defaults to 1 (moneyline); a live
                 market is rejected.
             period_id: Period ID; omitted or malformed uses 0 (full game). Default: 0.
@@ -671,12 +679,12 @@ class Odds(SyncResource):
         """Get cross-venue dislocations.
 
         Scan a single event for ranked positive-edge dislocations where prediction
-        exchanges or retail sportsbooks quote a price richer than the de-vigged
-        fair-value sportsbook consensus for prematch two-way markets. Authenticate with
-        X-TheRundown-Key (recommended) or key=. Requires Ultra+ API access (Ultra,
-        Super, Mega, Max or Enterprise); web access separately admits Pro+ and active
-        HedgeMaker pass or add-on sessions. Exchanges never vote in the sportsbook
-        consensus core.
+        exchanges (Kalshi, Polymarket, Polymarket US, Novig, ProphetX, Gemini,
+        Matchbook) or retail sportsbooks quote a price richer than the de-vigged
+        fair-value sportsbook consensus across all prematch markets (moneyline, spread,
+        total, halves/quarters, team totals, player props, and 3-way markets). Served
+        from an event-driven in-memory engine (meta.source=memory). Authenticate with
+        X-TheRundown-Key (recommended) or key=.
 
         `GET /api/v2/odds/dislocations`
 
@@ -684,10 +692,11 @@ class Odds(SyncResource):
             event_id: Required event identifier.
             odds_format: Odds representation for REST prices (american, decimal,
                 fractional, probability). Default: american.
-            market_id: Prematch two-way market ID. Defaults to 1 (moneyline); live
-                markets are rejected with 400.
-            period_id: Period ID; omitted or malformed uses 0 (full game). Live periods
-                are rejected with 400. Default: 0.
+            market_id: Optional prematch market ID. Omit to scan all prematch markets
+                (moneyline, spread, total, halves/quarters, team totals, player props,
+                and 3-way); live markets are rejected with 400.
+            period_id: Optional non-live period ID (0 is full game). Omit to scan all
+                non-live periods; live periods are rejected with 400.
             line: Exact stored line string to match, after whitespace trimming.
             include_alternates: Consider alternate/extended lines when no exact line is
                 specified. Default: false.
@@ -762,10 +771,11 @@ class Odds(SyncResource):
         """Get event cross-venue dislocations.
 
         Path-parameter equivalent of GET /api/v2/odds/dislocations. Scans a single event
-        for ranked positive-edge dislocations across prediction exchanges and/or retail
-        sportsbooks versus de-vigged fair-value sportsbook consensus. Authenticate with
-        X-TheRundown-Key (recommended) or key=. Requires Ultra+ API access; web access
-        separately admits Pro+ and active HedgeMaker pass or add-on sessions.
+        for ranked positive-edge dislocations across prediction exchanges (Kalshi,
+        Polymarket, Polymarket US, Novig, ProphetX, Gemini, Matchbook) and/or retail
+        sportsbooks versus de-vigged fair-value sportsbook consensus across all prematch
+        markets (moneyline, spread, total, halves/quarters, team totals, player props,
+        and 3-way). Served from an event-driven in-memory engine (meta.source=memory).
 
         `GET /api/v2/events/{eventID}/odds/dislocations`
 
@@ -773,10 +783,11 @@ class Odds(SyncResource):
             event_id: Canonical V2 event identifier.
             odds_format: Odds representation for REST prices (american, decimal,
                 fractional, probability). Default: american.
-            market_id: Prematch two-way market ID. Defaults to 1 (moneyline); live
-                markets return 400.
-            period_id: Period ID; omitted or malformed uses 0 (full game). Live periods
-                return 400. Default: 0.
+            market_id: Optional prematch market ID. Omit to scan all prematch markets
+                (moneyline, spread, total, halves/quarters, team totals, player props,
+                and 3-way); live markets return 400.
+            period_id: Optional non-live period ID (0 is full game). Omit to scan all
+                non-live periods; live periods return 400.
             line: Exact stored line string to match, after whitespace trimming.
             include_alternates: Consider alternate/extended lines when no exact line is
                 specified. Default: false.
@@ -850,11 +861,12 @@ class Odds(SyncResource):
         """Get cross-venue dislocations by sport and date.
 
         Scan an entire prematch sport/date slate for ranked positive-edge dislocations
-        across prediction exchanges and/or retail sportsbooks versus de-vigged
-        fair-value sportsbook consensus. Authenticate with X-TheRundown-Key
-        (recommended) or key=. Requires Ultra+ API access; web access separately admits
-        Pro+ and active HedgeMaker pass or add-on sessions. Each returned dislocation
-        row costs one data point (minimum 1 for an empty response).
+        across prediction exchanges (Kalshi, Polymarket, Polymarket US, Novig, ProphetX,
+        Gemini, Matchbook) and/or retail sportsbooks versus de-vigged fair-value
+        sportsbook consensus across all prematch markets (moneyline, spread, total,
+        halves/quarters, team totals, player props, and 3-way). Served from an
+        event-driven in-memory engine (meta.source=memory). Authenticate with
+        X-TheRundown-Key (recommended) or key=.
 
         `GET /api/v2/sports/{sportID}/odds/dislocations/{date}`
 
@@ -862,13 +874,19 @@ class Odds(SyncResource):
             sport_id: Sport ID, such as 2 for NFL, 4 for NBA or 6 for NHL. The sports
                 list returns every ID.
             date: Target slate date in YYYY-MM-DD format.
-            offset: Timezone offset in minutes from UTC (-840..840). Defaults to 0.
+            offset: Minutes behind UTC for the date boundary. Positive in the United
+                States, negative for time zones ahead of UTC. US zone values change with
+                daylight saving time (daylight / standard), so use the value in effect
+                on the date you request. Eastern `240` / `300`, Central `300` / `360`,
+                Mountain `360` / `420`, Pacific `420` / `480`. Without this, the API day
+                boundary is midnight UTC. Default: 0.
             odds_format: Odds representation for REST prices (american, decimal,
                 fractional, probability). Default: american.
-            market_id: Prematch two-way market ID. Defaults to 1 (moneyline); live
-                markets return 400.
-            period_id: Period ID; omitted or malformed uses 0 (full game). Live periods
-                return 400. Default: 0.
+            market_id: Optional prematch market ID. Omit to scan all prematch markets
+                (moneyline, spread, total, halves/quarters, team totals, player props,
+                and 3-way); live markets return 400.
+            period_id: Optional non-live period ID (0 is full game). Omit to scan all
+                non-live periods; live periods return 400.
             line: Exact stored line string to match, after whitespace trimming.
             include_alternates: Consider alternate/extended lines when no exact line is
                 specified. Default: false.
@@ -991,8 +1009,12 @@ class Odds(SyncResource):
                 not converted. Default: american.
             date: Event date as YYYY-MM-DD or Unix epoch timestamp. Omit for today,
                 interpreted with offset.
-            offset: Minutes from UTC used to interpret the requested date; defaults to
-                0.
+            offset: Minutes behind UTC for the date boundary. Positive in the United
+                States, negative for time zones ahead of UTC. US zone values change with
+                daylight saving time (daylight / standard), so use the value in effect
+                on the date you request. Eastern `240` / `300`, Central `300` / `360`,
+                Mountain `360` / `420`, Pacific `420` / `480`. Without this, the API day
+                boundary is midnight UTC. Default: 0.
             window_minutes: Lookback in minutes. Omitted, malformed or below 1 uses 5;
                 values above 120 are capped at 120. Default: 5.
             affiliate_ids: Positive affiliate IDs, intersected with the caller's allowed
@@ -1060,8 +1082,12 @@ class Odds(SyncResource):
                 placeholders (including 0 and 0.0001), nulls and nonnumeric sentinel
                 strings stay unchanged. Numeric values with absolute value below 100 are
                 not converted. Default: american.
-            offset: Minutes from UTC used to interpret the requested date; defaults to
-                0.
+            offset: Minutes behind UTC for the date boundary. Positive in the United
+                States, negative for time zones ahead of UTC. US zone values change with
+                daylight saving time (daylight / standard), so use the value in effect
+                on the date you request. Eastern `240` / `300`, Central `300` / `360`,
+                Mountain `360` / `420`, Pacific `420` / `480`. Without this, the API day
+                boundary is midnight UTC. Default: 0.
             window_minutes: Lookback in minutes. Omitted, malformed or below 1 uses 5;
                 values above 120 are capped at 120. Default: 5.
             affiliate_ids: Positive affiliate IDs, intersected with the caller's allowed
@@ -1138,8 +1164,12 @@ class Odds(SyncResource):
                 not converted. Default: american.
             date: Event date as YYYY-MM-DD or Unix epoch timestamp. Omit for today,
                 interpreted with offset.
-            offset: Minutes from UTC used to interpret the requested date; defaults to
-                0.
+            offset: Minutes behind UTC for the date boundary. Positive in the United
+                States, negative for time zones ahead of UTC. US zone values change with
+                daylight saving time (daylight / standard), so use the value in effect
+                on the date you request. Eastern `240` / `300`, Central `300` / `360`,
+                Mountain `360` / `420`, Pacific `420` / `480`. Without this, the API day
+                boundary is midnight UTC. Default: 0.
             market_id: Optional positive market ID. When supplied,
                 period/participant/line/side/include_alternates filters below apply.
             period_id: Period ID; omitted or malformed uses 0 (full game). Applied only
@@ -1247,8 +1277,12 @@ class Odds(SyncResource):
                 placeholders (including 0 and 0.0001), nulls and nonnumeric sentinel
                 strings stay unchanged. Numeric values with absolute value below 100 are
                 not converted. Default: american.
-            offset: Minutes from UTC used to interpret the requested date; defaults to
-                0.
+            offset: Minutes behind UTC for the date boundary. Positive in the United
+                States, negative for time zones ahead of UTC. US zone values change with
+                daylight saving time (daylight / standard), so use the value in effect
+                on the date you request. Eastern `240` / `300`, Central `300` / `360`,
+                Mountain `360` / `420`, Pacific `420` / `480`. Without this, the API day
+                boundary is midnight UTC. Default: 0.
             market_id: Optional positive market ID. When supplied,
                 period/participant/line/side/include_alternates filters below apply.
             period_id: Period ID; omitted or malformed uses 0 (full game). Applied only
@@ -1655,8 +1689,12 @@ class AsyncOdds(AsyncResource):
             sample_limit: Maximum raw price rows to inspect before grouping. Default:
                 10000.
             limit: Maximum best-line rows to return. Default: 250.
-            offset: Minutes from UTC used to interpret the requested date; defaults to
-                0.
+            offset: Minutes behind UTC for the date boundary. Positive in the United
+                States, negative for time zones ahead of UTC. US zone values change with
+                daylight saving time (daylight / standard), so use the value in effect
+                on the date you request. Eastern `240` / `300`, Central `300` / `360`,
+                Mountain `360` / `420`, Pacific `420` / `480`. Without this, the API day
+                boundary is midnight UTC. Default: 0.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -1943,8 +1981,12 @@ class AsyncOdds(AsyncResource):
                 placeholders (including 0 and 0.0001), nulls and nonnumeric sentinel
                 strings stay unchanged. Numeric values with absolute value below 100 are
                 not converted. Default: american.
-            offset: Minutes from UTC used to interpret the requested date; defaults to
-                0.
+            offset: Minutes behind UTC for the date boundary. Positive in the United
+                States, negative for time zones ahead of UTC. US zone values change with
+                daylight saving time (daylight / standard), so use the value in effect
+                on the date you request. Eastern `240` / `300`, Central `300` / `360`,
+                Mountain `360` / `420`, Pacific `420` / `480`. Without this, the API day
+                boundary is midnight UTC. Default: 0.
             market_id: Prematch two-way market ID. Defaults to 1 (moneyline); a live
                 market is rejected.
             period_id: Period ID; omitted or malformed uses 0 (full game). Default: 0.
@@ -2035,12 +2077,12 @@ class AsyncOdds(AsyncResource):
         """Get cross-venue dislocations.
 
         Scan a single event for ranked positive-edge dislocations where prediction
-        exchanges or retail sportsbooks quote a price richer than the de-vigged
-        fair-value sportsbook consensus for prematch two-way markets. Authenticate with
-        X-TheRundown-Key (recommended) or key=. Requires Ultra+ API access (Ultra,
-        Super, Mega, Max or Enterprise); web access separately admits Pro+ and active
-        HedgeMaker pass or add-on sessions. Exchanges never vote in the sportsbook
-        consensus core.
+        exchanges (Kalshi, Polymarket, Polymarket US, Novig, ProphetX, Gemini,
+        Matchbook) or retail sportsbooks quote a price richer than the de-vigged
+        fair-value sportsbook consensus across all prematch markets (moneyline, spread,
+        total, halves/quarters, team totals, player props, and 3-way markets). Served
+        from an event-driven in-memory engine (meta.source=memory). Authenticate with
+        X-TheRundown-Key (recommended) or key=.
 
         `GET /api/v2/odds/dislocations`
 
@@ -2048,10 +2090,11 @@ class AsyncOdds(AsyncResource):
             event_id: Required event identifier.
             odds_format: Odds representation for REST prices (american, decimal,
                 fractional, probability). Default: american.
-            market_id: Prematch two-way market ID. Defaults to 1 (moneyline); live
-                markets are rejected with 400.
-            period_id: Period ID; omitted or malformed uses 0 (full game). Live periods
-                are rejected with 400. Default: 0.
+            market_id: Optional prematch market ID. Omit to scan all prematch markets
+                (moneyline, spread, total, halves/quarters, team totals, player props,
+                and 3-way); live markets are rejected with 400.
+            period_id: Optional non-live period ID (0 is full game). Omit to scan all
+                non-live periods; live periods are rejected with 400.
             line: Exact stored line string to match, after whitespace trimming.
             include_alternates: Consider alternate/extended lines when no exact line is
                 specified. Default: false.
@@ -2126,10 +2169,11 @@ class AsyncOdds(AsyncResource):
         """Get event cross-venue dislocations.
 
         Path-parameter equivalent of GET /api/v2/odds/dislocations. Scans a single event
-        for ranked positive-edge dislocations across prediction exchanges and/or retail
-        sportsbooks versus de-vigged fair-value sportsbook consensus. Authenticate with
-        X-TheRundown-Key (recommended) or key=. Requires Ultra+ API access; web access
-        separately admits Pro+ and active HedgeMaker pass or add-on sessions.
+        for ranked positive-edge dislocations across prediction exchanges (Kalshi,
+        Polymarket, Polymarket US, Novig, ProphetX, Gemini, Matchbook) and/or retail
+        sportsbooks versus de-vigged fair-value sportsbook consensus across all prematch
+        markets (moneyline, spread, total, halves/quarters, team totals, player props,
+        and 3-way). Served from an event-driven in-memory engine (meta.source=memory).
 
         `GET /api/v2/events/{eventID}/odds/dislocations`
 
@@ -2137,10 +2181,11 @@ class AsyncOdds(AsyncResource):
             event_id: Canonical V2 event identifier.
             odds_format: Odds representation for REST prices (american, decimal,
                 fractional, probability). Default: american.
-            market_id: Prematch two-way market ID. Defaults to 1 (moneyline); live
-                markets return 400.
-            period_id: Period ID; omitted or malformed uses 0 (full game). Live periods
-                return 400. Default: 0.
+            market_id: Optional prematch market ID. Omit to scan all prematch markets
+                (moneyline, spread, total, halves/quarters, team totals, player props,
+                and 3-way); live markets return 400.
+            period_id: Optional non-live period ID (0 is full game). Omit to scan all
+                non-live periods; live periods return 400.
             line: Exact stored line string to match, after whitespace trimming.
             include_alternates: Consider alternate/extended lines when no exact line is
                 specified. Default: false.
@@ -2214,11 +2259,12 @@ class AsyncOdds(AsyncResource):
         """Get cross-venue dislocations by sport and date.
 
         Scan an entire prematch sport/date slate for ranked positive-edge dislocations
-        across prediction exchanges and/or retail sportsbooks versus de-vigged
-        fair-value sportsbook consensus. Authenticate with X-TheRundown-Key
-        (recommended) or key=. Requires Ultra+ API access; web access separately admits
-        Pro+ and active HedgeMaker pass or add-on sessions. Each returned dislocation
-        row costs one data point (minimum 1 for an empty response).
+        across prediction exchanges (Kalshi, Polymarket, Polymarket US, Novig, ProphetX,
+        Gemini, Matchbook) and/or retail sportsbooks versus de-vigged fair-value
+        sportsbook consensus across all prematch markets (moneyline, spread, total,
+        halves/quarters, team totals, player props, and 3-way). Served from an
+        event-driven in-memory engine (meta.source=memory). Authenticate with
+        X-TheRundown-Key (recommended) or key=.
 
         `GET /api/v2/sports/{sportID}/odds/dislocations/{date}`
 
@@ -2226,13 +2272,19 @@ class AsyncOdds(AsyncResource):
             sport_id: Sport ID, such as 2 for NFL, 4 for NBA or 6 for NHL. The sports
                 list returns every ID.
             date: Target slate date in YYYY-MM-DD format.
-            offset: Timezone offset in minutes from UTC (-840..840). Defaults to 0.
+            offset: Minutes behind UTC for the date boundary. Positive in the United
+                States, negative for time zones ahead of UTC. US zone values change with
+                daylight saving time (daylight / standard), so use the value in effect
+                on the date you request. Eastern `240` / `300`, Central `300` / `360`,
+                Mountain `360` / `420`, Pacific `420` / `480`. Without this, the API day
+                boundary is midnight UTC. Default: 0.
             odds_format: Odds representation for REST prices (american, decimal,
                 fractional, probability). Default: american.
-            market_id: Prematch two-way market ID. Defaults to 1 (moneyline); live
-                markets return 400.
-            period_id: Period ID; omitted or malformed uses 0 (full game). Live periods
-                return 400. Default: 0.
+            market_id: Optional prematch market ID. Omit to scan all prematch markets
+                (moneyline, spread, total, halves/quarters, team totals, player props,
+                and 3-way); live markets return 400.
+            period_id: Optional non-live period ID (0 is full game). Omit to scan all
+                non-live periods; live periods return 400.
             line: Exact stored line string to match, after whitespace trimming.
             include_alternates: Consider alternate/extended lines when no exact line is
                 specified. Default: false.
@@ -2355,8 +2407,12 @@ class AsyncOdds(AsyncResource):
                 not converted. Default: american.
             date: Event date as YYYY-MM-DD or Unix epoch timestamp. Omit for today,
                 interpreted with offset.
-            offset: Minutes from UTC used to interpret the requested date; defaults to
-                0.
+            offset: Minutes behind UTC for the date boundary. Positive in the United
+                States, negative for time zones ahead of UTC. US zone values change with
+                daylight saving time (daylight / standard), so use the value in effect
+                on the date you request. Eastern `240` / `300`, Central `300` / `360`,
+                Mountain `360` / `420`, Pacific `420` / `480`. Without this, the API day
+                boundary is midnight UTC. Default: 0.
             window_minutes: Lookback in minutes. Omitted, malformed or below 1 uses 5;
                 values above 120 are capped at 120. Default: 5.
             affiliate_ids: Positive affiliate IDs, intersected with the caller's allowed
@@ -2424,8 +2480,12 @@ class AsyncOdds(AsyncResource):
                 placeholders (including 0 and 0.0001), nulls and nonnumeric sentinel
                 strings stay unchanged. Numeric values with absolute value below 100 are
                 not converted. Default: american.
-            offset: Minutes from UTC used to interpret the requested date; defaults to
-                0.
+            offset: Minutes behind UTC for the date boundary. Positive in the United
+                States, negative for time zones ahead of UTC. US zone values change with
+                daylight saving time (daylight / standard), so use the value in effect
+                on the date you request. Eastern `240` / `300`, Central `300` / `360`,
+                Mountain `360` / `420`, Pacific `420` / `480`. Without this, the API day
+                boundary is midnight UTC. Default: 0.
             window_minutes: Lookback in minutes. Omitted, malformed or below 1 uses 5;
                 values above 120 are capped at 120. Default: 5.
             affiliate_ids: Positive affiliate IDs, intersected with the caller's allowed
@@ -2502,8 +2562,12 @@ class AsyncOdds(AsyncResource):
                 not converted. Default: american.
             date: Event date as YYYY-MM-DD or Unix epoch timestamp. Omit for today,
                 interpreted with offset.
-            offset: Minutes from UTC used to interpret the requested date; defaults to
-                0.
+            offset: Minutes behind UTC for the date boundary. Positive in the United
+                States, negative for time zones ahead of UTC. US zone values change with
+                daylight saving time (daylight / standard), so use the value in effect
+                on the date you request. Eastern `240` / `300`, Central `300` / `360`,
+                Mountain `360` / `420`, Pacific `420` / `480`. Without this, the API day
+                boundary is midnight UTC. Default: 0.
             market_id: Optional positive market ID. When supplied,
                 period/participant/line/side/include_alternates filters below apply.
             period_id: Period ID; omitted or malformed uses 0 (full game). Applied only
@@ -2611,8 +2675,12 @@ class AsyncOdds(AsyncResource):
                 placeholders (including 0 and 0.0001), nulls and nonnumeric sentinel
                 strings stay unchanged. Numeric values with absolute value below 100 are
                 not converted. Default: american.
-            offset: Minutes from UTC used to interpret the requested date; defaults to
-                0.
+            offset: Minutes behind UTC for the date boundary. Positive in the United
+                States, negative for time zones ahead of UTC. US zone values change with
+                daylight saving time (daylight / standard), so use the value in effect
+                on the date you request. Eastern `240` / `300`, Central `300` / `360`,
+                Mountain `360` / `420`, Pacific `420` / `480`. Without this, the API day
+                boundary is midnight UTC. Default: 0.
             market_id: Optional positive market ID. When supplied,
                 period/participant/line/side/include_alternates filters below apply.
             period_id: Period ID; omitted or malformed uses 0 (full game). Applied only

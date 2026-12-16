@@ -116,7 +116,6 @@ def sample_call(op: Operation) -> Dict[str, Any]:
         "httpMethod": op.http_method,
         "path": op.path,
         "keyless": op.keyless,
-        "paged": bool(op.pagination),
         "hasBody": op.body is not None,
         "body": op.body_example if op.body is not None else None,
         "pathArgs": path_args,

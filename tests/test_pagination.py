@@ -133,6 +133,20 @@ async def test_an_error_on_a_later_page_is_raised_after_the_earlier_items(
     assert seen == ["a"]
 
 
+async def test_event_history_is_read_page_by_page(make_driver: Any) -> None:
+    pages = [
+        {"meta": {"next_cursor": "c2"}, "history": [{"id": 3}, {"id": 2}]},
+        {"meta": {"has_more": False}, "history": [{"id": 1}]},
+    ]
+    driver = make_driver([json_response(page) for page in pages])
+    items = await driver.collect("markets.history_all", "e1", limit=2)
+    assert [item.id for item in items] == [3, 2, 1]
+    assert [str(request.url.params) for request in driver.recorder.requests] == [
+        "limit=2",
+        "limit=2&cursor=c2",
+    ]
+
+
 # ---- promotions: top-level next_cursor -----------------------------------------------------------
 
 

@@ -1341,9 +1341,10 @@ class DeltaMeta(Model):
     """
 
     reset_required: Optional[bool] = None
-    """Present and true when the enabled-sportsbook set changed or the supplied baseline
-    cannot be retained. Replace retained state using a fresh snapshot before resuming
-    incremental updates.
+    """Sent only by the delta endpoints. `true` when the request left out
+    `affiliate_visibility_token` (HTTP 200, changes included) or sent one that is out of
+    date (HTTP 409, no changes). After a 409, replace retained state from a new
+    snapshot.
     """
 
 
@@ -1406,7 +1407,9 @@ class MarketDefinition(Model):
     """
 
     proposition: Optional[bool] = None
-    """Whether this is a proposition/prop market."""
+    """Not a player-prop marker. It is `true` for most markets, including the moneyline,
+    the spread and the total. Use `class` and `scope` to classify markets.
+    """
 
     period_id: Optional[int] = None
     """Associated period. 0=Full Game, 1=1st Half, 2=2nd Half, 3-6=Quarters/periods, 7=Live
@@ -1476,7 +1479,10 @@ class AvailableMarket(Model):
     """
 
     proposition: Optional[bool] = None
-    """Whether this is a proposition/prop market."""
+    """Not a player-prop marker. It is `true` for most markets, including the moneyline,
+    the spread and the total. To list player markets, send
+    `participant_type=TYPE_PLAYER`.
+    """
 
     period_id: Optional[int] = None
     """Associated period. 0=Full Game, 1=1st Half, 2=2nd Half, 3-6=Quarters/periods, 7=Live
@@ -1523,7 +1529,10 @@ class EventMarket(Model):
     """
 
     proposition: Optional[bool] = None
-    """Whether this is a proposition/prop market."""
+    """Not a player-prop marker. It is `true` for most markets, including the moneyline,
+    the spread and the total. To list player markets, send
+    `participant_type=TYPE_PLAYER`.
+    """
 
     period_id: Optional[int] = None
     """Associated period. 0=Full Game, 1=1st Half, 2=2nd Half, 3-6=Quarters/periods, 7=Live
@@ -1548,13 +1557,20 @@ class MarketHistoryMeta(Model):
     """Response metadata, including continuation or snapshot information when available."""
 
     event_id: Optional[str] = None
-    """Canonical event identifier; preserve the exact string in subsequent requests."""
-
-    market_id: Optional[int] = None
-    """Market definition identifier returned by the markets directory."""
+    """Canonical event identifier. Sent on event history only."""
 
     count: Optional[int] = None
     """Number of records reported for this response."""
+
+    has_more: Optional[bool] = None
+    """On event history, `true` when older rows are left to read. Always `false` on `GET
+    /api/v2/markets/history`, which has no paging.
+    """
+
+    next_cursor: Optional[str] = None
+    """Opaque token for the next page of event history. Present only when `has_more` is
+    `true`. Pass it back unchanged as `cursor`.
+    """
 
 
 class MarketLinePriceHistory(Model):
@@ -1813,9 +1829,10 @@ class MarketDeltaMeta(Model):
     """
 
     reset_required: Optional[bool] = None
-    """Present and true when the enabled-sportsbook set changed or the supplied baseline
-    cannot be retained. Replace retained state using a fresh snapshot before resuming
-    incremental updates.
+    """Sent only by the delta endpoints. `true` when the request left out
+    `affiliate_visibility_token` (HTTP 200, changes included) or sent one that is out of
+    date (HTTP 409, no changes). After a 409, replace retained state from a new
+    snapshot.
     """
 
 
@@ -2289,11 +2306,12 @@ class ConsensusResponse(Model):
     """Response source, freshness, result count and diagnostic metadata."""
 
     consensus: Optional[ConsensusMarket] = None
-    """Primary consensus row for an event request, or the rows for a sport/date request.
-    """
+    """Primary consensus row for the event. Left out when no market matches."""
 
     markets: Optional[List[ConsensusMarket]] = None
-    """Matching consensus market rows; an event response may have more than one line."""
+    """Matching consensus market rows; an event response may have more than one line. Left
+    out when no market matches.
+    """
 
 
 class BulkConsensusResponse(Model):
@@ -2303,7 +2321,8 @@ class BulkConsensusResponse(Model):
     """Response source, freshness, result count and diagnostic metadata."""
 
     consensus: Optional[List[ConsensusMarket]] = None
-    """Primary consensus row for an event request, or the rows for a sport/date request.
+    """One consensus row per matching market. `null` or an empty array when no market
+    matches.
     """
 
 
