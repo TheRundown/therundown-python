@@ -5,7 +5,7 @@ import datetime as dt
 
 import pytest
 
-from conftest import within
+from conftest import FAST, within
 from therundown import (
     InvalidArgumentError,
     ReconnectOptions,
@@ -305,6 +305,28 @@ async def test_plays_resume_after_a_reconnect(server):
         await conn.ws.close(1001)
         conn = await server.next()
         assert await conn.next() == want
+
+
+async def test_positions_that_make_no_sense_are_ignored(server):
+    # The first use of a stream connects it, also when that is a subscribe.
+    stream = server.client().stream.multiplexed(reconnect=FAST)
+    server.streams.append(stream)
+    subscribing = asyncio.ensure_future(stream.subscribe("plays", id="a", event_ids=["e1"]))
+    conn = await server.next()
+    sent = await conn.next()
+    await conn.send({"type": "subscribed", "id": "a"})
+    await within(subscribing)
+    await conn.send(
+        *(delta("a", n, "play", event_id="e1", sequence=n) for n in (None, "5", True, 1.5)),
+        *({"type": "resume_complete", "id": "a", "cursors": {"e1": n}} for n in ("5", True, 0)),
+        *({"type": "resume_complete", "id": "a", "cursors": cursors} for cursors in (None, ["e1"])),
+        delta("a", 0, "play", event_id="e1", sequence=-1),
+        delta("a", 0, "play", event_id=["e1"], sequence=3),
+        {**delta("a", 0), "data": {"meta": {"type": "play"}, "data": None}},
+        {"type": "subscribed", "id": ["a"]},
+    )
+    await conn.ws.close(1001)
+    assert await (await server.next()).next() == sent
 
 
 async def test_which_subscriptions_resume(server):

@@ -2,6 +2,7 @@
 
 import asyncio
 import gc
+import socket
 import threading
 
 import pytest
@@ -120,6 +121,43 @@ async def test_a_close_from_another_thread_never_strands_the_reader(server):
         await reading
         flooding.cancel()
         await asyncio.wait([flooding])
+
+
+async def test_a_close_ends_every_call_that_waits(server):
+    stream = server.client(TheRundown).stream.multiplexed()
+    reading = asyncio.ensure_future(in_thread(numbers, stream))
+    conn = await server.next()
+    subscribing = asyncio.ensure_future(in_thread(stream.subscribe, "live"))
+    await conn.next()
+    await in_thread(stream.close)
+    assert await reading == []
+    with pytest.raises(StreamActionError, match="The stream was closed"):
+        await subscribing
+    assert await conn.closed() == 1000
+
+    # This server takes the connection and never answers.
+    with socket.create_server(("127.0.0.1", 0)) as silent:
+        client = TheRundown("key", base_url=f"http://127.0.0.1:{silent.getsockname()[1]}")
+        stream = client.stream.markets()
+        opening = asyncio.ensure_future(in_thread(stream.opened))
+        await until(threads)
+        await in_thread(stream.close)
+        with pytest.raises(StreamClosedError):
+            await opening
+
+
+@pytest.mark.filterwarnings("ignore:coroutine")
+async def test_no_event_loop_for_a_stream(monkeypatch):
+    def fail():
+        raise OSError("too many open files")
+
+    stream = TheRundown("key").stream.markets()
+    for module in (asyncio, asyncio.events):
+        monkeypatch.setattr(module, "new_event_loop", fail)
+    with pytest.raises(OSError, match="too many open files"):
+        await in_thread(stream.opened)
+    stream.close()
+    assert stream.state == "closed"
 
 
 async def test_a_stream_that_is_forgotten_is_closed(server):

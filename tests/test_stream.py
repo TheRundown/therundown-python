@@ -5,7 +5,6 @@ import datetime as dt
 import json
 import socket
 import time
-from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 import pytest
@@ -33,7 +32,7 @@ from therundown.stream import HeartbeatMessage, StreamCloseInfo, _engine
 def half_jitter(monkeypatch):
     """A backoff is then exactly its nominal wait, and a reconnect the server asked for waits
     0.125 seconds."""
-    monkeypatch.setattr(_engine, "random", SimpleNamespace(random=lambda: 0.5))
+    monkeypatch.setattr("random.random", lambda: 0.5)
 
 
 async def test_messages_arrive_until_the_stream_is_closed(server):
@@ -77,6 +76,12 @@ async def test_close_ends_a_loop_that_waits(server):
     await asyncio.sleep(0.01)
     await stream.close()
     assert await within(waiting) == []
+
+
+async def test_closing_twice_at_once_is_still_a_normal_close(server):
+    stream, conn, _ = await server.open()
+    await within(asyncio.gather(stream.close(), stream.close()))
+    assert await conn.closed() == 1000
 
 
 async def test_close_while_the_stream_waits_to_connect_again(server):
@@ -244,9 +249,15 @@ async def test_a_stream_that_cannot_connect():
     # This server takes the connection and never answers.
     with socket.create_server(("127.0.0.1", 0)) as silent:
         client = AsyncTheRundown(KEY, base_url=f"http://127.0.0.1:{silent.getsockname()[1]}")
-        stream = client.stream.markets(reconnect=False, connect_timeout=0.05)
+        closes = []
+        stream = client.stream.markets(
+            reconnect=False, connect_timeout=0.05, on_close=closes.append
+        )
         with pytest.raises(APIConnectionError, match="did not connect within 0.05 seconds"):
             await within(stream.opened())
+        with pytest.raises(APIConnectionError):
+            await read(stream, 1)
+        assert closes == [StreamCloseInfo(1006, "connect_timeout", False, None)]
 
 
 def refused(status, error="", **headers):
@@ -420,6 +431,15 @@ async def test_a_silent_connection_is_replaced(server):
     assert await read(stream, 1) == [1]
     dropped = (1006, "heartbeat_timeout", True)
     assert [(info.code, info.reason, info.will_reconnect) for info in closes] == [dropped] * 2
+
+    once = ReconnectOptions(max_attempts=1)
+    stream, _, _ = await server.open(heartbeat_timeout=0.05, reconnect=once)
+    with pytest.raises(StreamClosedError) as raised:
+        await read(stream, 1)
+    assert str(raised.value) == (
+        "The stream closed with code 1006 (heartbeat_timeout) and could not be restored in "
+        "1 attempt: No message arrived for 0.05 seconds, so the connection was dropped"
+    )
 
     # 0 turns the check off.
     stream, conn, closes = await server.open(heartbeat_timeout=0)
