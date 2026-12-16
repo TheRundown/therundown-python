@@ -442,6 +442,7 @@ async def test_a_silent_connection_is_replaced(server):
     assert await read(stream, 1) == [2]
     assert [info.reason for info in closes] == ["heartbeat_timeout", "heartbeat_timeout", ""]
     assert {(info.code, info.will_reconnect) for info in closes} == {(1006, True)}
+    await stream.close()
 
     once = ReconnectOptions(max_attempts=1)
     stream, _, _ = await server.open(heartbeat_timeout=0.05, reconnect=once)
