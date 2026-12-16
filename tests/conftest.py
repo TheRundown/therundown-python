@@ -1,195 +1,97 @@
-"""Shared helpers and fixtures for the SDK tests.
-
-Everything that talks to a server uses either `httpx.MockTransport` or a local WebSocket
-server on 127.0.0.1. Nothing here contacts a real host.
-"""
+"""Shared helpers. Nothing here contacts a real host: a REST test answers the requests itself, and
+a stream test plays the server on 127.0.0.1."""
 
 from __future__ import annotations
 
 import asyncio
 import concurrent.futures
 import contextlib
+import functools
 import inspect
 import json
+import operator
 import threading
 from http import HTTPStatus
-from typing import Any, AsyncIterator, Callable, Dict, List, Optional, Sequence, Union
+from types import SimpleNamespace
+from typing import Any
 
 import httpx
 import pytest
-from pydantic import BaseModel
+from pydantic import TypeAdapter
 from websockets.asyncio.server import serve
 from websockets.exceptions import ConnectionClosed
 
-from therundown import AsyncTheRundown, ReconnectOptions, RetryOptions, TheRundown
+from therundown import AsyncTheRundown, ReconnectOptions, TheRundown
 
 KEY = "test-key-123"
-TINY_RETRY = RetryOptions(initial_delay=0.001, max_delay=0.005)
-
-_UNSET: Any = object()
-
-
-# ---- environment -----------------------------------------------------------------------
 
 
 @pytest.fixture(autouse=True)
-def _clean_key_env(monkeypatch: pytest.MonkeyPatch) -> None:
+def _clean_key_env(monkeypatch):
     """No test may depend on the key variables of the machine that runs it."""
     monkeypatch.delenv("THERUNDOWN_API_KEY", raising=False)
     monkeypatch.delenv("RUNDOWN_KEY", raising=False)
 
 
-def dump(value: Any) -> Any:
-    """Turns parsed models back into plain JSON data, through lists and dicts."""
-    if isinstance(value, BaseModel):
-        return value.model_dump(mode="json", by_alias=True, exclude_unset=True)
-    if isinstance(value, (list, tuple)):
-        return [dump(item) for item in value]
-    if isinstance(value, dict):
-        return {key: dump(item) for key, item in value.items()}
-    return value
+def dump(value):
+    """The plain JSON data of models, also of those in a list or a dict."""
+    return TypeAdapter(Any).dump_python(
+        value, mode="json", by_alias=True, exclude_unset=True, warnings=False
+    )
 
 
-def resolve(client: Any, call: str) -> Callable[..., Any]:
-    """Follows a dotted attribute path such as `v1.lines.best` on a client."""
-    target = client
-    for part in call.split("."):
-        target = getattr(target, part)
-    return target  # type: ignore[no-any-return]
+# ---- REST ------------------------------------------------------------------------------
 
 
-# ---- fake HTTP -------------------------------------------------------------------------
+class API:
+    """A client and the API it talks to.
 
-
-class Recorder:
-    """A mock transport handler that records every request and answers from a script.
-
-    `script` holds one entry per request, in order, and the last entry repeats. An entry is
-    an `httpx.Response`, an exception to raise, or a function from request to either.
-    Without a script every request gets an empty JSON object.
+    Request N gets answer N, and the last answer repeats. An answer is a body, or a status with a
+    body and headers, or an error of the HTTP library.
     """
 
-    def __init__(self, script: Optional[Sequence[Any]] = None) -> None:
-        self.script: List[Any] = list(script) if script else [httpx.Response(200, json={})]
-        self.requests: List[httpx.Request] = []
+    def __init__(self, cls, waits, *answers, **options):
+        self.answers = answers or ({},)
+        self.requests = []
+        # The waits between attempts. They are written down, not slept.
+        self.waits = waits
+        http = httpx.Client if cls is TheRundown else httpx.AsyncClient
+        # The SDK must not follow a redirect even when the HTTP library would.
+        http_client = http(transport=httpx.MockTransport(self.answer), follow_redirects=True)
+        self.client = cls(**{"api_key": KEY, "http_client": http_client, **options})
 
-    def __call__(self, request: httpx.Request) -> httpx.Response:
-        index = min(len(self.requests), len(self.script) - 1)
+    def answer(self, request):
         self.requests.append(request)
-        entry = self.script[index]
-        if callable(entry) and not isinstance(entry, httpx.Response):
-            entry = entry(request)
-        if isinstance(entry, BaseException):
-            raise entry
-        assert isinstance(entry, httpx.Response)
-        return entry
+        answer = self.answers[min(len(self.requests), len(self.answers)) - 1]
+        if isinstance(answer, Exception):
+            raise answer
+        status, body, headers = answer if isinstance(answer, tuple) else (200, answer, {})
+        content = body if isinstance(body, str) else json.dumps(body)
+        return httpx.Response(status, content=content, headers=headers)
 
-    @property
-    def last(self) -> httpx.Request:
-        return self.requests[-1]
-
-    @property
-    def calls(self) -> int:
-        return len(self.requests)
-
-
-def json_response(
-    body: Any = None, status: int = 200, headers: Optional[Dict[str, str]] = None
-) -> httpx.Response:
-    return httpx.Response(status, json={} if body is None else body, headers=headers)
+    async def call(self, name, *args, **kwargs):
+        """Calls a method by its name, such as `v1.sports.list`. An iterator gives all its items."""
+        result = operator.attrgetter(name)(self.client)(*args, **kwargs)
+        if inspect.isasyncgen(result):
+            return [item async for item in result]
+        if inspect.isgenerator(result):
+            return list(result)
+        return await result if inspect.isawaitable(result) else result
 
 
-class Driver:
-    """One SDK client, sync or async, wired to a `Recorder`.
+@pytest.fixture(params=[TheRundown, AsyncTheRundown])
+def make(request, monkeypatch):
+    """`make(*answers, **client_options)` gives an `API`. A test runs for both clients."""
+    waits = []
 
-    Tests are written once as coroutines. `call` runs a method by its dotted name and awaits
-    it when the client is async; `collect` drains an `*_all` iterator the same way.
-    """
+    async def sleep(seconds):
+        waits.append(seconds)
 
-    def __init__(self, kind: str, client: Any, recorder: Recorder, http: Any) -> None:
-        self.kind = kind
-        self.client = client
-        self.recorder = recorder
-        self.http = http
-
-    @property
-    def is_async(self) -> bool:
-        return self.kind == "async"
-
-    async def call(self, name: str, *args: Any, **kwargs: Any) -> Any:
-        result = resolve(self.client, name)(*args, **kwargs)
-        if inspect.isawaitable(result):
-            result = await result
-        return result
-
-    async def collect(self, name: str, *args: Any, **kwargs: Any) -> List[Any]:
-        iterator = resolve(self.client, name)(*args, **kwargs)
-        out: List[Any] = []
-        if hasattr(iterator, "__aiter__"):
-            async for item in iterator:
-                out.append(item)
-        else:
-            for item in iterator:
-                out.append(item)
-        return out
-
-    async def aclose(self) -> None:
-        if self.is_async:
-            await self.http.aclose()
-        else:
-            self.http.close()
-
-
-@pytest.fixture(params=["sync", "async"])
-def kind(request: pytest.FixtureRequest) -> str:
-    """Runs a test once for the sync client and once for the async client."""
-    return str(request.param)
-
-
-@pytest.fixture
-async def make_driver(kind: str) -> AsyncIterator[Callable[..., Driver]]:
-    """Builds a client of the current kind on a mock transport.
-
-    `make(script=None, **client_options)`. The key defaults to a fake one, retries are off
-    unless asked for, and the retry waits are tiny. Pass `api_key=None` for a client without
-    a key.
-    """
-    made: List[Driver] = []
-
-    def make(
-        script: Optional[Union[Sequence[Any], Recorder]] = None,
-        *,
-        api_key: Any = _UNSET,
-        **options: Any,
-    ) -> Driver:
-        recorder = script if isinstance(script, Recorder) else Recorder(script)
-        options.setdefault("max_retries", 0)
-        options.setdefault("retry", TINY_RETRY)
-        key = KEY if api_key is _UNSET else api_key
-        http: Any
-        if kind == "async":
-            http = httpx.AsyncClient(transport=httpx.MockTransport(recorder))
-            client: Any = AsyncTheRundown(key, http_client=http, **options)
-        else:
-            http = httpx.Client(transport=httpx.MockTransport(recorder))
-            client = TheRundown(key, http_client=http, **options)
-        driver = Driver(kind, client, recorder, http)
-        made.append(driver)
-        return driver
-
-    yield make
-    for driver in made:
-        await driver.aclose()
-
-
-@pytest.fixture
-def no_jitter(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Makes the retry jitter zero, so a `Retry-After: 0` wait is exactly zero."""
-    import types
-
-    import therundown._retry as retry_module
-
-    monkeypatch.setattr(retry_module, "random", types.SimpleNamespace(random=lambda: 0.0))
+    monkeypatch.setattr("therundown._client.time", SimpleNamespace(sleep=waits.append))
+    monkeypatch.setattr("therundown._client.anyio", SimpleNamespace(sleep=sleep))
+    # In the middle of its range the jitter changes nothing.
+    monkeypatch.setattr("therundown._retry.random", SimpleNamespace(random=lambda: 0.5))
+    return functools.partial(API, request.param, waits)
 
 
 # ---- streams ---------------------------------------------------------------------------

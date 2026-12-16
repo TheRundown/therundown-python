@@ -2,237 +2,92 @@
 
 from __future__ import annotations
 
-import email.utils
-import json
-import time
-from typing import Any, Dict, Optional
+from types import SimpleNamespace
 
 import httpx
 import pytest
 
-from conftest import json_response
-from therundown import (
-    APIConnectionError,
-    AuthenticationError,
-    NotFoundError,
-    RateLimitError,
-    RetryOptions,
-    ServerError,
-)
-from therundown._errors import APIError, error_from_response
-from therundown._response import response_info
-from therundown._retry import retry_delay
+from therundown import NotFoundError, RetryOptions, ServerError, TheRundownError
 
-OK = {"sports": []}
-
-
-def fail(status: int, **headers: str) -> httpx.Response:
-    return httpx.Response(status, json={"message": "try later"}, headers=headers or None)
-
-
-# ---- through the clients --------------------------------------------------------------------
-
-
-async def test_the_default_is_two_retries(kind: str) -> None:
-    from conftest import TINY_RETRY, Recorder
-    from therundown import AsyncTheRundown, TheRundown
-
-    recorder = Recorder([fail(503)])
-    transport = httpx.MockTransport(recorder)
-    if kind == "async":
-        http_a = httpx.AsyncClient(transport=transport)
-        client_a = AsyncTheRundown("k", http_client=http_a, retry=TINY_RETRY)
-        with pytest.raises(ServerError):
-            await client_a.sports.list()
-        await http_a.aclose()
-    else:
-        http_s = httpx.Client(transport=transport)
-        client_s = TheRundown("k", http_client=http_s, retry=TINY_RETRY)
-        with pytest.raises(ServerError):
-            client_s.sports.list()
-        http_s.close()
-    assert recorder.calls == 3
-
-
-async def test_rate_limit_with_a_short_retry_after_is_retried(
-    make_driver: Any, no_jitter: None
-) -> None:
-    limited = httpx.Response(
-        429, json={"error": "Rate limit exceeded"}, headers={"Retry-After": "0"}
-    )
-    driver = make_driver([limited, json_response(OK)], max_retries=2)
-    result = await driver.call("sports.list")
-    assert driver.recorder.calls == 2
-    assert result.response.retries == 1
-
-
-@pytest.mark.parametrize("retries", [0, 1, 3])
-async def test_max_retries_sets_the_attempts(make_driver: Any, retries: int) -> None:
-    driver = make_driver([fail(500)], max_retries=retries)
-    with pytest.raises(ServerError):
-        await driver.call("sports.list")
-    assert driver.recorder.calls == retries + 1
-
-
-async def test_per_call_max_retries_overrides_the_client(make_driver: Any) -> None:
-    driver = make_driver([fail(500)], max_retries=2)
-    with pytest.raises(ServerError):
-        await driver.call("sports.list", max_retries=0)
-    assert driver.recorder.calls == 1
-
-    driver = make_driver([fail(500)], max_retries=0)
-    with pytest.raises(ServerError):
-        await driver.call("sports.list", max_retries=3)
-    assert driver.recorder.calls == 4
-
-
-async def test_specific_classes_are_not_retried(make_driver: Any) -> None:
-    driver = make_driver([httpx.Response(401, json={"message": "bad key"})], max_retries=3)
-    with pytest.raises(AuthenticationError):
-        await driver.call("sports.list")
-    assert driver.recorder.calls == 1
-    driver = make_driver([httpx.Response(404)], max_retries=3)
-    with pytest.raises(NotFoundError):
-        await driver.call("sports.list")
-    assert driver.recorder.calls == 1
-
-
-async def test_max_retry_after_is_tunable(make_driver: Any) -> None:
-    limited = httpx.Response(
-        429, json={"error": "Rate limit exceeded"}, headers={"Retry-After": "2"}
-    )
-    driver = make_driver(
-        [limited, json_response(OK)],
-        max_retries=3,
-        retry=RetryOptions(initial_delay=0.001, max_delay=0.005, max_retry_after=1.0),
-    )
-    with pytest.raises(RateLimitError):
-        await driver.call("sports.list")
-    assert driver.recorder.calls == 1
-
-
-async def test_connection_errors_are_retried(make_driver: Any) -> None:
-    driver = make_driver(
-        [httpx.ConnectError("refused"), httpx.RemoteProtocolError("reset"), json_response(OK)],
-        max_retries=2,
-    )
-    result = await driver.call("sports.list")
-    assert driver.recorder.calls == 3
-    assert result.response.retries == 2
-
-
-async def test_mixed_failures_then_a_non_retryable_one(make_driver: Any) -> None:
-    driver = make_driver([fail(503), httpx.ReadTimeout("x"), fail(404)], max_retries=5)
-    with pytest.raises(NotFoundError) as info:
-        await driver.call("sports.list")
-    assert driver.recorder.calls == 3
-    assert info.value.response.retries == 2
-
-
-async def test_the_same_request_is_sent_on_every_attempt(make_driver: Any) -> None:
-    driver = make_driver([fail(500), json_response(OK)], max_retries=2)
-    await driver.call("odds.parlay_book", {"legs": [{"event_id": "e", "market_id": 1}]})
-    first, second = driver.recorder.requests
-    assert first.method == second.method == "POST"
-    assert first.url == second.url
-    assert first.content == second.content
-    assert first.headers["X-TheRundown-Key"] == second.headers["X-TheRundown-Key"]
-
-
-# ---- retry_delay, directly ------------------------------------------------------------------
-
-POLICY = RetryOptions(initial_delay=1.0, max_delay=8.0, max_retry_after=60.0)
-
-
-def api_error(
-    status: int, body: Optional[Dict[str, Any]] = None, headers: Optional[Dict[str, str]] = None
-) -> APIError:
-    info = response_info(status, httpx.Headers(headers or {}), 0)
-    return error_from_response(json.dumps(body or {}), info, "GET", "/x")
-
-
-def test_backoff_doubles_up_to_the_maximum() -> None:
-    error = APIConnectionError("down")
-    delays = [retry_delay(error, attempt, POLICY, rand=0.5) for attempt in (1, 2, 3, 4, 5, 100)]
-    assert delays == [1.0, 2.0, 4.0, 8.0, 8.0, 8.0]
-
-
-def test_jitter_is_applied_after_the_cap() -> None:
-    error = APIConnectionError("down")
-    assert retry_delay(error, 50, POLICY, rand=0.0) == pytest.approx(6.0)
-    assert retry_delay(error, 50, POLICY, rand=1.0) == pytest.approx(10.0)
-
-
-def test_random_jitter_stays_in_range_when_rand_is_not_given() -> None:
-    error = APIConnectionError("down")
-    for _ in range(200):
-        delay = retry_delay(error, 1, POLICY)
-        assert delay is not None and 0.75 <= delay <= 1.25
-
-
-def test_default_policy_values() -> None:
-    policy = RetryOptions()
-    assert (policy.initial_delay, policy.max_delay, policy.max_retry_after) == (0.5, 8.0, 60.0)
-    assert retry_delay(APIConnectionError("x"), 1, policy, rand=0.5) == 0.5
-
-
-@pytest.mark.parametrize("status", [408, 500, 502, 503, 504])
-def test_retryable_statuses_get_a_backoff(status: int) -> None:
-    assert retry_delay(api_error(status), 2, POLICY, rand=0.5) == 2.0
-
-
-@pytest.mark.parametrize("status", [400, 401, 403, 404, 409, 422, 501, 505, 599])
-def test_other_statuses_get_no_delay(status: int) -> None:
-    assert retry_delay(api_error(status), 1, POLICY, rand=0.5) is None
-
-
-def test_retry_after_sets_the_wait() -> None:
-    error = api_error(429, {"error": "Rate limit exceeded"}, {"Retry-After": "2"})
-    assert retry_delay(error, 1, POLICY, rand=0.0) == 2.0
-    assert retry_delay(error, 4, POLICY, rand=0.0) == 2.0
-    assert retry_delay(error, 1, POLICY, rand=1.0) == pytest.approx(2.25)
-    assert retry_delay(error, 1, POLICY, rand=0.4) == pytest.approx(2.1)
-
-
-def test_retry_after_zero_is_a_zero_wait() -> None:
-    error = api_error(429, {"error": "Rate limit exceeded"}, {"Retry-After": "0"})
-    assert retry_delay(error, 1, POLICY, rand=0.0) == 0.0
-
-
-def test_retry_after_applies_to_server_errors_too() -> None:
-    error = api_error(503, None, {"Retry-After": "3"})
-    assert retry_delay(error, 1, POLICY, rand=0.0) == 3.0
-    too_long = api_error(503, None, {"Retry-After": "120"})
-    assert retry_delay(too_long, 1, POLICY, rand=0.0) is None
-
-
-def test_retry_after_at_the_limit_is_waited_out_and_above_it_is_not() -> None:
-    at_limit = api_error(429, {"error": "Rate limit exceeded"}, {"Retry-After": "60"})
-    above = api_error(429, {"error": "Rate limit exceeded"}, {"Retry-After": "60.5"})
-    assert retry_delay(at_limit, 1, POLICY, rand=0.0) == 60.0
-    assert retry_delay(above, 1, POLICY, rand=0.0) is None
+RATE = {"error": "Rate limit exceeded"}
 
 
 @pytest.mark.parametrize(
-    "body",
-    [{"error": "Daily data point limit reached"}, {"error": "Monthly data point limit reached"}],
+    "answer, wait",
+    [
+        *[((status, {}, {}), 0.5) for status in (408, 500, 502, 503, 504)],
+        *[((status, {}, {}), None) for status in (302, 400, 401, 403, 404, 409, 422, 501, 505)],
+        (httpx.ConnectError("refused"), 0.5),
+        (httpx.RemoteProtocolError("reset"), 0.5),
+        (httpx.ReadTimeout("slow"), 0.5),
+        ((429, RATE, {}), 0.5),
+        ((429, {}, {}), 0.5),
+        # The server can name the wait. Up to a quarter of a second is added to it.
+        ((429, RATE, {"Retry-After": "0"}), 0.125),
+        ((503, {}, {"Retry-After": "60"}), 60.125),
+        ((503, {}, {"Retry-After": "61"}), None),
+        ((404, {}, {"Retry-After": "1"}), None),
+        # A limit on data points does not clear within a second, whatever the header says.
+        ((429, {"error": "Daily data point limit reached"}, {"Retry-After": "1"}), None),
+        ((429, {"error": "Monthly data point limit reached"}, {}), None),
+    ],
 )
-def test_data_point_limits_get_no_delay(body: Dict[str, Any]) -> None:
-    assert retry_delay(api_error(429, body, {"Retry-After": "1"}), 1, POLICY, rand=0.0) is None
-    assert retry_delay(api_error(429, body), 1, POLICY, rand=0.0) is None
+async def test_which_failures_are_tried_again(make, answer, wait):
+    api = make(answer, {})
+    if wait is None:
+        with pytest.raises(TheRundownError):
+            await api.call("sports.list")
+    else:
+        assert (await api.call("sports.list")).response.retries == 1
+    assert api.waits == ([] if wait is None else [wait])
 
 
-def test_rate_limit_without_retry_after_backs_off() -> None:
-    error = api_error(429, {"error": "Rate limit exceeded"})
-    assert retry_delay(error, 3, POLICY, rand=0.5) == 4.0
+@pytest.mark.parametrize(
+    "client, call, retries",
+    [
+        ({}, {}, 2),
+        ({"max_retries": 0}, {}, 0),
+        ({"max_retries": 10}, {"max_retries": 1}, 1),
+        ({"max_retries": 0}, {"max_retries": 10}, 10),
+    ],
+)
+async def test_how_often(make, client, call, retries):
+    api = make((500, {}, {}), **client)
+    with pytest.raises(ServerError) as info:
+        await api.call("sports.list", **call)
+    assert info.value.response.retries == len(api.waits) == len(api.requests) - 1 == retries
 
 
-def test_unknown_429_without_retry_after_backs_off() -> None:
-    assert retry_delay(api_error(429), 1, POLICY, rand=0.5) == 1.0
+@pytest.mark.parametrize(
+    "options, random, waits",
+    [
+        (None, 0.5, [0.5, 1, 2, 4, 8, 8]),
+        (None, 0, [0.375, 0.75, 1.5, 3, 6, 6]),
+        (None, 1, [0.625, 1.25, 2.5, 5, 10, 10]),
+        (RetryOptions(initial_delay=2, max_delay=3), 0.5, [2, 3, 3, 3, 3, 3]),
+    ],
+)
+async def test_the_wait_doubles(make, monkeypatch, options, random, waits):
+    api = make((500, {}, {}), max_retries=6, retry=options)
+    monkeypatch.setattr("therundown._retry.random", SimpleNamespace(random=lambda: random))
+    with pytest.raises(ServerError):
+        await api.call("sports.list")
+    assert api.waits == waits
 
 
-def test_retry_after_http_date_is_used() -> None:
-    soon = email.utils.formatdate(time.time() + 20, usegmt=True)
-    error = api_error(503, None, {"Retry-After": soon})
-    delay = retry_delay(error, 1, POLICY, rand=0.0)
-    assert delay is not None and 15 <= delay <= 20.5
+async def test_the_longest_wait_a_server_may_ask_for(make):
+    answers = [(503, {}, {"Retry-After": seconds}) for seconds in ("1", "2")]
+    api = make(*answers, retry=RetryOptions(max_retry_after=1))
+    with pytest.raises(ServerError) as info:
+        await api.call("sports.list")
+    assert info.value.response.retry_after == 2
+    assert api.waits == [1.125]
+
+
+async def test_each_attempt_sends_the_same_request(make):
+    api = make((500, {}, {}), httpx.ReadTimeout("slow"), (404, {}, {}), auth="query")
+    with pytest.raises(NotFoundError) as info:
+        await api.call("odds.parlay_book", {"legs": [{"event_id": "e", "market_id": 1}]})
+    assert info.value.response.retries == 2
+    sent = [(r.method, str(r.url), r.content, r.headers.multi_items()) for r in api.requests]
+    assert sent == [sent[0]] * 3

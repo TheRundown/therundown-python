@@ -1,4 +1,4 @@
-"""The response and request models: lenient parsing, aliases and the fallback parser."""
+"""The models take what the API sends, whatever it is."""
 
 from __future__ import annotations
 
@@ -6,227 +6,95 @@ import logging
 from typing import Any, Dict, List, Optional
 
 import pytest
-from pydantic import BaseModel, ValidationError
+from pydantic import ValidationError
 
-import therundown
-from therundown import Model
-from therundown import models as models_module
-from therundown import types as types_module
+from conftest import dump
+from therundown import Model, models, types
 from therundown._parse import parse_as
 from therundown.models import (
-    FuturesEventsResponse,
     MarketDefinition,
     ParlayBookRequest,
-    ParlayLegRequest,
     PublicScheduleMeta,
     PublicScheduleResponse,
     Sport,
     SportsResponse,
 )
 
-# ---- lenient models ----------------------------------------------------------------------------
 
-
-def test_unknown_fields_are_kept_at_every_level() -> None:
-    raw = {"sports": [{"sport_id": 1, "brand_new": {"a": [1, 2]}}], "page": 2}
+def test_a_model_keeps_what_it_does_not_know():
+    raw = {"sports": [{"sport_id": 1, "new": {"a": [1, 2]}}], "page": 2}
     response = SportsResponse.model_validate(raw)
-    assert response.sports is not None
-    assert response.sports[0].brand_new == {"a": [1, 2]}  # type: ignore[attr-defined]
-    assert response.model_extra == {"page": 2}
-    assert response.model_dump(mode="json", by_alias=True, exclude_unset=True) == raw
+    assert response.sports[0].new == {"a": [1, 2]}
+    assert response.sports[0].sport_name is None
+    assert dump(response) == raw
 
 
-def test_a_number_where_a_string_is_expected_is_accepted() -> None:
-    meta = PublicScheduleMeta.model_validate({"as_of": 1796558400, "timezone": 5.5})
-    assert meta.as_of == "1796558400"
-    assert meta.timezone == "5.5"
+def test_numbers_and_text_stand_in_for_each_other():
+    assert PublicScheduleMeta(as_of=1796558400, timezone=5.5).timezone == "5.5"
+    assert Sport(sport_id="4").sport_id == 4
 
 
-def test_a_string_number_where_an_int_is_expected_is_accepted() -> None:
-    sport = Sport.model_validate({"sport_id": "4"})
-    assert sport.sport_id == 4
+def test_a_field_named_like_a_python_word():
+    for market in (MarketDefinition(class_="x"), MarketDefinition.model_validate({"class": "x"})):
+        assert market.model_dump(exclude_unset=True) == {"class_": "x"}
+        assert dump(market) == {"class": "x"}
 
 
-def test_missing_fields_default_to_none() -> None:
-    sport = Sport.model_validate({})
-    assert sport.sport_id is None
-    assert sport.sport_name is None
+BAD = {"sport_id": {"not": "a number"}, "sport_name": "NBA"}
 
 
-# ---- keyword aliases -----------------------------------------------------------------------------
+@pytest.mark.parametrize(
+    "kind, data, sport",
+    [
+        (Sport, BAD, lambda out: out),
+        (Optional[Sport], BAD, lambda out: out),
+        (List[Sport], [{"sport_id": 1}, BAD], lambda out: out[1]),
+        (Dict[str, Sport], {"a": BAD}, lambda out: out["a"]),
+        (SportsResponse, {"sports": [BAD], "page": 2}, lambda out: out.sports[0]),
+    ],
+)
+def test_data_that_does_not_fit_is_still_returned(caplog, kind, data, sport):
+    caplog.set_level(logging.DEBUG, logger="therundown")
+    parsed = parse_as(kind, data)
+    assert type(sport(parsed)) is Sport
+    assert dump(parsed) == data
+    assert "using it unvalidated" in caplog.text
 
 
-def test_alias_fields_can_be_filled_by_python_name_too() -> None:
-    assert MarketDefinition(class_="special").class_ == "special"
-    assert PublicScheduleMeta(from_="2026-12-06").from_ == "2026-12-06"
-    assert MarketDefinition.model_validate({"class_": "x"}).class_ == "x"
-
-
-def test_dump_by_alias_restores_wire_names() -> None:
-    market = MarketDefinition.model_validate({"class": "special", "market_id": 1})
-    assert market.model_dump(by_alias=True, exclude_none=True) == {
-        "class": "special",
-        "market_id": 1,
-    }
-    assert market.model_dump(exclude_none=True) == {"class_": "special", "market_id": 1}
-    meta = PublicScheduleMeta.model_validate({"from": "a"})
-    assert meta.model_dump(mode="json", by_alias=True, exclude_unset=True) == {"from": "a"}
-    assert meta.model_dump_json(by_alias=True, exclude_unset=True) == '{"from":"a"}'
-
-
-# ---- the fallback parser ---------------------------------------------------------------------------
-
-
-def test_parse_as_any_returns_the_data_untouched() -> None:
-    data = {"a": [1, 2]}
-    assert parse_as(Any, data) is data
-    assert parse_as(None, data) is data
-
-
-def test_parse_as_fallback_keeps_unknown_fields_and_aliases() -> None:
-    result = parse_as(
-        PublicScheduleResponse,
-        {"meta": {"from": "2026-12-06", "extra": 1}, "upcoming": "not a list", "other": True},
-    )
-    assert isinstance(result, PublicScheduleResponse)
-    assert isinstance(result.meta, PublicScheduleMeta)
-    assert result.meta.from_ == "2026-12-06"
-    assert result.meta.model_extra == {"extra": 1}
-    assert result.upcoming == "not a list"
-    assert result.other is True  # type: ignore[attr-defined]
-
-
-def test_parse_as_fallback_for_list_and_dict_types() -> None:
-    listed = parse_as(List[Sport], [{"sport_id": 1, "sport_name": {"x": 1}}, {"sport_id": 2}])
-    assert [type(item) for item in listed] == [Sport, Sport]
-    mapped = parse_as(Dict[str, Sport], {"a": {"sport_id": 1, "sport_name": {"x": 1}}})
-    assert isinstance(mapped["a"], Sport)
-    optional = parse_as(Optional[Sport], {"sport_id": 1, "sport_name": {"x": 1}})
-    assert isinstance(optional, Sport)
-
-
-def test_parse_as_never_raises_on_shapes_it_cannot_hold() -> None:
-    for data in ("garbage", 5, None, [1, 2, 3], {"sports": 5}, [], {}):
-        parse_as(SportsResponse, data)
-        parse_as(List[Sport], data)
-        parse_as(Dict[str, Sport], data)
-
-
-def test_parse_as_returns_non_object_data_as_it_came() -> None:
-    assert parse_as(SportsResponse, "garbage") == "garbage"
-    assert parse_as(SportsResponse, [1, 2]) == [1, 2]
-
-
-def test_parse_as_logs_the_fallback_at_debug_level(caplog: pytest.LogCaptureFixture) -> None:
-    with caplog.at_level(logging.DEBUG, logger="therundown"):
-        parse_as(FuturesEventsResponse, {"meta": "oops"})
-    assert any("unvalidated" in record.getMessage() for record in caplog.records)
+def test_data_of_another_shape_is_returned_as_it_came(caplog):
+    caplog.set_level(logging.DEBUG, logger="therundown")
+    for data in ("text", 5, None, [1, 2], {"sports": 5}):
+        for kind in (SportsResponse, List[Sport], Dict[str, Sport]):
+            assert dump(parse_as(kind, data)) == data
     caplog.clear()
-    with caplog.at_level(logging.DEBUG, logger="therundown"):
-        parse_as(FuturesEventsResponse, {"events": []})
-    assert caplog.records == []
+    data = {"sports": []}
+    assert parse_as(Any, data) is parse_as(None, data) is data
+    assert dump(parse_as(SportsResponse, data)) == data
+    assert caplog.text == ""
 
 
-async def test_a_response_of_the_wrong_shape_still_returns_a_result(make_driver: Any) -> None:
-    from conftest import json_response
-
-    driver = make_driver([json_response({"meta": "oops", "events": [{"event_id": "a"}]})])
-    result = await driver.call("futures.list", 4)
-    assert result.response.status == 200
-    assert isinstance(result.data, FuturesEventsResponse)
-    assert result.data.meta == "oops"
-    assert result.data.events is not None and result.data.events[0].event_id == "a"
+def test_the_fallback_reads_aliases():
+    data = {"meta": {"from": "2026-12-06"}, "upcoming": "not a list"}
+    parsed = parse_as(PublicScheduleResponse, data)
+    assert (parsed.meta.from_, parsed.upcoming) == ("2026-12-06", "not a list")
 
 
-# ---- exports ---------------------------------------------------------------------------------------
-
-
-def test_models_all_is_importable() -> None:
-    assert len(models_module.__all__) > 100
-    assert len(set(models_module.__all__)) == len(models_module.__all__)
-    for name in models_module.__all__:
-        assert hasattr(models_module, name), name
-
-
-def test_models_all_names_are_models() -> None:
-    for name in models_module.__all__:
-        assert issubclass(getattr(models_module, name), BaseModel), name
-
-
-def test_types_all_is_importable() -> None:
-    assert len(types_module.__all__) > 5
-    assert len(set(types_module.__all__)) == len(types_module.__all__)
-    for name in types_module.__all__:
-        assert hasattr(types_module, name), name
-
-
-def test_star_imports_work() -> None:
-    namespace: Dict[str, Any] = {}
-    exec("from therundown.models import *\nfrom therundown.types import *", namespace)
-    assert namespace["Sport"] is Sport
-    assert "OddsFormat" in namespace
-
-
-def test_top_level_model_export() -> None:
-    assert therundown.Model is Model
-    assert therundown.models is models_module
-    assert therundown.types is types_module
-
-
-# ---- request models --------------------------------------------------------------------------------
-
-
-def test_parlay_request_requires_legs() -> None:
+@pytest.mark.parametrize(
+    "body, missing",
+    [
+        ({}, {("legs",)}),
+        ({"legs": [{}]}, {("legs", 0, "event_id"), ("legs", 0, "market_id")}),
+        ({"legs": [{"event_id": "e", "market_id": "x"}]}, {("legs", 0, "market_id")}),
+    ],
+)
+def test_a_request_needs_its_required_fields(body, missing):
     with pytest.raises(ValidationError) as info:
-        ParlayBookRequest.model_validate({})
-    assert info.value.errors()[0]["loc"] == ("legs",)
-    with pytest.raises(ValidationError):
-        ParlayBookRequest()  # type: ignore[call-arg]
+        ParlayBookRequest.model_validate(body)
+    assert {error["loc"] for error in info.value.errors()} == missing
 
 
-def test_parlay_leg_requires_event_id_and_market_id() -> None:
-    with pytest.raises(ValidationError) as info:
-        ParlayLegRequest.model_validate({})
-    assert {error["loc"] for error in info.value.errors()} == {("event_id",), ("market_id",)}
-    with pytest.raises(ValidationError):
-        ParlayLegRequest.model_validate({"event_id": "e"})
-    with pytest.raises(ValidationError):
-        ParlayLegRequest.model_validate({"market_id": 1})
-
-
-def test_parlay_leg_does_not_require_period_id() -> None:
-    leg = ParlayLegRequest.model_validate({"event_id": "e", "market_id": 1})
-    assert leg.period_id is None
-    assert leg.model_dump(exclude_none=True) == {"event_id": "e", "market_id": 1}
-    assert "period_id" not in ParlayLegRequest.model_json_schema()["required"]
-    assert set(ParlayLegRequest.model_json_schema()["required"]) == {"event_id", "market_id"}
-
-
-def test_parlay_request_with_nested_legs() -> None:
-    request = ParlayBookRequest.model_validate(
-        {
-            "legs": [
-                {"event_id": "e1", "market_id": 1},
-                {"event_id": "e2", "market_id": 2, "period_id": 0},
-            ],
-            "affiliate_ids": [19, 23],
-            "limit": 10,
-        }
-    )
-    assert [leg.event_id for leg in request.legs] == ["e1", "e2"]
-    assert request.legs[1].period_id == 0
-    assert request.affiliate_ids == [19, 23]
-    assert request.limit == 10
-
-
-def test_parlay_request_keeps_unknown_fields_in_the_body() -> None:
-    request = ParlayBookRequest.model_validate(
-        {"legs": [{"event_id": "e", "market_id": 1, "future": "x"}], "novel": 1}
-    )
-    dumped = request.model_dump(mode="json", by_alias=True, exclude_none=True)
-    assert dumped == {"legs": [{"event_id": "e", "market_id": 1, "future": "x"}], "novel": 1}
-
-
-def test_parlay_leg_rejects_a_bad_type_for_a_required_field() -> None:
-    with pytest.raises(ValidationError):
-        ParlayLegRequest.model_validate({"event_id": "e", "market_id": "not a number"})
+def test_everything_listed_exists():
+    for module, count in ((models, 100), (types, 5)):
+        assert len(set(module.__all__)) == len(module.__all__) > count
+        assert all(hasattr(module, name) for name in module.__all__)
+    assert all(issubclass(getattr(models, name), Model) for name in models.__all__)

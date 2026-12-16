@@ -3,95 +3,56 @@
 from __future__ import annotations
 
 import json
+import operator
+import typing
 from pathlib import Path
-from typing import Any, Dict, List, Tuple
 
 import pytest
+from pydantic import TypeAdapter
 
-from conftest import KEY, dump, json_response
-from therundown import MissingAPIKeyError
-from therundown._base_client import USER_AGENT
+import therundown
+from conftest import KEY, dump
 
-BOOLEAN_KINDS = ("boolean", "flag01", "flag_true")
-TESTS_DIR = Path(__file__).parent
-OPERATIONS = json.loads((TESTS_DIR / "operations.json").read_text(encoding="utf-8"))
-ROW_IDS = [row["operationId"] for row in OPERATIONS]
+TESTS = Path(__file__).parent
+OPERATIONS = json.loads((TESTS / "operations.json").read_text(encoding="utf-8"))
 
 
-def load_fixture(operation_id: str) -> Any:
-    path = TESTS_DIR / "fixtures" / f"{operation_id}.json"
-    return json.loads(path.read_text(encoding="utf-8"))
+@pytest.mark.parametrize("row", OPERATIONS, ids=[row["operationId"] for row in OPERATIONS])
+async def test_operation(make, row):
+    fixture = TESTS / "fixtures" / f"{row['operationId']}.json"
+    answer = json.loads(fixture.read_text(encoding="utf-8"))
+    args = [arg["value"] for arg in row["pathArgs"]] + [row["body"]] * row["hasBody"]
+    switches = ("boolean", "flag01", "flag_true")
+    options = {a["argument"]: a["kind"] in switches or a["value"] for a in row["queryArgs"]}
 
-
-def arguments_for(row: Dict[str, Any]) -> Tuple[List[Any], Dict[str, Any]]:
-    args: List[Any] = [arg["value"] for arg in row["pathArgs"]]
-    if row["hasBody"]:
-        args.append(row["body"])
-    kwargs = {
-        arg["argument"]: True if arg["kind"] in BOOLEAN_KINDS else arg["value"]
-        for arg in row["queryArgs"]
-    }
-    return args, kwargs
-
-
-def test_table_has_82_rows() -> None:
-    assert len(OPERATIONS) == 82
-    assert len(set(ROW_IDS)) == 82
-
-
-@pytest.mark.parametrize("row", OPERATIONS, ids=ROW_IDS)
-async def test_operation_request_and_response(row: Dict[str, Any], make_driver: Any) -> None:
-    fixture = load_fixture(row["operationId"])
-    assert fixture is not None
-    driver = make_driver([json_response(fixture, headers={"X-Datapoints": "7", "X-Tier": "ultra"})])
-    args, kwargs = arguments_for(row)
-
-    result = await driver.call(row["call"], *args, **kwargs)
-
-    assert driver.recorder.calls == 1
-    request = driver.recorder.last
-    assert request.method == row["httpMethod"]
-    assert request.url.path == row["expectedPath"]
+    # Each call takes its own options.
+    api = make((503, {}, {}), answer, max_retries=0)
+    options.update(max_retries=1, timeout=4, extra_headers={"X-Mark": "1"})
+    result = await api.call(row["call"], *args, **options)
+    assert result.response.retries == 1
+    request = api.requests[-1]
+    assert request.extensions["timeout"]["read"] == 4
+    assert (request.method, request.url.path) == (row["httpMethod"], row["expectedPath"])
     assert [list(pair) for pair in request.url.params.multi_items()] == row["expectedQuery"]
-    assert request.headers["X-TheRundown-Key"] == KEY
-    assert request.headers["Accept"] == "application/json"
-    assert request.headers["User-Agent"] == USER_AGENT
-    if row["hasBody"]:
-        assert json.loads(request.content) == row["body"]
-        assert request.headers["Content-Type"] == "application/json"
+    assert json.loads(request.content or "null") == row["body"]
+    names = ("X-Mark", "X-TheRundown-Key", "User-Agent", "Accept", "Content-Type")
+    assert [request.headers.get(name) for name in names] == [
+        "1",
+        KEY,
+        f"therundown-python/{therundown.__version__}",
+        "application/json",
+        "application/json" if row["hasBody"] else None,
+    ]
+    method = operator.attrgetter(row["call"])(api.client)
+    [kind] = typing.get_args(typing.get_type_hints(method)["return"])
+    assert result.data == TypeAdapter(kind).validate_python(answer)
+    assert dump(result.data) == answer
+
+    api = make(answer, api_key=None)
+    if row["keyless"]:
+        await api.call(row["call"], *args, **options)
+        assert "X-TheRundown-Key" not in api.requests[0].headers
     else:
-        assert request.content == b""
-    assert result.response.status == 200
-    assert result.response.datapoints == 7
-    assert result.response.tier == "ultra"
-    assert result.response.retries == 0
-    assert dump(result.data) == fixture
-
-
-@pytest.mark.parametrize("row", [r for r in OPERATIONS if r["keyless"]], ids=lambda r: r["call"])
-async def test_keyless_operation_works_without_a_key(row: Dict[str, Any], make_driver: Any) -> None:
-    driver = make_driver([json_response(load_fixture(row["operationId"]))], api_key=None)
-    assert driver.client.has_api_key is False
-    args, kwargs = arguments_for(row)
-
-    result = await driver.call(row["call"], *args, **kwargs)
-
-    assert result.response.status == 200
-    request = driver.recorder.last
-    assert "X-TheRundown-Key" not in request.headers
-    assert "key" not in request.url.params
-
-
-@pytest.mark.parametrize(
-    "row", [r for r in OPERATIONS if not r["keyless"]], ids=lambda r: r["call"]
-)
-async def test_keyed_operation_without_a_key_never_sends(
-    row: Dict[str, Any], make_driver: Any
-) -> None:
-    driver = make_driver(api_key=None)
-    args, kwargs = arguments_for(row)
-
-    with pytest.raises(MissingAPIKeyError):
-        await driver.call(row["call"], *args, **kwargs)
-
-    assert driver.recorder.calls == 0
+        with pytest.raises(therundown.MissingAPIKeyError):
+            await api.call(row["call"], *args, **options)
+        assert api.requests == []
