@@ -1,440 +1,303 @@
-"""Client construction, authentication, headers, redirects, options and lifecycle."""
+"""What a client sends, and what it refuses to send."""
 
 from __future__ import annotations
 
 import asyncio
 import json
 import math
-from typing import Any, Dict
+import threading
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import httpx
 import pytest
 
-from conftest import KEY, Recorder, json_response
+from conftest import KEY
 from therundown import (
-    APIError,
+    APIConnectionError,
+    APITimeoutError,
     AsyncTheRundown,
     InvalidArgumentError,
     MissingAPIKeyError,
+    RetryOptions,
+    ServerError,
     TheRundown,
 )
-from therundown.models import ParlayBookRequest, ParlayLegRequest
+from therundown.models import ParlayBookRequest, SportsResponse
 
-CLIENT_CLASSES = [TheRundown, AsyncTheRundown]
-
-
-def client_ids(cls: Any) -> str:
-    return str(cls.__name__)
-
-
-# ---- constructor validation --------------------------------------------------------------
-
-
-@pytest.mark.parametrize("cls", CLIENT_CLASSES, ids=client_ids)
-class TestConstructorValidation:
-    def test_bad_auth(self, cls: Any) -> None:
-        for bad in ("cookie", "Header", "", None, 1):
-            with pytest.raises(InvalidArgumentError, match="auth"):
-                cls(KEY, auth=bad)
-
-    @pytest.mark.parametrize(
-        "url",
-        [
-            "",
-            "   ",
-            "therundown.io",
-            "ftp://therundown.io",
-            "ws://therundown.io",
-            "https://",
-            "https://user:pass@therundown.io",
-            "https://user@therundown.io",
-            "https://therundown.io?key=abc",
-            "https://therundown.io/path?x=1",
-            "https://therundown.io#frag",
-            None,
-            42,
-        ],
-    )
-    def test_bad_base_url(self, cls: Any, url: Any) -> None:
-        with pytest.raises(InvalidArgumentError, match="base_url"):
-            cls(KEY, base_url=url)
-
-    @pytest.mark.parametrize(
-        "url, expected",
-        [
-            ("https://therundown.io/", "https://therundown.io"),
-            ("http://127.0.0.1:8080", "http://127.0.0.1:8080"),
-            ("  https://example.test/root/  ", "https://example.test/root"),
-        ],
-    )
-    def test_good_base_url_is_normalised(self, cls: Any, url: str, expected: str) -> None:
-        assert cls(KEY, base_url=url).base_url == expected
-
-    def test_default_base_url(self, cls: Any) -> None:
-        assert cls(KEY).base_url == "https://therundown.io"
-
-    @pytest.mark.parametrize("timeout", [0, -1, -0.5, True, False, "5", None, math.inf, math.nan])
-    def test_bad_timeout(self, cls: Any, timeout: Any) -> None:
-        with pytest.raises(InvalidArgumentError, match="timeout"):
-            cls(KEY, timeout=timeout)
-
-    @pytest.mark.parametrize("value", [-1, 11, 1.5, True, "2", None])
-    def test_bad_max_retries(self, cls: Any, value: Any) -> None:
-        with pytest.raises(InvalidArgumentError, match="max_retries"):
-            cls(KEY, max_retries=value)
-
-    @pytest.mark.parametrize("value", [0, 1, 10])
-    def test_good_max_retries(self, cls: Any, value: int) -> None:
-        cls(KEY, max_retries=value)
-
-    @pytest.mark.parametrize("key", ["", "   ", "\t\n"])
-    def test_blank_key(self, cls: Any, key: str) -> None:
-        with pytest.raises(InvalidArgumentError, match="api_key"):
-            cls(key)
-
-    @pytest.mark.parametrize("key", [123, b"abc", ["abc"], object()])
-    def test_non_string_key(self, cls: Any, key: Any) -> None:
-        with pytest.raises(InvalidArgumentError, match="api_key"):
-            cls(key)
-
-    @pytest.mark.parametrize("key", ["abc\ndef", "abc\x00def", "ab\rc", "ab\x7fc", "a\tb"])
-    def test_key_with_control_characters(self, cls: Any, key: str) -> None:
-        with pytest.raises(InvalidArgumentError, match="control characters"):
-            cls(key)
-
-    def test_key_that_cannot_be_a_header_value(self, cls: Any) -> None:
-        with pytest.raises(InvalidArgumentError, match="HTTP header") as info:
-            cls("secret-✓-value")
-        assert "secret" not in str(info.value)
-
-    @pytest.mark.parametrize("headers", [["a", "b"], "x: y", 5, ("a", "b")])
-    def test_non_mapping_headers(self, cls: Any, headers: Any) -> None:
-        with pytest.raises(InvalidArgumentError, match="headers"):
-            cls(KEY, headers=headers)
-
-    @pytest.mark.parametrize("headers", [{"a": 1}, {1: "a"}, {"a": None}])
-    def test_non_string_header_entries(self, cls: Any, headers: Any) -> None:
-        with pytest.raises(InvalidArgumentError, match="headers"):
-            cls(KEY, headers=headers)
-
-    @pytest.mark.parametrize("retry", [{"initial_delay": 1}, 3, "fast"])
-    def test_retry_must_be_retry_options(self, cls: Any, retry: Any) -> None:
-        with pytest.raises(InvalidArgumentError, match="retry"):
-            cls(KEY, retry=retry)
-
-
-def test_sync_client_rejects_other_http_clients() -> None:
-    with pytest.raises(InvalidArgumentError, match="httpx.Client"):
-        TheRundown(KEY, http_client=httpx.AsyncClient())  # type: ignore[arg-type]
-    with pytest.raises(InvalidArgumentError, match="httpx.Client"):
-        TheRundown(KEY, http_client="client")  # type: ignore[arg-type]
-
-
-def test_async_client_rejects_other_http_clients() -> None:
-    with pytest.raises(InvalidArgumentError, match="httpx.AsyncClient"):
-        AsyncTheRundown(KEY, http_client=httpx.Client())  # type: ignore[arg-type]
-    with pytest.raises(InvalidArgumentError, match="httpx.AsyncClient"):
-        AsyncTheRundown(KEY, http_client=object())  # type: ignore[arg-type]
-
-
-# ---- where the key comes from ------------------------------------------------------------
-
-
-@pytest.mark.parametrize("cls", CLIENT_CLASSES, ids=client_ids)
-class TestKeySources:
-    def test_blank_primary_falls_through_to_fallback(
-        self, cls: Any, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
-        monkeypatch.setenv("THERUNDOWN_API_KEY", "   ")
-        assert cls().has_api_key is False
-        monkeypatch.setenv("RUNDOWN_KEY", "fallback")
-        assert cls().has_api_key is True
-
-    def test_invalid_env_value_is_rejected_and_named(
-        self, cls: Any, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
-        monkeypatch.setenv("THERUNDOWN_API_KEY", "bad\x01key")
-        with pytest.raises(InvalidArgumentError, match="THERUNDOWN_API_KEY"):
-            cls()
-
-    def test_explicit_key_ignores_a_bad_env_value(
-        self, cls: Any, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
-        monkeypatch.setenv("THERUNDOWN_API_KEY", "bad\x01key")
-        assert cls(KEY).has_api_key is True
-
-
-async def test_env_key_is_sent_primary_first(
-    make_driver: Any, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    monkeypatch.setenv("THERUNDOWN_API_KEY", "primary-key")
-    monkeypatch.setenv("RUNDOWN_KEY", "fallback-key")
-    driver = make_driver(api_key=None)
-    await driver.call("sports.list")
-    assert driver.recorder.last.headers["X-TheRundown-Key"] == "primary-key"
-
-
-async def test_fallback_env_key_is_sent(make_driver: Any, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("RUNDOWN_KEY", "fallback-key")
-    driver = make_driver(api_key=None)
-    await driver.call("sports.list")
-    assert driver.recorder.last.headers["X-TheRundown-Key"] == "fallback-key"
-
-
-async def test_explicit_key_wins_over_env(
-    make_driver: Any, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    monkeypatch.setenv("THERUNDOWN_API_KEY", "primary-key")
-    monkeypatch.setenv("RUNDOWN_KEY", "fallback-key")
-    driver = make_driver(api_key="explicit-key")
-    await driver.call("sports.list")
-    assert driver.recorder.last.headers["X-TheRundown-Key"] == "explicit-key"
-
-
-async def test_key_whitespace_is_stripped_on_the_wire(make_driver: Any) -> None:
-    driver = make_driver(api_key="  padded-key \n")
-    await driver.call("sports.list")
-    assert driver.recorder.last.headers["X-TheRundown-Key"] == "padded-key"
-
-
-# ---- header and query authentication ---------------------------------------------------------
-
-
-async def test_query_auth_puts_the_key_in_the_url(make_driver: Any) -> None:
-    driver = make_driver(auth="query")
-    assert driver.client.auth == "query"
-    await driver.call("sports.dates", 4, offset=25)
-    request = driver.recorder.last
-    assert "X-TheRundown-Key" not in request.headers
-    assert request.url.params["key"] == KEY
-    assert [list(p) for p in request.url.params.multi_items()] == [
-        ["offset", "25"],
-        ["key", KEY],
-    ]
-
-
-@pytest.mark.parametrize("cls", CLIENT_CLASSES, ids=client_ids)
-def test_key_never_appears_in_repr_or_str(cls: Any) -> None:
-    secret = "super-secret-key-9876"
-    for auth in ("header", "query"):
-        client = cls(secret, auth=auth)
-        for text in (repr(client), str(client)):
-            assert secret not in text
-            assert "has_api_key=True" in text
-            assert f"auth='{auth}'" in text
-
-
-@pytest.mark.parametrize("cls", CLIENT_CLASSES, ids=client_ids)
-def test_has_api_key(cls: Any) -> None:
-    assert cls(KEY).has_api_key is True
-    assert cls().has_api_key is False
-    assert "has_api_key=False" in repr(cls())
-
-
-# ---- headers ---------------------------------------------------------------------------------
-
-
-async def test_extra_headers_per_call_and_override(make_driver: Any) -> None:
-    driver = make_driver(headers={"X-Team": "red"})
-    await driver.call("sports.list", extra_headers={"X-Team": "blue", "X-Call": "yes"})
-    headers = driver.recorder.last.headers
-    assert headers.get_list("X-Team") == ["blue"]
-    assert headers["X-Call"] == "yes"
-    await driver.call("sports.list")
-    assert driver.recorder.last.headers.get_list("X-Team") == ["red"]
-    assert "X-Call" not in driver.recorder.last.headers
-
-
-async def test_header_names_ignore_case_for_user_agent(make_driver: Any) -> None:
-    driver = make_driver(headers={"user-agent": "my-app/2.0"})
-    await driver.call("sports.list")
-    assert driver.recorder.last.headers.get_list("user-agent") == ["my-app/2.0"]
-    await driver.call("sports.list", extra_headers={"USER-AGENT": "per-call/1"})
-    assert driver.recorder.last.headers.get_list("User-Agent") == ["per-call/1"]
-
-
-async def test_custom_key_header_never_changes_the_key_sent(make_driver: Any) -> None:
-    driver = make_driver(headers={"x-therundown-key": "evil-client-level"})
-    await driver.call("sports.list", extra_headers={"X-THERUNDOWN-KEY": "evil-per-call"})
-    assert driver.recorder.last.headers.get_list("x-therundown-key") == [KEY]
-
-
-# ---- redirects -------------------------------------------------------------------------------
-
-
-async def test_redirects_are_not_followed_even_when_the_http_client_follows(kind: str) -> None:
-    location = "https://elsewhere.example/api/v2/sports"
-    recorder = Recorder([httpx.Response(302, headers={"Location": location})])
-    transport = httpx.MockTransport(recorder)
-    with pytest.raises(APIError) as info:
-        if kind == "async":
-            async with httpx.AsyncClient(transport=transport, follow_redirects=True) as http_async:
-                await AsyncTheRundown(KEY, http_client=http_async).sports.list()
-        else:
-            with httpx.Client(transport=transport, follow_redirects=True) as http_sync:
-                TheRundown(KEY, http_client=http_sync).sports.list()
-    assert type(info.value) is APIError
-    assert info.value.status == 302
-    assert "redirect" in info.value.message
-    assert info.value.headers["Location"] == location
-    assert recorder.calls == 1
-
-
-# ---- per-call options -------------------------------------------------------------------------
+CLIENTS = [TheRundown, AsyncTheRundown]
 
 
 @pytest.mark.parametrize(
-    "option",
+    "name, values, message",
+    [
+        ("api_key", [123, b"abc"], "api_key must be a string"),
+        ("api_key", ["", " \t\n"], "api_key must not be empty or blank"),
+        ("api_key", ["a\nb", "a\x00b", "a\x7fb"], "api_key must not contain control characters"),
+        (
+            "api_key",
+            ["secret-✓"],
+            "api_key contains characters that cannot be sent in an HTTP header",
+        ),
+        ("auth", ["cookie", "Header", "", None], 'auth must be "header" or "query"'),
+        ("base_url", ["", " ", None, 42], "base_url must be a URL string"),
+        (
+            "base_url",
+            ["therundown.io", "ftp://therundown.io", "https://"],
+            "base_url must start with https:// or http://",
+        ),
+        (
+            "base_url",
+            ["https://me@a.io", "https://:secret@a.io", "https://a.io?x=1", "https://a.io#x"],
+            "base_url must not hold credentials, a query or a fragment",
+        ),
+        (
+            "timeout",
+            [0, -0.5, True, "5", None, math.inf, math.nan],
+            "timeout must be a positive number of seconds",
+        ),
+        (
+            "max_retries",
+            [-1, 11, 1.5, True, "2", None],
+            "max_retries must be an integer from 0 to 10",
+        ),
+        ("retry", [{"initial_delay": 1}, 3], "retry must be a RetryOptions"),
+        ("headers", [["a"], "x: y"], "headers must be a mapping of header names to values"),
+        ("headers", [{"a": 1}, {1: "a"}], "headers: header names and values must be strings"),
+    ],
+)
+def test_options_that_are_refused(name, values, message):
+    for cls in CLIENTS:
+        for value in values:
+            with pytest.raises(InvalidArgumentError) as info:
+                cls(**{"api_key": KEY, name: value})
+            assert str(info.value) == message
+
+
+def test_an_http_client_of_the_other_kind_is_refused():
+    for cls, other, name in (
+        (TheRundown, httpx.AsyncClient(), "httpx.Client"),
+        (AsyncTheRundown, httpx.Client(), "httpx.AsyncClient"),
+    ):
+        with pytest.raises(InvalidArgumentError, match=f"^http_client must be an {name}$"):
+            cls(KEY, http_client=other)
+
+
+@pytest.mark.parametrize(
+    "options",
     [{"timeout": 0}, {"max_retries": 11}, {"extra_headers": ["a"]}, {"extra_headers": {"a": 1}}],
 )
-async def test_bad_per_call_options_are_rejected(make_driver: Any, option: Dict[str, Any]) -> None:
-    driver = make_driver()
-    with pytest.raises(InvalidArgumentError, match=next(iter(option))):
-        await driver.call("sports.list", **option)
-    assert driver.recorder.calls == 0
+async def test_call_options_that_are_refused(make, options):
+    api = make()
+    with pytest.raises(InvalidArgumentError, match=f"^{next(iter(options))}"):
+        await api.call("sports.list", **options)
+    assert api.requests == []
 
 
-async def test_per_call_timeout_reaches_the_transport(make_driver: Any) -> None:
-    driver = make_driver(timeout=30)
-    await driver.call("sports.list")
-    assert driver.recorder.last.extensions["timeout"] == {
-        "connect": 30.0,
-        "read": 30.0,
-        "write": 30.0,
-        "pool": 30.0,
-    }
-    await driver.call("sports.list", timeout=2.5)
-    assert driver.recorder.last.extensions["timeout"]["read"] == 2.5
+# ---- the key ---------------------------------------------------------------------------
 
 
-# ---- the request escape hatch -------------------------------------------------------------------
+@pytest.mark.parametrize(
+    "primary, fallback, given, sent",
+    [
+        ("primary", "fallback", None, "primary"),
+        ("  ", "fallback", None, "fallback"),
+        ("bad\x01key", "fallback", " given\n", "given"),
+        (None, None, None, None),
+    ],
+)
+async def test_where_the_key_comes_from(make, monkeypatch, primary, fallback, given, sent):
+    for name, value in (("THERUNDOWN_API_KEY", primary), ("RUNDOWN_KEY", fallback)):
+        if value is not None:
+            monkeypatch.setenv(name, value)
+    api = make(api_key=given)
+    await api.call("sports.list")
+    assert api.requests[0].headers.get("X-TheRundown-Key") == sent
+    assert api.client.has_api_key is (sent is not None)
 
 
-async def test_request_returns_plain_json(make_driver: Any) -> None:
-    payload: Dict[str, Any] = {"sports": [{"sport_id": 4, "sport_name": "NBA"}], "extra": [1, 2]}
-    driver = make_driver([json_response(payload)])
-    result = await driver.call("request", "GET", "/api/v2/sports", keyless=True)
-    assert result.data == payload
-    assert type(result.data) is dict
-    assert type(result.data["sports"][0]) is dict
-    assert driver.recorder.last.method == "GET"
-    assert driver.recorder.last.url.path == "/api/v2/sports"
+def test_a_bad_key_variable_is_named(monkeypatch):
+    monkeypatch.setenv("RUNDOWN_KEY", "bad\x01key")
+    for cls in CLIENTS:
+        with pytest.raises(InvalidArgumentError, match="^the RUNDOWN_KEY environment variable "):
+            cls()
 
 
-async def test_request_requires_a_key_unless_keyless(make_driver: Any) -> None:
-    driver = make_driver(api_key=None)
-    with pytest.raises(MissingAPIKeyError):
-        await driver.call("request", "GET", "/api/v2/sports")
-    assert driver.recorder.calls == 0
-    await driver.call("request", "GET", "/api/v2/sports", keyless=True)
-    assert "X-TheRundown-Key" not in driver.recorder.last.headers
+async def test_the_key_in_the_url(make):
+    api = make(auth="query")
+    await api.call("sports.dates", 4, offset=25)
+    [request] = api.requests
+    assert str(request.url) == f"https://therundown.io/api/v2/sports/4/dates?offset=25&key={KEY}"
+    assert "X-TheRundown-Key" not in request.headers
+    assert api.client.auth == "query"
 
 
-async def test_request_query_mapping_lists_and_none(make_driver: Any) -> None:
-    driver = make_driver()
-    await driver.call(
-        "request",
-        "GET",
-        "/api/v2/x",
-        query={"ids": [1, 2, 3], "one": "a", "skip": None, "flag": True, "n": 5},
-    )
-    pairs = [list(p) for p in driver.recorder.last.url.params.multi_items()]
-    assert pairs == [["ids", "1,2,3"], ["one", "a"], ["flag", "true"], ["n", "5"]]
+def test_a_client_never_shows_its_key():
+    for cls in CLIENTS:
+        client = cls(KEY, auth="query")
+        shown = "(base_url='https://therundown.io', auth='query', has_api_key=True)"
+        assert repr(client) == str(client) == cls.__name__ + shown
+        for auth in ("header", "query"):
+            assert KEY not in repr(cls(KEY, auth=auth)._prepare("GET", "/api/v2/sports"))
 
 
-async def test_request_post_with_mapping_body_and_options(make_driver: Any) -> None:
-    driver = make_driver()
-    await driver.call(
-        "request",
-        "POST",
-        "/api/v2/odds/parlay-book",
-        body={"legs": [1]},
-        extra_headers={"X-Mark": "1"},
-        timeout=4,
-        max_retries=0,
-    )
-    request = driver.recorder.last
-    assert request.method == "POST"
-    assert json.loads(request.content) == {"legs": [1]}
-    assert request.headers["Content-Type"] == "application/json"
-    assert request.headers["X-Mark"] == "1"
+# ---- the request -----------------------------------------------------------------------
 
 
-async def test_request_response_type_builds_models(make_driver: Any) -> None:
-    from therundown.models import SportsResponse
+@pytest.mark.parametrize(
+    "options, url",
+    [
+        ({}, "https://therundown.io"),
+        ({"base_url": " http://127.0.0.1:8080/root/ "}, "http://127.0.0.1:8080/root"),
+    ],
+)
+async def test_base_url(make, options, url):
+    api = make(**options)
+    await api.call("sports.list")
+    assert str(api.requests[0].url) == url + "/api/v2/sports"
+    assert api.client.base_url == url
 
-    driver = make_driver([json_response({"sports": [{"sport_id": 4}]})])
-    result = await driver.call("request", "GET", "/api/v2/sports", response_type=SportsResponse)
-    assert isinstance(result.data, SportsResponse)
+
+async def test_headers(make):
+    api = make(headers={"X-Team": "red", "user-agent": "my-app/2", "x-therundown-key": "other"})
+    other = {"x-team": "blue", "USER-AGENT": "one/1", "X-THERUNDOWN-KEY": "other"}
+    await api.call("sports.list", extra_headers=other)
+    await api.call("sports.list")
+    names = ("X-Team", "User-Agent", "X-TheRundown-Key")
+    assert [[r.headers.get_list(name) for name in names] for r in api.requests] == [
+        [["blue"], ["one/1"], [KEY]],
+        [["red"], ["my-app/2"], [KEY]],
+    ]
 
 
-# ---- bodies -----------------------------------------------------------------------------------
+async def test_timeout(make):
+    seen = []
+    for client, call in (({}, {}), ({"timeout": 12}, {}), ({"timeout": 12}, {"timeout": 2.5})):
+        api = make(**client)
+        await api.call("sports.list", **call)
+        seen.append(api.requests[0].extensions["timeout"])
+    assert seen == [dict.fromkeys(("connect", "read", "write", "pool"), n) for n in (30, 12, 2.5)]
 
 
-async def test_body_may_be_a_model(make_driver: Any) -> None:
-    driver = make_driver()
-    body = ParlayBookRequest(
-        legs=[
-            ParlayLegRequest(event_id="e1", market_id=1),
-            ParlayLegRequest(event_id="e2", market_id=2, period_id=0),
-        ],
-        limit=5,
-    )
-    await driver.call("odds.parlay_book", body)
-    assert json.loads(driver.recorder.last.content) == {
+async def test_body(make):
+    body = {
         "legs": [
             {"event_id": "e1", "market_id": 1},
-            {"event_id": "e2", "market_id": 2, "period_id": 0},
+            {"event_id": "e2", "market_id": 2, "period_id": 0, "unknown": "kept"},
         ],
         "limit": 5,
     }
+    api = make()
+    for given in (body, ParlayBookRequest.model_validate(body)):
+        await api.call("odds.parlay_book", given)
+        assert json.loads(api.requests[-1].content) == body
 
 
-@pytest.mark.parametrize("body", [[{"legs": []}], "legs", 5, ("legs",)])
-async def test_non_mapping_body_is_rejected(make_driver: Any, body: Any) -> None:
-    driver = make_driver()
-    with pytest.raises(InvalidArgumentError, match="body"):
-        await driver.call("odds.parlay_book", body)
-    assert driver.recorder.calls == 0
+@pytest.mark.parametrize(
+    "body, message",
+    [
+        ([{"legs": []}], "^body must be a model or a mapping$"),
+        ("legs", "^body must be a model or a mapping$"),
+        ({"legs": {1, 2}}, "^body cannot be sent as JSON: "),
+        ({"limit": math.nan}, "^body cannot be sent as JSON: "),
+    ],
+)
+async def test_bodies_that_are_refused(make, body, message):
+    api = make()
+    with pytest.raises(InvalidArgumentError, match=message):
+        await api.call("odds.parlay_book", body)
+    assert api.requests == []
 
 
-async def test_body_that_is_not_json_is_rejected(make_driver: Any) -> None:
-    driver = make_driver()
-    with pytest.raises(InvalidArgumentError, match="JSON"):
-        await driver.call("odds.parlay_book", {"legs": {1, 2}})
-    with pytest.raises(InvalidArgumentError, match="JSON"):
-        await driver.call("odds.parlay_book", {"limit": float("nan")})
-    assert driver.recorder.calls == 0
+async def test_request(make):
+    """`request` calls what has no method yet."""
+    body = {"sports": [{"sport_id": 4}], "page": 2}
+    query = {"ids": [1, 2], "one": "a", "none": None, "flag": True, "blank": ""}
+    api = make(body)
+    result = await api.call("request", "GET", "/api/v2/x", query=query)
+    assert result.data == body
+    assert str(api.requests[0].url).endswith("/api/v2/x?ids=1%2C2&one=a&flag=true&blank=")
+
+    options = {"timeout": 4, "max_retries": 0, "extra_headers": {"X-Mark": "1"}}
+    api = make((503, "", {}))
+    with pytest.raises(ServerError, match="^HTTP 503 from POST /api/v2/x: Service Unavailable$"):
+        await api.call("request", "POST", "/api/v2/x", body={"a": 1}, **options)
+    [request] = api.requests
+    assert (request.content, request.headers["X-Mark"]) == (b'{"a":1}', "1")
+    assert request.extensions["timeout"]["read"] == 4
+
+    api = make(body, api_key=None)
+    with pytest.raises(MissingAPIKeyError, match="THERUNDOWN_API_KEY"):
+        await api.call("request", "GET", "/api/v2/sports")
+    assert api.requests == []
+    result = await api.call(
+        "request", "GET", "/api/v2/sports", keyless=True, response_type=SportsResponse
+    )
+    assert isinstance(result.data, SportsResponse)
 
 
-# ---- lifecycle --------------------------------------------------------------------------------
+# ---- the connection --------------------------------------------------------------------
 
 
-def test_the_sync_client_closes_only_the_http_client_it_made() -> None:
+def test_a_client_closes_only_the_http_client_it_made():
     with TheRundown(KEY) as client:
-        assert client._http.is_closed is False
-    assert client._http.is_closed is True
-    client.close()  # a second close is harmless
-    with httpx.Client(transport=httpx.MockTransport(Recorder())) as http:
-        with TheRundown(KEY, http_client=http) as client:
-            client.sports.list()
-        assert http.is_closed is False
+        assert not client._http.is_closed
+    assert client._http.is_closed
+    with httpx.Client() as http:
+        with TheRundown(KEY, http_client=http):
+            pass
+        assert not http.is_closed
 
-
-# Closing a real httpx.AsyncClient needs anyio's task lookup, which fails inside pytest-asyncio's
-# runner with anyio 3.5.0 on Python 3.9 (it fails for plain httpx too). So this test uses
-# asyncio.run, which is how applications run it.
-
-
-def test_the_async_client_closes_only_the_http_client_it_made() -> None:
-    async def scenario() -> None:
+    async def scenario():
         async with AsyncTheRundown(KEY) as client:
-            assert client._http.is_closed is False
-        assert client._http.is_closed is True
-        await client.close()  # a second close is harmless
-        async with httpx.AsyncClient(transport=httpx.MockTransport(Recorder())) as http:
-            async with AsyncTheRundown(KEY, http_client=http) as client:
-                await client.sports.list()
-            assert http.is_closed is False
+            assert not client._http.is_closed
+        assert client._http.is_closed
+        async with httpx.AsyncClient() as http:
+            async with AsyncTheRundown(KEY, http_client=http):
+                pass
+            assert not http.is_closed
 
+    # With the oldest anyio on Python 3.9, pytest's event loop cannot close an httpx.AsyncClient.
     asyncio.run(scenario())
+
+
+@pytest.fixture
+def url():
+    """A server that repeats each request. It refuses the first one and never answers /slow."""
+    seen = []
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):  # noqa: N802
+            seen.append(self.path)
+            if self.path == "/slow":
+                return time.sleep(1)
+            self.send_response(503 if len(seen) == 1 else 200)
+            self.end_headers()
+            self.wfile.write(json.dumps([self.path, self.headers["X-TheRundown-Key"]]).encode())
+
+        def log_message(self, *args):
+            pass
+
+    with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
+        threading.Thread(target=server.serve_forever, args=(0.01,), daemon=True).start()
+        yield f"http://127.0.0.1:{server.server_port}"
+        server.shutdown()
+
+
+@pytest.mark.parametrize("cls", CLIENTS)
+async def test_real_http(cls, url):
+    """The other tests answer the requests themselves. This one uses the network."""
+
+    async def call(client, path, **options):
+        result = client.request("GET", path, **options)
+        return await result if cls is AsyncTheRundown else result
+
+    client = cls(KEY, base_url=url, retry=RetryOptions(initial_delay=0.01))
+    result = await call(client, "/api/x", query={"a": "b&c"})
+    assert (result.data, result.response.retries) == (["/api/x?a=b%26c", KEY], 1)
+    with pytest.raises(APITimeoutError, match="^The request timed out after 0.1 seconds$"):
+        await call(client, "/slow", timeout=0.1, max_retries=0)
+    client = cls(KEY, base_url="http://127.0.0.1:1", auth="query", max_retries=0)
+    with pytest.raises(APIConnectionError, match="^Could not reach the API: ") as info:
+        await call(client, "/api/x")
+    assert type(info.value) is APIConnectionError

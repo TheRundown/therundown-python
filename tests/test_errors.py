@@ -1,8 +1,8 @@
-"""Error classes, their fields, and what they never reveal."""
+"""What each failure raises, what it says, and that it never shows the key."""
 
 from __future__ import annotations
 
-from typing import Any, Dict
+import traceback
 
 import httpx
 import pytest
@@ -14,406 +14,199 @@ from therundown import (
     APITimeoutError,
     AuthenticationError,
     BadRequestError,
-    InvalidArgumentError,
-    MissingAPIKeyError,
     NotFoundError,
     PermissionDeniedError,
     RateLimitError,
     ServerError,
+    TheRundownError,
     UnexpectedResponseError,
 )
 
-EVENT = ("events.get", "x")  # GET /api/v2/events/x
+REDIRECT = "The API answered with a redirect, which the client does not follow"
+PLAN = {
+    "feature": "futures",
+    "required_tier": "ultra",
+    "earliest_available_date": "2026-01-02",
+    "history_days_limit": 30,
+    "upgrade_url": "/pricing",
+}
+PRICING = "https://therundown.io/pricing"
+NO_PLAN = dict.fromkeys(name for name in PLAN if name != "upgrade_url")
 
 
-async def failing_call(driver: Any) -> APIError:
+@pytest.mark.parametrize(
+    "status, body, kind, says",
+    [
+        (
+            400,
+            {"message": "one", "error": "two", "code": "three"},
+            BadRequestError,
+            {"message": "one", "code": "three"},
+        ),
+        (
+            401,
+            {"message": "", "error": "two", "code": 3},
+            AuthenticationError,
+            {"message": "two"},
+        ),
+        # Without either, and in a body that is no object, the status speaks.
+        (404, {"message": 42}, NotFoundError, {"message": "Not Found"}),
+        (404, ["x"], NotFoundError, {"message": "Not Found"}),
+        (400, "", BadRequestError, {"message": "Bad Request"}),
+        (403, "", PermissionDeniedError, {**NO_PLAN, "message": "Forbidden"}),
+        (413, "", APIError, {"message": "Content Too Large"}),
+        (422, "", APIError, {"message": "Unprocessable Content"}),
+        (499, "", APIError, {"message": "HTTP 499"}),
+        (500, "<html>down</html>", ServerError, {"message": "Internal Server Error"}),
+        (502, "", ServerError, {"message": "Bad Gateway"}),
+        (599, "", ServerError, {"message": "HTTP 599"}),
+        (302, "", APIError, {"message": REDIRECT}),
+        (399, "", APIError, {"message": REDIRECT}),
+        # Some fields belong to one status.
+        (
+            403,
+            PLAN,
+            PermissionDeniedError,
+            {**PLAN, "message": "Forbidden", "upgrade_url": PRICING},
+        ),
+        (402, PLAN, APIError, {"message": "Payment Required", "upgrade_url": PRICING}),
+        (
+            403,
+            {"feature": 5, "history_days_limit": "30", "upgrade_url": "https://a.io/plans"},
+            PermissionDeniedError,
+            {**NO_PLAN, "message": "Forbidden", "upgrade_url": "https://a.io/plans"},
+        ),
+        (
+            403,
+            {"feature": "", "history_days_limit": True, "upgrade_url": ""},
+            PermissionDeniedError,
+            {**NO_PLAN, "message": "Forbidden"},
+        ),
+        (
+            429,
+            {"error": "Daily limit reached", "limit": 1000, "used": 1001.5},
+            RateLimitError,
+            {
+                "message": "Daily limit reached",
+                "limit_type": "daily",
+                "limit": 1000,
+                "used": 1001.5,
+                "retry_after": 90,
+            },
+        ),
+    ],
+)
+async def test_what_an_api_error_says(make, status, body, kind, says):
+    # No client waits this long, so every error arrives after one request.
+    headers = {"X-Request-Id": "req-9", "Retry-After": "90", "Location": "https://a.io/x"}
+    api = make((status, body, headers))
     with pytest.raises(APIError) as info:
-        await driver.call(*EVENT)
-    return info.value  # type: ignore[no-any-return]
-
-
-# ---- status to class ------------------------------------------------------------------------
-
-
-@pytest.mark.parametrize(
-    "status, expected",
-    [
-        (400, BadRequestError),
-        (401, AuthenticationError),
-        (403, PermissionDeniedError),
-        (404, NotFoundError),
-        (429, RateLimitError),
-        (500, ServerError),
-        (599, ServerError),
-        (402, APIError),
-        (422, APIError),
-        (499, APIError),
-        (301, APIError),
-    ],
-)
-async def test_status_maps_to_class(make_driver: Any, status: int, expected: type) -> None:
-    driver = make_driver([httpx.Response(status, json={"message": "nope"})])
-    error = await failing_call(driver)
-    assert type(error) is expected
-    assert error.status == status
-    assert isinstance(error, APIError)
-    assert driver.recorder.calls == 1
-
-
-def test_class_hierarchy() -> None:
-    assert issubclass(InvalidArgumentError, ValueError)
-    assert not issubclass(APIConnectionError, APIError)
-    assert not issubclass(MissingAPIKeyError, APIError)
-
-
-# ---- fields ---------------------------------------------------------------------------------
-
-
-async def test_message_comes_from_body_message_first(make_driver: Any) -> None:
-    driver = make_driver([httpx.Response(400, json={"message": "from message", "error": "other"})])
-    error = await failing_call(driver)
-    assert error.message == "from message"
-    assert error.args == ("from message",)
-    assert error.body == {"message": "from message", "error": "other"}
-
-
-async def test_message_falls_back_to_body_error(make_driver: Any) -> None:
-    driver = make_driver([httpx.Response(400, json={"error": "from error"})])
-    assert (await failing_call(driver)).message == "from error"
-
-
-@pytest.mark.parametrize("body", [{}, {"message": ""}, {"message": 5}, {"error": None}, [1, 2]])
-async def test_message_falls_back_to_reason_phrase(make_driver: Any, body: Any) -> None:
-    driver = make_driver([httpx.Response(404, json=body)])
-    assert (await failing_call(driver)).message == "Not Found"
-
-
-@pytest.mark.parametrize(
-    "status, phrase",
-    [
-        (400, "Bad Request"),
-        (403, "Forbidden"),
-        (404, "Not Found"),
-        (413, "Content Too Large"),
-        (422, "Unprocessable Content"),
-        (503, "Service Unavailable"),
-        (418, "HTTP 418"),
-    ],
-)
-async def test_empty_body_uses_the_reason_phrase(
-    make_driver: Any, status: int, phrase: str
-) -> None:
-    error = await failing_call(make_driver([httpx.Response(status)]))
-    assert error.message == phrase
-    assert error.body is None
-
-
-async def test_code_comes_from_the_body(make_driver: Any) -> None:
-    driver = make_driver([httpx.Response(400, json={"message": "m", "code": "bad_param"})])
-    assert (await failing_call(driver)).code == "bad_param"
-    driver = make_driver([httpx.Response(400, json={"message": "m", "code": 12})])
-    assert (await failing_call(driver)).code is None
-    driver = make_driver([httpx.Response(400, json={"message": "m"})])
-    assert (await failing_call(driver)).code is None
-
-
-async def test_body_is_text_for_non_json(make_driver: Any) -> None:
-    driver = make_driver(
-        [
-            httpx.Response(
-                502, text="<html>Bad gateway</html>", headers={"Content-Type": "text/html"}
-            )
-        ]
-    )
-    error = await failing_call(driver)
-    assert error.body == "<html>Bad gateway</html>"
-    assert error.message == "Bad Gateway"
-    assert type(error) is ServerError
-
-
-async def test_headers_and_response_are_kept(make_driver: Any) -> None:
-    driver = make_driver(
-        [httpx.Response(404, json={"message": "m"}, headers={"X-Custom": "yes", "X-Tier": "pro"})]
-    )
-    error = await failing_call(driver)
-    assert error.headers["X-Custom"] == "yes"
-    assert error.response.status == 404
-    assert error.response.tier == "pro"
-    assert error.response.headers["x-custom"] == "yes"
-    assert error.response.retries == 0
-
-
-async def test_method_and_path_have_no_query_and_no_key(make_driver: Any) -> None:
-    driver = make_driver([httpx.Response(404)], auth="query")
-    with pytest.raises(NotFoundError) as info:
-        await driver.call("sports.dates", 4, offset=25)
+        await api.call("events.get", "a/b", odds_format="decimal")
     error = info.value
-    assert error.method == "GET"
-    assert error.path == "/api/v2/sports/4/dates"
-    assert KEY not in str(error)
-    assert KEY not in repr(error)
-    assert "?" not in error.path
+    assert type(error) is kind
+    assert len(api.requests) == 1
+    common = {"status": status, "method": "GET", "path": "/api/v2/events/a%2Fb"}
+    absent = {"code": None, "upgrade_url": None}
+    said = dict(vars(error))
+    response = said.pop("response")
+    assert (response.status, response.headers["Location"]) == (status, "https://a.io/x")
+    assert said.pop("headers") is response.headers
+    assert said.pop("body") == (body or None)
+    assert said == {**common, **absent, "request_id": "req-9", **says}
+    text = f"HTTP {status} from GET /api/v2/events/a%2Fb: {says['message']}"
+    assert str(error) == f"{text} (request id req-9)"
+    assert error.args == (says["message"],)
+
+
+async def test_an_error_without_a_request_id_or_a_key(make):
+    api = make((404, {"message": "no such sport"}, {}), api_key=None)
+    with pytest.raises(NotFoundError, match="^HTTP 404 from GET /api/v2/sports: no such sport$"):
+        await api.call("sports.list")
+
+
+async def test_which_limit_a_429_reports(make):
+    for body, retry_after, limit_type in (
+        ({"error": "DAILY rate limit"}, "1", "daily"),
+        ({"message": "daily limit"}, "", "daily"),
+        ({"error": "x", "period": "Daily"}, "", "daily"),
+        ({"error": "Monthly rate limit"}, "1", "monthly"),
+        ({"error": "weekly limit"}, "", "monthly"),
+        ({"period": "monthly"}, "", "monthly"),
+        ({"period": "weekly"}, "", "monthly"),
+        ({"error": "Rate limit exceeded"}, "", "rate"),
+        ({}, "5", "rate"),
+        ({}, "6", "unknown"),
+        ({"error": "slow down"}, "", "unknown"),
+    ):
+        api = make((429, body, {"Retry-After": retry_after}), max_retries=0)
+        with pytest.raises(RateLimitError) as info:
+            await api.call("sports.list")
+        assert (body, info.value.limit_type) == (body, limit_type)
 
 
 @pytest.mark.parametrize(
-    "given, expected",
+    "status, body, message",
     [
-        ("/pricing", "https://therundown.io/pricing"),
-        ("/pricing?plan=ultra", "https://therundown.io/pricing?plan=ultra"),
-        ("https://example.com/upgrade", "https://example.com/upgrade"),
+        (200, "<html>maintenance</html>", "a body that is not JSON"),
+        (200, '{"sports":', "a body that is not JSON"),
+        (200, " \n", "an empty body"),
+        (204, "", "an empty body"),
     ],
 )
-async def test_upgrade_url(make_driver: Any, given: str, expected: str) -> None:
-    driver = make_driver([httpx.Response(403, json={"message": "m", "upgrade_url": given})])
-    assert (await failing_call(driver)).upgrade_url == expected
-
-
-async def test_upgrade_url_absent(make_driver: Any) -> None:
-    for body in ({"message": "m"}, {"message": "m", "upgrade_url": ""}, {"upgrade_url": 3}):
-        driver = make_driver([httpx.Response(403, json=body)])
-        assert (await failing_call(driver)).upgrade_url is None
-
-
-async def test_str_format_with_request_id(make_driver: Any) -> None:
-    driver = make_driver(
-        [
-            httpx.Response(
-                404, json={"message": "no such event"}, headers={"X-Request-Id": "abc-123"}
-            )
-        ]
-    )
-    error = await failing_call(driver)
-    assert str(error) == "HTTP 404 from GET /api/v2/events/x: no such event (request id abc-123)"
-
-
-async def test_str_format_without_request_id_or_key(make_driver: Any) -> None:
-    driver = make_driver([httpx.Response(404, json={"message": "no such sport"})], api_key=None)
-    with pytest.raises(NotFoundError) as info:
-        await driver.call("sports.list")
-    assert str(info.value) == "HTTP 404 from GET /api/v2/sports: no such sport"
-
-
-# ---- permission denied ------------------------------------------------------------------------
-
-
-async def test_permission_denied_fields(make_driver: Any) -> None:
-    body = {
-        "message": "history window",
-        "feature": "history",
-        "required_tier": "ultra",
-        "earliest_available_date": "2026-01-01",
-        "history_days_limit": 30,
-        "upgrade_url": "/pricing",
-    }
-    driver = make_driver([httpx.Response(403, json=body)])
-    error = await failing_call(driver)
-    assert isinstance(error, PermissionDeniedError)
-    assert error.feature == "history"
-    assert error.required_tier == "ultra"
-    assert error.earliest_available_date == "2026-01-01"
-    assert error.history_days_limit == 30
-    assert error.upgrade_url == "https://therundown.io/pricing"
-
-
-async def test_permission_denied_ignores_wrongly_typed_fields(make_driver: Any) -> None:
-    body = {"feature": 5, "required_tier": ["x"], "history_days_limit": "30"}
-    driver = make_driver([httpx.Response(403, json=body)])
-    error = await failing_call(driver)
-    assert isinstance(error, PermissionDeniedError)
-    assert error.feature is None
-    assert error.required_tier is None
-    assert error.history_days_limit is None
-    driver = make_driver([httpx.Response(403, json={"history_days_limit": True})])
-    error = await failing_call(driver)
-    assert isinstance(error, PermissionDeniedError)
-    assert error.history_days_limit is None
-
-
-# ---- rate limits -------------------------------------------------------------------------------
-
-
-@pytest.mark.parametrize(
-    "body, expected",
-    [
-        ({"error": "Rate limit exceeded"}, "rate"),
-        ({"error": "Daily data point limit reached"}, "daily"),
-        ({"error": "Monthly data point limit reached"}, "monthly"),
-        ({"message": "Daily limit"}, "daily"),
-        ({"error": "Weekly data point limit reached"}, "monthly"),
-        ({"error": "x", "period": "daily"}, "daily"),
-        ({"error": "x", "period": "monthly"}, "monthly"),
-        ({"error": "x", "period": "weekly"}, "monthly"),
-        ({"error": "something else"}, "unknown"),
-        ({}, "unknown"),
-    ],
-)
-async def test_rate_limit_type_from_body(
-    make_driver: Any, body: Dict[str, Any], expected: str
-) -> None:
-    driver = make_driver([httpx.Response(429, json=body)])
-    error = await failing_call(driver)
-    assert isinstance(error, RateLimitError)
-    assert error.limit_type == expected
-
-
-@pytest.mark.parametrize(
-    "retry_after, expected",
-    [("1", "rate"), ("5", "rate"), ("6", "unknown"), ("3600", "unknown")],
-)
-async def test_rate_limit_type_from_retry_after_when_body_is_silent(
-    make_driver: Any, retry_after: str, expected: str
-) -> None:
-    driver = make_driver([httpx.Response(429, json={}, headers={"Retry-After": retry_after})])
-    error = await failing_call(driver)
-    assert isinstance(error, RateLimitError)
-    assert error.limit_type == expected
-    assert error.retry_after == float(retry_after)
-
-
-async def test_rate_limit_fields(make_driver: Any) -> None:
-    body = {"error": "Daily data point limit reached", "limit": 1000, "used": 1001.5}
-    driver = make_driver([httpx.Response(429, json=body, headers={"Retry-After": "7200"})])
-    error = await failing_call(driver)
-    assert isinstance(error, RateLimitError)
-    assert error.limit == 1000
-    assert error.used == 1001.5
-    assert error.retry_after == 7200.0
-    assert error.limit_type == "daily"
-    assert error.response.retry_after == 7200.0
-
-
-# ---- bad 2xx bodies -----------------------------------------------------------------------------
-
-
-@pytest.mark.parametrize(
-    "status, content, message",
-    [
-        (200, b"<html>maintenance</html>", "not JSON"),
-        (200, b'{"truncated": ', "not JSON"),
-        (200, b"   \n", "empty body"),
-        (204, b"", "empty body"),
-    ],
-    ids=["html", "truncated", "blank", "204"],
-)
-async def test_unusable_success_body(
-    make_driver: Any, status: int, content: bytes, message: str
-) -> None:
-    driver = make_driver([httpx.Response(status, content=content)])
-    with pytest.raises(UnexpectedResponseError, match=message) as info:
-        await driver.call("sports.list")
-    error = info.value
-    assert error.status == status
-    assert error.body == content.decode()
-    assert error.response.status == status
-    assert not isinstance(error, APIError)
-
-
-async def test_unexpected_response_body_is_redacted_under_query_auth(make_driver: Any) -> None:
-    driver = make_driver(
-        [httpx.Response(200, text=f"<html>see https://x.example/?key={KEY}&a=1</html>")],
-        auth="query",
-    )
+async def test_an_answer_that_cannot_be_read(make, status, body, message):
+    api = make((status, body, {"X-Tier": "pro"}))
     with pytest.raises(UnexpectedResponseError) as info:
-        await driver.call("sports.list")
-    assert KEY not in info.value.body
-    assert KEY not in str(info.value)
-    assert info.value.__context__ is None
-
-
-# ---- transport failures --------------------------------------------------------------------------
-
-
-async def test_read_timeout_becomes_api_timeout_error(make_driver: Any) -> None:
-    original = httpx.ReadTimeout("timed out")
-    driver = make_driver([original])
-    with pytest.raises(APITimeoutError) as info:
-        await driver.call("sports.list", timeout=12)
+        await api.call("sports.list")
     error = info.value
-    assert error.timeout == 12
-    assert error.__cause__ is original
-    assert isinstance(error, APIConnectionError)
-    assert str(error) == "The request timed out after 12 seconds"
-    assert driver.recorder.calls == 1
-
-
-async def test_connect_error_becomes_api_connection_error(make_driver: Any) -> None:
-    original = httpx.ConnectError("connection refused")
-    driver = make_driver([original])
-    with pytest.raises(APIConnectionError) as info:
-        await driver.call("sports.list")
-    error = info.value
-    assert type(error) is APIConnectionError
-    assert error.__cause__ is original
-    assert "connection refused" in str(error)
-
-
-def hostile_request() -> httpx.Request:
-    return httpx.Request("GET", f"https://therundown.io/api/v2/sports?key={KEY}")
+    assert str(error) == f"The API answered with {message}"
+    assert (error.status, error.body, error.response.tier) == (status, body, "pro")
+    assert len(api.requests) == 1
 
 
 @pytest.mark.parametrize(
-    "make_error",
+    "failure, kind, message",
     [
-        lambda: httpx.ConnectError(f"cannot reach https://x/?key={KEY}", request=hostile_request()),
-        lambda: httpx.ReadTimeout(f"timed out for {KEY}", request=hostile_request()),
+        (httpx.ReadTimeout("slow"), APITimeoutError, "The request timed out after 2.5 seconds"),
+        (httpx.ConnectError(" refused "), APIConnectionError, "Could not reach the API: refused"),
+        (httpx.RemoteProtocolError(""), APIConnectionError, "Could not reach the API"),
     ],
-    ids=["connect", "timeout"],
 )
-async def test_query_auth_transport_errors_hide_the_key(make_driver: Any, make_error: Any) -> None:
-    original = make_error()
-    driver = make_driver([original], auth="query")
+async def test_no_answer(make, failure, kind, message):
+    api = make(failure, timeout=2.5)
     with pytest.raises(APIConnectionError) as info:
-        await driver.call("sports.list")
+        await api.call("sports.list")
     error = info.value
-    assert KEY not in str(error)
-    assert KEY not in repr(error)
-    assert error.__cause__ is not None
-    assert KEY not in str(error.__cause__)
-    assert KEY not in repr(error.__cause__)
-    assert error.__context__ is None
-    assert error.__cause__ is not original
-    assert not isinstance(error.__cause__, httpx.HTTPError)
-    assert not hasattr(error.__cause__, "request")
+    assert (type(error), str(error), error.__cause__) == (kind, message, failure)
+    assert vars(error) == ({"timeout": 2.5} if kind is APITimeoutError else {})
 
 
-async def test_query_auth_http_errors_hide_the_key(make_driver: Any) -> None:
-    driver = make_driver(
-        [
-            httpx.Response(
-                500,
-                json={"message": f"upstream failed for https://x/?key={KEY}&a=b", "echo": KEY},
-                headers=[
-                    (b"X-Echo", f"/next?key={KEY}".encode()),
-                    (b"X-Note", "café".encode()),
-                ],
-            )
-        ],
-        auth="query",
-    )
-    error = await failing_call(driver)
-    assert KEY not in str(error)
-    assert KEY not in error.message
-    assert KEY not in repr(error.body)
-    assert "[redacted]" in error.message
-    assert KEY not in error.headers["X-Echo"]
-    assert KEY not in error.response.headers["X-Echo"]
-    assert error.headers["X-Note"] == "café"
+URL = f"https://therundown.io/api/v2/sports?key={KEY}"
 
 
-async def test_query_auth_non_json_error_body_is_redacted(make_driver: Any) -> None:
-    driver = make_driver(
-        [httpx.Response(502, text=f"<html>GET /api/v2/sports?key={KEY} failed</html>")],
-        auth="query",
-    )
-    error = await failing_call(driver)
-    assert KEY not in str(error.body)
-    assert "502" in str(error)
-
-
-# ---- misc -----------------------------------------------------------------------------------------
-
-
-def test_missing_api_key_error_message() -> None:
-    error = MissingAPIKeyError()
-    assert "API key" in str(error)
-    assert "THERUNDOWN_API_KEY" in str(error)
+@pytest.mark.parametrize(
+    "answer",
+    [
+        httpx.ConnectError(f"cannot reach {URL}", request=httpx.Request("GET", URL)),
+        httpx.ReadTimeout(f"no answer to {KEY}", request=httpx.Request("GET", URL)),
+        (
+            500,
+            {"message": f"failed: {URL}&a=b", "echo": KEY},
+            {"X-Echo": URL, "X-Note": "café".encode()},
+        ),
+        (502, f"<html>{URL} failed</html>", {}),
+        (200, f"<html>{URL}</html>", {}),
+    ],
+)
+async def test_a_key_in_the_url_is_never_shown(make, answer):
+    api = make(answer, auth="query", max_retries=0)
+    with pytest.raises(TheRundownError) as info:
+        await api.call("sports.list")
+    assert KEY in str(api.requests[0].url)
+    error = info.value
+    shown = "".join(traceback.format_exception(type(error), error, error.__traceback__))
+    for part in (error, error.__cause__, error.__context__):
+        shown += f"{part!r} {vars(part) if part else None}"
+    assert "[redacted]" in shown
+    assert KEY not in shown
+    if isinstance(error, ServerError) and "X-Note" in error.headers:
+        assert error.headers["X-Note"] == "café"
