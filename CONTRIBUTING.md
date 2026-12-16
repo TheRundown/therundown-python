@@ -35,7 +35,7 @@ The unit tests use fixtures, a fake HTTP transport and local WebSocket servers. 
 
 ### Integration tests
 
-The integration tests call the live API and are skipped unless `THERUNDOWN_API_KEY` is set:
+The integration tests call the live API and need a key:
 
 ```sh
 THERUNDOWN_API_KEY=... pytest -m integration
