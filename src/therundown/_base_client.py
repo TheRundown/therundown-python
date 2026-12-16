@@ -288,14 +288,16 @@ class BaseClient:
         text = response.text
         if not 200 <= response.status_code < 300:
             raise self._api_error(text, info, request.method, request.path)
-        if text.strip() == "":
-            raise UnexpectedResponseError("The API answered with an empty body", text, info)
+        problem = ""
         try:
             raw = json.loads(text)
         except ValueError:
-            raise UnexpectedResponseError(
-                "The API answered with a body that is not JSON", self._redact(text), info
-            ) from None
+            problem = "a body that is not JSON" if text.strip() else "an empty body"
+        if problem:
+            # Raised outside the handler: the JSON error holds the whole body, which can repeat
+            # the request URL and so the key.
+            message = f"The API answered with {problem}"
+            raise UnexpectedResponseError(message, self._redact(text), info)
         return APIResult(data=parse_as(request.response_type, raw), response=info)
 
     def _transport_error(

@@ -317,6 +317,7 @@ async def test_unexpected_response_body_is_redacted_under_query_auth(make_driver
         await driver.call("sports.list")
     assert KEY not in info.value.body
     assert KEY not in str(info.value)
+    assert info.value.__context__ is None
 
 
 # ---- transport failures --------------------------------------------------------------------------
