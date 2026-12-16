@@ -81,20 +81,20 @@ def _check_api_key(value: Any, source: str) -> str:
     return key
 
 
-def _check_timeout(value: Any, name: str = "timeout") -> float:
+def _check_timeout(value: Any) -> float:
     if (
         isinstance(value, bool)
         or not isinstance(value, (int, float))
         or not value > 0
         or value == float("inf")
     ):
-        raise InvalidArgumentError(f"{name} must be a positive number of seconds")
+        raise InvalidArgumentError("timeout must be a positive number of seconds")
     return float(value)
 
 
-def _check_max_retries(value: Any, name: str = "max_retries") -> int:
+def _check_max_retries(value: Any) -> int:
     if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= MAX_RETRIES_LIMIT:
-        raise InvalidArgumentError(f"{name} must be an integer from 0 to {MAX_RETRIES_LIMIT}")
+        raise InvalidArgumentError(f"max_retries must be an integer from 0 to {MAX_RETRIES_LIMIT}")
     return value
 
 
@@ -248,20 +248,11 @@ class BaseClient:
     ) -> Tuple[str, Dict[str, str]]:
         """The WebSocket URL and handshake headers for a stream, with the key applied the way
         the client is configured."""
-        if self._api_key is None:
-            raise MissingAPIKeyError()
-        params = q.pairs(query)
-        headers = {"User-Agent": USER_AGENT}
-        for name, value in self._headers.items():
-            set_header(headers, name, value)
-        if self._auth == "query":
-            params.append(("key", self._api_key))
-        else:
-            set_header(headers, "X-TheRundown-Key", self._api_key)
-        url = re.sub(r"^http", "ws", self._base_url) + path
-        if params:
-            url += "?" + urlencode(params)
-        return url, headers
+        request = self._prepare("GET", path, query=query)
+        url = re.sub(r"^http", "ws", request.url)
+        if request.params:
+            url += "?" + urlencode(request.params)
+        return url, request.headers
 
     # ---- handling -------------------------------------------------------------
 

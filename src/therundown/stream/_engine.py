@@ -9,6 +9,7 @@ travel through the same buffer so they run in stream order, from the consumer's 
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import inspect
 import json
 import math
@@ -47,7 +48,9 @@ from .._errors import (
     TheRundownError,
 )
 from .._response import response_info
+from .._retry import backoff
 from ._errors import StreamBufferOverflowError, StreamClosedError
+from .messages import frame_type
 
 if TYPE_CHECKING:
     from .._base_client import BaseClient
@@ -156,18 +159,6 @@ def usage_frames_value(value: Any) -> Optional[str]:
     return str(value)
 
 
-async def run_callback(callback: Callable[[Any], Any], argument: Any) -> None:
-    """Runs a user callback. An error it raises must not break the stream."""
-    try:
-        result = callback(argument)
-        if inspect.isawaitable(result):
-            await result
-    except asyncio.CancelledError:
-        raise
-    except Exception:
-        pass  # The callback's own problem.
-
-
 class AsyncReconnectingStream(Generic[M]):
     """A WebSocket stream that reconnects. Read it with `async for`, inside `async with`.
 
@@ -226,7 +217,7 @@ class AsyncReconnectingStream(Generic[M]):
         self._include_heartbeats = options.get("include_heartbeats", False) is True
         self._on_open: Optional[Callable[[StreamOpenInfo], Any]] = options.get("on_open")
         self._on_close: Optional[Callable[[StreamCloseInfo], Any]] = options.get("on_close")
-        for name in ("on_open", "on_close"):
+        for name in ("on_open", "on_close", "on_gap"):
             if options.get(name) is not None and not callable(options[name]):
                 raise InvalidArgumentError(f"{name} must be callable")
 
@@ -235,7 +226,7 @@ class AsyncReconnectingStream(Generic[M]):
 
         self._state = "connecting"
         self._task: Optional[asyncio.Task[None]] = None
-        self._loop: Optional[asyncio.AbstractEventLoop] = None
+        # Set when the buffer or the state changes.
         self._wake: Optional[asyncio.Event] = None
         self._ws: Optional[ClientConnection] = None
         self._buffer: Deque[Item] = deque()
@@ -246,11 +237,9 @@ class AsyncReconnectingStream(Generic[M]):
         self._closes = 0
         self._ever_opened = False
         self._last_error: Optional[BaseException] = None
-        self._drop_reason: Optional[str] = None
         self._terminal_error: Optional[BaseException] = None
         self._terminal_raised = False
         self._heartbeat: Optional[asyncio.TimerHandle] = None
-        self._open_waiters: List[asyncio.Future[None]] = []
 
     # ---- public ---------------------------------------------------------------
 
@@ -265,14 +254,12 @@ class AsyncReconnectingStream(Generic[M]):
         Raises the error that ended the stream if it fails first. Waiting is optional:
         reading the stream connects it just the same.
         """
-        if self._state == "open":
-            return
-        if self._state == "closed":
-            raise self._terminal_error or StreamClosedError(1000, "", "The stream is closed")
-        self._start()
-        waiter: asyncio.Future[None] = asyncio.get_running_loop().create_future()
-        self._open_waiters.append(waiter)
-        await waiter
+        problem = "The stream is closed"
+        while self._state != "open":
+            if self._state == "closed":
+                raise self._terminal_error or StreamClosedError(1000, "", problem)
+            await self._change()
+            problem = "The stream was closed before it connected"
 
     async def close(self) -> None:
         """Closes the stream for good.
@@ -280,28 +267,15 @@ class AsyncReconnectingStream(Generic[M]):
         The connection ends with code 1000, a running loop finishes, and messages not yet
         read are dropped. Safe to call more than once.
         """
+        # A second call waits for the first, so that the connection still ends with code 1000.
+        again = self._state == "closed" and self._terminal_error is None
         if self._state != "closed":
             self._shutdown(None)
             self._buffer.clear()
-            self._buffered_messages = 0
-        ws, self._ws = self._ws, None
-        task = self._task
-        reading = task is not None and task is not asyncio.current_task() and not task.done()
-        if ws is not None:
-            try:
-                # The reader keeps taking frames off the connection meanwhile, so a busy
-                # stream closes at once.
-                await ws.close(1000)
-            except Exception:
-                pass  # Already gone.
-        if reading:
-            assert task is not None
-            if ws is not None:
-                # Let the reader see the close and finish by itself.
-                await asyncio.wait([task], timeout=CLOSE_TIMEOUT)
-            if not task.done():
-                task.cancel()
-                await asyncio.wait([task])
+        if self._task is not None:
+            if not again:
+                self._task.cancel()
+            await asyncio.wait([self._task])
 
     async def __aenter__(self) -> Any:
         await self.opened()
@@ -323,15 +297,17 @@ class AsyncReconnectingStream(Generic[M]):
             kind, first, second = await self._next_item()
             if kind == "message":
                 return first  # type: ignore[no-any-return]
-            if kind == "call":
-                await run_callback(first, second)
-                continue
-            raise StopAsyncIteration
+            if kind == "end":
+                raise StopAsyncIteration
+            with contextlib.suppress(Exception):  # The callback's own problem.
+                result = first(second)
+                if inspect.isawaitable(result):
+                    await result
 
     # ---- for subclasses -------------------------------------------------------
 
-    def _handle_frame(self, frame: Dict[str, Any]) -> Optional[M]:
-        """Turns a decoded frame into the message to deliver, or None to deliver nothing."""
+    def _handle_frame(self, frame: Dict[str, Any]) -> M:
+        """Turns a decoded frame into the message to deliver."""
         raise NotImplementedError
 
     async def _on_connected(self, reconnected: bool) -> None:
@@ -342,11 +318,10 @@ class AsyncReconnectingStream(Generic[M]):
 
     async def _send_json(self, action: Mapping[str, Any]) -> bool:
         """Sends a JSON action. Returns False when the stream is not connected right now."""
-        ws = self._ws
-        if self._state != "open" or ws is None:
+        if self._ws is None:
             return False
         try:
-            await ws.send(json.dumps(action, separators=(",", ":")))
+            await self._ws.send(json.dumps(action, separators=(",", ":")))
             return True
         except ConnectionClosed:
             return False
@@ -373,10 +348,14 @@ class AsyncReconnectingStream(Generic[M]):
                     self._terminal_raised = True
                     raise self._terminal_error
                 return END
-            self._start()
-            assert self._wake is not None
-            self._wake.clear()
-            await self._wake.wait()
+            await self._change()
+
+    async def _change(self) -> None:
+        """Waits until the buffer or the state changes. The first wait starts the stream."""
+        self._start()
+        assert self._wake is not None
+        self._wake.clear()
+        await self._wake.wait()
 
     def _notify(self) -> None:
         if self._wake is not None:
@@ -396,22 +375,17 @@ class AsyncReconnectingStream(Generic[M]):
         """Starts the reader on the running loop, the first time the stream is used."""
         if self._task is not None or self._state == "closed":
             return
-        self._loop = asyncio.get_running_loop()
         self._wake = asyncio.Event()
-        self._task = self._loop.create_task(self._run())
+        self._task = asyncio.create_task(self._run())
 
     async def _run(self) -> None:
         try:
-            while self._state != "closed":
-                code, reason, upgrade_error, was_open, stable = await self._session()
-                if self._state == "closed":
-                    return
-                delay = self._after_close(code, reason, upgrade_error, was_open, stable)
+            while True:
+                ended = await self._session()
+                delay = None if self._state == "closed" else self._after_close(*ended)
                 if delay is None:
                     return
                 await asyncio.sleep(delay)
-        except asyncio.CancelledError:
-            raise
         except Exception as error:
             # A defect in the SDK must end the stream loudly, never stall it.
             detail = repr(error)
@@ -427,15 +401,11 @@ class AsyncReconnectingStream(Generic[M]):
         connection opened, and whether it stayed open long enough to count as healthy.
         """
         url, headers = self._client._stream_target(self._path, self._query)
-        user_agent = None
-        for name in list(headers):
-            if name.lower() == "user-agent":
-                user_agent = headers.pop(name)
         try:
             ws = await connect(
                 url,
                 additional_headers=headers,
-                user_agent_header=user_agent,
+                user_agent_header=None,  # It is one of the headers above.
                 open_timeout=self._connect_timeout,
                 close_timeout=CLOSE_TIMEOUT,
                 # The server pings every 15 seconds and the heartbeat check below watches for
@@ -446,52 +416,40 @@ class AsyncReconnectingStream(Generic[M]):
             )
         except InvalidStatus as refused:
             return 1006, "", self._upgrade_error(refused), False, False
-        except asyncio.CancelledError:
-            raise
+        except (asyncio.TimeoutError, TimeoutError):
+            self._last_error = APIConnectionError(
+                f"The stream did not connect within {self._connect_timeout:g} seconds"
+            )
+            return 1006, "connect_timeout", None, False, False
         except Exception as error:
-            if isinstance(error, (asyncio.TimeoutError, TimeoutError)):
-                self._last_error = APIConnectionError(
-                    f"The stream did not connect within {self._connect_timeout:g} seconds"
-                )
-                return 1006, "connect_timeout", None, False, False
             detail = self._client._redact(str(error)).strip() or type(error).__name__
             self._last_error = APIConnectionError(detail)
             return 1006, "", None, False, False
 
-        if self._state == "closed":
-            await self._close_socket(ws)
-            return 1000, "", None, False, False
         self._ws = ws
         reconnected = self._ever_opened
         self._ever_opened = True
         self._state = "open"
         self._last_error = None
-        self._drop_reason = None
         opened_at = time.monotonic()
         code, reason = 1006, ""
         try:
             self._arm_heartbeat(ws)
             await self._on_connected(reconnected)
-            for waiter in self._open_waiters:
-                if not waiter.done():
-                    waiter.set_result(None)
-            self._open_waiters.clear()
+            self._notify()
             self._emit_callback(self._on_open, StreamOpenInfo(reconnected))
             while self._state != "closed":
                 raw = await ws.recv()
-                if self._state == "closed":
-                    break  # Closed while waiting: this frame is not delivered.
                 self._arm_heartbeat(ws)
                 self._on_raw(raw)
         except ConnectionClosed as closed:
             if closed.rcvd is not None:
                 code, reason = closed.rcvd.code, closed.rcvd.reason
-            if self._drop_reason is not None:
-                code, reason = 1006, self._drop_reason
+            elif self._last_error is not None:
+                reason = "heartbeat_timeout"  # The only error an open connection sets.
         finally:
             self._disarm_heartbeat()
-            if self._ws is ws:
-                self._ws = None
+            self._ws = None
             await self._close_socket(ws)
         return code, reason, None, True, time.monotonic() - opened_at >= STABLE_AFTER
 
@@ -501,23 +459,16 @@ class AsyncReconnectingStream(Generic[M]):
         Frames that still arrive are read and dropped while the close completes. Left unread,
         they would fill the receive queue and hold up the closing handshake until it timed out.
         """
-        closer = asyncio.ensure_future(ws.close(1000))
-        closer.add_done_callback(_retrieve)
+
+        async def drain() -> None:
+            while True:
+                await ws.recv()
+
         try:
-            try:
-                while True:
-                    await ws.recv()
-            except asyncio.CancelledError:
-                raise
-            except Exception:
-                pass  # The connection ended, which is the goal.
-            await asyncio.wait([closer])
+            await asyncio.gather(ws.close(1000), drain(), return_exceptions=True)
         except asyncio.CancelledError:
             # Interrupted half way: do not leave the socket open.
-            closer.cancel()
-            transport = getattr(ws, "transport", None)
-            if transport is not None:
-                transport.abort()
+            ws.transport.abort()
             raise
 
     def _upgrade_error(self, refused: InvalidStatus) -> APIError:
@@ -534,39 +485,31 @@ class AsyncReconnectingStream(Generic[M]):
         return self._client._api_error(body, info, "GET", self._path)
 
     def _on_raw(self, raw: Union[str, bytes]) -> None:
-        if isinstance(raw, bytes):
-            raw = raw.decode("utf-8", "replace")
         try:
             frame = json.loads(raw)
         except ValueError:
             return
-        if not isinstance(frame, dict):
-            return
-        message = self._handle_frame(frame)
-        if message is not None:
-            self._push(message)
+        if isinstance(frame, dict) and (
+            self._include_heartbeats or frame_type(frame) != "heartbeat"
+        ):
+            self._push(self._handle_frame(frame))
 
     def _arm_heartbeat(self, ws: ClientConnection) -> None:
         self._disarm_heartbeat()
-        if self._heartbeat_timeout == 0 or self._loop is None:
-            return
-        self._heartbeat = self._loop.call_later(
-            self._heartbeat_timeout, self._heartbeat_expired, ws
-        )
+        if self._heartbeat_timeout > 0:
+            self._heartbeat = asyncio.get_running_loop().call_later(
+                self._heartbeat_timeout, self._heartbeat_expired, ws
+            )
 
     def _disarm_heartbeat(self) -> None:
         if self._heartbeat is not None:
             self._heartbeat.cancel()
-            self._heartbeat = None
 
     def _heartbeat_expired(self, ws: ClientConnection) -> None:
         """No frame, not even a heartbeat, for too long: abandon the connection."""
-        if self._ws is not ws or self._state != "open":
-            return
         self._last_error = APIConnectionError(
             f"No message arrived for {self._heartbeat_timeout:g} seconds, so the connection was dropped"
         )
-        self._drop_reason = "heartbeat_timeout"
         ws.transport.abort()
 
     def _after_close(
@@ -579,88 +522,67 @@ class AsyncReconnectingStream(Generic[M]):
     ) -> Optional[float]:
         """Decides what follows a closed connection: the wait before the next attempt, or
         None after ending the stream."""
-        # A connection that stayed open was healthy: its loss starts a new count.
-        healthy = was_open and stable
-        if healthy:
-            self._closes = 0
-            self._failed_attempts = 0
+        if stable:
+            # It was healthy, so its loss starts a new count.
+            self._closes = self._failed_attempts = 0
+        else:
+            self._failed_attempts += 1
+        self._closes += 1
+        limit = self._max_attempts
+        if limit is None:
+            limit = math.inf if self._ever_opened else FIRST_CONNECTION_ATTEMPTS
+
         delay: Optional[float] = None
-        ending: Optional[BaseException] = None
+        ending: Optional[TheRundownError] = None
         if upgrade_error is not None:
-            status = upgrade_error.status
-            limit_reached = isinstance(upgrade_error, RateLimitError) and (
-                upgrade_error.limit_type in ("daily", "monthly")
-            )
-            if (400 <= status < 500 and status not in (408, 429)) or limit_reached:
-                ending = upgrade_error
-            elif status == 429 and not self._ever_opened:
+            wait = upgrade_error.response.retry_after
+            if isinstance(upgrade_error, RateLimitError):
                 # A first connection over the plan's connection cap will not fix itself.
+                final = not self._ever_opened or upgrade_error.limit_type in ("daily", "monthly")
+            else:
+                final = 400 <= upgrade_error.status < 500 and upgrade_error.status != 408
+            if final or (wait is not None and wait > MAX_UPGRADE_RETRY_AFTER):
                 ending = upgrade_error
-            elif upgrade_error.response.retry_after is not None:
-                wait = upgrade_error.response.retry_after
-                if wait > MAX_UPGRADE_RETRY_AFTER:
-                    ending = upgrade_error
-                else:
-                    delay = wait + random.random() * 0.25
-            self._last_error = upgrade_error
+            elif wait is not None:
+                delay = wait + random.random() * 0.25
         elif "do_not_reconnect" in reason:
             ending = StreamClosedError(code, reason)
+        elif reason.endswith(":reconnect_normally") or reason.startswith("server_draining"):
+            delay = random.random() * 0.25
         if ending is None and not self._reconnect:
             ending = upgrade_error or self._closed_error(code, reason)
-        if ending is None:
-            self._closes += 1
-            if not healthy:
-                self._failed_attempts += 1
-            limit = self._max_attempts
-            if limit is None:
-                limit = math.inf if self._ever_opened else FIRST_CONNECTION_ATTEMPTS
-            if self._failed_attempts >= limit:
-                ending = upgrade_error or self._closed_error(code, reason, self._failed_attempts)
+        if ending is None and self._failed_attempts >= limit:
+            ending = upgrade_error or self._closed_error(code, reason, self._failed_attempts)
         if ending is not None:
             self._emit_callback(self._on_close, StreamCloseInfo(code, reason, False, None))
             self._fail(ending)
             return None
         if delay is None:
-            immediate = reason.endswith(":reconnect_normally") or reason.startswith(
-                "server_draining"
-            )
-            if immediate and was_open:
-                delay = random.random() * 0.25
-            else:
-                delay = self._backoff(self._closes)
+            delay = backoff(self._closes, self._initial_delay, self._max_delay)
         self._state = "reconnecting"
         self._emit_callback(self._on_close, StreamCloseInfo(code, reason, True, delay))
         return delay
 
-    def _backoff(self, attempt: int) -> float:
-        base = min(self._max_delay, self._initial_delay * 2 ** max(0, attempt - 1))
-        return float(base * (0.75 + random.random() * 0.5))
-
     def _closed_error(
         self, code: int, reason: str, attempts: Optional[int] = None
     ) -> TheRundownError:
-        cause = self._last_error
-        text = "" if cause is None else self._client._redact(str(cause)).strip()
-        detail = f": {text}" if text else ""
-        failure: TheRundownError
+        cause = "" if self._last_error is None else f": {self._last_error}"
         counted = "1 attempt" if attempts == 1 else f"{attempts} attempts"
         if not self._ever_opened:
             tried = "" if attempts is None else f" after {counted}"
-            failure = APIConnectionError(
-                f"Could not open the stream{tried}{detail}. Check the API key and that the plan "
+            return APIConnectionError(
+                f"Could not open the stream{tried}{cause}. Check the API key and that the plan "
                 "includes WebSocket access."
             )
-        elif attempts is None:
-            failure = StreamClosedError(code, reason)
-        else:
-            shown = f" ({reason})" if reason else ""
-            failure = StreamClosedError(
-                code,
-                reason,
-                f"The stream closed with code {code}{shown} and could not be restored in "
-                f"{counted}{detail}",
-            )
-        return failure
+        if attempts is None:
+            return StreamClosedError(code, reason)
+        shown = f" ({reason})" if reason else ""
+        return StreamClosedError(
+            code,
+            reason,
+            f"The stream closed with code {code}{shown} and could not be restored in "
+            f"{counted}{cause}",
+        )
 
     def _fail(self, error: BaseException) -> None:
         """Ends the stream with an error. Messages already received can still be read first."""
@@ -671,18 +593,5 @@ class AsyncReconnectingStream(Generic[M]):
 
     def _shutdown(self, error: Optional[BaseException]) -> None:
         self._state = "closed"
-        self._disarm_heartbeat()
-        closed = error or StreamClosedError(1000, "", "The stream was closed before it connected")
-        for waiter in self._open_waiters:
-            if not waiter.done():
-                waiter.set_exception(closed)
-                # The waiter may have been abandoned; do not log its error at garbage collection.
-                waiter.add_done_callback(_retrieve)
-        self._open_waiters.clear()
         self._on_ended(error)
         self._notify()
-
-
-def _retrieve(future: asyncio.Future[Any]) -> None:
-    if not future.cancelled():
-        future.exception()

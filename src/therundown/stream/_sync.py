@@ -9,10 +9,11 @@ from __future__ import annotations
 
 import asyncio
 import concurrent.futures
+import contextlib
 import threading
 import weakref
 from types import TracebackType
-from typing import Any, Callable, Coroutine, Generic, List, Optional, Set, Type, TypeVar
+from typing import Any, Callable, Coroutine, Generic, List, Optional, Tuple, Type, TypeVar
 
 from typing_extensions import Unpack
 
@@ -39,90 +40,37 @@ T = TypeVar("T")
 S = TypeVar("S", bound="AsyncReconnectingStream[Any]")
 
 
-class _LoopThread:
-    """An event loop on a daemon thread, used by one stream."""
+def _run_in_thread(
+    inner: AsyncReconnectingStream[Any],
+) -> Tuple[asyncio.AbstractEventLoop, Callable[[], None]]:
+    """Starts an event loop for one stream, on a daemon thread. Gives the loop, and a function
+    that closes the stream and ends the thread."""
+    started: concurrent.futures.Future[Tuple[asyncio.AbstractEventLoop, asyncio.Event]]
+    started = concurrent.futures.Future()
 
-    def __init__(self) -> None:
-        self.loop = asyncio.new_event_loop()
-        self._futures: Set[concurrent.futures.Future[Any]] = set()
-        self._lock = threading.Lock()
-        self._stopped = False
-        self._thread = threading.Thread(target=self._main, name="therundown-stream", daemon=True)
-        self._thread.start()
+    async def serve() -> None:
+        ending = asyncio.Event()
+        started.set_result((asyncio.get_running_loop(), ending))
+        await ending.wait()
+        await inner.close()
 
-    def _main(self) -> None:
-        asyncio.set_event_loop(self.loop)
+    def run() -> None:
         try:
-            self.loop.run_forever()
-        finally:
-            try:
-                self._cancel_remaining()
-                # Name lookups run in the loop's own worker threads; let them go too.
-                self.loop.run_until_complete(self.loop.shutdown_default_executor())
-            finally:
-                self.loop.close()
+            asyncio.run(serve())  # It also cancels what is left on the loop after the close.
+        except BaseException as error:
+            started.set_exception(error)  # No loop, for example without a free file handle.
 
-    def _cancel_remaining(self) -> None:
-        """Cancels the work still on the loop and lets its connections close."""
-        for _ in range(5):
-            # A turn of the loop first: work handed over just before the stop becomes a task,
-            # and a connection that was just dropped gets to release its socket.
-            self.loop.run_until_complete(asyncio.sleep(0))
-            pending = asyncio.all_tasks(self.loop)
-            if not pending:
-                return
-            for task in pending:
-                task.cancel()
-            self.loop.run_until_complete(asyncio.gather(*pending, return_exceptions=True))
+    thread = threading.Thread(target=run, name="therundown-stream", daemon=True)
+    thread.start()
+    loop, ending = started.result()
 
-    def run(self, coroutine: Coroutine[Any, Any, T]) -> T:
-        """Runs a coroutine on the loop and waits for its result in the calling thread."""
-        # Handing work over and stopping exclude each other, so a stop always sees, and
-        # cancels, everything that was handed over before it.
-        with self._lock:
-            future: Optional[concurrent.futures.Future[T]] = None
-            if not self._stopped:
-                try:
-                    future = asyncio.run_coroutine_threadsafe(coroutine, self.loop)
-                except RuntimeError:
-                    pass  # The loop is gone.
-            if future is None:
-                coroutine.close()
-                raise StreamClosedError(1000, "", "The stream is closed")
-            self._futures.add(future)
-        try:
-            return future.result()
-        except BaseException:
-            # Also reached on Ctrl-C in the waiting thread: stop the work on the loop too.
-            future.cancel()
-            raise
-        finally:
-            with self._lock:
-                self._futures.discard(future)
+    def end() -> None:
+        loop.call_soon_threadsafe(ending.set)
+        # A stream that was dropped can be collected on any thread, also on this one.
+        if threading.current_thread() is not thread:
+            thread.join(timeout=10)
 
-    def stop(self) -> None:
-        with self._lock:
-            self._stopped = True
-        if self._thread.is_alive():
-            try:
-                self.loop.call_soon_threadsafe(self.loop.stop)
-            except RuntimeError:
-                pass  # The loop closed in the meantime.
-            if threading.current_thread() is not self._thread:
-                self._thread.join(timeout=10)
-        with self._lock:
-            futures = list(self._futures)
-        for future in futures:
-            future.cancel()
-
-
-def _abandon(runner: _LoopThread, inner: AsyncReconnectingStream[Any]) -> None:
-    """Closes a stream that was dropped without `close()`, so it does not hold a connection."""
-    try:
-        asyncio.run_coroutine_threadsafe(inner.close(), runner.loop).result(timeout=5)
-    except BaseException:
-        pass
-    runner.stop()
+    return loop, end
 
 
 class _SyncStream(Generic[M, S]):
@@ -141,25 +89,34 @@ class _SyncStream(Generic[M, S]):
 
     def __init__(self, inner: S) -> None:
         self._inner: S = inner
-        self._runner: Optional[_LoopThread] = None
         self._lock = threading.Lock()
         self._closed = False
-        self._finalizer: Optional[weakref.finalize] = None  # type: ignore[type-arg]
+        self._loop: Optional[asyncio.AbstractEventLoop] = None
+        # Closes the stream, once: in `close`, or when the stream is dropped without it.
+        self._end: Optional[weakref.finalize] = None  # type: ignore[type-arg]
 
     def _call(self, make: Callable[[], Coroutine[Any, Any, T]]) -> T:
+        """Runs a coroutine on the stream's loop and waits for its result in this thread."""
+        # Handing work over and closing exclude each other, so a close sees, and ends,
+        # everything that was handed over before it.
         with self._lock:
             if self._closed:
                 raise StreamClosedError(1000, "", "The stream is closed")
-            if self._runner is None:
-                self._runner = _LoopThread()
-                self._finalizer = weakref.finalize(self, _abandon, self._runner, self._inner)
-            runner = self._runner
-        return runner.run(make())
+            if self._loop is None:
+                self._loop, end = _run_in_thread(self._inner)
+                self._end = weakref.finalize(self, end)
+            future = asyncio.run_coroutine_threadsafe(make(), self._loop)
+        try:
+            return future.result()
+        except BaseException:
+            # Also reached on Ctrl-C in the waiting thread: stop the work on the loop too.
+            future.cancel()
+            raise
 
     @property
     def state(self) -> str:
         """`connecting`, `open`, `reconnecting` or `closed`."""
-        return "closed" if self._closed else self._inner.state
+        return self._inner.state
 
     def opened(self) -> None:
         """Waits until the stream is connected.
@@ -176,22 +133,11 @@ class _SyncStream(Generic[M, S]):
         read are dropped. Safe to call more than once, and from any thread.
         """
         with self._lock:
-            if self._closed:
-                return
             self._closed = True
-            runner, self._runner = self._runner, None
-            finalizer, self._finalizer = self._finalizer, None
-        if finalizer is not None:
-            finalizer.detach()
-        if runner is None:
+        if self._end is None:
             self._inner._shutdown(None)
-            return
-        try:
-            runner.run(self._inner.close())
-        except Exception:
-            pass  # Closing must not raise.
-        finally:
-            runner.stop()
+        else:
+            self._end()
 
     def __enter__(self) -> Any:
         self.opened()
@@ -210,25 +156,18 @@ class _SyncStream(Generic[M, S]):
 
     def __next__(self) -> M:
         while True:
-            if self._closed:
-                raise StopIteration
             try:
                 kind, first, second = self._call(self._inner._next_item)
-            except concurrent.futures.CancelledError:
-                raise StopIteration from None
-            except StreamClosedError:
+            except (StreamClosedError, concurrent.futures.CancelledError):
                 if self._closed:
                     raise StopIteration from None
                 raise
             if kind == "message":
                 return first  # type: ignore[no-any-return]
-            if kind == "call":
-                try:
-                    first(second)
-                except Exception:
-                    pass  # The callback's own problem.
-                continue
-            raise StopIteration
+            if kind == "end":
+                raise StopIteration
+            with contextlib.suppress(Exception):  # The callback's own problem.
+                first(second)
 
 
 class MarketsStream(_SyncStream[MarketsStreamMessage, AsyncMarketsStream]):

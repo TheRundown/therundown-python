@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 import asyncio
+import itertools
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, Callable, Dict, List, Mapping, Optional, Sequence, Union
 
 from typing_extensions import Literal, TypedDict, TypeGuard, Unpack
 
 from .. import _query as q
-from .._errors import InvalidArgumentError
+from .._errors import InvalidArgumentError, _text
 from .._query import DateInput, IdList, StringList
 from ._engine import (
     OPTION_NAMES,
@@ -246,9 +247,7 @@ class AsyncMarketsStream(AsyncReconnectingStream[MarketsStreamMessage]):
     ```
     """
 
-    def _handle_frame(self, frame: Dict[str, Any]) -> Optional[MarketsStreamMessage]:
-        if frame_type(frame) == "heartbeat" and not self._include_heartbeats:
-            return None
+    def _handle_frame(self, frame: Dict[str, Any]) -> MarketsStreamMessage:
         return build_envelope(frame)  # type: ignore[no-any-return]
 
 
@@ -259,9 +258,7 @@ class AsyncV1Stream(AsyncReconnectingStream[V1StreamMessage]):
     New integrations should use the V2 streams.
     """
 
-    def _handle_frame(self, frame: Dict[str, Any]) -> Optional[V1StreamMessage]:
-        if frame_type(frame) == "heartbeat" and not self._include_heartbeats:
-            return None
+    def _handle_frame(self, frame: Dict[str, Any]) -> V1StreamMessage:
         return build_envelope(frame, V1LineMessage)  # type: ignore[no-any-return]
 
 
@@ -271,13 +268,28 @@ class _Registered:
     def __init__(self, id: str, channel: str, params: Dict[str, Any]) -> None:
         self.id = id
         self.channel = channel
+        # As they are sent.
         self.params = params
-        # Set until the server answers the first subscribe.
-        self.pending: Optional[asyncio.Future[None]] = None
+        # Done when the server has answered the first subscribe.
+        self.answer: asyncio.Future[None] = asyncio.get_running_loop().create_future()
         # The last `sub_sequence` seen, for gap detection.
         self.last_sub_sequence = 0
         # The last play sequence seen per event, for lossless replay after a reconnect.
         self.play_cursors: Dict[str, int] = {}
+
+    def fail(self, error: BaseException) -> None:
+        """Ends the wait for the answer, if it still goes on."""
+        if not self.answer.done():
+            self.answer.set_exception(error)
+
+    def played(self, event: Any, sequence: Any) -> None:
+        """Remembers a play. The position of an event only moves forward."""
+        if (
+            isinstance(event, str)
+            and _is_int(sequence)
+            and sequence > self.play_cursors.get(event, 0)
+        ):
+            self.play_cursors[event] = sequence
 
 
 class AsyncSubscription:
@@ -329,12 +341,9 @@ class AsyncMultiplexedStream(AsyncReconnectingStream[MultiplexedStreamMessage]):
 
     def __init__(self, client: BaseClient, options: Mapping[str, Any]) -> None:
         super().__init__(client, "/api/v2/ws", [], options, (*OPTION_NAMES, "on_gap"))
-        on_gap = options.get("on_gap")
-        if on_gap is not None and not callable(on_gap):
-            raise InvalidArgumentError("on_gap must be callable")
-        self._on_gap: Optional[Callable[[StreamGap], Any]] = on_gap
+        self._on_gap: Optional[Callable[[StreamGap], Any]] = options.get("on_gap")
         self._subscriptions: Dict[str, _Registered] = {}
-        self._next_id = 1
+        self._numbers = itertools.count(1)
         self._last_delta_id: Optional[str] = None
 
     @property
@@ -371,47 +380,37 @@ class AsyncMultiplexedStream(AsyncReconnectingStream[MultiplexedStreamMessage]):
         if self._state == "closed":
             raise self._terminal_error or StreamActionError("The stream is closed", None, id)
         if id is None:
-            while True:
-                id = f"{channel}-{self._next_id}"
-                self._next_id += 1
-                if id not in self._subscriptions:
-                    break
+            names = (f"{channel}-{number}" for number in self._numbers)
+            id = next(name for name in names if name not in self._subscriptions)
         elif not isinstance(id, str) or id == "":
             raise InvalidArgumentError("id must be a non-empty string")
         elif id in self._subscriptions:
             raise StreamActionError(
                 f'A subscription with id "{id}" already exists', "duplicate_id", id
             )
-        wire_params(params)  # Fails here on a bad parameter, before anything is sent.
+        registered = _Registered(id, channel, wire_params(params))
         self._start()
-        registered = _Registered(id, channel, dict(params))
-        pending: asyncio.Future[None] = asyncio.get_running_loop().create_future()
-        registered.pending = pending
         self._subscriptions[id] = registered
         try:
             await self._send_subscribe(registered, False)
-            await asyncio.wait_for(pending, ACK_TIMEOUT)
-        except asyncio.TimeoutError:
-            await self._forget(registered)
-            raise StreamActionError(
-                f"The server did not answer the subscribe within {ACK_TIMEOUT:g} seconds",
-                None,
-                id,
-            ) from None
-        except asyncio.CancelledError:
-            await self._forget(registered)
+            await asyncio.wait_for(registered.answer, ACK_TIMEOUT)
+        except (Exception, asyncio.CancelledError) as error:
+            await self._cancel(registered)
+            if isinstance(error, asyncio.TimeoutError):
+                raise StreamActionError(
+                    f"The server did not answer the subscribe within {ACK_TIMEOUT:g} seconds",
+                    None,
+                    id,
+                ) from None
             raise
         return AsyncSubscription(self, id, channel)
 
     async def unsubscribe(self, id: str) -> None:
         """Ends a subscription. Does nothing when the id is not subscribed."""
-        registered = self._subscriptions.pop(id, None)
-        if registered is None:
-            return
-        pending, registered.pending = registered.pending, None
-        if pending is not None and not pending.done():
-            pending.set_exception(StreamActionError("The subscription was cancelled", None, id))
-        await self._send_json({"action": "unsubscribe", "id": id})
+        registered = self._subscriptions.get(id)
+        if registered is not None:
+            registered.fail(StreamActionError("The subscription was cancelled", None, id))
+            await self._cancel(registered)
 
     async def snapshot(self, id: str, **params: Unpack[SubscriptionParams]) -> None:
         """Asks for a fresh snapshot of a subscription.
@@ -448,8 +447,8 @@ class AsyncMultiplexedStream(AsyncReconnectingStream[MultiplexedStreamMessage]):
         if not await self._send_json(message):
             raise StreamActionError("The stream is not connected", None, id)
 
-    async def _forget(self, registered: _Registered) -> None:
-        """Drops a subscription whose subscribe was abandoned, here and on the server."""
+    async def _cancel(self, registered: _Registered) -> None:
+        """Takes a subscription back, here and on the server, unless it is gone already."""
         if self._subscriptions.get(registered.id) is registered:
             del self._subscriptions[registered.id]
             await self._send_json({"action": "unsubscribe", "id": registered.id})
@@ -458,22 +457,22 @@ class AsyncMultiplexedStream(AsyncReconnectingStream[MultiplexedStreamMessage]):
         params = registered.params
         if after_reconnect and registered.channel == "plays":
             # Lossless replay needs a position for every subscribed event.
-            events = list(params.get("event_ids") or [])
+            events = params.get("event_ids", [])
             cursors = registered.play_cursors
             if 0 < len(events) <= MAX_RESUME_EVENTS and all(event in cursors for event in events):
                 params = {
-                    name: value
-                    for name, value in params.items()
-                    if name not in ("snapshot", "before_sequence", "after_sequence", "resume")
+                    **params,
+                    "resume": {"plays": {event: cursors[event] for event in events}},
                 }
-                params["resume"] = {"plays": {event: cursors[event] for event in events}}
+                for name in ("snapshot", "before_sequence", "after_sequence"):
+                    params.pop(name, None)
         registered.last_sub_sequence = 0
         await self._send_json(
             {
                 "action": "subscribe",
                 "id": registered.id,
                 "channel": registered.channel,
-                "params": wire_params(params),
+                "params": params,
             }
         )
 
@@ -483,74 +482,46 @@ class AsyncMultiplexedStream(AsyncReconnectingStream[MultiplexedStreamMessage]):
 
     def _on_ended(self, error: Optional[BaseException]) -> None:
         for registered in self._subscriptions.values():
-            pending, registered.pending = registered.pending, None
-            if pending is not None and not pending.done():
-                pending.set_exception(
-                    error or StreamActionError("The stream was closed", None, registered.id)
-                )
+            registered.fail(
+                error or StreamActionError("The stream was closed", None, registered.id)
+            )
         self._subscriptions.clear()
 
-    def _handle_frame(self, frame: Dict[str, Any]) -> Optional[MultiplexedStreamMessage]:
-        kind = frame_type(frame)
-        if kind == "heartbeat" and not self._include_heartbeats:
-            return None
-        id = frame.get("id")
-        registered = self._subscriptions.get(id) if isinstance(id, str) else None
-        position = frame.get("delta_last_id")
-        if isinstance(position, str) and position != "":
-            self._last_delta_id = position
-        if kind == "delta":
-            if registered is not None:
-                self._track_delta(registered, frame)
-        elif kind == "subscribed":
-            if registered is not None:
-                registered.last_sub_sequence = 0
-                pending, registered.pending = registered.pending, None
-                if pending is not None and not pending.done():
-                    pending.set_result(None)
-        elif kind == "error":
-            if registered is not None and registered.pending is not None:
-                # The server refused the subscription.
-                del self._subscriptions[registered.id]
-                pending, registered.pending = registered.pending, None
-                if not pending.done():
-                    message = frame.get("message")
-                    code = frame.get("code")
-                    pending.set_exception(
-                        StreamActionError(
-                            message if isinstance(message, str) else "The subscription was refused",
-                            code if isinstance(code, str) else None,
-                            registered.id,
-                        )
-                    )
-        elif kind == "unsubscribed":
-            if registered is not None:
-                # The server removed it, for example after a failed first snapshot.
-                del self._subscriptions[registered.id]
-        elif kind == "resume_complete":
-            cursors = frame.get("cursors")
-            if registered is not None and isinstance(cursors, dict):
-                for event, sequence in cursors.items():
-                    if _is_int(sequence) and sequence > registered.play_cursors.get(event, 0):
-                        registered.play_cursors[event] = sequence
+    def _handle_frame(self, frame: Dict[str, Any]) -> MultiplexedStreamMessage:
+        self._last_delta_id = _text(frame, "delta_last_id") or self._last_delta_id
+        registered = self._subscriptions.get(_text(frame, "id") or "")
+        if registered is not None:
+            self._track(registered, frame)
         return build_multiplexed(frame)  # type: ignore[no-any-return]
 
-    def _track_delta(self, registered: _Registered, frame: Dict[str, Any]) -> None:
-        sub_sequence = frame.get("sub_sequence")
-        if _is_int(sub_sequence):
-            expected = registered.last_sub_sequence + 1
-            if registered.last_sub_sequence > 0 and sub_sequence != expected:
-                self._emit_callback(self._on_gap, StreamGap(registered.id, expected, sub_sequence))
-            registered.last_sub_sequence = sub_sequence
-        if delta_kind(frame) == "play":
-            inner = frame.get("data")
-            play = inner.get("data") if isinstance(inner, dict) else None
-            if isinstance(play, dict):
-                event = play.get("event_id")
-                sequence = play.get("sequence")
-                if isinstance(event, str) and _is_int(sequence) and sequence > 0:
-                    if sequence > registered.play_cursors.get(event, 0):
-                        registered.play_cursors[event] = sequence
+    def _track(self, registered: _Registered, frame: Dict[str, Any]) -> None:
+        """Keeps what is known about a subscription up to date with a frame for it."""
+        kind = frame_type(frame)
+        if kind == "delta":
+            sub_sequence = frame.get("sub_sequence")
+            if _is_int(sub_sequence):
+                expected = registered.last_sub_sequence + 1
+                if expected > 1 and sub_sequence != expected:
+                    gap = StreamGap(registered.id, expected, sub_sequence)
+                    self._emit_callback(self._on_gap, gap)
+                registered.last_sub_sequence = sub_sequence
+            if delta_kind(frame) == "play":
+                play = frame["data"].get("data")
+                if isinstance(play, dict):
+                    registered.played(play.get("event_id"), play.get("sequence"))
+        elif kind == "resume_complete":
+            cursors = frame.get("cursors")
+            if isinstance(cursors, dict):
+                for event, sequence in cursors.items():
+                    registered.played(event, sequence)
+        elif kind == "subscribed":
+            if not registered.answer.done():
+                registered.answer.set_result(None)
+        elif kind == "unsubscribed" or (kind == "error" and not registered.answer.done()):
+            # The server ended it, for example after a failed first snapshot, or refused it.
+            del self._subscriptions[registered.id]
+            message = _text(frame, "message") or "The subscription was refused"
+            registered.fail(StreamActionError(message, _text(frame, "code"), registered.id))
 
 
 def _is_int(value: Any) -> TypeGuard[int]:

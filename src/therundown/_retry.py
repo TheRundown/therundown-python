@@ -12,10 +12,7 @@ _RETRYABLE_STATUS = frozenset({408, 500, 502, 503, 504})
 
 
 def retry_delay(
-    error: Union[APIError, APIConnectionError],
-    attempt: int,
-    policy: RetryOptions,
-    rand: Optional[float] = None,
+    error: Union[APIError, APIConnectionError], attempt: int, policy: RetryOptions
 ) -> Optional[float]:
     """The wait before the next attempt, in seconds, or None when the error must not be retried.
 
@@ -28,24 +25,21 @@ def retry_delay(
         error: What the attempt raised.
         attempt: The number of the attempt that just failed, starting at 1.
         policy: The retry settings.
-        rand: A value in [0, 1), injectable for tests.
     """
-    if rand is None:
-        rand = random.random()
-    if isinstance(error, APIConnectionError):
-        return _backoff(attempt, policy, rand)
-    if isinstance(error, RateLimitError):
-        if error.limit_type in ("daily", "monthly"):
+    if isinstance(error, APIError):
+        if isinstance(error, RateLimitError):
+            if error.limit_type in ("daily", "monthly"):
+                return None
+        elif error.status not in _RETRYABLE_STATUS:
             return None
-    elif error.status not in _RETRYABLE_STATUS:
-        return None
-    retry_after = error.response.retry_after
-    if retry_after is not None:
-        # A little jitter so many clients told to wait one second do not all return together.
-        return None if retry_after > policy.max_retry_after else retry_after + rand * 0.25
-    return _backoff(attempt, policy, rand)
+        wait = error.response.retry_after
+        if wait is not None:
+            # A little jitter so many clients told to wait one second do not all return together.
+            return None if wait > policy.max_retry_after else wait + random.random() * 0.25
+    return backoff(attempt, policy.initial_delay, policy.max_delay)
 
 
-def _backoff(attempt: int, policy: RetryOptions, rand: float) -> float:
-    base = min(policy.max_delay, policy.initial_delay * 2 ** (attempt - 1))
-    return float(base * (0.75 + rand * 0.5))
+def backoff(attempt: int, initial_delay: float, max_delay: float) -> float:
+    """The wait after `attempt` failures in a row: it doubles each time, with jitter."""
+    base = min(max_delay, initial_delay * 2 ** (attempt - 1))
+    return float(base * (0.75 + random.random() * 0.5))

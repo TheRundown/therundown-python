@@ -78,31 +78,25 @@ class APIResult(Generic[T]):
 
 
 def _text(headers: httpx.Headers, name: str) -> Optional[str]:
-    value = headers.get(name)
-    if value is None:
-        return None
-    value = value.strip()
-    return value or None
+    return headers.get(name, "").strip() or None
 
 
 def _integer(headers: httpx.Headers, name: str) -> Optional[int]:
-    value = _text(headers, name)
-    return int(value) if value is not None and _INTEGER.match(value) else None
+    value = _text(headers, name) or ""
+    return int(value) if _INTEGER.match(value) else None
 
 
-def parse_retry_after(value: Optional[str], now: Optional[float] = None) -> Optional[float]:
+def _retry_after(headers: httpx.Headers) -> Optional[float]:
     """Reads `Retry-After`: a number of seconds, or an HTTP date turned into the seconds from
     now until then (never below 0). Anything else is None."""
-    if value is None:
-        return None
-    value = value.strip()
+    value = _text(headers, "Retry-After") or ""
     if _SECONDS.match(value):
         return float(value)
     try:
         when = parsedate_to_datetime(value)
     except (TypeError, ValueError):
         return None
-    return max(0.0, when.timestamp() - (time.time() if now is None else now))
+    return max(0.0, when.timestamp() - time.time())
 
 
 def response_info(status: int, headers: httpx.Headers, retries: int) -> ResponseInfo:
@@ -121,5 +115,5 @@ def response_info(status: int, headers: httpx.Headers, retries: int) -> Response
         tier=_text(headers, "X-Tier"),
         rate_limit=_integer(headers, "X-Rate-Limit"),
         data_delay_seconds=_integer(headers, "X-Data-Delay-Seconds"),
-        retry_after=parse_retry_after(headers.get("Retry-After")),
+        retry_after=_retry_after(headers),
     )
