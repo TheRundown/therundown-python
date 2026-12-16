@@ -15,87 +15,91 @@ Design rules that every SDK shares, decided once here:
 * Query parameters keep their wire names. Each one is classified into a small
   set of kinds (see `Param.kind`) so the emitters can offer natural types such
   as a list of ids or a boolean.
+* What the generator cannot handle stops it, with a message that says where.
 """
 
 from __future__ import annotations
 
-import copy
-import os
 import re
+import textwrap
+from collections.abc import Iterable
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Tuple
+from pathlib import Path
+from typing import Any
 
 import yaml
-
-HTTP_METHODS = ("get", "post", "put", "patch", "delete")
-
 
 # --------------------------------------------------------------------------
 # Text helpers
 # --------------------------------------------------------------------------
 
-def words(name: str) -> List[str]:
+
+def words(name: str) -> list[str]:
     """Split any identifier into lowercase words: fooBar, foo_bar, FooBAR, foo-bar."""
     name = re.sub(r"[^A-Za-z0-9]+", " ", name)
     name = re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", name)
     name = re.sub(r"([A-Z]+)([A-Z][a-z])", r"\1 \2", name)
-    return [w.lower() for w in name.split() if w]
+    return name.lower().split()
 
 
 def pascal(name: str) -> str:
-    return "".join(w[:1].upper() + w[1:] for w in words(name))
+    return "".join(word.capitalize() for word in words(name))
 
 
 def singular(word: str) -> str:
-    """Good-enough singular for property names such as events, entries, statuses."""
-    if word.endswith("ies") and len(word) > 4:
-        return word[:-3] + "y"
-    if word.endswith(("sses", "shes", "ches", "xes", "uses")):
-        return word[:-2]
-    if word.endswith("s") and not word.endswith(("ss", "us", "is")):
-        return word[:-1]
-    return word
+    """Good enough for property names such as `events`. naming.yaml has the exceptions."""
+    return word[:-1] if word.endswith("s") and not word.endswith(("ss", "us", "is")) else word
 
 
-DOCS_URL = "https://docs.therundown.io"
-
-_QUOTES = {"‘": "'", "’": "'", "“": '"', "”": '"', " ": " ", "→": ">", "≥": ">=", "≤": "<="}
+_PLAIN = str.maketrans({"‘": "'", "’": "'", "“": '"', "”": '"', "→": ">"})
 
 
-def clean_text(text: Optional[str]) -> str:
+def clean_text(text: str | None) -> str:
     """Normalise spec prose for doc comments: one paragraph, plain punctuation."""
-    if not text:
-        return ""
-    for src, dst in _QUOTES.items():
-        text = text.replace(src, dst)
+    text = (text or "").translate(_PLAIN)
     # A dash between digits is a range; anywhere else it joins two clauses.
     text = re.sub(r"(?<=\d)\s*–\s*(?=\d)", " to ", text)
-    text = re.sub(r"\s*[—―]\s*", ", ", text)
-    text = re.sub(r"\s*–\s*", ", ", text)
-    text = text.replace("‒", "-")
+    text = re.sub(r"\s*[–—]\s*", ", ", text)
     text = re.sub(r"\*\*(.+?)\*\*", r"\1", text)
     # Links in the spec are relative to the docs site. A doc comment needs the full address.
-    text = re.sub(r"\]\(/(?!/)", "](" + DOCS_URL + "/", text)
+    text = re.sub(r"\]\(/(?!/)", "](https://docs.therundown.io/", text)
     # The spec sometimes drops the space before a number ("default1000", "at most12").
-    text = re.sub(r"\b(default|most|least|between|and|use|uses|above|below|first|exactly|than|is)(\d)", r"\1 \2", text)
-    text = re.sub(r"\s+", " ", text).strip()
-    return text
+    text = re.sub(r"\b(above|and|between|default|most|use)(\d)", r"\1 \2", text)
+    return " ".join(text.split())
 
 
-def summarize(text: Optional[str], limit: int = 280) -> str:
-    """First sentences of a description, cut at a sentence end within `limit` characters."""
-    text = clean_text(text)
+def sentence(text: str) -> str:
+    """The text with a closing full stop, unless it already ends a sentence."""
+    return text if not text or text[-1] in ".!?" else text + "."
+
+
+def lower_first(text: str) -> str:
+    """Lower-cases the first letter, unless the text starts with an acronym or a code name."""
+    return text if re.match(r"\w+[A-Z0-9]", text) else text[:1].lower() + text[1:]
+
+
+def wrap(text: str, width: int, first: str = "", rest: str = "") -> list[str]:
+    """The lines of a paragraph. `first` and `rest` go before the first and the other lines."""
+    return textwrap.wrap(
+        text, width, initial_indent=first, subsequent_indent=rest, break_long_words=False, break_on_hyphens=False
+    )
+
+
+def block(lines: Iterable[str]) -> str:
+    """Lines of code. Every formatter but Python's sets the indent itself."""
+    return "".join(f"{line}\n" for line in lines)
+
+
+def summarize(text: str, limit: int) -> str:
+    """The first sentences of a description that fit in `limit` characters, or else its first words."""
     if len(text) <= limit:
         return text
-    cut = text[:limit]
-    # Prefer the last full stop that ends a sentence.
-    ends = [m.end() for m in re.finditer(r"[.!?](?=\s|$)", cut)]
-    if ends and ends[-1] > 60:
-        return cut[: ends[-1]].strip()
-    # No sentence ends in range: stop at the last clause boundary and close the sentence.
-    clauses = [m.start() for m in re.finditer(r"[;:,](?=\s)| \(", cut)]
-    stop = clauses[-1] if clauses and clauses[-1] > 40 else cut.rfind(" ")
-    return cut[:stop].rstrip(" ,;:(") + "."
+    sentences = re.match(r".{60,}[.!?](?=\s)", text[: limit + 1])
+    if sentences:
+        return sentences.group()
+    # No sentence ends in range: close it after the last clause, or the last word.
+    clauses = re.match(r".{40,}(?=[;:,]\s| \()", text[:limit]) or re.match(r".*(?=\s)", text[:limit])
+    return clauses.group() + "."
 
 
 # --------------------------------------------------------------------------
@@ -107,71 +111,81 @@ def summarize(text: Optional[str], limit: int = 280) -> str:
 class T:
     """A type. `kind` is one of:
 
-    string, integer, number, boolean, any, object (free-form JSON object),
+    string, integer, number, boolean, object (free-form JSON object),
     number_or_string, integer_or_string, array, map, ref.
     """
 
     kind: str
-    items: Optional["T"] = None  # array element or map value
-    ref: Optional[str] = None  # model name when kind == "ref"
-    fmt: Optional[str] = None  # date-time, date, int64, double
+    items: T | None = None  # array element or map value
+    ref: str | None = None  # model name when kind == "ref"
+    fmt: str | None = None  # date-time, date, int64, double
     nullable: bool = False
-    enum: Optional[List[Any]] = None  # documented values, never enforced on responses
+    enum: list[Any] | None = None  # documented values, never enforced on responses
 
-    def key(self) -> str:
-        inner = self.items.key() if self.items else ""
-        return f"{self.kind}:{self.ref or ''}:{inner}:{self.fmt or ''}"
+    def model(self) -> str | None:
+        """The name of the model this type uses, itself or in its items."""
+        return self.ref or (self.items.model() if self.items else None)
 
 
 @dataclass
 class Field:
     name: str  # JSON name
     type: T
-    doc: str = ""
-    deprecated: bool = False
-    example: Any = None
-    required: bool = False  # honoured in request bodies; every response field stays optional
+    doc: str
+    required: bool  # only in a request body; every response field is optional
+
+    def full_doc(self) -> str:
+        """The description as a sentence, with the known values it leaves out."""
+        doc, values = sentence(self.doc), self.type.enum
+        if self.type.kind == "string" and values and not all(v in doc for v in values):
+            doc += " Known values: " + ", ".join(f"`{v}`" for v in values) + "."
+        return doc.strip()
 
 
 @dataclass
 class Model:
     name: str
-    doc: str = ""
-    fields: List[Field] = field(default_factory=list)
-    source: str = ""  # where in the spec it came from
-    request: bool = False  # used as a request body
+    doc: str
+    fields: list[Field] = field(default_factory=list)
+    request: bool = False  # used in a request body
 
 
 @dataclass
 class Enum:
     name: str
-    values: List[Any]
-    doc: str = ""
+    values: list[str]
+
+    def members(self) -> dict[str, str]:
+        """A name for each value, without a first word that all of them share (TYPE_TEAM, TYPE_PLAYER)."""
+        split = [words(value) for value in self.values]
+        while len(split) > 1 and len({s[0] for s in split}) == 1 and min(map(len, split)) > 1:
+            split = [s[1:] for s in split]
+        return {value: "_".join(s) for value, s in zip(self.values, split)}
 
 
 @dataclass
 class Param:
     name: str  # wire name
-    location: str  # "path" or "query"
+    arg: str  # snake_case argument name
     kind: str
     """One of:
     string, integer, number, boolean (true/false), flag01 (1/0), flag_true (sent only when true),
-    csv_int, csv_str (list joined with commas), repeat (list sent as repeated parameters),
-    enum, date (YYYY-MM-DD), datetime (RFC 3339), int_or_string.
+    csv_int, csv_str, csv_enum (a list joined with commas), repeat (a list sent as repeated
+    parameters), enum, date (YYYY-MM-DD), datetime (RFC 3339), int_or_string, and for a path
+    parameter line_id.
     """
-    required: bool = False
-    doc: str = ""
-    enum: Optional[Enum] = None
-    default: Any = None
+    required: bool
+    doc: str
+    enum: Enum | None
 
 
 @dataclass
 class Pagination:
-    kind: str  # "cursor"
-    param: str  # request parameter that carries the cursor
-    next_path: List[str]  # path to the next cursor in the response
+    kind: str  # "cursor", or "last_item" when the last item of a page holds the cursor
+    param: Param  # takes the cursor
+    next_path: list[str]  # path to the next cursor in the response, or in the last item
     items: str  # response field holding the page items
-    item_type: Optional[T] = None
+    item_type: T
 
 
 @dataclass
@@ -179,700 +193,334 @@ class Operation:
     id: str
     http_method: str
     path: str
-    resource: List[str]  # e.g. ["events"] or ["v1", "lines"]
+    resource: list[str]  # e.g. ["events"] or ["v1", "lines"]
     method: str  # snake_case method name
     summary: str
-    doc: str
-    path_params: List[Param]
-    query_params: List[Param]
-    body: Optional[T]
+    detail: str  # the description, or ""
+    path_params: list[Param]
+    query_params: list[Param]
+    body: T | None
     response: T
     keyless: bool
-    deprecated: bool = False
-    pagination: Optional[Pagination] = None
-    example: Any = None  # the spec's 200 example, used for test fixtures
-    body_example: Any = None  # the spec's request example
+    pagination: Pagination | None
+    example: Any  # the spec's 200 example, used for test fixtures
+    body_example: Any
+
+    @property
+    def required(self) -> list[Param]:
+        return [p for p in self.query_params if p.required]
+
+    @property
+    def optional(self) -> list[Param]:
+        return [p for p in self.query_params if not p.required]
+
+
+@dataclass
+class Resource:
+    path: list[str]  # e.g. ["events"] or ["v1", "lines"]
+    doc: str
+    operations: list[Operation]
 
 
 @dataclass
 class Api:
-    models: Dict[str, Model]
-    enums: Dict[str, Enum]
-    operations: List[Operation]
-    resources: List[List[str]]  # resource paths in display order
-    resource_docs: Dict[str, str]
-    rest_models: List[Model]
-    stream_models: List[Model]  # payloads used only by WebSocket streams
+    resources: list[Resource]  # in display order
+    enums: list[Enum]
+    rest_models: list[Model]  # each after the models it uses
+    stream_models: list[Model]  # payloads used only by WebSocket streams
 
+    @property
+    def operations(self) -> list[Operation]:
+        return [op for resource in self.resources for op in resource.operations]
+
+    @property
+    def top(self) -> list[Resource]:
+        """The resources on the client itself."""
+        return [resource for resource in self.resources if len(resource.path) == 1]
+
+    @property
+    def groups(self) -> dict[str, list[Resource]]:
+        """The resources under a name such as v1."""
+        names = dict.fromkeys(r.path[0] for r in self.resources if len(r.path) > 1)
+        return {name: [r for r in self.resources if r.path[0] == name] for name in names}
 
 
 # --------------------------------------------------------------------------
 # Building
 # --------------------------------------------------------------------------
 
-_CSV_INT = {
-    "sport_ids", "market_ids", "affiliate_ids", "participant_ids", "stats_ids", "stat_ids",
-    "player_ids", "market_line_price_ids",
-}
-_CSV_STR = {"event_ids", "event_status", "exclude_status", "class", "family", "scope", "settlement"}
+# The JSON types a value can have, and the kind of type that makes.
+_KINDS = {frozenset([kind]): kind for kind in ("string", "integer", "number", "boolean", "array", "object")}
+_KINDS[frozenset(["number", "string"])] = "number_or_string"
+_KINDS[frozenset(["integer", "string"])] = "integer_or_string"
+# Text parameters that mean yes or no, by the values they accept.
+_FLAGS = {frozenset(["true", "false"]): "boolean", frozenset(["0", "1"]): "flag01", frozenset(["true"]): "flag_true"}
 
 
 class Builder:
+    """Where an object sits in the spec is written as its root type and the way down from there,
+    such as `EventsResponse.events[].prices{}`: a list item is `[]` and a map value `{}`."""
+
     def __init__(self, spec: dict, naming: dict):
         self.spec = spec
-        self.naming = naming
         self.schemas: dict = spec["components"]["schemas"]
-        self.renames: Dict[str, str] = dict(naming.get("schema_renames") or {})
-        self.inline_names: Dict[str, str] = dict(naming.get("inline_names") or {})
-        self.models: Dict[str, Model] = {}
-        self.enums: Dict[str, Enum] = {}
-        self._building: set = set()
-        self._enum_by_values: Dict[Tuple[str, Tuple[Any, ...]], str] = {}
-        self.inline_seen: Dict[str, dict] = {}  # source -> schema, for assign_inline_names
-        self.op_roots: Dict[str, str] = {}  # operationId -> root name for its inline response
-        self.op_http: Dict[str, Tuple[str, str]] = {}  # operationId -> (method, path)
+        self.naming = naming
+        self.naming["param_kinds"] = {name: kind for kind, names in naming["param_kinds"].items() for name in names}
+        self.named: dict[str, Model] = {}  # by the name of the schema
+        self.models: dict[str, Model] = {}  # by the name of the model
+        self.enums: dict[str, Enum] = {}
 
-    # ---- names -----------------------------------------------------------
-
-    def model_name(self, schema_name: str) -> str:
-        if schema_name in self.renames:
-            return self.renames[schema_name]
-        name = schema_name
-        if name.startswith("RestNew"):
-            name = name[len("RestNew"):]
-        return name
+    def setting(self, section: str, *names: str) -> str | None:
+        """What a section of naming.yaml says for the first of some names that is in it."""
+        return next((self.naming[section][name] for name in names if name in self.naming[section]), None)
 
     # ---- schema -> type --------------------------------------------------
 
     def deref(self, schema: dict) -> dict:
-        while "$ref" in schema:
-            schema = self.schemas[schema["$ref"].split("/")[-1]]
-        return schema
+        return self.schemas[schema["$ref"].split("/")[-1]] if "$ref" in schema else schema
 
-    def type_of(self, schema: Any, ctx: str, source: str) -> T:
-        """`ctx` is the name an inline object would get; `source` is its path in the spec."""
-        if not isinstance(schema, dict) or not schema:
-            return T("any")
+    def type_of(self, schema: dict, source: str) -> T:
         if "$ref" in schema:
-            ref = schema["$ref"].split("/")[-1]
-            return T("ref", ref=self.named_model(ref))
+            return self.named_type(schema["$ref"].split("/")[-1])
+        if "allOf" in schema and len(schema["allOf"]) == 1 and "properties" not in schema:
+            return self.type_of(schema["allOf"][0], source)
+        types = schema.get("type", "object" if "allOf" in schema else [])
+        types = {types} if isinstance(types, str) else set(types)
+        if "oneOf" in schema:
+            types = {member.get("type") for member in schema["oneOf"]}
+        nullable = "null" in types
+        kind = _KINDS.get(frozenset(types - {"null"}))
+        if kind is None:
+            raise SystemExit(f"{source}: the generator does not support this schema: {schema}")
+        if kind == "array":
+            return T(kind, items=self.type_of(schema["items"], source + "[]"), nullable=nullable)
+        if kind != "object":
+            return T(kind, fmt=schema.get("format"), nullable=nullable, enum=schema.get("enum"))
+        # A map. Properties beside `additionalProperties` are examples of its keys.
+        if isinstance(schema.get("additionalProperties"), dict):
+            return T("map", items=self.type_of(schema["additionalProperties"], source + "{}"), nullable=nullable)
+        if self.properties(schema):
+            return T("ref", ref=self.inline_model(schema, source), nullable=nullable)
+        return T(kind, nullable=nullable)
 
-        nullable = False
-        typ = schema.get("type")
-        if isinstance(typ, list):
-            rest = [t for t in typ if t != "null"]
-            nullable = len(rest) != len(typ)
-            typ = rest[0] if len(rest) == 1 else None
-            if typ is None and rest:
-                kinds = set(rest)
-                if kinds <= {"number", "integer", "string"}:
-                    return T("number_or_string" if "number" in kinds else "integer_or_string", nullable=nullable)
-                return T("any", nullable=nullable)
-
-        for combiner in ("oneOf", "anyOf"):
-            if combiner in schema:
-                members = [m for m in schema[combiner] if not (isinstance(m, dict) and m.get("type") == "null")]
-                if len(members) != len(schema[combiner]):
-                    nullable = True
-                if len(members) == 1:
-                    t = self.type_of(members[0], ctx, source)
-                    t.nullable = t.nullable or nullable
-                    return t
-                kinds = {self.deref(m).get("type") for m in members if isinstance(m, dict)}
-                if kinds <= {"number", "integer", "string"} and "string" in kinds and len(kinds) > 1:
-                    return T("number_or_string" if "number" in kinds else "integer_or_string", nullable=nullable)
-                return T("any", nullable=nullable)
-
-        if "allOf" in schema:
-            members = schema["allOf"]
-            if len(members) == 1 and not schema.get("properties"):
-                t = self.type_of(members[0], ctx, source)
-                t.nullable = t.nullable or nullable
-                return t
-            merged = self.merge_all_of(schema)
-            return self.type_of(merged, ctx, source)
-
-        if typ == "array":
-            return T("array", items=self.type_of(schema.get("items") or {}, singular_pascal(ctx), source + "[]"), nullable=nullable)
-
-        if typ == "object" or "properties" in schema or "additionalProperties" in schema:
-            props = schema.get("properties") or {}
-            extra = schema.get("additionalProperties")
-            example_keys = bool(props) and all(not re.match(r"^[A-Za-z_][A-Za-z0-9_]*$", k) or re.match(r"^[0-9a-f]{16,}$", k) for k in props)
-            if isinstance(extra, dict) and (not props or example_keys):
-                return T("map", items=self.type_of(extra, singular_pascal(ctx), source + "{}"), nullable=nullable)
-            if not props or example_keys:
-                return T("object", nullable=nullable)
-            name = self.inline_model(schema, ctx, source)
-            return T("ref", ref=name, nullable=nullable)
-
-        if typ in ("string", "integer", "number", "boolean"):
-            return T(typ, fmt=schema.get("format"), nullable=nullable, enum=list(schema["enum"]) if schema.get("enum") else None)
-
-        if schema.get("enum"):
-            sample = schema["enum"][0]
-            base = "integer" if isinstance(sample, int) and not isinstance(sample, bool) else "string"
-            return T(base, nullable=nullable, enum=list(schema["enum"]))
-        return T("any", nullable=nullable)
-
-    def merge_all_of(self, schema: dict) -> dict:
-        merged: dict = {"type": "object", "properties": {}}
-        docs = []
+    def properties(self, schema: dict) -> dict:
+        """The properties of an object, with those of every member of its `allOf`."""
+        schema, found = self.deref(schema), {}
         for member in schema.get("allOf", []):
-            resolved = self.deref(member)
-            if "allOf" in resolved:
-                resolved = self.merge_all_of(resolved)
-            for k, v in (resolved.get("properties") or {}).items():
-                merged["properties"][k] = v
-            if "$ref" not in member and resolved.get("description"):
-                docs.append(resolved["description"])
-        for k, v in (schema.get("properties") or {}).items():
-            merged["properties"][k] = v
-        merged["description"] = schema.get("description") or (docs[0] if docs else "")
-        return merged
+            found.update(self.properties(member))
+        return {**found, **schema.get("properties", {})}
 
-    def named_model(self, schema_name: str) -> str:
-        name = self.model_name(schema_name)
-        source = f"#/components/schemas/{schema_name}"
-        if name in self.models or source in self._building:
-            return name
+    def named_type(self, schema_name: str) -> T:
+        """A schema with a name. Without properties of its own it stands for the type it describes."""
         schema = self.schemas[schema_name]
-        if "allOf" in schema:
-            schema = self.merge_all_of(schema)
-        self._building.add(source)
-        resolved = schema
-        is_object = resolved.get("type") == "object" or "properties" in resolved
-        if not is_object or not resolved.get("properties"):
-            # A named scalar, union or free-form map: callers get the underlying type instead.
-            self._building.discard(source)
-            self.models[name] = Model(name=name, doc=clean_text(resolved.get("description")), source=source)
-            self.models[name].alias = self.type_of(resolved, name, source)  # type: ignore[attr-defined]
-            return name
-        model = Model(name=name, doc=self.model_doc(name, resolved, source), source=source)
-        self.models[name] = model
-        self._fill(model, resolved, source)
-        self._building.discard(source)
+        name = self.naming["schema_renames"].get(schema_name, schema_name.removeprefix("RestNew"))
+        if not self.properties(schema):
+            return self.type_of(schema, name)
+        if schema_name not in self.named:
+            model = self.named[schema_name] = Model(name, self.model_doc(name, schema, name))
+            model.fields = self.fields(schema, name)
+            self.add_model(model, schema_name)
+        return T("ref", ref=name)
+
+    def inline_model(self, schema: dict, source: str) -> str:
+        """Builds an object the spec declares inline."""
+        name = self.inline_name(source)
+        self.add_model(Model(name, self.model_doc(name, schema, source), self.fields(schema, source)), source)
         return name
+
+    def add_model(self, model: Model, source: str) -> None:
+        """Two objects that get one name must have the same fields."""
+        known = self.models.setdefault(model.name, model)
+        if [(f.name, f.type) for f in known.fields] != [(f.name, f.type) for f in model.fields]:
+            raise SystemExit(f"{source}: there is another {model.name}. Give one of them a name in naming.yaml.")
+
+    def inline_name(self, source: str) -> str:
+        """The root type without "Response", and the property that holds the object."""
+        root, *path = re.sub(r"[\[\]{}]", "", source).split(".")
+        if source in self.naming["inline_names"] or not path:
+            return self.naming["inline_names"].get(source, root)
+        return root.removesuffix("Response") + pascal(self.naming["singular"].get(path[-1]) or singular(path[-1]))
 
     def model_doc(self, name: str, schema: dict, source: str) -> str:
         """A model's description: naming.yaml first, then the spec, then where the object sits."""
-        override = (self.naming.get("model_docs") or {}).get(name)
-        if override:
-            return override
-        described = clean_text(schema.get("description"))
-        if described:
-            return described
-        suffix, base = "", source
-        while base.endswith("[]") or base.endswith("{}"):
-            suffix, base = base[-2:] + suffix, base[:-2]
-        if "." in base:
-            parent, prop = base.rsplit(".", 1)
-            if parent.startswith("#/components/schemas/") and "." not in parent:
-                owner = self.model_name(re.sub(r"(\[\]|\{\})+$", "", parent.split("/")[-1]))
-            elif parent.startswith("op:") and "." not in parent:
-                owner = self.inline_names.get(parent) or self.op_roots.get(parent.split(":")[1], "the response")
-            else:
-                owner = self.inline_names.get(parent, "the response")
-            if suffix.endswith("[]"):
-                return f"One item of `{prop}` in `{owner}`."
-            if suffix.endswith("{}"):
-                return f"One value of the `{prop}` map in `{owner}`."
-            return f"The `{prop}` object of `{owner}`."
-        if base.startswith("op:"):
-            http_method, path = self.op_http.get(base.split(":")[1], ("GET", ""))
-            if suffix:
-                return f"One entry of the response of `{http_method} {path}`."
-            return f"The response body of `{http_method} {path}`."
-        return ""
+        doc = self.naming["model_docs"].get(name) or clean_text(schema.get("description"))
+        if doc:
+            return doc
+        parent, _, prop = source.rstrip("[]{}").rpartition(".")
+        if not parent:
+            raise SystemExit(f"{source}: describe {name} in model_docs in naming.yaml")
+        owner = self.inline_name(parent)
+        if source.endswith("[]"):
+            return f"One item of `{prop}` in `{owner}`."
+        if source.endswith("{}"):
+            return f"One value of the `{prop}` map in `{owner}`."
+        return f"The `{prop}` object of `{owner}`."
 
-    def inline_model(self, schema: dict, ctx: str, source: str) -> str:
-        """Name and build an object the spec declares inline.
-
-        Two inline objects that would get the same name and have the same fields share one
-        model. Same name with different fields gets a numbered name, which is a cue to add an
-        entry to `inline_names` in naming.yaml.
-        """
-        for existing in self.models.values():
-            if existing.source == source:
-                return existing.name
-        self.inline_seen[source] = schema
-        wanted = self.inline_names.get(source, ctx)
-        draft = Model(name=wanted, doc=self.model_doc(wanted, schema, source), source=source)
-        self._fill(draft, schema, source)
-        signature = [(f.name, f.type.key()) for f in draft.fields]
-        name, n = wanted, 2
-        while name in self.models:
-            other = self.models[name]
-            if not hasattr(other, "alias") and [(f.name, f.type.key()) for f in other.fields] == signature:
-                return name
-            name = f"{wanted}{n}"
-            n += 1
-        draft.name = name
-        self.models[name] = draft
-        return name
-
-    def _fill(self, model: Model, schema: dict, source: str) -> None:
-        required = set(schema.get("required") or [])
-        # Fields the spec marks required that the API in fact accepts without.
-        not_required = set(self.naming.get("request_optional") or [])
-        for prop, sub in (schema.get("properties") or {}).items():
-            sub = sub or {}
-            ctx = model.name + pascal(prop)
-            ftype = self.type_of(sub, ctx, f"{source}.{prop}")
-            doc = clean_text(sub.get("description")) if isinstance(sub, dict) else ""
-            model.fields.append(
-                Field(
-                    name=prop,
-                    type=ftype,
-                    doc=doc,
-                    deprecated=bool(isinstance(sub, dict) and sub.get("deprecated")),
-                    example=sub.get("example") if isinstance(sub, dict) else None,
-                    required=prop in required and f"{model.name}.{prop}" not in not_required,
-                )
-            )
-
-    def resolve_alias(self, t: T) -> T:
-        """Replace references to named scalars and maps with the type they stand for."""
-        if t.kind == "ref":
-            model = self.models.get(t.ref or "")
-            alias = getattr(model, "alias", None)
-            if alias is not None:
-                out = copy.deepcopy(self.resolve_alias(alias))
-                out.nullable = out.nullable or t.nullable
-                return out
-        if t.items is not None:
-            t.items = self.resolve_alias(t.items)
-        return t
+    def fields(self, schema: dict, source: str) -> list[Field]:
+        required = schema.get("required", [])
+        return [
+            Field(name, self.type_of(prop, f"{source}.{name}"), clean_text(prop.get("description")), name in required)
+            for name, prop in self.properties(schema).items()
+        ]
 
     # ---- parameters ------------------------------------------------------
-
-    def enum_for(self, param_name: str, values: List[Any], op_id: str) -> Enum:
-        key = (param_name, tuple(values))
-        if key in self._enum_by_values:
-            return self.enums[self._enum_by_values[key]]
-        overrides = self.naming.get("param_enums") or {}
-        name = overrides.get(f"{op_id}.{param_name}") or overrides.get(param_name + ":" + ",".join(map(str, values))) or overrides.get(param_name) or pascal(param_name)
-        base, n = name, 2
-        while name in self.enums and tuple(self.enums[name].values) != tuple(values):
-            name = f"{base}{n}"
-            n += 1
-        self.enums[name] = Enum(name=name, values=list(values))
-        self._enum_by_values[key] = name
-        return self.enums[name]
 
     def param(self, raw: dict, op_id: str) -> Param:
         if "$ref" in raw:
             raw = self.spec["components"]["parameters"][raw["$ref"].split("/")[-1]]
-        name = raw["name"]
-        schema = self.deref(raw.get("schema") or {})
-        doc = clean_text(raw.get("description"))
-        docs = self.naming.get("param_docs") or {}
-        doc = docs.get(f"{op_id}.{name}") or docs.get(f"{raw['in']}:{name}") or doc
-        p = Param(name=name, location=raw["in"], kind="string", required=bool(raw.get("required")), doc=doc, default=schema.get("default"))
-        override = ((self.naming.get("param_kinds") or {}).get(f"{op_id}.{name}")) or ((self.naming.get("param_kinds") or {}).get(name))
-        typ = schema.get("type")
-        values = schema.get("enum")
-        if override:
-            p.kind = override
-            if override in ("enum", "repeat", "csv_enum") and (values or (schema.get("items") or {}).get("enum")):
-                p.enum = self.enum_for(name, values or schema["items"]["enum"], op_id)
-            return p
-        if typ == "array":
-            item_values = (schema.get("items") or {}).get("enum")
-            if item_values:
-                p.enum = self.enum_for(name, item_values, op_id)
-            p.kind = "repeat" if raw.get("explode", True) else "csv_enum" if item_values else "csv_str"
-            return p
-        if typ == "boolean":
-            p.kind = "boolean"
-            return p
-        if typ == "integer":
-            p.kind = "integer"
-            return p
-        if typ == "number":
-            p.kind = "number"
-            return p
+        name, place, schema = raw["name"], raw["in"], self.deref(raw["schema"])
+        values = schema.get("enum") or schema.get("items", {}).get("enum")
+        kind = self.setting("param_kinds", f"{op_id}.{name}", f"{place}:{name}")
+        if kind is None:
+            kind = self.kind(raw, schema, values if place == "query" else None)
+        doc = self.setting("param_docs", f"{place}:{name}") or clean_text(raw.get("description"))
+        doc = sentence(summarize(doc, 420))
+        if kind.startswith("csv"):
+            # The SDK joins the list itself, so "Comma-separated market IDs" reads "Market IDs".
+            doc = re.sub(r"^Comma-separated (list of )?(\w)", lambda m: m.group(2).upper(), doc)
+        default = schema.get("default")
+        if default is not None and kind != "flag01" and "default" not in doc.lower():
+            doc += f" Default: {str(default).lower() if isinstance(default, bool) else default}."
+        enum = self.enum(name, values, op_id) if kind in ("enum", "repeat", "csv_enum") else None
+        arg = "line_id" if kind == "line_id" else "_".join(words(name))
+        return Param(name, arg, kind, bool(raw.get("required")), doc, enum)
+
+    def kind(self, raw: dict, schema: dict, values: list[str] | None) -> str:
+        """What the spec says about a parameter."""
+        if schema["type"] == "array":
+            return "repeat" if raw.get("explode", True) else "csv_enum"
+        if schema["type"] != "string":
+            return schema["type"]
         if values:
-            as_set = {str(v) for v in values}
-            if as_set == {"true", "false"}:
-                p.kind = "boolean"
-                p.default = {"true": True, "false": False}.get(str(schema.get("default")), None)
-                return p
-            if as_set == {"0", "1"}:
-                p.kind = "flag01"
-                p.default = None
-                return p
-            if as_set == {"true"}:
-                p.kind = "flag_true"
-                return p
-            if len(values) == 1 and p.location == "path":
-                p.kind = "string"
-                return p
-            if name == "include":
-                p.kind = "repeat"
-                p.enum = self.enum_for(name, values, op_id)
-                return p
-            p.kind = "enum"
-            p.enum = self.enum_for(name, values, op_id)
-            return p
-        if name in _CSV_INT:
-            p.kind = "csv_int"
-        elif name in _CSV_STR:
-            p.kind = "csv_str"
-        elif schema.get("format") == "date":
-            p.kind = "date"
-        elif schema.get("format") == "date-time":
-            p.kind = "datetime"
-        elif name == "hide_closed":
-            p.kind = "boolean"
-        return p
+            return _FLAGS.get(frozenset(values), "enum")
+        # The name of a plain text parameter can tell what the text holds.
+        by_format = {"date": "date", "date-time": "datetime"}
+        return self.setting("param_kinds", raw["name"]) or by_format.get(schema.get("format"), "string")
+
+    def enum(self, param: str, values: list[str], op_id: str) -> Enum:
+        name = self.setting("param_enums", f"{op_id}.{param}", f"{param}:{','.join(values)}", param) or pascal(param)
+        enum = self.enums.setdefault(name, Enum(name, values))
+        if enum.values != values:
+            raise SystemExit(f"{op_id}.{param}: there is another {name}. Name this one in param_enums in naming.yaml.")
+        return enum
 
     # ---- operations ------------------------------------------------------
 
-    def operation(self, path: str, http_method: str, item: dict, op: dict) -> Optional[Operation]:
+    def operation(self, path: str, http_method: str, op: dict) -> Operation:
         op_id = op["operationId"]
-        entry = (self.naming.get("operations") or {}).get(op_id)
-        if entry is None:
+        if op_id not in self.naming["operations"]:
             raise SystemExit(f"naming.yaml has no entry for operation {op_id} ({http_method.upper()} {path})")
-        if entry.get("skip"):
-            return None
-        self.op_http[op_id] = (http_method.upper(), path)
-        raw_params = list(item.get("parameters") or []) + list(op.get("parameters") or [])
-        params = [self.param(p, op_id) for p in raw_params]
-        order = re.findall(r"\{([^}]+)\}", path)
-        path_params = sorted([p for p in params if p.location == "path"], key=lambda p: order.index(p.name))
-        query_params = [p for p in params if p.location == "query"]
+        entry = self.naming["operations"][op_id]
+        resource, method = entry["resource"].split("."), entry["method"]
+        params = [self.param(p, op_id) for p in op.get("parameters", [])]
+        path_params = [p for p in params if f"{{{p.name}}}" in path]
         # Required query parameters first, then the spec's order.
-        query_params.sort(key=lambda p: 0 if p.required else 1)
+        query_params = sorted((p for p in params if p not in path_params), key=lambda p: not p.required)
 
-        resource = entry["resource"].split(".")
-        method = entry["method"]
-        response_ctx = entry.get("response_name") or (pascal("_".join(resource[-1:] + [method])) + "Response")
-        self.op_roots[op_id] = response_ctx
-        ok = (op.get("responses") or {}).get("200") or {}
-        content = (ok.get("content") or {}).get("application/json") or {}
-        response = self.type_of(content.get("schema") or {}, response_ctx, f"op:{op_id}:200") if content else T("any")
-        example = content.get("example")
-        if example is None and content.get("examples"):
-            first = next(iter(content["examples"].values()))
-            example = first.get("value") if isinstance(first, dict) else None
-
-        body = None
+        answer = op["responses"]["200"]["content"]["application/json"]
+        response = self.type_of(answer["schema"], pascal(f"{resource[-1]}_{method}") + "Response")
+        body, request = None, None
         if "requestBody" in op:
-            body_schema = ((op["requestBody"].get("content") or {}).get("application/json") or {}).get("schema") or {}
-            body = self.type_of(body_schema, pascal(method) + "Request", f"op:{op_id}:body")
-            if body.kind == "ref":
-                self._mark_request(body.ref or "")
+            request = op["requestBody"]["content"]["application/json"]
+            body = self.type_of(request["schema"], pascal(method) + "Request")
 
         pagination = None
-        if entry.get("paginate"):
-            pg = entry["paginate"]
-            pagination = Pagination(kind=pg.get("kind", "cursor"), param=pg["param"], next_path=pg["next"].split("."), items=pg["items"])
+        if "paginate" in entry:
+            page = entry["paginate"]
+            fields = self.models[response.ref].fields if response.ref else []
+            param = next((p for p in query_params if p.name == page["param"]), None)
+            item_type = next((f.type.items for f in fields if f.name == page["items"]), None)
+            if param is None or item_type is None:
+                raise SystemExit(f"naming.yaml: {op_id} has no parameter {page['param']} or no list {page['items']}")
+            pagination = Pagination(page["kind"], param, page["next"].split("."), page["items"], item_type)
 
+        if "example" not in answer:
+            raise SystemExit(f"{op_id} has no response example. Add one to patches.yaml.")
         return Operation(
             id=op_id,
             http_method=http_method.upper(),
             path=path,
             resource=resource,
             method=method,
-            summary=clean_text(op.get("summary")),
-            doc=clean_text(op.get("description")),
-            path_params=path_params,
+            summary=sentence(clean_text(op["summary"])),
+            detail=sentence(summarize(clean_text(op.get("description")), 520)),
+            path_params=sorted(path_params, key=lambda p: path.index(f"{{{p.name}}}")),
             query_params=query_params,
             body=body,
-            body_example=(((op.get("requestBody") or {}).get("content") or {}).get("application/json") or {}).get("example"),
             response=response,
             keyless=op.get("security") == [],
-            deprecated=bool(op.get("deprecated")),
             pagination=pagination,
-            example=example,
+            example=answer["example"],
+            body_example=request and request["example"],
         )
 
-    def _mark_request(self, name: str, seen: Optional[set] = None) -> None:
-        seen = seen or set()
-        if name in seen or name not in self.models:
-            return
-        seen.add(name)
-        model = self.models[name]
-        model.request = True
-        for f in model.fields:
-            t = f.type
-            while t is not None:
-                if t.kind == "ref":
-                    self._mark_request(t.ref or "", seen)
-                t = t.items
+    def using(self, types: Iterable[T | None]) -> list[Model]:
+        """The models that some types use, each after the ones it uses itself."""
+        ordered: list[Model] = []
+        seen = {None}
 
-    def build(self) -> Api:
-        operations: List[Operation] = []
+        def visit(t: T) -> None:
+            name = t.model()
+            if name not in seen:
+                seen.add(name)
+                for f in self.models[name].fields:
+                    visit(f.type)
+                ordered.append(self.models[name])
+
+        for t in types:
+            if t is not None:
+                visit(t)
+        return ordered
+
+    def build(self, streams: Iterable[str]) -> Api:
+        operations: dict[str, Operation] = {}
         for path, item in self.spec["paths"].items():
             for http_method, op in item.items():
-                if http_method not in HTTP_METHODS:
-                    continue
-                if op.get("operationId") in (self.naming.get("websocket_operations") or []):
-                    continue
-                built = self.operation(path, http_method, item, op)
-                if built is not None:
-                    operations.append(built)
+                if op["operationId"] not in self.naming["websocket_operations"]:
+                    operations[op["operationId"]] = self.operation(path, http_method, op)
+        # Resources and methods have the order of naming.yaml, not the order of the spec's paths.
+        resources = {name: Resource(name.split("."), doc, []) for name, doc in self.naming["resources"].items()}
+        for op_id, entry in self.naming["operations"].items():
+            if op_id in operations:
+                resources[entry["resource"]].operations.append(operations[op_id])
 
-        stream_roots = [self.named_model(name) for name in self.naming.get("_stream_schemas") or []]
-
-        # Replace references to named scalars with their underlying type, then drop those names.
+        ordered = [op for resource in resources.values() for op in resource.operations]
+        rest = self.using(t for op in ordered for t in (op.response, op.body))
+        shared = {model.name for model in rest}
+        stream = self.using([self.named_type(name) for name in streams])
+        for model in self.using(op.body for op in ordered):
+            model.request = True
         for model in self.models.values():
             for f in model.fields:
-                f.type = self.resolve_alias(f.type)
-        for op in operations:
-            op.response = self.resolve_alias(op.response)
-            if op.body is not None:
-                op.body = self.resolve_alias(op.body)
-        models = {n: m for n, m in self.models.items() if not hasattr(m, "alias")}
-
-        for op in operations:
-            if op.pagination and op.response.kind == "ref":
-                page_model = models[op.response.ref or ""]
-                for f in page_model.fields:
-                    if f.name == op.pagination.items and f.type.kind == "array":
-                        op.pagination.item_type = f.type.items
-
-        # Methods appear in the order naming.yaml lists them, not the order of the spec's paths.
-        listed = list((self.naming.get("operations") or {}).keys())
-        operations.sort(key=lambda op: listed.index(op.id))
-
-        order = list(self.naming.get("resource_order") or [])
-        seen = []
-        for op in operations:
-            key = ".".join(op.resource)
-            if key not in seen:
-                seen.append(key)
-        ordered = [r for r in order if r in seen] + [r for r in seen if r not in order]
-        rest, stream = ordered_models(models, operations, stream_roots)
+                f.required = f.required and model.request
         return Api(
-            models=models,
-            enums=self.enums,
-            operations=operations,
-            resources=[r.split(".") for r in ordered],
-            resource_docs=self.naming.get("resource_docs") or {},
+            resources=[resource for resource in resources.values() if resource.operations],
+            enums=list(self.enums.values()),
             rest_models=rest,
-            stream_models=stream,
+            stream_models=[model for model in stream if model.name not in shared],
         )
 
 
-def singular_pascal(ctx: str) -> str:
-    """EventsResponseEvents -> EventsResponseEvent (singular of the last word only)."""
-    parts = re.findall(r"[A-Z][a-z0-9]*|[a-z0-9]+", ctx)
-    if not parts:
-        return ctx
-    last = singular(parts[-1].lower())
-    parts[-1] = last[:1].upper() + last[1:]
-    return "".join(parts)
-
-
-def _structure(builder: "Builder", schema: Any) -> Any:
-    """A schema with its prose removed, for comparing two inline objects field by field."""
-    if isinstance(schema, dict):
-        if "allOf" in schema:
-            schema = builder.merge_all_of(schema)
-        return {k: _structure(builder, v) for k, v in sorted(schema.items()) if k not in ("description", "example", "examples", "title", "deprecated")}
-    if isinstance(schema, list):
-        return [_structure(builder, v) for v in schema]
-    return schema
-
-
-def assign_inline_names(builder: "Builder", naming: dict) -> Dict[str, str]:
-    """Choose a readable name for every object the spec declares inline.
-
-    The name is the root type (without a trailing "Response") plus the property that holds the
-    object: `PublicOddsResponse.events[].score` becomes `PublicOddsScore`. When two different
-    objects would get one name, the nearest ancestor property that tells them apart is added:
-    `PublicOddsMarketPrice` and `PublicOddsOpeningMarketPrice`. Identical objects share a name.
-    """
-    import json
-
-    explicit: Dict[str, str] = dict(naming.get("inline_names") or {})
-    singulars: Dict[str, str] = dict(naming.get("singular") or {})
-    taken = {builder.model_name(n) for n in builder.schemas} | set((naming.get("param_enums") or {}).values())
-
-    def word(prop: str) -> str:
-        return pascal(singulars.get(prop, singular(prop)))
-
-    entries = []
-    for source, schema in builder.inline_seen.items():
-        if source in explicit:
-            continue
-        if source.startswith("#/components/schemas/"):
-            rest = source[len("#/components/schemas/"):]
-            root_schema, _, tail = rest.partition(".")
-            root_schema = re.sub(r"(\[\]|\{\})+$", "", root_schema)
-            root = builder.model_name(root_schema)
+def add(spec: dict, patch: dict, where: str) -> None:
+    """Adds to the spec what it lacks. Adding what it has is an error, so that a patch cannot
+    outlive the gap it covers."""
+    for key, value in patch.items():
+        if key not in spec:
+            spec[key] = value
+        elif isinstance(value, dict):
+            add(spec[key], value, f"{where}/{key}")
         else:
-            _, op_id, rest = source.split(":", 2)
-            _, _, tail = rest.partition(".")
-            root = builder.op_roots.get(op_id, pascal(op_id))
-        segments = [re.sub(r"(\[\]|\{\})+$", "", seg) for seg in tail.split(".") if seg]
-        if not segments:
-            explicit.setdefault(source, root)
-            continue
-        short_root = root[: -len("Response")] if root.endswith("Response") and len(root) > len("Response") else root
-        entries.append({"source": source, "root": short_root, "segments": segments, "shape": json.dumps(_structure(builder, schema), sort_keys=True, default=str)})
-
-    names: Dict[str, str] = dict(explicit)
-    groups: Dict[Tuple[str, str], List[dict]] = {}
-    for e in entries:
-        groups.setdefault((e["root"], e["segments"][-1]), []).append(e)
-    used: Dict[str, str] = {}  # name -> shape
-    for (root, last), members in groups.items():
-        shapes: Dict[str, List[dict]] = {}
-        for e in members:
-            shapes.setdefault(e["shape"], []).append(e)
-        for shape, same in shapes.items():
-            first = same[0]
-            candidate = root + word(last)
-            if len(shapes) > 1:
-                # Add the nearest ancestor property that the other shapes do not share.
-                others = [o for sh, group in shapes.items() if sh != shape for o in group]
-                for depth in range(2, len(first["segments"]) + 1):
-                    ancestor = first["segments"][-depth]
-                    if all(len(o["segments"]) < depth or o["segments"][-depth] != ancestor for o in others):
-                        candidate = root + word(ancestor) + word(last)
-                        break
-                else:
-                    candidate = root + "".join(word(seg) for seg in first["segments"])
-            name, n = candidate, 2
-            while (name in taken and name != first["root"]) or (name in used and used[name] != shape):
-                name = root + "".join(word(seg) for seg in first["segments"][-n:]) if n <= len(first["segments"]) else f"{candidate}{n}"
-                n += 1
-            used[name] = shape
-            for e in same:
-                names[e["source"]] = name
-    return names
+            raise SystemExit(f"{where}/{key}: the OpenAPI file has this already")
 
 
-def _patch_target(schemas: dict, name: str) -> dict:
-    """The schema a patch names: a component schema, or an object nested inside one, written
-    as `Component.field`, `Component.list[]` or `Component.map{}` for each step down."""
-    root, *steps = name.split(".")
-    if root not in schemas:
-        raise SystemExit(f"patches.yaml: {root} is not a schema in the OpenAPI file")
-    node = schemas[root]
-    for step in steps:
-        key = step[:-2] if step.endswith(("[]", "{}")) else step
-        node = (node.get("properties") or {}).get(key)
-        if isinstance(node, dict) and step.endswith("[]"):
-            node = node.get("items")
-        elif isinstance(node, dict) and step.endswith("{}"):
-            node = node.get("additionalProperties")
-        if not isinstance(node, dict):
-            raise SystemExit(f"patches.yaml: {name}: there is no {step} in the OpenAPI file")
-        if "$ref" in node:
-            raise SystemExit(
-                f"patches.yaml: {name}: {step} refers to {node['$ref']}; patch that schema instead"
-            )
-    return node
+def load(folder: Path) -> Api:
+    """Reads the files of this folder and builds the description."""
 
+    def read(name: str) -> dict:
+        return yaml.safe_load((folder / name).read_text(encoding="utf-8"))
 
-def apply_patches(spec: dict, patches: dict) -> None:
-    """Adds what `patches.yaml` lists to the spec: things the API really sends or accepts that
-    the OpenAPI file leaves out. A patch for something the spec already has is an error, so a
-    patch cannot outlive the gap it covers.
-
-    `schemas` adds properties to a schema, `new_schemas` adds whole schemas, `same_as` gives an
-    object the fields it lacks from the schema of the type the API really sends there, and
-    `operations` adds response examples."""
-    schemas = spec.setdefault("components", {}).setdefault("schemas", {})
-    for name, schema in (patches.get("new_schemas") or {}).items():
-        if name in schemas:
-            raise SystemExit(f"patches.yaml: {name} is in the OpenAPI file now; remove the patch")
-        schemas[name] = schema
-    for name, patch in (patches.get("schemas") or {}).items():
-        target = _patch_target(schemas, name).setdefault("properties", {})
-        for prop, schema in (patch.get("properties") or {}).items():
-            if prop in target:
-                raise SystemExit(
-                    f"patches.yaml: {name}.{prop} is in the OpenAPI file now; remove the patch"
-                )
-            target[prop] = schema
-    # After the property patches, so that a copy picks up what they added to its source.
-    for name, source in (patches.get("same_as") or {}).items():
-        if source not in schemas:
-            raise SystemExit(f"patches.yaml: {source} is not a schema in the OpenAPI file")
-        target = _patch_target(schemas, name).setdefault("properties", {})
-        missing = {
-            prop: schema
-            for prop, schema in (schemas[source].get("properties") or {}).items()
-            if prop not in target
-        }
-        if not missing:
-            raise SystemExit(
-                f"patches.yaml: {name} has every field of {source} now; remove the patch"
-            )
-        target.update(copy.deepcopy(missing))
-    by_id = {}
-    for path_item in (spec.get("paths") or {}).values():
-        for operation in path_item.values():
-            if isinstance(operation, dict) and "operationId" in operation:
-                by_id[operation["operationId"]] = operation
-    for op_id, patch in (patches.get("operations") or {}).items():
-        if op_id not in by_id:
-            raise SystemExit(f"patches.yaml: {op_id} is not an operation in the OpenAPI file")
-        media = by_id[op_id]["responses"]["200"]["content"]["application/json"]
-        if "example" in media:
-            raise SystemExit(
-                f"patches.yaml: {op_id} 200 response example is in the OpenAPI file now; remove the patch"
-            )
-        media["example"] = patch["response_example"]
-
-
-def load(spec_path: str, naming_path: str) -> Api:
-    def read(path: str) -> dict:
-        with open(path, encoding="utf-8") as fh:
-            return yaml.safe_load(fh)
-
-    spec, naming = read(spec_path), read(naming_path)
-    here = os.path.dirname(os.path.abspath(naming_path))
+    spec, streaming = read("spec/openapi.yaml"), read("streaming.yaml")["schemas"]
+    add(spec, read("patches.yaml"), "patches.yaml")
     # The stream payloads join the spec's schemas, so they can refer to REST types.
-    streaming = read(os.path.join(here, "streaming.yaml"))["schemas"]
-    schemas = spec["components"]["schemas"]
-    for name, schema in streaming.items():
-        if name in schemas:
-            raise SystemExit(f"streaming.yaml: {name} is already a schema in the OpenAPI file")
-        schemas[name] = schema
-    naming["_stream_schemas"] = list(streaming)
-    apply_patches(spec, read(os.path.join(here, "patches.yaml")))
-    # First pass finds every inline object; second pass builds with their final names.
-    scout = Builder(spec, naming)
-    scout.build()
-    final = dict(naming)
-    final["inline_names"] = assign_inline_names(scout, naming)
-    return Builder(spec, final).build()
-
-
-def operations_by_resource(api: Api) -> Dict[str, List[Operation]]:
-    out: Dict[str, List[Operation]] = {".".join(r): [] for r in api.resources}
-    for op in api.operations:
-        out[".".join(op.resource)].append(op)
-    return out
-
-
-def ordered_models(
-    models: Dict[str, Model], operations: List[Operation], stream_roots: List[str]
-) -> Tuple[List[Model], List[Model]]:
-    """Visit dependencies before parents. A model shared by both protocols belongs to REST."""
-    ordered: List[Model] = []
-    seen = set()
-
-    def visit(t: Optional[T]) -> None:
-        while t is not None:
-            if t.kind == "ref" and t.ref in models and t.ref not in seen:
-                seen.add(t.ref)
-                model = models[t.ref]
-                for f in model.fields:
-                    visit(f.type)
-                ordered.append(model)
-            t = t.items
-
-    for op in operations:
-        visit(op.response)
-        visit(op.body)
-    rest_count = len(ordered)
-    for name in stream_roots:
-        visit(T(kind="ref", ref=name))
-    return ordered[:rest_count], ordered[rest_count:]
+    add(spec["components"]["schemas"], streaming, "streaming.yaml")
+    return Builder(spec, read("naming.yaml")).build(streaming)

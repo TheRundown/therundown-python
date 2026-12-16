@@ -8,110 +8,66 @@ prove that it builds every request correctly without touching the network.
 from __future__ import annotations
 
 import json
-import os
-from typing import Any, Dict, List, NamedTuple, Optional, Tuple
+from typing import Any, NamedTuple
 
 from core import Api, Operation, Param
 
-SAMPLE_DATE = "2026-12-06"
-SAMPLE_DATETIME = "2026-12-06T18:30:00Z"
+# For each kind of query parameter: a sample argument, and the text it must be sent as.
+SAMPLES = {
+    "csv_int": ([19, 23], "19,23"),
+    "csv_str": (["STATUS_FINAL", "STATUS_IN_PROGRESS"], "STATUS_FINAL,STATUS_IN_PROGRESS"),
+    "boolean": (True, "true"),
+    "flag01": (True, "1"),
+    "flag_true": (True, "true"),
+    "integer": (25, "25"),
+    "number": (2.5, "2.5"),
+    "date": ("2026-12-06", "2026-12-06"),
+    "datetime": ("2026-12-06T18:30:00Z", "2026-12-06T18:30:00Z"),
+    "int_or_string": ("2026", "2026"),
+    "string": ("abc123", "abc123"),
+}
+# The same for a path parameter, where the argument is its own text.
+PATH_SAMPLES = {"integer": 4, "line_id": "19689726", "date": "2026-12-06", "string": "1a8bcd066bbf23306db3403ae621f279"}
 
 
-def _scrub(value: Any) -> Any:
-    """Fixture strings keep to plain punctuation."""
-    if isinstance(value, str):
-        return value.replace("—", "-").replace("–", "-")
-    if isinstance(value, list):
-        return [_scrub(v) for v in value]
-    if isinstance(value, dict):
-        return {k: _scrub(v) for k, v in value.items()}
-    return value
-
-
-def fixture(op: Operation) -> Any:
-    return _scrub(op.example)
-
-
-def write_fixtures(api: Api, directory: str) -> List[str]:
-    os.makedirs(directory, exist_ok=True)
-    written = []
-    for op in api.operations:
-        if op.example is None:
-            continue
-        path = os.path.join(directory, f"{op.id}.json")
-        with open(path, "w", encoding="utf-8") as fh:
-            json.dump(fixture(op), fh, indent=2, ensure_ascii=True)
-            fh.write("\n")
-        written.append(path)
-    return written
-
-
-def sample_path_value(p: Param) -> Tuple[Any, str]:
-    """A sample argument for a path parameter and the path segment it must become."""
-    if p.kind == "date" or p.name == "date":
-        return SAMPLE_DATE, SAMPLE_DATE
-    if p.kind == "integer":
-        return 4, "4"
-    if p.name == "tournament":
-        return "fifa", "fifa"
-    if p.name in ("id", "lineId"):
-        return "19689726", "19689726"
-    return "1a8bcd066bbf23306db3403ae621f279", "1a8bcd066bbf23306db3403ae621f279"
-
-
-def sample_query_value(p: Param) -> Tuple[Any, List[str]]:
-    """A sample argument for a query parameter and the value or values it must be sent as."""
-    k = p.kind
-    if k == "csv_int":
-        return [19, 23], ["19,23"]
-    if k == "csv_str":
-        return ["STATUS_FINAL", "STATUS_IN_PROGRESS"], ["STATUS_FINAL,STATUS_IN_PROGRESS"]
-    if k == "csv_enum":
-        values = list(p.enum.values[:2]) if p.enum else ["a", "b"]
-        return values, [",".join(str(v) for v in values)]
-    if k == "repeat":
-        values = list(p.enum.values[:2]) if p.enum else ["a", "b"]
-        return values, [str(v) for v in values]
-    if k == "boolean":
-        return True, ["true"]
-    if k == "flag01":
-        return True, ["1"]
-    if k == "flag_true":
-        return True, ["true"]
-    if k == "enum":
-        value = p.enum.values[-1] if p.enum else "x"
-        return value, [str(value)]
-    if k == "integer":
-        return 25, ["25"]
-    if k == "number":
-        return 2.5, ["2.5"]
-    if k == "date":
-        return SAMPLE_DATE, [SAMPLE_DATE]
-    if k == "datetime":
-        return SAMPLE_DATETIME, [SAMPLE_DATETIME]
-    if k == "int_or_string":
-        return "2026", ["2026"]
-    return "abc123", ["abc123"]
+def fixtures(api: Api, folder: str) -> dict[str, str]:
+    """The fixture files. Their strings keep to plain punctuation."""
+    return {
+        f"{folder}/{op.id}.json": json.dumps(op.example, indent=2).replace("\\u2014", "-") + "\n"
+        for op in api.operations
+    }
 
 
 class Sample(NamedTuple):
     """Sample arguments for an operation, and the request they must produce."""
 
-    path_args: List[Any]
-    query_args: Dict[str, Any]
-    body: Optional[str]  # As JSON.
+    path_args: list[Any]
+    query_args: dict[str, Any]
+    body: str | None  # As JSON.
     request: str  # `GET /path?name=value` with decoded values, then a space and the body.
+
+
+def sample_query(p: Param) -> tuple[Any, list[str]]:
+    """A sample argument for a query parameter, and the value or values it must be sent as."""
+    if p.kind == "enum":
+        return p.enum.values[-1], p.enum.values[-1:]
+    if p.kind == "repeat":
+        return p.enum.values[:2], p.enum.values[:2]
+    if p.kind == "csv_enum":
+        return p.enum.values[:2], [",".join(p.enum.values[:2])]
+    value, sent = SAMPLES[p.kind]
+    return value, [sent]
 
 
 def sample_call(op: Operation) -> Sample:
     path, path_args = op.path, []
     for p in op.path_params:
-        value, segment = sample_path_value(p)
+        value = "fifa" if p.name == "tournament" else PATH_SAMPLES[p.kind]
         path_args.append(value)
-        path = path.replace("{" + p.name + "}", segment)
+        path = path.replace(f"{{{p.name}}}", str(value))
     query_args, query = {}, []
     for p in op.query_params:
-        query_args[p.name], sent = sample_query_value(p)
+        query_args[p.arg], sent = sample_query(p)
         query += [f"{p.name}={value}" for value in sent]
     request = f"{op.http_method} {path}"
     if query:

@@ -4,28 +4,13 @@
 #   resource   where the method lives, for example events or v1.lines
 #   method     snake_case method name; each language applies its own casing
 #   paginate   present when the endpoint pages: the request parameter that takes the cursor,
-#              the response path that holds the next cursor, and the field holding the items
+#              the response path that holds the next cursor, and the field holding the items.
+#              With kind last_item, the last item of a page holds the next cursor.
 #
 # A new operation in the spec with no entry here stops the generator, on purpose.
 
-resource_order:
-  - sports
-  - events
-  - markets
-  - odds
-  - futures
-  - promotions
-  - teams
-  - players
-  - stats
-  - reference
-  - public
-  - v1.sports
-  - v1.events
-  - v1.lines
-  - v1.reference
-
-resource_docs:
+# Every resource with its description, in the order to show them.
+resources:
   sports: Sports, the dates that have events, and each sport's teams, divisions and conferences.
   events: Events with their markets and prices, opening and closing lines, play-by-play and event deltas.
   markets: Market definitions, the markets available for a date or an event, price history and market deltas.
@@ -169,17 +154,13 @@ schema_renames:
   RestNewBulkBestLineRow: BestPricesRow
   Meta: DeltaMeta
 
-# Names for parameter enums, keyed by parameter name (or "operationId.param" for one operation).
+# Names for parameter enums. Keys are "operationId.name", "name:values" for one set of values, or
+# "name". Anything not listed is named after the parameter.
 param_enums:
-  odds_format: OddsFormat
-  participant_type: ParticipantType
   format: DateFormat
-  line_scope: LineScope
-  period: Period
   side: TotalSide
   devig: DevigMethod
   sort: SortOrder
-  venue_type: VenueType
   "sort:edge,ev,profit": DislocationSort
   v2GetPromotions.type: PromotionType
   v2GetPromotions.status: PromotionStatusFilter
@@ -190,32 +171,29 @@ param_enums:
   "include:teams": ScheduleInclude
   "include:all_periods": LineInclude
 
-# Parameter kinds the spec cannot express. Keys are a parameter name or "operationId.param".
+# Parameter kinds the spec cannot express, with the parameters that have them. A name on its own
+# applies wherever the spec says plain text. "path:name", "query:name" and "operationId.name"
+# apply whatever the spec says.
 param_kinds:
-  season_type: int_or_string
-  line: int_or_string
-  # The API hands this cursor out as text (`meta.delta_last_id`, and `delta_last_id` on stream
-  # frames), so the call takes it back as it came.
-  v2GetMarketsDelta.last_id: int_or_string
-  v2GetFuturesForSport.from: string
-  v2GetFuturesForSport.to: string
-  v1GetMoneylines.include: enum
-  v1GetSpreads.include: enum
-  v1GetTotals.include: enum
-  v1GetTeamTotals.include: enum
+  date: ["path:date"]
+  line_id: ["path:id", "path:lineId"]
+  csv_int: [affiliate_ids, market_ids, market_line_price_ids, participant_ids, player_ids, sport_ids, stat_ids, stats_ids]
+  csv_str: [class, event_ids, event_status, exclude_status, family, scope, settlement]
+  # The API hands the `last_id` of market deltas out as text (`meta.delta_last_id`, and
+  # `delta_last_id` on stream frames), so the call takes it back as it came.
+  int_or_string: [line, season_type, v2GetMarketsDelta.last_id]
+  boolean: [v2GetAvailableMarketsByEvent.hide_closed]
+  repeat: [v2GetEventsByDate.include, v2GetEventsBySportAndDate.include]
 
 # Shorter descriptions for parameters whose spec text is too long for a doc comment. Keys are
-# "path:name", "query:name" or "operationId.name".
+# "path:name" or "query:name".
 param_docs:
   "path:sportID": Sport ID, such as 2 for NFL, 4 for NBA or 6 for NHL. The sports list returns every ID.
   "path:id": Line ID (`line_id`) from a V1 event response. Each line ID belongs to one sportsbook.
 
-# Request fields the spec marks required that the live API accepts without (see SPEC-GAPS.md).
-request_optional:
-  - ParlayLegRequest.period_id
-
 # Descriptions for types the spec leaves undescribed.
 model_docs:
+  OddsSampleUpgradeOption: A plan to upgrade to, with its price and what it includes.
   SportDates: The dates on which one sport has events.
   AvailableMarket: A market definition with the number of events that offer it.
   EventMarket: A market definition with the number of sportsbooks that price it for the event.
@@ -230,31 +208,32 @@ model_docs:
 
 # Singular forms the generator cannot guess, used when naming an object after the property that holds it.
 singular:
-  teams_normalized: normalized_team
   data: point
   upcoming: upcoming_event
   finals: final_event
-  series: series
 
-# Names for objects the spec declares inline, keyed by where they sit in the spec. Anything not
-# listed is named after its root type and the property that holds it.
+# Names for objects the spec declares inline, keyed by where they sit: the type at the root and
+# the way down from there, where a list item is [] and a map value {}. Anything not listed is
+# named after its root type, without "Response", and the property that holds it.
 inline_names:
-  "op:v2GetDatesBySportIDs:200{}": SportDates
-  "op:v2GetDatesBySportID:200": SportDates
-  "op:v1GetDatesBySport:200": SportDates
-  "op:v2GetMarketsByDate:200{}[]": AvailableMarket
-  "op:v2GetMarketsBySportAndDate:200{}[]": AvailableMarket
-  "op:v2GetAvailableMarketsByEvent:200[]": EventMarket
-  "op:v2GetStatsSample:200": StatsSampleResponse
-  "op:v1GetMoneylines:200": MoneylineHistoryResponse
-  "op:v1GetSpreads:200": SpreadHistoryResponse
-  "op:v1GetTotals:200": TotalHistoryResponse
-  "op:v1GetTeamTotals:200": TeamTotalHistoryResponse
-  "#/components/schemas/DeltasResponse.deltas[]": EventDelta
-  "#/components/schemas/PlayUpdate.mlb": PlayMlb
-  "#/components/schemas/PlayUpdate.football": PlayFootball
-  "#/components/schemas/ScoreUpdate.transition": ScoreTransition
-  "#/components/schemas/RestNewPublicScheduleEventResponse.event": PublicScheduleEventDetail
-  "#/components/schemas/RestNewPublicScheduleResponse.upcoming[].schedule": PublicScheduleUpcomingEventSchedule
-  "#/components/schemas/RestNewPublicScheduleResponse.finals[].schedule": PublicScheduleFinalEventSchedule
-  "#/components/schemas/DeltasResponse.deltas[].meta": EventDeltaMeta
+  "SportsDatesForSportsResponse{}": SportDates
+  SportsDatesResponse: SportDates
+  "MarketsAvailableByDateResponse{}[]": AvailableMarket
+  "MarketsAvailableResponse{}[]": AvailableMarket
+  "MarketsForEventResponse[]": EventMarket
+  LinesMoneylineResponse: MoneylineHistoryResponse
+  LinesSpreadResponse: SpreadHistoryResponse
+  LinesTotalResponse: TotalHistoryResponse
+  LinesTeamTotalResponse: TeamTotalHistoryResponse
+  "DeltasResponse.deltas[]": EventDelta
+  PlayUpdate.mlb: PlayMlb
+  PlayUpdate.football: PlayFootball
+  ScoreUpdate.transition: ScoreTransition
+  PublicScheduleEventResponse.event: PublicScheduleEventDetail
+  "DeltasResponse.deltas[].meta": EventDeltaMeta
+  "PublicOddsResponse.events[].opening_markets[].participants[]": PublicOddsOpeningMarketParticipant
+  "PublicOddsResponse.events[].opening_markets[].participants[].lines[]": PublicOddsOpeningMarketLine
+  "PublicOddsResponse.events[].opening_markets[].participants[].lines[].prices{}": PublicOddsOpeningMarketPrice
+  "PublicOddsResponse.events[].markets[].participants[]": PublicOddsMarketParticipant
+  "PublicOddsResponse.events[].markets[].participants[].lines[]": PublicOddsMarketLine
+  "PublicOddsResponse.events[].markets[].participants[].lines[].prices{}": PublicOddsMarketPrice
