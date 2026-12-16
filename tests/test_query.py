@@ -108,10 +108,10 @@ async def test_values_in_a_call(make):
     await api.call("events.list", 4, late)
     await api.call("promotions.list", date=late)
     await api.call("markets.history", "../x?y", from_=late, to=late)
-    await api.call("odds.best_line", event_id="a&b=c d", market_id=1, line=-3.5)
+    await api.call("odds.best_line", event_id="a&b=c#d", market_id=1, line=-3.5)
     assert [str(request.url).split("/", 5)[5] for request in api.requests] == [
         "sports/4/events/2026-12-07",
         "promotions?date=2026-12-07",
         "events/..%2Fx%3Fy/markets/history?from=2026-12-07T04%3A30%3A00Z&to=2026-12-07T04%3A30%3A00Z",
-        "odds/best-line?event_id=a%26b%3Dc+d&market_id=1&line=-3.5",
+        "odds/best-line?event_id=a%26b%3Dc%23d&market_id=1&line=-3.5",
     ]

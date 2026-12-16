@@ -293,8 +293,8 @@ async def test_real_http(cls, url):
         return await result if cls is AsyncTheRundown else result
 
     client = cls(KEY, base_url=url, retry=RetryOptions(initial_delay=0.01))
-    result = await call(client, "/api/x", query={"a": "b c"})
-    assert (result.data, result.response.retries) == (["/api/x?a=b+c", KEY], 1)
+    result = await call(client, "/api/x", query={"a": "b&c"})
+    assert (result.data, result.response.retries) == (["/api/x?a=b%26c", KEY], 1)
     with pytest.raises(APITimeoutError, match="^The request timed out after 0.1 seconds$"):
         await call(client, "/slow", timeout=0.1, max_retries=0)
     client = cls(KEY, base_url="http://127.0.0.1:1", auth="query", max_retries=0)
