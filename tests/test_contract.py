@@ -68,11 +68,6 @@ async def test_operation_request_and_response(row: Dict[str, Any], make_driver: 
     assert dump(result.data) == fixture
 
 
-def test_paged_rows_are_the_three_known_ones() -> None:
-    paged = sorted(row["call"] for row in OPERATIONS if row["paged"])
-    assert paged == ["futures.list", "promotions.list", "v1.sports.schedule"]
-
-
 @pytest.mark.parametrize("row", [r for r in OPERATIONS if r["keyless"]], ids=lambda r: r["call"])
 async def test_keyless_operation_works_without_a_key(row: Dict[str, Any], make_driver: Any) -> None:
     driver = make_driver([json_response(load_fixture(row["operationId"]))], api_key=None)

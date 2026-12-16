@@ -77,11 +77,12 @@ class Futures(SyncResource):
                 (start) is at or before this. RFC3339 timestamp or `YYYY-MM-DD`,
                 inclusive; date-only values use the `offset` timezone. Unbounded when
                 omitted.
-            offset: UTC offset in minutes for the date boundary. US zone values change
-                with daylight saving time (daylight / standard), so use the value in
-                effect on the date you request. Eastern `240` / `300`, Central `300` /
-                `360`, Mountain `360` / `420`, Pacific `420` / `480`. Without this, the
-                API day boundary is midnight UTC. Default: 0.
+            offset: Minutes behind UTC for the date boundary. Positive in the United
+                States, negative for time zones ahead of UTC. US zone values change with
+                daylight saving time (daylight / standard), so use the value in effect
+                on the date you request. Eastern `240` / `300`, Central `300` / `360`,
+                Mountain `360` / `420`, Pacific `420` / `480`. Without this, the API day
+                boundary is midnight UTC. Default: 0.
             limit: Maximum events returned per page (values above 200 are clamped to
                 200). Default: 50.
             cursor: Opaque keyset page token. Pass `meta.next_cursor` from the previous
@@ -182,11 +183,12 @@ class Futures(SyncResource):
                 (start) is at or before this. RFC3339 timestamp or `YYYY-MM-DD`,
                 inclusive; date-only values use the `offset` timezone. Unbounded when
                 omitted.
-            offset: UTC offset in minutes for the date boundary. US zone values change
-                with daylight saving time (daylight / standard), so use the value in
-                effect on the date you request. Eastern `240` / `300`, Central `300` /
-                `360`, Mountain `360` / `420`, Pacific `420` / `480`. Without this, the
-                API day boundary is midnight UTC. Default: 0.
+            offset: Minutes behind UTC for the date boundary. Positive in the United
+                States, negative for time zones ahead of UTC. US zone values change with
+                daylight saving time (daylight / standard), so use the value in effect
+                on the date you request. Eastern `240` / `300`, Central `300` / `360`,
+                Mountain `360` / `420`, Pacific `420` / `480`. Without this, the API day
+                boundary is midnight UTC. Default: 0.
             limit: Maximum events returned per page (values above 200 are clamped to
                 200). Default: 50.
             cursor: Opaque keyset page token. Pass `meta.next_cursor` from the previous
@@ -375,11 +377,12 @@ class AsyncFutures(AsyncResource):
                 (start) is at or before this. RFC3339 timestamp or `YYYY-MM-DD`,
                 inclusive; date-only values use the `offset` timezone. Unbounded when
                 omitted.
-            offset: UTC offset in minutes for the date boundary. US zone values change
-                with daylight saving time (daylight / standard), so use the value in
-                effect on the date you request. Eastern `240` / `300`, Central `300` /
-                `360`, Mountain `360` / `420`, Pacific `420` / `480`. Without this, the
-                API day boundary is midnight UTC. Default: 0.
+            offset: Minutes behind UTC for the date boundary. Positive in the United
+                States, negative for time zones ahead of UTC. US zone values change with
+                daylight saving time (daylight / standard), so use the value in effect
+                on the date you request. Eastern `240` / `300`, Central `300` / `360`,
+                Mountain `360` / `420`, Pacific `420` / `480`. Without this, the API day
+                boundary is midnight UTC. Default: 0.
             limit: Maximum events returned per page (values above 200 are clamped to
                 200). Default: 50.
             cursor: Opaque keyset page token. Pass `meta.next_cursor` from the previous
@@ -480,11 +483,12 @@ class AsyncFutures(AsyncResource):
                 (start) is at or before this. RFC3339 timestamp or `YYYY-MM-DD`,
                 inclusive; date-only values use the `offset` timezone. Unbounded when
                 omitted.
-            offset: UTC offset in minutes for the date boundary. US zone values change
-                with daylight saving time (daylight / standard), so use the value in
-                effect on the date you request. Eastern `240` / `300`, Central `300` /
-                `360`, Mountain `360` / `420`, Pacific `420` / `480`. Without this, the
-                API day boundary is midnight UTC. Default: 0.
+            offset: Minutes behind UTC for the date boundary. Positive in the United
+                States, negative for time zones ahead of UTC. US zone values change with
+                daylight saving time (daylight / standard), so use the value in effect
+                on the date you request. Eastern `240` / `300`, Central `300` / `360`,
+                Mountain `360` / `420`, Pacific `420` / `480`. Without this, the API day
+                boundary is midnight UTC. Default: 0.
             limit: Maximum events returned per page (values above 200 are clamped to
                 200). Default: 50.
             cursor: Opaque keyset page token. Pass `meta.next_cursor` from the previous

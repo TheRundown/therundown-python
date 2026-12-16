@@ -163,7 +163,7 @@ for competition in client.futures.list_all(2, limit=25):
     print(competition.event_id, competition.event_date, len(competition.markets or []), "markets")
 ```
 
-With the async client, use `async for`. The plain method (`client.futures.list`) returns one page and its cursor if you would sooner page by hand.
+Price history (`client.markets.history_all`), promotions and the V1 schedule work the same way. With the async client, use `async for`. The plain method (`client.futures.list`) returns one page and its cursor if you would sooner page by hand.
 
 ## Polling for changes
 

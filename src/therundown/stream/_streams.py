@@ -161,7 +161,8 @@ class SubscriptionParams(TypedDict, total=False):
     `live`."""
 
     offset: Union[int, str]
-    """UTC offset in minutes for `date`. `markets`, `scores` and `live`."""
+    """Minutes behind UTC for `date`, such as 300 for US Eastern standard time. `markets`,
+    `scores` and `live`."""
 
     participant_ids: Sequence[int]
     """Participant IDs to keep in a snapshot. `markets`."""

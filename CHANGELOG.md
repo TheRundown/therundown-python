@@ -2,6 +2,24 @@
 
 All notable changes to this package are recorded in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Added
+
+- `client.markets.history_all` reads an event's whole price history page by page, and `client.markets.history` takes a `cursor`.
+- `client.odds.dislocations`, `client.odds.dislocations_for_event` and `client.odds.dislocations_by_date` for price differences between sportsbooks and exchanges, and `client.odds.sample` for the free sample.
+
+### Changed
+
+- The descriptions of `offset` say which way it counts: minutes behind UTC, so 300 for US Eastern standard time.
+- Public odds, schedule and tournament events use the shared `Score`, `Schedule` and `TeamNormalized` models. Their shorter copies, such as `PublicOddsScore` and `PublicScheduleEventSchedule`, are gone.
+- `meta` of `client.markets.history` has no `market_id`. The API never sent it.
+
+### Fixed
+
+- A response header with a non-ASCII character no longer ends a stream whose connection was refused, and with `auth="query"` it no longer replaces the API's error with a `UnicodeEncodeError`.
+- The message of an internal stream error no longer shows the API key.
+
 ## 1.0.1 - 2026-12-06
 
 The README shows the PyPI install command and the PyPI badges. The code is the same as 1.0.0.

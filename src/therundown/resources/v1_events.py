@@ -70,11 +70,12 @@ class V1Events(SyncResource):
                 `probability` (a 0..1 fraction). Fractional odds are reduced ratio
                 strings. Decimal and probability values preserve the source number or
                 numeric-string type. Default: american.
-            offset: UTC offset in minutes for the date boundary. US zone values change
-                with daylight saving time (daylight / standard), so use the value in
-                effect on the date you request. Eastern `240` / `300`, Central `300` /
-                `360`, Mountain `360` / `420`, Pacific `420` / `480`. Without this, the
-                API day boundary is midnight UTC. Default: 0.
+            offset: Minutes behind UTC for the date boundary. Positive in the United
+                States, negative for time zones ahead of UTC. US zone values change with
+                daylight saving time (daylight / standard), so use the value in effect
+                on the date you request. Eastern `240` / `300`, Central `300` / `360`,
+                Mountain `360` / `420`, Pacific `420` / `480`. Without this, the API day
+                boundary is midnight UTC. Default: 0.
             conference_id: Filter events where either normalized team belongs to this
                 conference ID. Omit for all conferences.
             division_id: Filter events where either normalized team belongs to this
@@ -292,11 +293,12 @@ class V1Events(SyncResource):
                 `probability` (a 0..1 fraction). Fractional odds are reduced ratio
                 strings. Decimal and probability values preserve the source number or
                 numeric-string type. Default: american.
-            offset: UTC offset in minutes for the date boundary. US zone values change
-                with daylight saving time (daylight / standard), so use the value in
-                effect on the date you request. Eastern `240` / `300`, Central `300` /
-                `360`, Mountain `360` / `420`, Pacific `420` / `480`. Without this, the
-                API day boundary is midnight UTC. Default: 0.
+            offset: Minutes behind UTC for the date boundary. Positive in the United
+                States, negative for time zones ahead of UTC. US zone values change with
+                daylight saving time (daylight / standard), so use the value in effect
+                on the date you request. Eastern `240` / `300`, Central `300` / `360`,
+                Mountain `360` / `420`, Pacific `420` / `480`. Without this, the API day
+                boundary is midnight UTC. Default: 0.
             conference_id: Filter events where either normalized team belongs to this
                 conference ID. Omit for all conferences.
             division_id: Filter events where either normalized team belongs to this
@@ -385,11 +387,12 @@ class V1Events(SyncResource):
                 `probability` (a 0..1 fraction). Fractional odds are reduced ratio
                 strings. Decimal and probability values preserve the source number or
                 numeric-string type. Default: american.
-            offset: UTC offset in minutes for the date boundary. US zone values change
-                with daylight saving time (daylight / standard), so use the value in
-                effect on the date you request. Eastern `240` / `300`, Central `300` /
-                `360`, Mountain `360` / `420`, Pacific `420` / `480`. Without this, the
-                API day boundary is midnight UTC. Default: 0.
+            offset: Minutes behind UTC for the date boundary. Positive in the United
+                States, negative for time zones ahead of UTC. US zone values change with
+                daylight saving time (daylight / standard), so use the value in effect
+                on the date you request. Eastern `240` / `300`, Central `300` / `360`,
+                Mountain `360` / `420`, Pacific `420` / `480`. Without this, the API day
+                boundary is midnight UTC. Default: 0.
             conference_id: Filter events where either normalized team belongs to this
                 conference ID. Omit for all conferences.
             division_id: Filter events where either normalized team belongs to this
@@ -485,11 +488,12 @@ class V1Events(SyncResource):
                 not parsed by this legacy handler. `all_periods` is honored only with
                 live-odds access on event snapshots; `teams` expands team metadata;
                 `scores`/`score` requests score details.
-            affiliate_visibility_token: Echo the `meta.affiliate_visibility_token` from
-                the snapshot or prior delta. If enabled sportsbook membership changes,
-                the response asks the client to replace retained state with a fresh
-                snapshot. Omission is accepted for legacy clients but marks the retained
-                view unverified.
+            affiliate_visibility_token: The `meta.affiliate_visibility_token` from the
+                response that gave you your starting cursor. Send it on every poll. It
+                identifies the set of sportsbooks that were available at that time.
+                Without it, the request still returns changes, but every response sets
+                `meta.reset_required` to `true`. If the set has changed since, the API
+                returns HTTP 409 with no changes.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -552,11 +556,12 @@ class V1Events(SyncResource):
                 DraftKings (19), FanDuel (23), BetMGM (22), BookMaker (7), BetCRIS (9),
                 Pinnacle (3), Polymarket US (31), Circa Sports (32), Bet105 (33), and
                 Heritage Sports (34). Availability varies by sport and market.
-            affiliate_visibility_token: Echo the `meta.affiliate_visibility_token` from
-                the snapshot or prior delta. If enabled sportsbook membership changes,
-                the response asks the client to replace retained state with a fresh
-                snapshot. Omission is accepted for legacy clients but marks the retained
-                view unverified.
+            affiliate_visibility_token: The `meta.affiliate_visibility_token` from the
+                response that gave you your starting cursor. Send it on every poll. It
+                identifies the set of sportsbooks that were available at that time.
+                Without it, the request still returns changes, but every response sets
+                `meta.reset_required` to `true`. If the set has changed since, the API
+                returns HTTP 409 with no changes.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -626,11 +631,12 @@ class AsyncV1Events(AsyncResource):
                 `probability` (a 0..1 fraction). Fractional odds are reduced ratio
                 strings. Decimal and probability values preserve the source number or
                 numeric-string type. Default: american.
-            offset: UTC offset in minutes for the date boundary. US zone values change
-                with daylight saving time (daylight / standard), so use the value in
-                effect on the date you request. Eastern `240` / `300`, Central `300` /
-                `360`, Mountain `360` / `420`, Pacific `420` / `480`. Without this, the
-                API day boundary is midnight UTC. Default: 0.
+            offset: Minutes behind UTC for the date boundary. Positive in the United
+                States, negative for time zones ahead of UTC. US zone values change with
+                daylight saving time (daylight / standard), so use the value in effect
+                on the date you request. Eastern `240` / `300`, Central `300` / `360`,
+                Mountain `360` / `420`, Pacific `420` / `480`. Without this, the API day
+                boundary is midnight UTC. Default: 0.
             conference_id: Filter events where either normalized team belongs to this
                 conference ID. Omit for all conferences.
             division_id: Filter events where either normalized team belongs to this
@@ -848,11 +854,12 @@ class AsyncV1Events(AsyncResource):
                 `probability` (a 0..1 fraction). Fractional odds are reduced ratio
                 strings. Decimal and probability values preserve the source number or
                 numeric-string type. Default: american.
-            offset: UTC offset in minutes for the date boundary. US zone values change
-                with daylight saving time (daylight / standard), so use the value in
-                effect on the date you request. Eastern `240` / `300`, Central `300` /
-                `360`, Mountain `360` / `420`, Pacific `420` / `480`. Without this, the
-                API day boundary is midnight UTC. Default: 0.
+            offset: Minutes behind UTC for the date boundary. Positive in the United
+                States, negative for time zones ahead of UTC. US zone values change with
+                daylight saving time (daylight / standard), so use the value in effect
+                on the date you request. Eastern `240` / `300`, Central `300` / `360`,
+                Mountain `360` / `420`, Pacific `420` / `480`. Without this, the API day
+                boundary is midnight UTC. Default: 0.
             conference_id: Filter events where either normalized team belongs to this
                 conference ID. Omit for all conferences.
             division_id: Filter events where either normalized team belongs to this
@@ -941,11 +948,12 @@ class AsyncV1Events(AsyncResource):
                 `probability` (a 0..1 fraction). Fractional odds are reduced ratio
                 strings. Decimal and probability values preserve the source number or
                 numeric-string type. Default: american.
-            offset: UTC offset in minutes for the date boundary. US zone values change
-                with daylight saving time (daylight / standard), so use the value in
-                effect on the date you request. Eastern `240` / `300`, Central `300` /
-                `360`, Mountain `360` / `420`, Pacific `420` / `480`. Without this, the
-                API day boundary is midnight UTC. Default: 0.
+            offset: Minutes behind UTC for the date boundary. Positive in the United
+                States, negative for time zones ahead of UTC. US zone values change with
+                daylight saving time (daylight / standard), so use the value in effect
+                on the date you request. Eastern `240` / `300`, Central `300` / `360`,
+                Mountain `360` / `420`, Pacific `420` / `480`. Without this, the API day
+                boundary is midnight UTC. Default: 0.
             conference_id: Filter events where either normalized team belongs to this
                 conference ID. Omit for all conferences.
             division_id: Filter events where either normalized team belongs to this
@@ -1041,11 +1049,12 @@ class AsyncV1Events(AsyncResource):
                 not parsed by this legacy handler. `all_periods` is honored only with
                 live-odds access on event snapshots; `teams` expands team metadata;
                 `scores`/`score` requests score details.
-            affiliate_visibility_token: Echo the `meta.affiliate_visibility_token` from
-                the snapshot or prior delta. If enabled sportsbook membership changes,
-                the response asks the client to replace retained state with a fresh
-                snapshot. Omission is accepted for legacy clients but marks the retained
-                view unverified.
+            affiliate_visibility_token: The `meta.affiliate_visibility_token` from the
+                response that gave you your starting cursor. Send it on every poll. It
+                identifies the set of sportsbooks that were available at that time.
+                Without it, the request still returns changes, but every response sets
+                `meta.reset_required` to `true`. If the set has changed since, the API
+                returns HTTP 409 with no changes.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -1108,11 +1117,12 @@ class AsyncV1Events(AsyncResource):
                 DraftKings (19), FanDuel (23), BetMGM (22), BookMaker (7), BetCRIS (9),
                 Pinnacle (3), Polymarket US (31), Circa Sports (32), Bet105 (33), and
                 Heritage Sports (34). Availability varies by sport and market.
-            affiliate_visibility_token: Echo the `meta.affiliate_visibility_token` from
-                the snapshot or prior delta. If enabled sportsbook membership changes,
-                the response asks the client to replace retained state with a fresh
-                snapshot. Omission is accepted for legacy clients but marks the retained
-                view unverified.
+            affiliate_visibility_token: The `meta.affiliate_visibility_token` from the
+                response that gave you your starting cursor. Send it on every poll. It
+                identifies the set of sportsbooks that were available at that time.
+                Without it, the request still returns changes, but every response sets
+                `meta.reset_required` to `true`. If the set has changed since, the API
+                returns HTTP 409 with no changes.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.

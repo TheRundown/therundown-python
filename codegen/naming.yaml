@@ -73,7 +73,10 @@ operations:
   v2GetMarketsBySportAndDate: { resource: markets, method: available }
   v2GetMarketsByDate: { resource: markets, method: available_by_date }
   v2GetAvailableMarketsByEvent: { resource: markets, method: for_event }
-  v2GetMarketHistoryByEvent: { resource: markets, method: history }
+  v2GetMarketHistoryByEvent:
+    resource: markets
+    method: history
+    paginate: { kind: cursor, param: cursor, next: meta.next_cursor, items: history }
   v2GetOpeningPricesByEvent: { resource: markets, method: opening }
   v2GetMarketLineHistoryByEvent: { resource: markets, method: line_history }
   v2GetMarketLinePriceHistory: { resource: markets, method: price_history }
