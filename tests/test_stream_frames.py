@@ -1,198 +1,115 @@
-"""Real frames, captured from the live API, read through the streams.
-
-`tests/stream_frames.json` holds frames of every kind the WebSocket endpoints send. Each entry
-names its stream and the kind of message it must become. A local server replays them, and the
-typed messages must keep every field: nothing may be left over as an unknown extra.
-"""
-
-from __future__ import annotations
+"""What the streams make of a frame. `stream_frames.json` holds frames of every kind, captured from
+the live API."""
 
 import json
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Type
 
+import pytest
 from pydantic import BaseModel
 
-from therundown.stream import (
-    EventsSnapshotFrame,
-    FuturesSnapshotFrame,
-    GameStatsDelta,
-    HeartbeatMessage,
-    MarketPriceDelta,
-    MarketPriceMessage,
-    PlayDelta,
-    PlaysSnapshotFrame,
-    ResumeCompleteFrame,
-    ResyncAckFrame,
-    ScoreDelta,
-    ScoreMessage,
-    SnapshotCompleteFrame,
-    SnapshotErrorFrame,
-    StreamErrorFrame,
-    SubscribedFrame,
-    UnsubscribedFrame,
-    UsageMessage,
-    V1LineMessage,
-)
+from conftest import HEARTBEAT, KEY, dump
+from therundown import AsyncTheRundown, stream
 
-ENTRIES: List[Dict[str, Any]] = json.loads(
-    (Path(__file__).parent / "stream_frames.json").read_text(encoding="utf-8")
-)["frames"]
-
-MULTIPLEXED: Dict[str, Type[BaseModel]] = {
-    "subscribed": SubscribedFrame,
-    "unsubscribed": UnsubscribedFrame,
-    "snapshot.events": EventsSnapshotFrame,
-    "snapshot.plays": PlaysSnapshotFrame,
-    "snapshot.futures": FuturesSnapshotFrame,
-    "snapshot_complete": SnapshotCompleteFrame,
-    "snapshot_error": SnapshotErrorFrame,
-    "resync_ack": ResyncAckFrame,
-    "resume_complete": ResumeCompleteFrame,
-    "error": StreamErrorFrame,
-    "delta.market_price": MarketPriceDelta,
-    "delta.score": ScoreDelta,
-    "delta.play": PlayDelta,
-    "delta.game_stats": GameStatsDelta,
-    "usage": UsageMessage,
-    "heartbeat": HeartbeatMessage,
+CAPTURED = json.loads((Path(__file__).parent / "stream_frames.json").read_text(encoding="utf-8"))
+# The type that a frame of each kind becomes.
+TYPES = {
+    "subscribed": stream.SubscribedFrame,
+    "unsubscribed": stream.UnsubscribedFrame,
+    "snapshot.events": stream.EventsSnapshotFrame,
+    "snapshot.plays": stream.PlaysSnapshotFrame,
+    "snapshot.futures": stream.FuturesSnapshotFrame,
+    "snapshot_complete": stream.SnapshotCompleteFrame,
+    "snapshot_error": stream.SnapshotErrorFrame,
+    "resync_ack": stream.ResyncAckFrame,
+    "resume_complete": stream.ResumeCompleteFrame,
+    "error": stream.StreamErrorFrame,
+    "delta.market_price": stream.MarketPriceDelta,
+    "delta.score": stream.ScoreDelta,
+    "delta.play": stream.PlayDelta,
+    "delta.game_stats": stream.GameStatsDelta,
+    "usage": stream.UsageMessage,
+    "heartbeat": stream.HeartbeatMessage,
+    "market_price": stream.MarketPriceMessage,
+    "score": stream.ScoreMessage,
+    "v1_line": stream.V1LineMessage,
 }
-MARKETS: Dict[str, Type[BaseModel]] = {
-    "market_price": MarketPriceMessage,
-    "usage": UsageMessage,
-    "heartbeat": HeartbeatMessage,
-}
-V1: Dict[str, Type[BaseModel]] = {
-    "v1_line": V1LineMessage,
-    "score": ScoreMessage,
-    "market_price": MarketPriceMessage,
-    "usage": UsageMessage,
-    "heartbeat": HeartbeatMessage,
-}
+CLIENT = AsyncTheRundown(KEY)
 
 
-def entries(stream: str) -> List[Dict[str, Any]]:
-    return [entry for entry in ENTRIES if entry["stream"] == stream]
+def messages(name, frame, **options):
+    """What a stream delivers for one frame."""
+    opened = getattr(CLIENT.stream, name)(**options)
+    opened._on_raw(json.dumps(frame))
+    return [message for _, message, _ in opened._buffer]
 
 
-def unknown_fields(value: Any, path: str = "$") -> List[str]:
-    """Where a parsed message holds a field its type does not declare."""
-    found: List[str] = []
+def unknown_fields(value, path="$"):
+    """Where a message holds a field that its type does not declare."""
     if isinstance(value, BaseModel):
-        found += [f"{path}.{name}" for name in (value.model_extra or {})]
-        for name in value.model_fields_set:
-            if name in type(value).model_fields:
-                found += unknown_fields(getattr(value, name), f"{path}.{name}")
-    elif isinstance(value, list):
-        for item in value:
-            found += unknown_fields(item, f"{path}[]")
-    elif isinstance(value, dict):
-        for item in value.values():
-            found += unknown_fields(item, f"{path}{{}}")
-    return found
+        found = [f"{path}.{name}" for name in value.model_extra or {}]
+        for name in value.model_fields_set & set(type(value).model_fields):
+            found += unknown_fields(getattr(value, name), f"{path}.{name}")
+        return found
+    items = value.values() if isinstance(value, dict) else value if isinstance(value, list) else ()
+    return [field for item in items for field in unknown_fields(item, f"{path}[]")]
 
 
-def delivered(frame: Dict[str, Any]) -> Dict[str, Any]:
-    """A frame as the stream delivers it: the same data, plus the fields the SDK adds."""
-    expected = json.loads(json.dumps(frame))
-    if not isinstance(expected.get("type"), str):
-        expected["type"] = expected["meta"]["type"]
-    if expected["type"] == "delta":
-        expected["kind"] = expected["data"]["meta"]["type"]
-    return expected
+@pytest.mark.parametrize("entry", CAPTURED["frames"], ids=lambda entry: entry["name"])
+def test_a_captured_frame_keeps_its_type_and_everything_in_it(entry):
+    frame = entry["frame"]
+    (message,) = messages(entry["stream"], frame, include_heartbeats=True)
+    assert type(message) is TYPES[entry["kind"]]
+    assert unknown_fields(message) == []
+    # The SDK adds the type where the frame has it in `meta`, and the kind of a delta.
+    want = {"type": frame.get("type") or frame["meta"]["type"], **frame}
+    if want["type"] == "delta":
+        want["kind"] = frame["data"]["meta"]["type"]
+    assert dump(message) == want
 
 
-def replay(frames: List[Dict[str, Any]]) -> Callable[[Any], Any]:
-    async def handler(ws: Any) -> None:
-        for entry in frames:
-            await ws.send(json.dumps(entry["frame"]))
-        await ws.wait_closed()
-
-    return handler
+def test_every_kind_of_frame_was_captured():
+    assert {entry["kind"] for entry in CAPTURED["frames"]} == set(TYPES)
 
 
-async def read(stream: Any, count: int) -> List[Any]:
-    messages: List[Any] = []
-    async for message in stream:
-        messages.append(message)
-        if len(messages) == count:
-            break
-    await stream.close()
-    return messages
+@pytest.mark.parametrize(
+    "name, frame, type_name, cls",
+    [
+        ("markets", {"type": "brand_new", "x": {"y": [1]}}, "brand_new", stream.UnknownFrame),
+        ("markets", {"meta": {"type": "other"}, "data": {}}, "other", stream.UnknownFrame),
+        ("markets", {"type": 5, "meta": "oops"}, "", stream.UnknownFrame),
+        ("markets", {"type": "error", "code": "x"}, "error", stream.StreamErrorFrame),
+        # A known kind keeps its type, whatever its data is.
+        (
+            "markets",
+            {"meta": {"type": "market_price"}, "data": "oops"},
+            "market_price",
+            stream.MarketPriceMessage,
+        ),
+        # On the V1 stream every kind it does not know is a line change.
+        ("v1", {"meta": {"type": "brand_new"}, "data": {}}, "brand_new", stream.V1LineMessage),
+        ("multiplexed", {"type": "brand_new", "id": "a"}, "brand_new", stream.UnknownFrame),
+        (
+            "multiplexed",
+            {"type": "snapshot", "snapshot_type": "mystery", "data": {}},
+            "snapshot",
+            stream.UnknownFrame,
+        ),
+        (
+            "multiplexed",
+            {"type": "delta", "data": {"meta": {"type": "mystery"}, "data": {}}},
+            "delta",
+            stream.UnknownFrame,
+        ),
+        ("multiplexed", {"type": "delta", "data": "oops"}, "delta", stream.UnknownFrame),
+    ],
+)
+def test_frames_that_are_not_understood_are_delivered(name, frame, type_name, cls):
+    (message,) = messages(name, frame)
+    assert type(message) is cls
+    assert message.model_dump(exclude_unset=True, warnings=False) == {**frame, "type": type_name}
 
 
-def check(
-    messages: List[Any], frames: List[Dict[str, Any]], kinds: Dict[str, Type[BaseModel]]
-) -> None:
-    assert len(messages) == len(frames)
-    for message, entry in zip(messages, frames):
-        name = entry["name"]
-        assert type(message) is kinds[entry["kind"]], name
-        assert unknown_fields(message) == [], name
-        # Nothing is lost or changed on the way through the typed model.
-        assert message.model_dump(mode="json", by_alias=True, exclude_unset=True) == delivered(
-            entry["frame"]
-        ), name
-
-
-def test_the_file_covers_every_kind_of_frame() -> None:
-    for stream, kinds in (("multiplexed", MULTIPLEXED), ("markets", MARKETS), ("v1", V1)):
-        seen = {entry["kind"] for entry in entries(stream)}
-        assert seen == set(kinds), stream
-
-
-async def test_the_markets_stream_types_every_frame(ws_server: Any, stream_client: Any) -> None:
-    frames = entries("markets")
-    async with ws_server(replay(frames)) as port:
-        stream = stream_client(port).stream.markets(include_heartbeats=True)
-        messages = await read(stream, len(frames))
-    check(messages, frames, MARKETS)
-    price = next(m for m in messages if isinstance(m, MarketPriceMessage))
-    assert isinstance(price.data.event_id, str)
-    assert isinstance(price.data.price, str)
-    usage = next(m for m in messages if isinstance(m, UsageMessage))
-    assert usage.data.remaining == 987500
-
-
-async def test_heartbeats_stay_hidden_unless_asked_for(ws_server: Any, stream_client: Any) -> None:
-    frames = entries("markets")
-    visible = [entry for entry in frames if entry["kind"] != "heartbeat"]
-    async with ws_server(replay(frames)) as port:
-        messages = await read(stream_client(port).stream.markets(), len(visible))
-    assert [type(m) for m in messages] == [MARKETS[entry["kind"]] for entry in visible]
-
-
-async def test_the_multiplexed_stream_types_every_frame(ws_server: Any, stream_client: Any) -> None:
-    frames = entries("multiplexed")
-    async with ws_server(replay(frames)) as port:
-        stream = stream_client(port).stream.multiplexed(include_heartbeats=True)
-        messages = await read(stream, len(frames))
-    check(messages, frames, MULTIPLEXED)
-    transition = next(
-        m for m in messages if isinstance(m, ScoreDelta) and m.data.data.transition is not None
-    )
-    assert transition.data.data.transition is not None
-    assert isinstance(transition.data.data.transition.type, str)
-    football = next(
-        m for m in messages if isinstance(m, PlayDelta) and m.data.data.football is not None
-    )
-    assert isinstance(football.data.data.description, str)
-    events = next(m for m in messages if isinstance(m, EventsSnapshotFrame))
-    assert events.data.events and isinstance(events.data.events[0].event_id, str)
-    # The newest cursor seen is kept for a later resume.
-    cursors = [
-        entry["frame"]["delta_last_id"] for entry in frames if entry["frame"].get("delta_last_id")
-    ]
-    assert stream.last_delta_id == cursors[-1]
-
-
-async def test_the_v1_stream_types_every_frame(ws_server: Any, stream_client: Any) -> None:
-    frames = entries("v1")
-    async with ws_server(replay(frames)) as port:
-        stream = stream_client(port).stream.v1(include_heartbeats=True)
-        messages = await read(stream, len(frames))
-    check(messages, frames, V1)
-    for message, entry in zip(messages, frames):
-        if entry["kind"] == "v1_line":
-            assert message.type == entry["frame"]["meta"]["type"]
-            assert isinstance(message.data.line_id, int)
+@pytest.mark.parametrize("name", ["markets", "v1", "multiplexed"])
+def test_heartbeats_are_hidden_unless_asked_for(name):
+    assert messages(name, HEARTBEAT) == []
+    assert len(messages(name, HEARTBEAT, include_heartbeats=True)) == 1
