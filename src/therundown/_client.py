@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import time
 from types import TracebackType
-from typing import Any, Mapping, Optional, Sequence, Type
+from typing import Any, Mapping, Optional, Type
 
 import anyio
 import httpx
@@ -20,7 +20,7 @@ from ._base_client import (
 from ._errors import APIConnectionError, APIError, InvalidArgumentError
 from ._response import APIResult
 from ._retry import retry_delay
-from ._types import NO_OPTIONS, RequestOptions, RetryOptions
+from ._types import RequestOptions, RetryOptions
 from .resources import AsyncResources, Resources
 from .stream import AsyncStreams, Streams
 
@@ -145,26 +145,8 @@ class TheRundown(BaseClient, Resources):
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
-    def _request(
-        self,
-        method: str,
-        path: str,
-        *,
-        query: Sequence[q.QueryEntry] = (),
-        body: Any = None,
-        response_type: Any = Any,
-        keyless: bool = False,
-        options: RequestOptions = NO_OPTIONS,
-    ) -> APIResult[Any]:
-        request = self._prepare(
-            method,
-            path,
-            query=query,
-            body=body,
-            response_type=response_type,
-            keyless=keyless,
-            options=options,
-        )
+    def _request(self, method: str, path: str, **call: Any) -> APIResult[Any]:
+        request = self._prepare(method, path, **call)
         attempt = 1
         while True:
             try:
@@ -179,7 +161,6 @@ class TheRundown(BaseClient, Resources):
                 attempt += 1
 
     def _send(self, request: PreparedRequest, retries: int) -> APIResult[Any]:
-        failure: Optional[APIConnectionError] = None
         try:
             response = self._http.request(
                 request.method,
@@ -192,11 +173,11 @@ class TheRundown(BaseClient, Resources):
             )
         except httpx.HTTPError as error:
             failure = self._transport_error(request, error)
-        if failure is not None:
-            # Raised outside the handler, so the error keeps the cause chosen for it and does
-            # not also drag the library's own error along as its context.
-            raise failure
-        return self._handle(request, response, retries)
+        else:
+            return self._handle(request, response, retries)
+        # Raised outside the handler, so the error keeps the cause chosen for it and does not
+        # also drag the library's own error along as its context.
+        raise failure
 
 
 class AsyncTheRundown(BaseClient, AsyncResources):
@@ -309,26 +290,8 @@ class AsyncTheRundown(BaseClient, AsyncResources):
             options=RequestOptions(timeout, max_retries, extra_headers),
         )
 
-    async def _request(
-        self,
-        method: str,
-        path: str,
-        *,
-        query: Sequence[q.QueryEntry] = (),
-        body: Any = None,
-        response_type: Any = Any,
-        keyless: bool = False,
-        options: RequestOptions = NO_OPTIONS,
-    ) -> APIResult[Any]:
-        request = self._prepare(
-            method,
-            path,
-            query=query,
-            body=body,
-            response_type=response_type,
-            keyless=keyless,
-            options=options,
-        )
+    async def _request(self, method: str, path: str, **call: Any) -> APIResult[Any]:
+        request = self._prepare(method, path, **call)
         attempt = 1
         while True:
             try:
@@ -343,7 +306,6 @@ class AsyncTheRundown(BaseClient, AsyncResources):
                 attempt += 1
 
     async def _send(self, request: PreparedRequest, retries: int) -> APIResult[Any]:
-        failure: Optional[APIConnectionError] = None
         try:
             response = await self._http.request(
                 request.method,
@@ -356,8 +318,8 @@ class AsyncTheRundown(BaseClient, AsyncResources):
             )
         except httpx.HTTPError as error:
             failure = self._transport_error(request, error)
-        if failure is not None:
-            # Raised outside the handler, so the error keeps the cause chosen for it and does
-            # not also drag the library's own error along as its context.
-            raise failure
-        return self._handle(request, response, retries)
+        else:
+            return self._handle(request, response, retries)
+        # Raised outside the handler, so the error keeps the cause chosen for it and does not
+        # also drag the library's own error along as its context.
+        raise failure

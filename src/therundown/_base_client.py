@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 import os
 import re
 from dataclasses import dataclass, field
@@ -81,20 +82,22 @@ def _check_api_key(value: Any, source: str) -> str:
     return key
 
 
-def _check_timeout(value: Any, name: str = "timeout") -> float:
+def positive(value: Any, name: str, allow_zero: bool = False) -> float:
     if (
         isinstance(value, bool)
         or not isinstance(value, (int, float))
-        or not value > 0
-        or value == float("inf")
+        or not math.isfinite(value)
+        or value < 0
+        or (value == 0 and not allow_zero)
     ):
-        raise InvalidArgumentError(f"{name} must be a positive number of seconds")
+        kind = "non-negative" if allow_zero else "positive"
+        raise InvalidArgumentError(f"{name} must be a {kind} number")
     return float(value)
 
 
-def _check_max_retries(value: Any, name: str = "max_retries") -> int:
+def _check_max_retries(value: Any) -> int:
     if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= MAX_RETRIES_LIMIT:
-        raise InvalidArgumentError(f"{name} must be an integer from 0 to {MAX_RETRIES_LIMIT}")
+        raise InvalidArgumentError(f"max_retries must be an integer from 0 to {MAX_RETRIES_LIMIT}")
     return value
 
 
@@ -154,7 +157,7 @@ class BaseClient:
             raise InvalidArgumentError('auth must be "header" or "query"')
         self._auth = auth
         self._base_url = _check_base_url(base_url)
-        self._timeout = _check_timeout(timeout)
+        self._timeout = positive(timeout, "timeout")
         self._max_retries = _check_max_retries(max_retries)
         if retry is not None and not isinstance(retry, RetryOptions):
             raise InvalidArgumentError("retry must be a RetryOptions")
@@ -199,7 +202,7 @@ class BaseClient:
         keyless: bool = False,
         options: RequestOptions = NO_OPTIONS,
     ) -> PreparedRequest:
-        timeout = self._timeout if options.timeout is None else _check_timeout(options.timeout)
+        timeout = self._timeout if options.timeout is None else positive(options.timeout, "timeout")
         max_retries = (
             self._max_retries
             if options.max_retries is None
@@ -248,28 +251,17 @@ class BaseClient:
     ) -> Tuple[str, Dict[str, str]]:
         """The WebSocket URL and handshake headers for a stream, with the key applied the way
         the client is configured."""
-        if self._api_key is None:
-            raise MissingAPIKeyError()
-        params = q.pairs(query)
-        headers = {"User-Agent": USER_AGENT}
-        for name, value in self._headers.items():
-            set_header(headers, name, value)
-        if self._auth == "query":
-            params.append(("key", self._api_key))
-        else:
-            set_header(headers, "X-TheRundown-Key", self._api_key)
-        url = re.sub(r"^http", "ws", self._base_url) + path
-        if params:
-            url += "?" + urlencode(params)
-        return url, headers
+        request = self._prepare("GET", path, query=query)
+        url = re.sub(r"^http", "ws", request.url)
+        if request.params:
+            url += "?" + urlencode(request.params)
+        return url, request.headers
 
     # ---- handling -------------------------------------------------------------
 
     def _safe_headers(self, headers: httpx.Headers) -> httpx.Headers:
         """With the key in the URL, a response header such as `Location` could repeat it. Such
         a value is replaced in a copy, so an error that is logged never shows the key."""
-        if self._auth != "query" or self._api_key is None:
-            return headers
         safe = [(name, self._redact(value)) for name, value in headers.multi_items()]
         return httpx.Headers(safe, encoding=headers.encoding)
 

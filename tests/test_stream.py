@@ -5,7 +5,6 @@ import datetime as dt
 import json
 import socket
 import time
-from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 import pytest
@@ -33,7 +32,7 @@ from therundown.stream import HeartbeatMessage, StreamCloseInfo, _engine
 def half_jitter(monkeypatch):
     """A backoff is then exactly its nominal wait, and a reconnect the server asked for waits
     0.125 seconds."""
-    monkeypatch.setattr(_engine, "random", SimpleNamespace(random=lambda: 0.5))
+    monkeypatch.setattr("random.random", lambda: 0.5)
 
 
 async def test_messages_arrive_until_the_stream_is_closed(server):
@@ -67,27 +66,49 @@ async def test_a_stream_that_is_never_read_does_not_connect(server):
     assert server.requests == []
 
 
+async def read_all(stream):
+    return [message.data.id async for message in stream]
+
+
 async def test_close_ends_a_loop_that_waits(server):
-    stream, _, _ = await server.open()
-
-    async def loop():
-        return [message async for message in stream]
-
-    waiting = asyncio.ensure_future(loop())
+    stream, conn, _ = await server.open()
+    waiting = asyncio.ensure_future(read_all(stream))
     await asyncio.sleep(0.01)
-    await stream.close()
+    # The server is slow to answer, and a second close comes before it does.
+    conn.ws.transport.pause_reading()
+    closing = []
+    for _ in range(2):
+        closing.append(asyncio.ensure_future(stream.close()))
+        await asyncio.sleep(0.01)
+    conn.ws.transport.resume_reading()
+    await within(asyncio.gather(*closing))
     assert await within(waiting) == []
+    assert await conn.closed() == 1000
+
+
+async def test_a_second_close_waits_for_the_first(server):
+    for turns in range(5):
+        stream, conn, _ = await server.open()
+        first = asyncio.ensure_future(stream.close())
+        for _ in range(turns):
+            await asyncio.sleep(0)
+        await within(asyncio.gather(first, stream.close()))
+        assert await conn.closed() == 1000
 
 
 async def test_close_while_the_stream_waits_to_connect_again(server):
-    stream, conn, _ = await server.open(reconnect=ReconnectOptions(initial_delay=60))
+    stream, conn, closes = await server.open(reconnect=ReconnectOptions(initial_delay=60))
+    waiting = asyncio.ensure_future(read_all(stream))
     conn.ws.transport.abort()
-    await until(lambda: stream.state == "reconnecting")
+    # The callback runs at once, not with the next message.
+    await until(lambda: closes)
+    assert stream.state == "reconnecting"
     opening = asyncio.ensure_future(stream.opened())
     await asyncio.sleep(0)
     await within(stream.close())
     with pytest.raises(StreamClosedError, match="closed before it connected"):
         await within(opening)
+    assert await within(waiting) == []
     assert len(server.requests) == 1
 
 
@@ -244,9 +265,15 @@ async def test_a_stream_that_cannot_connect():
     # This server takes the connection and never answers.
     with socket.create_server(("127.0.0.1", 0)) as silent:
         client = AsyncTheRundown(KEY, base_url=f"http://127.0.0.1:{silent.getsockname()[1]}")
-        stream = client.stream.markets(reconnect=False, connect_timeout=0.05)
+        closes = []
+        stream = client.stream.markets(
+            reconnect=False, connect_timeout=0.05, on_close=closes.append
+        )
         with pytest.raises(APIConnectionError, match="did not connect within 0.05 seconds"):
             await within(stream.opened())
+        with pytest.raises(APIConnectionError):
+            await read(stream, 1)
+        assert closes == [StreamCloseInfo(1006, "connect_timeout", False, None)]
 
 
 def refused(status, error="", **headers):
@@ -256,10 +283,10 @@ def refused(status, error="", **headers):
 
 
 def closed(reason):
-    return (1001, reason, None, True, False)
+    return (1001, reason, None, False)
 
 
-LOST, LASTED = (1006, "", None, True, False), (1006, "", None, True, True)
+LOST, LASTED = (1006, "", None, False), (1006, "", None, True)
 CHECK = "Check the API key and that the plan includes WebSocket access."
 QUOTA = "quota_exceeded:do_not_reconnect_until_reset"
 
@@ -269,8 +296,8 @@ QUOTA = "quota_exceeded:do_not_reconnect_until_reset"
 @pytest.mark.parametrize(
     "ever_opened, reconnect, events, want",
     [
-        # The wait doubles up to the longest.
-        (True, True, [LOST] * 8, [0.5, 1, 2, 4, 8, 16, 30, 30]),
+        # The wait doubles up to the longest, also in an outage of many hours.
+        (True, True, [LOST] * 1100, [0.5, 1, 2, 4, 8, 16] + [30] * 1094),
         (True, ReconnectOptions(0.01, 0.03), [LOST] * 3, [0.01, 0.02, 0.03]),
         # A connection that lasted starts the count again.
         (
@@ -298,7 +325,7 @@ QUOTA = "quota_exceeded:do_not_reconnect_until_reset"
             True,
             ReconnectOptions(max_attempts=1),
             [closed("idle")],
-            ["The stream closed with code 1001 (idle) and could not be restored in 1 attempt: EOF"],
+            ["The stream closed with code 1001 (idle) and could not be restored in 1 attempt"],
         ),
         (
             True,
@@ -337,11 +364,11 @@ def test_what_follows_a_close(half_jitter, ever_opened, reconnect, events, want)
     stream._ever_opened = ever_opened
     got = []
     for event in events:
-        stream._last_error = APIConnectionError("EOF")
+        stream._last_error = APIConnectionError("EOF") if event is LOST else None
         error = None
         if isinstance(event, InvalidStatus):
             error = stream._upgrade_error(event)
-            event = (1006, "", error, False, False)
+            event = (1006, "", error, False)
         wait = stream._after_close(*event)
         # `on_close` is told the same.
         _, _, info = stream._buffer.pop()
@@ -416,10 +443,25 @@ async def test_a_silent_connection_is_replaced(server):
     assert closes == []
     # The next connection never says anything.
     await server.next()
-    await (await server.next()).send(price(1))
+    conn = await server.next()
+    await conn.send(price(1))
     assert await read(stream, 1) == [1]
-    dropped = (1006, "heartbeat_timeout", True)
-    assert [(info.code, info.reason, info.will_reconnect) for info in closes] == [dropped] * 2
+    # One that is lost later is not called silent.
+    conn.ws.transport.abort()
+    await (await server.next()).send(price(2))
+    assert await read(stream, 1) == [2]
+    assert [info.reason for info in closes] == ["heartbeat_timeout", "heartbeat_timeout", ""]
+    assert {(info.code, info.will_reconnect) for info in closes} == {(1006, True)}
+    await stream.close()
+
+    once = ReconnectOptions(max_attempts=1)
+    stream, _, _ = await server.open(heartbeat_timeout=0.05, reconnect=once)
+    with pytest.raises(StreamClosedError) as raised:
+        await read(stream, 1)
+    assert str(raised.value) == (
+        "The stream closed with code 1006 (heartbeat_timeout) and could not be restored in "
+        "1 attempt: No message arrived for 0.05 seconds, so the connection was dropped"
+    )
 
     # 0 turns the check off.
     stream, conn, closes = await server.open(heartbeat_timeout=0)
@@ -437,6 +479,9 @@ async def test_too_many_unread_messages_end_the_stream(server):
     with pytest.raises(StreamBufferOverflowError, match="More than 2 stream messages") as raised:
         await read(stream, 1)
     assert raised.value.limit == 2
+    # It does not connect again.
+    await within(asyncio.wait([stream._task]))
+    assert stream.state == "closed"
 
 
 async def test_close_does_not_wait_for_a_server_that_is_stuck(server):

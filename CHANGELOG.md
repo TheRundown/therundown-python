@@ -19,6 +19,8 @@ All notable changes to this package are recorded in this file. The format follow
 
 - A response header with a non-ASCII character no longer ends a stream whose connection was refused, and with `auth="query"` it no longer replaces the API's error with a `UnicodeEncodeError`.
 - The message of an internal stream error no longer shows the API key.
+- A stream keeps reconnecting however long an outage lasts. Before, it stopped with an internal error after 1,024 attempts in a row: about eight and a half hours with the default waits, or about 17 minutes with a `max_delay` of one second.
+- A subscribe that the server answers with `unsubscribed` fails at once. Before, it failed after 30 seconds.
 
 ## 1.0.1 - 2026-12-06
 

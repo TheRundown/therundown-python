@@ -32,7 +32,11 @@ async def test_operation(make, row):
     assert result.response.retries == 1
     request = api.requests[-1]
     assert request.extensions["timeout"]["read"] == 4
-    assert (request.method, request.url.path) == (row["httpMethod"], row["expectedPath"])
+    url = str(request.url).partition("?")[0]
+    assert (request.method, url) == (
+        row["httpMethod"],
+        "https://therundown.io" + row["expectedPath"],
+    )
     assert [list(pair) for pair in request.url.params.multi_items()] == row["expectedQuery"]
     assert json.loads(request.content or "null") == row["body"]
     names = ("X-Mark", "X-TheRundown-Key", "User-Agent", "Accept", "Content-Type")
