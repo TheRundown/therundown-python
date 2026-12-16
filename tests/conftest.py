@@ -7,25 +7,13 @@ server on 127.0.0.1. Nothing here contacts a real host.
 from __future__ import annotations
 
 import asyncio
+import concurrent.futures
 import contextlib
 import inspect
 import json
 import threading
 from http import HTTPStatus
-from typing import (
-    Any,
-    AsyncIterator,
-    Awaitable,
-    Callable,
-    Dict,
-    Iterator,
-    List,
-    Optional,
-    Sequence,
-    Tuple,
-    Union,
-)
-from urllib.parse import parse_qsl, urlsplit
+from typing import Any, AsyncIterator, Callable, Dict, List, Optional, Sequence, Union
 
 import httpx
 import pytest
@@ -33,7 +21,7 @@ from pydantic import BaseModel
 from websockets.asyncio.server import serve
 from websockets.exceptions import ConnectionClosed
 
-from therundown import AsyncTheRundown, RetryOptions, TheRundown
+from therundown import AsyncTheRundown, ReconnectOptions, RetryOptions, TheRundown
 
 KEY = "test-key-123"
 TINY_RETRY = RetryOptions(initial_delay=0.001, max_delay=0.005)
@@ -204,210 +192,128 @@ def no_jitter(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(retry_module, "random", types.SimpleNamespace(random=lambda: 0.0))
 
 
-# ---- stream frames and a recording multiplexed server ----------------------------------------
+# ---- streams ---------------------------------------------------------------------------
+
+FAST = ReconnectOptions(initial_delay=0.01, max_delay=0.05)
+HEARTBEAT = {"meta": {"type": "heartbeat"}, "data": {}}
 
 
-def price(n: int, **extra: Any) -> str:
-    data = {"id": n, "event_id": "e1", "price": "-110", **extra}
-    return json.dumps(
-        {"meta": {"type": "market_price", "version": "v2", "timestamp": 1}, "data": data}
-    )
+def price(n):
+    """A message of the markets stream that carries a number."""
+    return {"meta": {"type": "market_price"}, "data": {"id": n}}
 
 
-def envelope(kind: str, data: Dict[str, Any]) -> Dict[str, Any]:
-    return {"meta": {"type": kind, "version": "v2", "timestamp": 1}, "data": data}
+def within(awaitable):
+    """A step of a test. None takes near this long, so only one that is stuck fails."""
+    return asyncio.wait_for(awaitable, 10)
 
 
-def delta(
-    sub: str, kind: str, data: Dict[str, Any], sub_sequence: int, sequence: int = 1, **extra: Any
-) -> str:
-    return json.dumps(
-        {
-            "type": "delta",
-            "id": sub,
-            "sequence": sequence,
-            "sub_sequence": sub_sequence,
-            "data": envelope(kind, data),
-            **extra,
-        }
-    )
+async def until(condition):
+    async def poll():
+        while not condition():
+            await asyncio.sleep(0.002)
+
+    await within(poll())
 
 
-def query_of(path: str) -> Dict[str, str]:
-    return dict(parse_qsl(urlsplit(path).query, keep_blank_values=True))
+def in_thread(function, *args):
+    """Runs a blocking call in a thread of its own. A call that never returns fails its test and
+    does not hold up the run."""
+    result = concurrent.futures.Future()
+
+    def run():
+        try:
+            result.set_result(function(*args))
+        except BaseException as error:
+            result.set_exception(error)
+
+    threading.Thread(target=run, daemon=True).start()
+    return within(asyncio.wrap_future(result))
 
 
-def refuse(status: int, body: Any, headers: Tuple[Tuple[str, str], ...] = ()) -> Callable[..., Any]:
-    def process(connection: Any, request: Any) -> Any:
+def call(method, *args):
+    """Calls a method of an async stream, or of a sync one in a thread."""
+    if inspect.iscoroutinefunction(method):
+        return within(method(*args))
+    return in_thread(method, *args)
+
+
+async def read(stream, count):
+    """The numbers of the next messages."""
+    return [(await within(stream.__anext__())).data.id for _ in range(count)]
+
+
+class Connection:
+    """One connection of a stream, as the server sees it."""
+
+    def __init__(self, ws):
+        self.ws = ws
+        self.received = asyncio.Queue()
+
+    async def send(self, *frames):
+        for frame in frames:
+            await self.ws.send(frame if isinstance(frame, (str, bytes)) else json.dumps(frame))
+
+    async def next(self):
+        """The next action the client sends."""
+        return await within(self.received.get())
+
+    async def closed(self):
+        """Waits for the end of the connection, and gives its close code."""
+        await within(self.ws.wait_closed())
+        return self.ws.protocol.close_code
+
+
+class StreamServer:
+    """A WebSocket server on 127.0.0.1. The test takes each connection and plays the server."""
+
+    def __init__(self):
+        self.port = 0
+        self.requests = []
+        # What the next handshakes get: None to connect, or a status, a body and headers.
+        self.refusals = []
+        self.connections = asyncio.Queue()
+        self.streams = []
+
+    def handshake(self, connection, request):
+        self.requests.append(request)
+        refusal = self.refusals.pop(0) if self.refusals else None
+        if refusal is None:
+            return None
+        status, body, headers = refusal
         response = connection.respond(HTTPStatus(status), json.dumps(body))
-        for name, value in headers:
-            response.headers[name] = value
+        response.headers.update(headers)
         return response
 
-    return process
+    async def serve(self, ws):
+        connection = Connection(ws)
+        self.connections.put_nowait(connection)
+        with contextlib.suppress(ConnectionClosed):
+            async for text in ws:
+                connection.received.put_nowait(json.loads(text))
 
+    async def next(self):
+        """The next connection that opens."""
+        return await within(self.connections.get())
 
-def mux_handler(
-    received: List[Tuple[int, Dict[str, Any]]],
-    *,
-    refuse_channels: Tuple[str, ...] = (),
-    never_ack: bool = False,
-    after: Optional[Dict[str, Callable[..., Awaitable[Any]]]] = None,
-) -> Callable[..., Any]:
-    """A multiplexed-stream server that records every action and accepts every subscribe.
+    def client(self, cls=AsyncTheRundown, **options):
+        return cls(**{"api_key": KEY, "base_url": f"http://127.0.0.1:{self.port}", **options})
 
-    `received` gets (connection number, action). `after` maps an action name to a coroutine
-    function called as `fn(connection_number, ws, action)` once the action was answered.
-    """
-    state = {"n": 0}
-
-    async def handler(ws: Any) -> None:
-        state["n"] += 1
-        number = state["n"]
-        try:
-            async for raw in ws:
-                action = json.loads(raw)
-                received.append((number, action))
-                if action["action"] == "subscribe" and not never_ack:
-                    if action["channel"] in refuse_channels:
-                        await ws.send(
-                            json.dumps(
-                                {
-                                    "type": "error",
-                                    "id": action["id"],
-                                    "code": "forbidden",
-                                    "message": f"plan does not include {action['channel']}",
-                                }
-                            )
-                        )
-                    else:
-                        await ws.send(
-                            json.dumps(
-                                {
-                                    "type": "subscribed",
-                                    "id": action["id"],
-                                    "sequence": 1,
-                                    "message": "ok",
-                                }
-                            )
-                        )
-                hook = (after or {}).get(action["action"])
-                if hook is not None:
-                    await hook(number, ws, action)
-        except ConnectionClosed:
-            pass
-
-    return handler
-
-
-def actions(
-    received: List[Tuple[int, Dict[str, Any]]], number: int, name: str
-) -> List[Dict[str, Any]]:
-    return [action for n, action in received if n == number and action["action"] == name]
-
-
-# ---- local WebSocket servers -------------------------------------------------------------
-
-
-@contextlib.asynccontextmanager
-async def _ws_server(
-    handler: Callable[[Any], Any], process_request: Optional[Callable[..., Any]] = None
-) -> AsyncIterator[int]:
-    async with serve(handler, "127.0.0.1", 0, process_request=process_request) as server:
-        yield int(server.sockets[0].getsockname()[1])
+    async def open(self, name="markets", **options):
+        """Opens a stream. Gives it, its connection and the list of what `on_close` gets."""
+        closes = []
+        options = {"reconnect": FAST, "on_close": closes.append, **options}
+        stream = getattr(self.client().stream, name)(**options)
+        self.streams.append(stream)
+        await within(stream.opened())
+        return stream, await self.next(), closes
 
 
 @pytest.fixture
-def ws_server() -> Callable[..., Any]:
-    """`async with ws_server(handler) as port:` runs a WebSocket server on 127.0.0.1."""
-    return _ws_server
-
-
-class ThreadedServer:
-    """A WebSocket server on its own event loop in a thread, for the sync stream tests."""
-
-    def __init__(
-        self, handler: Callable[[Any], Any], process_request: Optional[Callable[..., Any]] = None
-    ) -> None:
-        self._handler = handler
-        self._process_request = process_request
-        self._ready = threading.Event()
-        self._stop: Optional[asyncio.Event] = None
-        self._loop: Optional[asyncio.AbstractEventLoop] = None
-        self.port = 0
-        self._thread = threading.Thread(target=self._main, name="test-ws-server", daemon=True)
-        self._thread.start()
-        assert self._ready.wait(5), "the test server did not start"
-
-    def _main(self) -> None:
-        asyncio.run(self._serve())
-
-    async def _serve(self) -> None:
-        self._loop = asyncio.get_running_loop()
-        self._stop = asyncio.Event()
-        async with _ws_server(self._handler, self._process_request) as port:
-            self.port = port
-            self._ready.set()
-            await self._stop.wait()
-
-    def stop(self) -> None:
-        if self._loop is not None and self._stop is not None:
-            self._loop.call_soon_threadsafe(self._stop.set)
-        self._thread.join(10)
-
-
-@pytest.fixture
-def threaded_server() -> Iterator[Callable[..., ThreadedServer]]:
-    """`server = threaded_server(handler)`: a server that is stopped when the test ends."""
-    started: List[ThreadedServer] = []
-
-    def start(
-        handler: Callable[[Any], Any], process_request: Optional[Callable[..., Any]] = None
-    ) -> ThreadedServer:
-        server = ThreadedServer(handler, process_request)
-        started.append(server)
-        return server
-
-    yield start
-    for server in started:
-        server.stop()
-
-
-# ---- clients for the stream tests --------------------------------------------------------
-
-
-@pytest.fixture
-async def stream_client() -> AsyncIterator[Callable[..., AsyncTheRundown]]:
-    """`make(port, **options)`: an async client whose base URL is a local test server.
-
-    Streams make no REST calls, so the HTTP client sits on a mock transport that is never used.
-    """
-    made: List[httpx.AsyncClient] = []
-
-    def make(port: int, *, api_key: Any = _UNSET, **options: Any) -> AsyncTheRundown:
-        http = httpx.AsyncClient(transport=httpx.MockTransport(Recorder()))
-        made.append(http)
-        key = KEY if api_key is _UNSET else api_key
-        return AsyncTheRundown(
-            key, base_url=f"http://127.0.0.1:{port}", http_client=http, **options
-        )
-
-    yield make
-    for http in made:
-        await http.aclose()
-
-
-@pytest.fixture
-def sync_stream_client() -> Iterator[Callable[..., TheRundown]]:
-    """`make(port, **options)`: a sync client whose base URL is a local test server."""
-    made: List[httpx.Client] = []
-
-    def make(port: int, *, api_key: Any = _UNSET, **options: Any) -> TheRundown:
-        http = httpx.Client(transport=httpx.MockTransport(Recorder()))
-        made.append(http)
-        key = KEY if api_key is _UNSET else api_key
-        return TheRundown(key, base_url=f"http://127.0.0.1:{port}", http_client=http, **options)
-
-    yield make
-    for http in made:
-        http.close()
+async def server():
+    server = StreamServer()
+    async with serve(server.serve, "127.0.0.1", 0, process_request=server.handshake) as listener:
+        server.port = listener.sockets[0].getsockname()[1]
+        yield server
+        for stream in server.streams:
+            await call(stream.close)
