@@ -146,7 +146,6 @@ async def test_a_close_ends_every_call_that_waits(server):
             await opening
 
 
-@pytest.mark.filterwarnings("ignore:coroutine")
 async def test_no_event_loop_for_a_stream(monkeypatch):
     def fail():
         raise OSError("too many open files")

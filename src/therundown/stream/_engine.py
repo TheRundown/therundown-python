@@ -19,7 +19,6 @@ from collections import deque
 from dataclasses import dataclass
 from types import TracebackType
 from typing import (
-    TYPE_CHECKING,
     Any,
     Callable,
     Deque,
@@ -40,6 +39,7 @@ from websockets.asyncio.client import ClientConnection, connect
 from websockets.exceptions import ConnectionClosed, InvalidStatus
 
 from .. import _query as q
+from .._base_client import BaseClient, positive
 from .._errors import (
     APIConnectionError,
     APIError,
@@ -51,9 +51,6 @@ from .._response import response_info
 from .._retry import backoff
 from ._errors import StreamBufferOverflowError, StreamClosedError
 from .messages import frame_type
-
-if TYPE_CHECKING:
-    from .._base_client import BaseClient
 
 __all__ = [
     "AsyncReconnectingStream",
@@ -137,19 +134,6 @@ Item = Tuple[str, Any, Any]
 END: Item = ("end", None, None)
 
 
-def _positive(value: Any, name: str, allow_zero: bool = False) -> float:
-    if (
-        isinstance(value, bool)
-        or not isinstance(value, (int, float))
-        or not math.isfinite(value)
-        or value < 0
-        or (value == 0 and not allow_zero)
-    ):
-        kind = "non-negative" if allow_zero else "positive"
-        raise InvalidArgumentError(f"{name} must be a {kind} number")
-    return float(value)
-
-
 def usage_frames_value(value: Any) -> Optional[str]:
     """The `usage_frames` query value: whole seconds, or 0 for off."""
     if value is None:
@@ -196,21 +180,21 @@ class AsyncReconnectingStream(Generic[M]):
             raise InvalidArgumentError("reconnect must be True, False or a ReconnectOptions")
         self._reconnect = reconnect is not False
         tuning = reconnect if isinstance(reconnect, ReconnectOptions) else ReconnectOptions()
-        self._initial_delay = _positive(tuning.initial_delay, "reconnect.initial_delay")
-        self._max_delay = _positive(tuning.max_delay, "reconnect.max_delay")
+        self._initial_delay = positive(tuning.initial_delay, "reconnect.initial_delay")
+        self._max_delay = positive(tuning.max_delay, "reconnect.max_delay")
         self._max_attempts: Optional[float] = (
             None
             if tuning.max_attempts is None
-            else _positive(tuning.max_attempts, "reconnect.max_attempts")
+            else positive(tuning.max_attempts, "reconnect.max_attempts")
         )
-        self._heartbeat_timeout = _positive(
+        self._heartbeat_timeout = positive(
             options.get("heartbeat_timeout", DEFAULT_HEARTBEAT_TIMEOUT), "heartbeat_timeout", True
         )
-        self._connect_timeout = _positive(
+        self._connect_timeout = positive(
             options.get("connect_timeout", DEFAULT_CONNECT_TIMEOUT), "connect_timeout"
         )
         self._max_buffered = int(
-            _positive(
+            positive(
                 options.get("max_buffered_messages", DEFAULT_MAX_BUFFERED), "max_buffered_messages"
             )
         )
@@ -394,11 +378,11 @@ class AsyncReconnectingStream(Generic[M]):
             failure.__cause__ = error if safe == detail else None
             self._fail(failure)
 
-    async def _session(self) -> Tuple[int, str, Optional[APIError], bool, bool]:
+    async def _session(self) -> Tuple[int, str, Optional[APIError], bool]:
         """Runs one connection from the handshake to its end.
 
-        Returns the close code and reason, the error of a refused handshake, whether the
-        connection opened, and whether it stayed open long enough to count as healthy.
+        Returns the close code and reason, the error of a refused handshake, and whether the
+        connection stayed open long enough to count as healthy.
         """
         url, headers = self._client._stream_target(self._path, self._query)
         try:
@@ -415,16 +399,16 @@ class AsyncReconnectingStream(Generic[M]):
                 max_size=None,
             )
         except InvalidStatus as refused:
-            return 1006, "", self._upgrade_error(refused), False, False
+            return 1006, "", self._upgrade_error(refused), False
         except (asyncio.TimeoutError, TimeoutError):
             self._last_error = APIConnectionError(
                 f"The stream did not connect within {self._connect_timeout:g} seconds"
             )
-            return 1006, "connect_timeout", None, False, False
+            return 1006, "connect_timeout", None, False
         except Exception as error:
             detail = self._client._redact(str(error)).strip() or type(error).__name__
             self._last_error = APIConnectionError(detail)
-            return 1006, "", None, False, False
+            return 1006, "", None, False
 
         self._ws = ws
         reconnected = self._ever_opened
@@ -451,7 +435,7 @@ class AsyncReconnectingStream(Generic[M]):
             self._disarm_heartbeat()
             self._ws = None
             await self._close_socket(ws)
-        return code, reason, None, True, time.monotonic() - opened_at >= STABLE_AFTER
+        return code, reason, None, time.monotonic() - opened_at >= STABLE_AFTER
 
     async def _close_socket(self, ws: ClientConnection) -> None:
         """Ends a connection with code 1000 and makes sure the socket is released.
@@ -513,17 +497,12 @@ class AsyncReconnectingStream(Generic[M]):
         ws.transport.abort()
 
     def _after_close(
-        self,
-        code: int,
-        reason: str,
-        upgrade_error: Optional[APIError],
-        was_open: bool,
-        stable: bool,
+        self, code: int, reason: str, upgrade_error: Optional[APIError], healthy: bool
     ) -> Optional[float]:
         """Decides what follows a closed connection: the wait before the next attempt, or
         None after ending the stream."""
-        if stable:
-            # It was healthy, so its loss starts a new count.
+        if healthy:
+            # The loss of a healthy connection starts a new count.
             self._closes = self._failed_attempts = 0
         else:
             self._failed_attempts += 1

@@ -54,7 +54,7 @@ CLIENTS = [TheRundown, AsyncTheRundown]
         (
             "timeout",
             [0, -0.5, True, "5", None, math.inf, math.nan],
-            "timeout must be a positive number of seconds",
+            "timeout must be a positive number",
         ),
         (
             "max_retries",

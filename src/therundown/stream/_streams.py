@@ -5,11 +5,12 @@ from __future__ import annotations
 import asyncio
 import itertools
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any, Callable, Dict, List, Mapping, Optional, Sequence, Union
+from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Union
 
 from typing_extensions import Literal, TypedDict, TypeGuard, Unpack
 
 from .. import _query as q
+from .._base_client import BaseClient
 from .._errors import InvalidArgumentError, _text
 from .._query import DateInput, IdList, StringList
 from ._engine import (
@@ -30,9 +31,6 @@ from .messages import (
     delta_kind,
     frame_type,
 )
-
-if TYPE_CHECKING:
-    from .._base_client import BaseClient
 
 __all__ = [
     "AsyncMarketsStream",

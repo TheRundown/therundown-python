@@ -55,10 +55,13 @@ def _run_in_thread(
         await inner.close()
 
     def run() -> None:
+        main = serve()
         try:
-            asyncio.run(serve())  # It also cancels what is left on the loop after the close.
+            asyncio.run(main)  # It also cancels what is left on the loop after the close.
         except BaseException as error:
-            started.set_exception(error)  # No loop, for example without a free file handle.
+            # There is no loop, for example for want of a free file handle.
+            main.close()
+            started.set_exception(error)
 
     thread = threading.Thread(target=run, name="therundown-stream", daemon=True)
     thread.start()

@@ -267,10 +267,10 @@ def refused(status, error="", **headers):
 
 
 def closed(reason):
-    return (1001, reason, None, True, False)
+    return (1001, reason, None, False)
 
 
-LOST, LASTED = (1006, "", None, True, False), (1006, "", None, True, True)
+LOST, LASTED = (1006, "", None, False), (1006, "", None, True)
 CHECK = "Check the API key and that the plan includes WebSocket access."
 QUOTA = "quota_exceeded:do_not_reconnect_until_reset"
 
@@ -352,7 +352,7 @@ def test_what_follows_a_close(half_jitter, ever_opened, reconnect, events, want)
         error = None
         if isinstance(event, InvalidStatus):
             error = stream._upgrade_error(event)
-            event = (1006, "", error, False, False)
+            event = (1006, "", error, False)
         wait = stream._after_close(*event)
         # `on_close` is told the same.
         _, _, info = stream._buffer.pop()

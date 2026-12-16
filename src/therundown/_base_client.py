@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 import os
 import re
 from dataclasses import dataclass, field
@@ -81,14 +82,16 @@ def _check_api_key(value: Any, source: str) -> str:
     return key
 
 
-def _check_timeout(value: Any) -> float:
+def positive(value: Any, name: str, allow_zero: bool = False) -> float:
     if (
         isinstance(value, bool)
         or not isinstance(value, (int, float))
-        or not value > 0
-        or value == float("inf")
+        or not math.isfinite(value)
+        or value < 0
+        or (value == 0 and not allow_zero)
     ):
-        raise InvalidArgumentError("timeout must be a positive number of seconds")
+        kind = "non-negative" if allow_zero else "positive"
+        raise InvalidArgumentError(f"{name} must be a {kind} number")
     return float(value)
 
 
@@ -154,7 +157,7 @@ class BaseClient:
             raise InvalidArgumentError('auth must be "header" or "query"')
         self._auth = auth
         self._base_url = _check_base_url(base_url)
-        self._timeout = _check_timeout(timeout)
+        self._timeout = positive(timeout, "timeout")
         self._max_retries = _check_max_retries(max_retries)
         if retry is not None and not isinstance(retry, RetryOptions):
             raise InvalidArgumentError("retry must be a RetryOptions")
@@ -199,7 +202,7 @@ class BaseClient:
         keyless: bool = False,
         options: RequestOptions = NO_OPTIONS,
     ) -> PreparedRequest:
-        timeout = self._timeout if options.timeout is None else _check_timeout(options.timeout)
+        timeout = self._timeout if options.timeout is None else positive(options.timeout, "timeout")
         max_retries = (
             self._max_retries
             if options.max_retries is None
