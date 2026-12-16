@@ -86,6 +86,16 @@ async def test_close_ends_a_loop_that_waits(server):
     assert await conn.closed() == 1000
 
 
+async def test_a_second_close_waits_for_the_first(server):
+    for turns in range(5):
+        stream, conn, _ = await server.open()
+        first = asyncio.ensure_future(stream.close())
+        for _ in range(turns):
+            await asyncio.sleep(0)
+        await within(asyncio.gather(first, stream.close()))
+        assert await conn.closed() == 1000
+
+
 async def test_close_while_the_stream_waits_to_connect_again(server):
     stream, conn, closes = await server.open(reconnect=ReconnectOptions(initial_delay=60))
     waiting = asyncio.ensure_future(read_all(stream))
