@@ -535,16 +535,20 @@ def emit_resources_init(api: Api) -> str:
 
 
 def emit_operations_json(api: Api) -> str:
+    """The contract tests' table: a call of each operation, and the request it must send."""
     rows = []
     for op in api.operations:
-        row = testdata.sample_call(op)
-        row["call"] = ".".join(op.resource) + "." + op.method
-        for arg, p in zip(row["pathArgs"], op.path_params):
-            arg["argument"] = path_arg_name(p)
-        for arg in row["queryArgs"]:
-            arg["argument"] = py_name(arg["name"])
-        rows.append(row)
-    return json.dumps(rows, indent=2) + "\n"
+        sample = testdata.sample_call(op)
+        row = {
+            "id": op.id,
+            "call": ".".join([*op.resource, op.method]),
+            "args": sample.path_args + ([json.loads(sample.body)] if sample.body else []),
+            "options": {py_name(name): value for name, value in sample.query_args.items()},
+            "request": sample.request,
+            "keyless": op.keyless,
+        }
+        rows.append(json.dumps(row))
+    return "[\n" + ",\n".join(rows) + "\n]\n"
 
 
 def write(path: str, text: str) -> None:

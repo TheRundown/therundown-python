@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import json
 import os
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, NamedTuple, Optional, Tuple
 
 from core import Api, Operation, Param
 
@@ -94,32 +94,30 @@ def sample_query_value(p: Param) -> Tuple[Any, List[str]]:
     return "abc123", ["abc123"]
 
 
-def sample_call(op: Operation) -> Dict[str, Any]:
-    """Sample arguments for an operation and the request they must produce."""
-    path = op.path
-    path_args = []
+class Sample(NamedTuple):
+    """Sample arguments for an operation, and the request they must produce."""
+
+    path_args: List[Any]
+    query_args: Dict[str, Any]
+    body: Optional[str]  # As JSON.
+    request: str  # `GET /path?name=value` with decoded values, then a space and the body.
+
+
+def sample_call(op: Operation) -> Sample:
+    path, path_args = op.path, []
     for p in op.path_params:
         value, segment = sample_path_value(p)
-        path_args.append({"name": p.name, "value": value})
+        path_args.append(value)
         path = path.replace("{" + p.name + "}", segment)
-    query_args = []
-    expected: List[List[str]] = []
+    query_args, query = {}, []
     for p in op.query_params:
-        value, wire = sample_query_value(p)
-        query_args.append({"name": p.name, "kind": p.kind, "required": p.required, "value": value})
-        for item in wire:
-            expected.append([p.name, item])
-    return {
-        "operationId": op.id,
-        "resource": op.resource,
-        "method": op.method,
-        "httpMethod": op.http_method,
-        "path": op.path,
-        "keyless": op.keyless,
-        "hasBody": op.body is not None,
-        "body": op.body_example if op.body is not None else None,
-        "pathArgs": path_args,
-        "queryArgs": query_args,
-        "expectedPath": path,
-        "expectedQuery": expected,
-    }
+        query_args[p.name], sent = sample_query_value(p)
+        query += [f"{p.name}={value}" for value in sent]
+    request = f"{op.http_method} {path}"
+    if query:
+        request += "?" + "&".join(query)
+    body = None
+    if op.body is not None:
+        body = json.dumps(op.body_example, sort_keys=True, separators=(",", ":"))
+        request += " " + body
+    return Sample(path_args, query_args, body, request)

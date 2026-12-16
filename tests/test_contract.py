@@ -6,6 +6,7 @@ import json
 import operator
 import typing
 from pathlib import Path
+from urllib.parse import unquote
 
 import pytest
 from pydantic import TypeAdapter
@@ -17,35 +18,29 @@ TESTS = Path(__file__).parent
 OPERATIONS = json.loads((TESTS / "operations.json").read_text(encoding="utf-8"))
 
 
-@pytest.mark.parametrize("row", OPERATIONS, ids=[row["operationId"] for row in OPERATIONS])
+@pytest.mark.parametrize("row", OPERATIONS, ids=[row["id"] for row in OPERATIONS])
 async def test_operation(make, row):
-    fixture = TESTS / "fixtures" / f"{row['operationId']}.json"
+    fixture = TESTS / "fixtures" / f"{row['id']}.json"
     answer = json.loads(fixture.read_text(encoding="utf-8"))
-    args = [arg["value"] for arg in row["pathArgs"]] + [row["body"]] * row["hasBody"]
-    switches = ("boolean", "flag01", "flag_true")
-    options = {a["argument"]: a["kind"] in switches or a["value"] for a in row["queryArgs"]}
 
     # Each call takes its own options.
     api = make((503, {}, {}), answer, max_retries=0)
-    options.update(max_retries=1, timeout=4, extra_headers={"X-Mark": "1"})
-    result = await api.call(row["call"], *args, **options)
+    options = {**row["options"], "max_retries": 1, "timeout": 4, "extra_headers": {"X-Mark": "1"}}
+    result = await api.call(row["call"], *row["args"], **options)
     assert result.response.retries == 1
     request = api.requests[-1]
     assert request.extensions["timeout"]["read"] == 4
-    url = str(request.url).partition("?")[0]
-    assert (request.method, url) == (
-        row["httpMethod"],
-        "https://therundown.io" + row["expectedPath"],
-    )
-    assert [list(pair) for pair in request.url.params.multi_items()] == row["expectedQuery"]
-    assert json.loads(request.content or "null") == row["body"]
+    sent = f"{request.method} {unquote(str(request.url)).replace('https://therundown.io', '')}"
+    if request.content:
+        sent += " " + json.dumps(json.loads(request.content), separators=(",", ":"))
+    assert sent == row["request"]
     names = ("X-Mark", "X-TheRundown-Key", "User-Agent", "Accept", "Content-Type")
     assert [request.headers.get(name) for name in names] == [
         "1",
         KEY,
         f"therundown-python/{therundown.__version__}",
         "application/json",
-        "application/json" if row["hasBody"] else None,
+        "application/json" if request.content else None,
     ]
     method = operator.attrgetter(row["call"])(api.client)
     [kind] = typing.get_args(typing.get_type_hints(method)["return"])
@@ -54,9 +49,9 @@ async def test_operation(make, row):
 
     api = make(answer, api_key=None)
     if row["keyless"]:
-        await api.call(row["call"], *args, **options)
+        await api.call(row["call"], *row["args"], **options)
         assert "X-TheRundown-Key" not in api.requests[0].headers
     else:
         with pytest.raises(therundown.MissingAPIKeyError):
-            await api.call(row["call"], *args, **options)
+            await api.call(row["call"], *row["args"], **options)
         assert api.requests == []
