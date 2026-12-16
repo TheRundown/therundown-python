@@ -1,35 +1,21 @@
 #!/usr/bin/env python3
-"""Generate SDK source from the OpenAPI file.
+"""Generates the models, parameter types, resource methods and test data of this SDK.
 
-    python3 codegen/generate.py --lang python --out .
-
-Reads codegen/spec/openapi.yaml and codegen/naming.yaml (override with --spec and --naming).
-Requires PyYAML. Run the language's formatter afterwards.
+Needs Python 3.9 or later with PyYAML. The contributing guide has the command that also runs the
+formatter.
 """
 
-from __future__ import annotations
-
-import argparse
-import os
+from pathlib import Path
 
 import core
-import emit_py
+from emit_py import emit
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = Path(__file__).resolve().parent
 
-
-def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--lang", required=True, choices=["python"])
-    parser.add_argument("--out", required=True, help="repository root to write into")
-    parser.add_argument("--spec", default=os.path.join(HERE, "spec", "openapi.yaml"))
-    parser.add_argument("--naming", default=os.path.join(HERE, "naming.yaml"))
-    args = parser.parse_args()
-
-    api = core.load(args.spec, args.naming)
-    written = emit_py.emit(api, os.path.abspath(args.out))
-    print(f"{args.lang}: {len(api.operations)} operations, {len(api.rest_models)} models, {len(written)} files written")
-
-
-if __name__ == "__main__":
-    main()
+api = core.load(HERE)
+files = emit(api)
+for path, text in files.items():
+    target = HERE.parent / path
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(text, encoding="utf-8")
+print(f"{len(api.operations)} operations, {len(api.rest_models)} models, {len(files)} files written")

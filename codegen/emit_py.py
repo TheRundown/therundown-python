@@ -1,28 +1,59 @@
 """Writes the Python models, parameter types and resource classes.
 
-Output goes to `<out>/src/therundown/`: `models.py`, `types.py`, `stream/payloads.py` and
-`resources/*.py`, plus the shared test data under `<out>/tests/`. Run `ruff format` over the
-result; this emitter aims for correct, readable code and leaves final layout to the formatter.
+The package is `src/therundown/`: `models.py`, `types.py`, `stream/payloads.py` and
+`resources/*.py`. The test data goes to `tests/`. This emitter aims for correct, readable code and
+leaves the layout and the trimming of unused imports to ruff.
 """
 
 from __future__ import annotations
 
 import json
 import keyword
-import os
 import re
-import textwrap
-from typing import Any, Dict, List, Optional
+from collections.abc import Iterable
 
-import core
 import testdata
-from core import Api, Model, Operation, Param, T, pascal, summarize, words
+from core import Api, Enum, Model, Operation, Param, Resource, T, pascal, words, wrap
 
-HEADER = "# Generated from the OpenAPI file by codegen/generate.py. Change the generator or naming.yaml, not this file.\n"
+HEADER = """\
+# Generated from the OpenAPI file by codegen/generate.py. Change the generator or naming.yaml, not this file.
+"""
 WIDTH = 88
-# Names every method takes for per-call options; no API parameter may use them.
-RESERVED = ("timeout", "max_retries", "extra_headers")
-PATH_ARG_NAMES = {"id": "line_id"}
+
+TYPES = {
+    "string": "str",
+    "integer": "int",
+    "number": "float",
+    "boolean": "bool",
+    "object": "Dict[str, Any]",
+    "number_or_string": "Union[int, float, str]",
+    "integer_or_string": "Union[int, str]",
+}
+# For each kind of parameter: its type, where {} is its enum, and the function of `_query` that
+# turns it into text.
+PARAMS = {
+    "csv_int": ("IdList", "csv"),
+    "csv_str": ("StringList", "csv"),
+    "csv_enum": ("Union[{0}, Sequence[{0}]]", "csv"),
+    "repeat": ("Union[{0}, Sequence[{0}]]", "repeat"),
+    "enum": ("{}", "text"),
+    "boolean": ("bool", "boolean"),
+    "flag01": ("bool", "flag01"),
+    "flag_true": ("bool", "flag_true"),
+    "integer": ("int", "text"),
+    "number": ("float", "text"),
+    "date": ("DateInput", "date"),
+    "datetime": ("DateTimeInput", "datetime"),
+    "int_or_string": ("Union[int, str]", "text"),
+    "line_id": ("Union[int, str]", "text"),
+    "string": ("str", "text"),
+}
+# The options every method takes for one call.
+OPTIONS = {
+    "timeout": ("float", "Seconds allowed for each attempt of this call."),
+    "max_retries": ("int", "How many times this call is tried again after a failure."),
+    "extra_headers": ("Mapping[str, str]", "Extra request headers for this call."),
+}
 
 
 # --------------------------------------------------------------------------
@@ -30,51 +61,29 @@ PATH_ARG_NAMES = {"id": "line_id"}
 # --------------------------------------------------------------------------
 
 
-def snake(name: str) -> str:
-    return "_".join(words(name))
-
-
-def by_name(names: Any) -> List[str]:
-    """Names in the order the import sorter keeps: letter case ignored."""
-    return sorted(names, key=lambda name: (name.lower(), name))
-
-
 def py_name(name: str) -> str:
-    out = snake(name)
+    out = "_".join(words(name))
     return out + "_" if keyword.iskeyword(out) else out
 
 
-def sentence(text: str) -> str:
-    text = text.strip()
-    return text if not text or text[-1] in ".!?" else text + "."
+def py_type(t: T) -> str:
+    if t.kind == "array":
+        return f"List[{py_type(t.items)}]"
+    if t.kind == "map":
+        return f"Dict[str, {py_type(t.items)}]"
+    return t.ref or TYPES[t.kind]
 
 
-def wrap(text: str, indent: str, first: str = "", subsequent: str = "") -> List[str]:
-    return textwrap.wrap(
-        text,
-        width=WIDTH,
-        initial_indent=indent + first,
-        subsequent_indent=indent + subsequent,
-        break_long_words=False,
-        break_on_hyphens=False,
-    ) or [indent.rstrip()]
+def param_type(p: Param) -> str:
+    return PARAMS[p.kind][0].format(p.enum and p.enum.name)
 
 
-def escape_doc(text: str) -> str:
-    return text.replace("\\", "\\\\").replace('"""', "'''")
-
-
-def docstring(paragraphs: List[str], indent: str, extra: Optional[List[str]] = None) -> str:
+def docstring(paragraphs: list[str], indent: str = "    ", extra: Iterable[str] = ()) -> str:
     """A docstring from paragraphs, plus ready-made lines (`extra`) such as an Args section."""
-    lines: List[str] = []
-    for para in [p for p in paragraphs if p and p.strip()]:
-        if lines:
-            lines.append("")
-        lines.extend(wrap(escape_doc(para.strip()), indent))
-    if extra:
-        if lines:
-            lines.append("")
-        lines.extend(extra)
+    lines: list[str] = []
+    for paragraph in filter(None, paragraphs):
+        lines += ["", *wrap(paragraph, WIDTH, indent, indent)]
+    lines = [*lines[1:], *extra]
     if not lines:
         return ""
     if len(lines) == 1 and len(lines[0]) + 6 <= WIDTH:
@@ -83,87 +92,47 @@ def docstring(paragraphs: List[str], indent: str, extra: Optional[List[str]] = N
     return "\n".join(lines) + f'\n{indent}"""\n'
 
 
-def py_type(t: Optional[T]) -> str:
-    if t is None:
-        return "Any"
-    k = t.kind
-    if k == "ref":
-        return t.ref or "Any"
-    if k == "array":
-        return f"List[{py_type(t.items)}]"
-    if k == "map":
-        return f"Dict[str, {py_type(t.items)}]"
-    if k == "object":
-        return "Dict[str, Any]"
-    if k == "number_or_string":
-        return "Union[int, float, str]"
-    if k == "integer_or_string":
-        return "Union[int, str]"
-    if k == "integer":
-        return "int"
-    if k == "number":
-        return "float"
-    if k == "boolean":
-        return "bool"
-    if k == "string":
-        return "str"
-    return "Any"
+def exports(names: Iterable[str]) -> str:
+    return "__all__ = [\n" + "".join(f'    "{name}",\n' for name in names) + "]\n"
 
 
-def collect_refs(t: Optional[T], into: set) -> None:
-    while t is not None:
-        if t.kind == "ref" and t.ref:
-            into.add(t.ref)
-        t = t.items
-
-
-def field_doc(doc: str, t: T) -> str:
-    if t.kind == "string" and t.enum and all(isinstance(v, str) for v in t.enum):
-        known = ", ".join(f"`{v}`" for v in t.enum)
-        if not all(str(v) in doc for v in t.enum):
-            doc = (sentence(doc) + f" Known values: {known}.").strip()
-    return sentence(doc)
+def import_all(module: str, items: Iterable[Model | Enum]) -> str:
+    return f"from {module} import ({', '.join(item.name for item in items)},)\n"
 
 
 # --------------------------------------------------------------------------
-# models.py and stream/payloads.py
+# models.py, stream/payloads.py and types.py
 # --------------------------------------------------------------------------
 
-
-def emit_model(model: Model) -> str:
-    out = [f"class {model.name}(Model):\n"]
-    out.append(docstring([model.doc or f"{model.name}."], "    "))
-    if not model.fields:
-        out.append("\n")
-    for f in model.fields:
-        name = py_name(f.name)
-        if not name.isidentifier():
-            raise SystemExit(f"{model.name}.{f.name}: not a valid Python name")
-        typ = py_type(f.type)
-        required = model.request and f.required
-        if name != f.name:
-            default = f'Field(alias="{f.name}")' if required else f'Field(default=None, alias="{f.name}")'
-            out.append(f"\n    {name}: {typ if required else f'Optional[{typ}]'} = {default}\n")
-        elif required:
-            out.append(f"\n    {name}: {typ}\n")
-        else:
-            out.append(f"\n    {name}: Optional[{typ}] = None\n")
-        doc = field_doc(f.doc, f.type)
-        if f.deprecated:
-            doc = (doc + " Deprecated.").strip()
-        if doc:
-            out.append(docstring([doc], "    "))
-    out.append("\n\n")
-    return "".join(out)
-
-
-MODELS_INTRO = '''"""The response types of TheRundown API.
+MODELS_DOC = '''"""The response types of TheRundown API.
 
 Every field is optional and defaults to `None`, because the API leaves out fields that
 have no value. A price is `int`, `float` or `str`: the `odds_format` parameter decides
 which. Timestamps are strings exactly as the API sends them. Fields this version does not
 know are kept and can be read as attributes or through `model_extra`.
-"""
+"""'''
+PAYLOADS_DOC = '''"""The payloads carried by the WebSocket streams.
+
+As with the REST types, every field is optional and timestamps are strings exactly as the
+API sends them.
+"""'''
+
+
+def emit_model(model: Model) -> str:
+    out = [f"\n\nclass {model.name}(Model):\n", docstring([model.doc])]
+    for f in model.fields:
+        name, typ = py_name(f.name), py_type(f.type)
+        typ, default = (typ, []) if f.required else (f"Optional[{typ}]", ["default=None"])
+        if name != f.name:
+            default.append(f'alias="{f.name}"')
+        value = f" = Field({', '.join(default)})" if name != f.name else " = None" if default else ""
+        out.append(f"\n    {name}: {typ}{value}\n")
+        out.append(docstring([f.full_doc()]))
+    return "".join(out)
+
+
+def emit_models(doc: str, models: list[Model], imports: str) -> str:
+    return f"""{HEADER}{doc}
 
 from __future__ import annotations
 
@@ -171,58 +140,26 @@ from typing import Any, Dict, List, Optional, Union
 
 from pydantic import Field
 
-from ._models import Model
-
-'''
-
-
-def emit_models(api: Api) -> str:
-    models = api.rest_models
-    out = [HEADER, MODELS_INTRO]
-    out.append("__all__ = [\n" + "".join(f'    "{m.name}",\n' for m in models) + "]\n\n\n")
-    for model in models:
-        out.append(emit_model(model))
-    return "".join(out).rstrip() + "\n"
+{imports}
+{exports(model.name for model in models)}{"".join(map(emit_model, models))}"""
 
 
-def emit_stream_models(api: Api) -> str:
-    models = api.stream_models
-    own = {m.name for m in models}
-    imported: set = set()
-    for model in models:
-        for f in model.fields:
-            refs: set = set()
-            collect_refs(f.type, refs)
-            imported |= refs - own
-    out = [HEADER]
-    out.append('"""The payloads carried by the WebSocket streams.\n\nAs with the REST types, every field is optional and timestamps are strings exactly as the\nAPI sends them.\n"""\n\n')
-    out.append("from __future__ import annotations\n\nfrom typing import Any, Dict, List, Optional, Union\n\nfrom pydantic import Field\n\n")
-    out.append("from .._models import Model\n")
-    if imported:
-        out.append("from ..models import (\n" + "".join(f"    {n},\n" for n in by_name(imported)) + ")\n")
-    out.append("\n__all__ = [\n" + "".join(f'    "{m.name}",\n' for m in models) + "]\n\n\n")
-    for model in models:
-        out.append(emit_model(model))
-    return "".join(out).rstrip() + "\n"
-
-
-# --------------------------------------------------------------------------
-# types.py
-# --------------------------------------------------------------------------
+def emit_payloads(api: Api) -> str:
+    used = {f.type.model() for model in api.stream_models for f in model.fields}
+    shared = import_all("..models", [model for model in api.rest_models if model.name in used])
+    return emit_models(PAYLOADS_DOC, api.stream_models, "from .._models import Model\n" + shared)
 
 
 def emit_types(api: Api) -> str:
-    out = [HEADER]
-    out.append('"""The values the API accepts for parameters that take one of a fixed set."""\n\n')
-    out.append("from __future__ import annotations\n\nfrom typing import Literal\n\n")
-    out.append("__all__ = [\n" + "".join(f'    "{e.name}",\n' for e in api.enums.values()) + "]\n\n")
-    for enum in api.enums.values():
-        values = ", ".join(json.dumps(v) if isinstance(v, str) else str(v) for v in enum.values)
-        out.append(f"{enum.name} = Literal[{values}]\n")
-        if enum.doc:
-            out.append(docstring([enum.doc], ""))
-        out.append("\n")
-    return "".join(out).rstrip() + "\n"
+    aliases = "\n".join(f"{enum.name} = Literal[{', '.join(map(json.dumps, enum.values))}]\n" for enum in api.enums)
+    return f'''{HEADER}"""The values the API accepts for parameters that take one of a fixed set."""
+
+from __future__ import annotations
+
+from typing import Literal
+
+{exports(enum.name for enum in api.enums)}
+{aliases}'''
 
 
 # --------------------------------------------------------------------------
@@ -230,124 +167,19 @@ def emit_types(api: Api) -> str:
 # --------------------------------------------------------------------------
 
 
-def resource_class(resource: List[str], prefix: str = "") -> str:
-    return prefix + "".join(pascal(r) for r in resource)
+def class_name(resource: Resource, prefix: str = "") -> str:
+    return prefix + pascal("_".join(resource.path))
 
 
-def resource_module(resource: List[str]) -> str:
-    return "_".join(resource)
-
-
-def path_arg_name(p: Param) -> str:
-    return PATH_ARG_NAMES.get(p.name, py_name(p.name))
-
-
-def path_arg_type(p: Param) -> str:
-    if p.kind == "date" or p.name == "date":
-        return "DateInput"
-    if p.kind == "integer":
-        return "int"
-    if p.name in ("id", "lineId"):
-        return "Union[int, str]"
-    return "str"
-
-
-def param_py_type(p: Param) -> str:
-    k = p.kind
-    if k == "csv_int":
-        return "IdList"
-    if k == "csv_str":
-        return "StringList"
-    if k in ("csv_enum", "repeat"):
-        return f"Union[{p.enum.name}, Sequence[{p.enum.name}]]" if p.enum else "StringList"
-    if k in ("boolean", "flag01", "flag_true"):
-        return "bool"
-    if k == "integer":
-        return "int"
-    if k == "number":
-        return "float"
-    if k == "enum":
-        return p.enum.name if p.enum else "str"
-    if k == "date":
-        return "DateInput"
-    if k == "datetime":
-        return "DateTimeInput"
-    if k == "int_or_string":
-        return "Union[int, str]"
-    return "str"
-
-
-QUERY_FN = {
-    "csv_int": "q.csv",
-    "csv_str": "q.csv",
-    "csv_enum": "q.csv",
-    "repeat": "q.repeat",
-    "boolean": "q.boolean",
-    "flag01": "q.flag01",
-    "flag_true": "q.flag_true",
-    "date": "q.date",
-    "datetime": "q.datetime",
-}
-
-
-def param_text(p: Param) -> str:
-    doc = summarize(p.doc, 420)
-    if p.kind in ("csv_int", "csv_str", "csv_enum"):
-        doc = re.sub(r"^Comma-separated (list of )?(\w)", lambda m: m.group(2).upper(), doc)
-    doc = sentence(doc)
-    if p.default is not None and "default" not in doc.lower():
-        shown = str(p.default).lower() if isinstance(p.default, bool) else p.default
-        doc = (doc + f" Default: {shown}.").strip()
-    return doc
-
-
-def signature(op: Operation, used: Dict[str, set]) -> List[str]:
-    """The parameter lines of a method, after `self`."""
-    lines: List[str] = []
-    for p in op.path_params:
-        typ = path_arg_type(p)
-        lines.append(f"{path_arg_name(p)}: {typ},")
-    if op.body is not None:
-        body_type = py_type(op.body)
-        collect_refs(op.body, used["models"])
-        lines.append(f"body: Union[{body_type}, Mapping[str, Any]],")
-    lines.append("*,")
-    for p in op.query_params:
-        name = py_name(p.name)
-        if name in RESERVED or name in ("self", "body"):
-            raise SystemExit(f"{op.id}: parameter {p.name} collides with a reserved argument name")
-        typ = param_py_type(p)
-        if p.enum:
-            used["types"].add(p.enum.name)
-        lines.append(f"{name}: {typ}," if p.required else f"{name}: Optional[{typ}] = None,")
-    lines.append("timeout: Optional[float] = None,")
-    lines.append("max_retries: Optional[int] = None,")
-    lines.append("extra_headers: Optional[Mapping[str, str]] = None,")
-    return lines
-
-
-def args_doc(op: Operation, paged: bool) -> List[str]:
-    lines = ["        Args:"]
-
-    def entry(name: str, text: str) -> None:
-        lines.extend(wrap(escape_doc(text), "            ", f"{name}: ", "    "))
-
-    for p in op.path_params:
-        entry(path_arg_name(p), sentence(summarize(p.doc, 200) or p.name))
-    if op.body is not None:
-        entry("body", "The request body: the model, or a plain dict of the same shape.")
-    for p in op.query_params:
-        entry(py_name(p.name), param_text(p) or p.name)
-    entry("timeout", "Seconds allowed for each attempt of this call.")
-    entry("max_retries", "How many times this call is tried again after a failure.")
-    entry("extra_headers", "Extra request headers for this call.")
-    lines.append("")
-    lines.append("        Returns:")
-    if paged:
-        lines.extend(wrap("An iterator over every item, fetching pages as needed.", "            "))
-    else:
-        lines.extend(wrap("An `APIResult`: `data` is the parsed body and `response` has the status, headers and usage.", "            "))
-    return lines
+def signature(op: Operation) -> str:
+    """The parameter lines of a method."""
+    lines = ["self", *(f"{py_name(p.arg)}: {param_type(p)}" for p in op.path_params)]
+    if op.body:
+        lines.append(f"body: Union[{py_type(op.body)}, Mapping[str, Any]]")
+    lines += ["*", *(f"{py_name(p.arg)}: {param_type(p)}" for p in op.required)]
+    lines += [f"{py_name(p.arg)}: Optional[{param_type(p)}] = None" for p in op.optional]
+    lines += [f"{name}: Optional[{typ}] = None" for name, (typ, _) in OPTIONS.items()]
+    return "".join(f"        {line},\n" for line in lines)
 
 
 def method_doc(op: Operation, paged: bool = False) -> str:
@@ -356,181 +188,137 @@ def method_doc(op: Operation, paged: bool = False) -> str:
             f"Iterate over every item that `{op.method}()` returns, following the cursor from page to page.",
             f"Takes the same arguments as `{op.method}()`. Each page is one request, made when the loop reaches it.",
         ]
+        returns = "An iterator over every item, fetching pages as needed."
     else:
-        paragraphs = [sentence(op.summary)]
-        detail = summarize(op.doc, 520)
-        if detail and detail.rstrip(".") != op.summary.rstrip("."):
-            paragraphs.append(sentence(detail))
+        paragraphs = [op.summary, op.detail]
+        returns = "An `APIResult`: `data` is the parsed body and `response` has the status, headers and usage."
     paragraphs.append(f"`{op.http_method} {op.path}`" + (" This call needs no API key." if op.keyless else ""))
-    # The first line of a docstring should stand alone.
-    return docstring(paragraphs, "        ", args_doc(op, paged))
+    args = {py_name(p.arg): p.doc for p in op.path_params}
+    if op.body:
+        args["body"] = "The request body: the model, or a plain dict of the same shape."
+    args.update({py_name(p.arg): p.doc for p in op.query_params})
+    args.update({name: text for name, (_, text) in OPTIONS.items()})
+    extra = ["", "        Args:"]
+    for name, text in args.items():
+        extra += wrap(text, WIDTH, f"            {name}: ", " " * 16)
+    extra += ["", "        Returns:", *wrap(returns, WIDTH, " " * 12, " " * 12)]
+    return docstring(paragraphs, " " * 8, extra)
 
 
-def path_expr(op: Operation) -> str:
-    template = op.path
-    args = []
-    for p in op.path_params:
-        template = template.replace("{" + p.name + "}", "{}")
-        name = path_arg_name(p)
-        args.append(f"q.date({name})" if path_arg_type(p) == "DateInput" else name)
-    if not args:
-        return f'"{template}"'
-    return f'path("{template}", {", ".join(args)})'
-
-
-def request_call(op: Operation, awaited: bool, used: Dict[str, set]) -> str:
-    collect_refs(op.response, used["models"])
-    lines = [f'            "{op.http_method}",', f"            {path_expr(op)},"]
+def request_call(op: Operation, await_: str) -> str:
+    path = f'"{op.path}"'
+    if op.path_params:
+        names = {p.name: py_name(p.arg) for p in op.path_params}
+        args = [f"q.date({names[p.name]})" if p.kind == "date" else names[p.name] for p in op.path_params]
+        path = f'path("{re.sub("{.*?}", "{}", op.path)}", {", ".join(args)})'
+    args = [f'"{op.http_method}"', path]
     if op.query_params:
-        lines.append("            query=[")
-        for p in op.query_params:
-            fn = QUERY_FN.get(p.kind, "q.text")
-            lines.append(f'                ("{p.name}", {fn}({py_name(p.name)})),')
-        lines.append("            ],")
-    if op.body is not None:
-        lines.append("            body=body,")
-    lines.append(f"            response_type={py_type(op.response)},")
+        pairs = [f'("{p.name}", q.{PARAMS[p.kind][1]}({py_name(p.arg)}))' for p in op.query_params]
+        args.append(f"query=[{', '.join(pairs)},]")
+    if op.body:
+        args.append("body=body")
+    args.append(f"response_type={py_type(op.response)}")
     if op.keyless:
-        lines.append("            keyless=True,")
-    lines.append("            options=RequestOptions(timeout, max_retries, extra_headers),")
-    prefix = "return await" if awaited else "return"
-    return f"        {prefix} self._client._request(\n" + "\n".join(lines) + "\n        )\n"
+        args.append("keyless=True")
+    args.append(f"options=RequestOptions({', '.join(OPTIONS)})")
+    return f"        return {await_}self._client._request({', '.join(args)})\n"
 
 
-def paged_call(op: Operation, asynchronous: bool, used: Dict[str, set]) -> str:
-    pg = op.pagination
-    assert pg is not None
-    collect_refs(pg.item_type, used["models"])
-    cursor_name = py_name(pg.param)
-    passed = [path_arg_name(p) for p in op.path_params]
-    for p in op.query_params:
-        name = py_name(p.name)
-        passed.append(f"{name}=cursor" if name == cursor_name else f"{name}={name}")
-    passed += ["timeout=timeout", "max_retries=max_retries", "extra_headers=extra_headers"]
-    call = f"self.{op.method}(\n                " + ",\n                ".join(passed) + ",\n            )"
-    if pg.kind == "last_item":
-        next_expr = f'last_item_cursor(page.data.{pg.items}, "{pg.next_path[-1]}")'
+def paged_call(op: Operation, fn: str) -> str:
+    page, cursor = op.pagination, py_name(op.pagination.param.arg)
+    args = [py_name(p.arg) for p in op.path_params]
+    names = [*(py_name(p.arg) for p in op.query_params), *OPTIONS]
+    args += [f"{name}={'cursor' if name == cursor else name}" for name in names]
+    if page.kind == "last_item":
+        next_cursor = f'last_item_cursor(page.data.{page.items}, "{page.next_path[-1]}")'
     else:
-        next_expr = "dig(page.data, " + ", ".join(f'"{seg}"' for seg in pg.next_path) + ")"
-    fn = "paginate_async" if asynchronous else "paginate"
-    return (
-        f"        return {fn}(\n"
-        f"            lambda cursor: {call},\n"
-        f"            lambda page: page.data.{pg.items} or [],\n"
-        f"            lambda page: {next_expr},\n"
-        f"            {cursor_name},\n"
-        "        )\n"
-    )
+        next_cursor = f"dig(page.data, {', '.join(map(json.dumps, page.next_path))})"
+    return f"""        return {fn}(
+            lambda cursor: self.{op.method}({", ".join(args)}),
+            lambda page: page.data.{page.items} or [],
+            lambda page: {next_cursor},
+            {cursor},
+        )
+"""
 
 
-def emit_method(op: Operation, asynchronous: bool, used: Dict[str, set]) -> str:
-    ret = py_type(op.response)
-    sig = "\n".join(f"        {line}" for line in signature(op, used))
-    keyword_def = "async def" if asynchronous else "def"
-    out = [f"    {keyword_def} {op.method}(\n        self,\n{sig}\n    ) -> APIResult[{ret}]:\n"]
-    out.append(method_doc(op))
-    out.append(request_call(op, asynchronous, used))
+def emit_method(op: Operation, is_async: bool) -> str:
+    async_, await_ = ("async ", "await ") if is_async else ("", "")
+    out = [f"\n    {async_}def {op.method}(\n{signature(op)}    ) -> APIResult[{py_type(op.response)}]:\n"]
+    out += [method_doc(op), request_call(op, await_)]
     if op.pagination:
+        iterator, fn = ("AsyncIterator", "paginate_async") if is_async else ("Iterator", "paginate")
         item = py_type(op.pagination.item_type)
-        iterator = "AsyncIterator" if asynchronous else "Iterator"
-        out.append(f"\n    def {op.method}_all(\n        self,\n{sig}\n    ) -> {iterator}[{item}]:\n")
-        out.append(method_doc(op, paged=True))
-        out.append(paged_call(op, asynchronous, used))
+        out.append(f"\n    def {op.method}_all(\n{signature(op)}    ) -> {iterator}[{item}]:\n")
+        out += [method_doc(op, paged=True), paged_call(op, fn)]
     return "".join(out)
 
 
-def emit_resource(resource: List[str], ops: List[Operation], doc: str) -> str:
-    used: Dict[str, set] = {"models": set(), "types": set()}
-    paged = any(op.pagination for op in ops)
-    last_item = any(op.pagination and op.pagination.kind == "last_item" for op in ops)
-    cursor = any(op.pagination and op.pagination.kind != "last_item" for op in ops)
-    body = [f"class {resource_class(resource)}(SyncResource):\n", docstring([doc, f"Reach it as `client.{'.'.join(resource)}`."], "    "), "\n"]
-    body.append("\n".join(emit_method(op, False, used) for op in ops))
-    body.append(f"\n\nclass {resource_class(resource, 'Async')}(AsyncResource):\n")
-    body.append(docstring([doc, f"Reach it as `client.{'.'.join(resource)}` on an `AsyncTheRundown`."], "    "))
-    body.append("\n")
-    body.append("\n".join(emit_method(op, True, used) for op in ops))
+def emit_resource(resource: Resource, api: Api) -> str:
+    reach = f"Reach it as `client.{'.'.join(resource.path)}`"
+    body = [f"\n\nclass {class_name(resource)}(SyncResource):\n", docstring([resource.doc, reach + "."])]
+    body += [emit_method(op, False) for op in resource.operations]
+    body.append(f"\n\nclass {class_name(resource, 'Async')}(AsyncResource):\n")
+    body.append(docstring([resource.doc, reach + " on an `AsyncTheRundown`."]))
+    body += [emit_method(op, True) for op in resource.operations]
+    return f'''{HEADER}"""{resource.doc}"""
 
-    source = "".join(body)
-    typing_names = ["Mapping", "Optional"]
-    if re.search(r"\bAny\]", source):
-        typing_names.append("Any")
-    for name in ("AsyncIterator", "Dict", "Iterator", "List", "Sequence", "Union"):
-        if re.search(rf"\b{name}\[", source):
-            typing_names.append(name)
-    aliases = [name for name in ("DateInput", "DateTimeInput", "IdList", "StringList") if re.search(rf"\b{name}\b", source)]
-    out = [HEADER, f'"""{sentence(doc)}"""\n\n', "from __future__ import annotations\n\n"]
-    out.append(f"from typing import {', '.join(sorted(typing_names))}\n\n")
-    if "q." in source:
-        out.append("from .. import _query as q\n")
-    if paged:
-        names = ["paginate", "paginate_async"] + (["dig"] if cursor else []) + (["last_item_cursor"] if last_item else [])
-        out.append(f"from .._pagination import {', '.join(sorted(names))}\n")
-    if aliases:
-        out.append(f"from .._query import {', '.join(aliases)}\n")
-    out.append("from .._resource import AsyncResource, SyncResource" + (", path" if "path(" in source else "") + "\n")
-    out.append("from .._response import APIResult\n")
-    out.append("from .._types import RequestOptions\n")
-    if used["models"]:
-        out.append("from ..models import (\n" + "".join(f"    {n},\n" for n in by_name(used["models"])) + ")\n")
-    if used["types"]:
-        out.append("from ..types import (\n" + "".join(f"    {n},\n" for n in by_name(used["types"])) + ")\n")
-    out.append(f'\n__all__ = ["{resource_class(resource)}", "{resource_class(resource, "Async")}"]\n\n\n')
-    out.append(source)
-    return "".join(out).rstrip() + "\n"
+from __future__ import annotations
+
+from typing import Any, AsyncIterator, Dict, Iterator, List, Mapping, Optional, Sequence, Union
+
+from .. import _query as q
+from .._pagination import dig, last_item_cursor, paginate, paginate_async
+from .._query import DateInput, DateTimeInput, IdList, StringList
+from .._resource import AsyncResource, SyncResource, path
+from .._response import APIResult
+from .._types import RequestOptions
+{import_all("..models", api.rest_models)}{import_all("..types", api.enums)}
+__all__ = ["{class_name(resource)}", "{class_name(resource, "Async")}"]
+{"".join(body)}'''
+
+
+def emit_group(doc: str, name: str, members: dict[str, list[str]], init: str, argument: str) -> str:
+    """A class that holds resources: for each attribute, its class and its description."""
+    out = [f"\n\nclass {name}:\n", docstring([doc]), "\n"]
+    for attribute, (cls, text) in members.items():
+        out += [f"    {attribute}: {cls}\n", docstring([text])]
+    out.append(f"\n    def {init} -> None:\n")
+    out += [f"        self.{attribute} = {cls}({argument})\n" for attribute, (cls, _) in members.items()]
+    return "".join(out)
 
 
 def emit_resources_init(api: Api) -> str:
-    docs = api.resource_docs
-    groups: Dict[str, List[List[str]]] = {}
+    imports, names, classes = [], [], []
     for resource in api.resources:
-        if len(resource) > 1:
-            groups.setdefault(resource[0], []).append(resource)
-    out = [HEADER, '"""Every resource of the API, for the sync and the async client."""\n\n', "from __future__ import annotations\n\n"]
-    out.append("from typing import Any\n\n")
-    for resource in api.resources:
-        out.append(f"from .{resource_module(resource)} import {resource_class(resource, 'Async')}, {resource_class(resource)}\n")
-    names = []
-    for resource in api.resources:
-        names += [resource_class(resource), resource_class(resource, "Async")]
-    for group in groups:
+        both = [class_name(resource), class_name(resource, "Async")]
+        imports.append(f"from .{'_'.join(resource.path)} import {', '.join(both)}\n")
+        names += both
+    for group in api.groups:
         names += [pascal(group), "Async" + pascal(group)]
     names += ["Resources", "AsyncResources"]
-    out.append("\n__all__ = [\n" + "".join(f'    "{n}",\n' for n in names) + "]\n\n\n")
     for prefix in ("", "Async"):
-        for group, members in groups.items():
-            out.append(f"class {prefix}{pascal(group)}:\n")
-            out.append(docstring([f"The legacy {group.upper()} API, which returns line-based odds. New integrations should use the V2 resources on the client itself."], "    "))
-            out.append("\n")
-            for resource in members:
-                out.append(f"    {resource[-1]}: {resource_class(resource, prefix)}\n")
-                out.append(docstring([docs.get(".".join(resource), "")], "    "))
-            out.append("\n    def __init__(self, client: Any) -> None:\n")
-            for resource in members:
-                out.append(f"        self.{resource[-1]} = {resource_class(resource, prefix)}(client)\n")
-            out.append("\n\n")
-        out.append(f"class {prefix}Resources:\n")
-        out.append(docstring([f"Every resource of the API. The {'async ' if prefix else ''}client extends this class."], "    "))
-        out.append("\n")
-        for resource in api.resources:
-            if len(resource) == 1:
-                out.append(f"    {resource[0]}: {resource_class(resource, prefix)}\n")
-                out.append(docstring([docs.get(resource[0], "")], "    "))
-        for group in groups:
-            out.append(f"    {group}: {prefix}{pascal(group)}\n")
-            out.append(docstring([f"The legacy {group.upper()} API."], "    "))
-        out.append("\n    def _init_resources(self) -> None:\n")
-        for resource in api.resources:
-            if len(resource) == 1:
-                out.append(f"        self.{resource[0]} = {resource_class(resource, prefix)}(self)\n")
-        for group in groups:
-            out.append(f"        self.{group} = {prefix}{pascal(group)}(self)\n")
-        out.append("\n\n")
-    return "".join(out).rstrip() + "\n"
+        everything = {r.path[0]: (class_name(r, prefix), r.doc) for r in api.top}
+        for group, members in api.groups.items():
+            doc = f"The legacy {group.upper()} API"
+            everything[group] = (prefix + pascal(group), doc + ".")
+            doc += ", which returns line-based odds. New integrations should use the V2 resources on the client itself."
+            held = {r.path[-1]: (class_name(r, prefix), r.doc) for r in members}
+            classes.append(emit_group(doc, prefix + pascal(group), held, "__init__(self, client: Any)", "client"))
+        doc = f"Every resource of the API. The {'async ' if prefix else ''}client extends this class."
+        classes.append(emit_group(doc, prefix + "Resources", everything, "_init_resources(self)", "self"))
+    return f'''{HEADER}"""Every resource of the API, for the sync and the async client."""
+
+from __future__ import annotations
+
+from typing import Any
+
+{"".join(imports)}
+{exports(names)}{"".join(classes)}'''
 
 
 # --------------------------------------------------------------------------
-# Test data
+# Everything
 # --------------------------------------------------------------------------
 
 
@@ -551,29 +339,15 @@ def emit_operations_json(api: Api) -> str:
     return "[\n" + ",\n".join(rows) + "\n]\n"
 
 
-def write(path: str, text: str) -> None:
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w", encoding="utf-8") as fh:
-        fh.write(text)
-
-
-def emit(api: Api, out_dir: str) -> List[str]:
-    package = os.path.join(out_dir, "src", "therundown")
-    files = {
-        os.path.join(package, "models.py"): emit_models(api),
-        os.path.join(package, "types.py"): emit_types(api),
-        os.path.join(package, "stream", "payloads.py"): emit_stream_models(api),
-        os.path.join(package, "resources", "__init__.py"): emit_resources_init(api),
-        os.path.join(out_dir, "tests", "operations.json"): emit_operations_json(api),
+def emit(api: Api) -> dict[str, str]:
+    """The files to write, as {path: text}."""
+    package = "src/therundown"
+    return {
+        f"{package}/models.py": emit_models(MODELS_DOC, api.rest_models, "from ._models import Model\n"),
+        f"{package}/types.py": emit_types(api),
+        f"{package}/stream/payloads.py": emit_payloads(api),
+        f"{package}/resources/__init__.py": emit_resources_init(api),
+        **{f"{package}/resources/{'_'.join(r.path)}.py": emit_resource(r, api) for r in api.resources},
+        "tests/operations.json": emit_operations_json(api),
+        **testdata.fixtures(api, "tests/fixtures"),
     }
-    by_resource = core.operations_by_resource(api)
-    docs = api.resource_docs
-    for resource in api.resources:
-        key = ".".join(resource)
-        files[os.path.join(package, "resources", resource_module(resource) + ".py")] = emit_resource(resource, by_resource[key], docs.get(key, f"The {key} endpoints."))
-    written = []
-    for path, text in files.items():
-        write(path, text)
-        written.append(path)
-    written.extend(testdata.write_fixtures(api, os.path.join(out_dir, "tests", "fixtures")))
-    return written

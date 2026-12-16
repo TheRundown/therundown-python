@@ -2427,7 +2427,7 @@ class DislocationsResponse(Model):
 
 
 class OddsSampleUpgradeOption(Model):
-    """OddsSampleUpgradeOption."""
+    """A plan to upgrade to, with its price and what it includes."""
 
     plan: Optional[str] = None
     """Plan key (starter_weekly, starter, ultra_weekly)."""

@@ -1,67 +1,76 @@
-# What the API really sends that the OpenAPI file does not list yet.
-#
-# The SDKs follow the real API, so each gap found against the live API is added here and the
-# generator treats it as part of the spec. Every entry is also a row in the
-# SPEC-GAPS report sent to the docs team. When the OpenAPI file catches up, the generator stops
-# with an error that names the entry to delete.
-#
-# All prior Dec 6 schema gaps have been absorbed into the upstream OpenAPI file.
-schemas: {}
+# What the API really sends that the OpenAPI file leaves out, in the same shape as that file. The
+# generator adds it to the spec. Say here how each entry was confirmed against the live API, and
+# report the gap to the docs team. Once the OpenAPI file has an entry too, the generator stops and
+# names it, so that it can be deleted here.
 
-# Response examples for the three cross-venue dislocations endpoints until OpenAPI carries
-# 200 examples directly. Used to emit contract test fixtures.
-operations:
-  v2GetDislocations:
-    response_example:
-      meta:
-        source: redis
-        as_of: "2026-12-06T18:30:00Z"
-        count: 1
-      dislocations:
-        - &dislocation
-          event_id: "1a8bcd066bbf23306db3403ae621f279"
-          sport_id: 4
-          market_id: 1
-          period_id: 0
-          line: ""
-          side: "side_a"
-          participant_id: 101
-          participant_type: 1
-          market_participant_id: 9001
-          affiliate_id: 24
-          affiliate_name: "Kalshi"
-          venue_type: "exchange"
-          posted_price: "+118"
-          posted_decimal: 2.18
-          posted_implied_probability: 0.4587
-          fair_probability: 0.495
-          fair_decimal: 2.0202
-          fair_price: 102
-          dislocation_bps: 363
-          ev_pct: 7.91
-          kelly_fraction: 0.067
-          liquidity_usd: 1250.0
-          executable_stake_usd: 1250.0
-          estimated_executable_profit_usd: 98.88
-          liquidity_depth_level: "top_of_book"
-          independent_books_used: 8
-          devig_method: "power"
-          updated_at: "2026-12-06T18:29:55Z"
-  v2GetEventDislocations:
-    response_example:
-      meta:
-        source: redis
-        as_of: "2026-12-06T18:30:00Z"
-        count: 1
-      dislocations:
-        - *dislocation
-  v2GetDislocationsBySportAndDate:
-    response_example:
-      meta:
-        source: redis
-        as_of: "2026-12-06T18:30:00Z"
-        count: 1
-        sport_id: 4
-        date: "2026-12-06"
-      dislocations:
-        - *dislocation
+paths:
+  # Examples for the three cross-venue dislocations endpoints. They become test fixtures.
+  /api/v2/odds/dislocations:
+    get:
+      responses:
+        "200":
+          content:
+            application/json:
+              example:
+                meta:
+                  source: redis
+                  as_of: "2026-12-06T18:30:00Z"
+                  count: 1
+                dislocations:
+                  - &dislocation
+                    event_id: "1a8bcd066bbf23306db3403ae621f279"
+                    sport_id: 4
+                    market_id: 1
+                    period_id: 0
+                    line: ""
+                    side: "side_a"
+                    participant_id: 101
+                    participant_type: 1
+                    market_participant_id: 9001
+                    affiliate_id: 24
+                    affiliate_name: "Kalshi"
+                    venue_type: "exchange"
+                    posted_price: "+118"
+                    posted_decimal: 2.18
+                    posted_implied_probability: 0.4587
+                    fair_probability: 0.495
+                    fair_decimal: 2.0202
+                    fair_price: 102
+                    dislocation_bps: 363
+                    ev_pct: 7.91
+                    kelly_fraction: 0.067
+                    liquidity_usd: 1250.0
+                    executable_stake_usd: 1250.0
+                    estimated_executable_profit_usd: 98.88
+                    liquidity_depth_level: "top_of_book"
+                    independent_books_used: 8
+                    devig_method: "power"
+                    updated_at: "2026-12-06T18:29:55Z"
+  /api/v2/events/{eventID}/odds/dislocations:
+    get:
+      responses:
+        "200":
+          content:
+            application/json:
+              example:
+                meta:
+                  source: redis
+                  as_of: "2026-12-06T18:30:00Z"
+                  count: 1
+                dislocations:
+                  - *dislocation
+  /api/v2/sports/{sportID}/odds/dislocations/{date}:
+    get:
+      responses:
+        "200":
+          content:
+            application/json:
+              example:
+                meta:
+                  source: redis
+                  as_of: "2026-12-06T18:30:00Z"
+                  count: 1
+                  sport_id: 4
+                  date: "2026-12-06"
+                dislocations:
+                  - *dislocation
