@@ -96,6 +96,8 @@ class V1Lines(SyncResource):
         *,
         odds_format: Optional[OddsFormat] = None,
         include: Optional[LineInclude] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
         affiliate_ids: Optional[IdList] = None,
         timeout: Optional[float] = None,
         max_retries: Optional[int] = None,
@@ -104,12 +106,11 @@ class V1Lines(SyncResource):
         """Get moneyline price history for a line.
 
         Returns recorded moneyline price changes for one sportsbook line, newest first.
-        Without `include`, the response contains full-game pregame history. Each
-        returned period is capped at the newest 1,000 eligible rows after the plan delay
-        is applied; this V1 route has no pagination. Authenticate with
-        `X-TheRundown-Key` (recommended) or the `key` query parameter. Available to API
-        plans within their allowed sportsbooks, periods, live-odds access and data-delay
-        settings.
+        Without `include`, the response contains full-game pregame history. Each page
+        has up to `limit` rows per period, 1,000 by default. While `meta.has_more` is
+        `true`, older rows are left: send the same request again with `cursor` set to
+        `meta.next_cursor`. Authenticate with `X-TheRundown-Key` (recommended) or the
+        `key` query parameter.
 
         `GET /api/v1/lines/{id}/moneyline`
 
@@ -129,6 +130,13 @@ class V1Lines(SyncResource):
                 quarters/periods together; tell them apart by `period_id` and
                 `period_description`). Live rows require a subscription with live odds
                 access.
+            limit: Rows per period on one page, newest first. A value above 5000 returns
+                up to 5000 rows; zero, a negative number, or a non-numeric value uses
+                1000. Default: 1000.
+            cursor: Page token. Leave it out for the first page. While `meta.has_more`
+                is `true`, send the same request again with `cursor` set to
+                `meta.next_cursor`. A token works only on the same endpoint and with the
+                same `include` setting; any other token returns HTTP 400.
             affiliate_ids: Optional comma-separated sportsbook IDs, intersected with the
                 plan's allowed books. Since a line belongs to one sportsbook, excluding
                 that book yields no eligible prices. Omit for the plan's eligible
@@ -147,6 +155,8 @@ class V1Lines(SyncResource):
             query=[
                 ("odds_format", q.text(odds_format)),
                 ("include", q.text(include)),
+                ("limit", q.text(limit)),
+                ("cursor", q.text(cursor)),
                 ("affiliate_ids", q.csv(affiliate_ids)),
             ],
             response_type=MoneylineHistoryResponse,
@@ -159,6 +169,8 @@ class V1Lines(SyncResource):
         *,
         odds_format: Optional[OddsFormat] = None,
         include: Optional[LineInclude] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
         affiliate_ids: Optional[IdList] = None,
         timeout: Optional[float] = None,
         max_retries: Optional[int] = None,
@@ -168,11 +180,10 @@ class V1Lines(SyncResource):
 
         Returns recorded spread and handicap price changes for one sportsbook line,
         newest first. Without `include`, the response contains full-game pregame
-        history. Each returned period is capped at the newest 1,000 eligible rows after
-        the plan delay is applied; this V1 route has no pagination. Authenticate with
-        `X-TheRundown-Key` (recommended) or the `key` query parameter. Available to API
-        plans within their allowed sportsbooks, periods, live-odds access and data-delay
-        settings.
+        history. Each page has up to `limit` rows per period, 1,000 by default. While
+        `meta.has_more` is `true`, older rows are left: send the same request again with
+        `cursor` set to `meta.next_cursor`. Authenticate with `X-TheRundown-Key`
+        (recommended) or the `key` query parameter.
 
         `GET /api/v1/lines/{id}/spread`
 
@@ -192,6 +203,13 @@ class V1Lines(SyncResource):
                 quarters/periods together; tell them apart by `period_id` and
                 `period_description`). Live rows require a subscription with live odds
                 access.
+            limit: Rows per period on one page, newest first. A value above 5000 returns
+                up to 5000 rows; zero, a negative number, or a non-numeric value uses
+                1000. Default: 1000.
+            cursor: Page token. Leave it out for the first page. While `meta.has_more`
+                is `true`, send the same request again with `cursor` set to
+                `meta.next_cursor`. A token works only on the same endpoint and with the
+                same `include` setting; any other token returns HTTP 400.
             affiliate_ids: Optional comma-separated sportsbook IDs, intersected with the
                 plan's allowed books. Since a line belongs to one sportsbook, excluding
                 that book yields no eligible prices. Omit for the plan's eligible
@@ -210,6 +228,8 @@ class V1Lines(SyncResource):
             query=[
                 ("odds_format", q.text(odds_format)),
                 ("include", q.text(include)),
+                ("limit", q.text(limit)),
+                ("cursor", q.text(cursor)),
                 ("affiliate_ids", q.csv(affiliate_ids)),
             ],
             response_type=SpreadHistoryResponse,
@@ -222,6 +242,8 @@ class V1Lines(SyncResource):
         *,
         odds_format: Optional[OddsFormat] = None,
         include: Optional[LineInclude] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
         affiliate_ids: Optional[IdList] = None,
         timeout: Optional[float] = None,
         max_retries: Optional[int] = None,
@@ -231,11 +253,10 @@ class V1Lines(SyncResource):
 
         Returns recorded over/under total price changes for one sportsbook line, newest
         first. Without `include`, the response contains full-game pregame history. Each
-        returned period is capped at the newest 1,000 eligible rows after the plan delay
-        is applied; this V1 route has no pagination. Authenticate with
-        `X-TheRundown-Key` (recommended) or the `key` query parameter. Available to API
-        plans within their allowed sportsbooks, periods, live-odds access and data-delay
-        settings.
+        page has up to `limit` rows per period, 1,000 by default. While `meta.has_more`
+        is `true`, older rows are left: send the same request again with `cursor` set to
+        `meta.next_cursor`. Authenticate with `X-TheRundown-Key` (recommended) or the
+        `key` query parameter.
 
         `GET /api/v1/lines/{id}/total`
 
@@ -255,6 +276,13 @@ class V1Lines(SyncResource):
                 quarters/periods together; tell them apart by `period_id` and
                 `period_description`). Live rows require a subscription with live odds
                 access.
+            limit: Rows per period on one page, newest first. A value above 5000 returns
+                up to 5000 rows; zero, a negative number, or a non-numeric value uses
+                1000. Default: 1000.
+            cursor: Page token. Leave it out for the first page. While `meta.has_more`
+                is `true`, send the same request again with `cursor` set to
+                `meta.next_cursor`. A token works only on the same endpoint and with the
+                same `include` setting; any other token returns HTTP 400.
             affiliate_ids: Optional comma-separated sportsbook IDs, intersected with the
                 plan's allowed books. Since a line belongs to one sportsbook, excluding
                 that book yields no eligible prices. Omit for the plan's eligible
@@ -273,6 +301,8 @@ class V1Lines(SyncResource):
             query=[
                 ("odds_format", q.text(odds_format)),
                 ("include", q.text(include)),
+                ("limit", q.text(limit)),
+                ("cursor", q.text(cursor)),
                 ("affiliate_ids", q.csv(affiliate_ids)),
             ],
             response_type=TotalHistoryResponse,
@@ -409,6 +439,8 @@ class AsyncV1Lines(AsyncResource):
         *,
         odds_format: Optional[OddsFormat] = None,
         include: Optional[LineInclude] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
         affiliate_ids: Optional[IdList] = None,
         timeout: Optional[float] = None,
         max_retries: Optional[int] = None,
@@ -417,12 +449,11 @@ class AsyncV1Lines(AsyncResource):
         """Get moneyline price history for a line.
 
         Returns recorded moneyline price changes for one sportsbook line, newest first.
-        Without `include`, the response contains full-game pregame history. Each
-        returned period is capped at the newest 1,000 eligible rows after the plan delay
-        is applied; this V1 route has no pagination. Authenticate with
-        `X-TheRundown-Key` (recommended) or the `key` query parameter. Available to API
-        plans within their allowed sportsbooks, periods, live-odds access and data-delay
-        settings.
+        Without `include`, the response contains full-game pregame history. Each page
+        has up to `limit` rows per period, 1,000 by default. While `meta.has_more` is
+        `true`, older rows are left: send the same request again with `cursor` set to
+        `meta.next_cursor`. Authenticate with `X-TheRundown-Key` (recommended) or the
+        `key` query parameter.
 
         `GET /api/v1/lines/{id}/moneyline`
 
@@ -442,6 +473,13 @@ class AsyncV1Lines(AsyncResource):
                 quarters/periods together; tell them apart by `period_id` and
                 `period_description`). Live rows require a subscription with live odds
                 access.
+            limit: Rows per period on one page, newest first. A value above 5000 returns
+                up to 5000 rows; zero, a negative number, or a non-numeric value uses
+                1000. Default: 1000.
+            cursor: Page token. Leave it out for the first page. While `meta.has_more`
+                is `true`, send the same request again with `cursor` set to
+                `meta.next_cursor`. A token works only on the same endpoint and with the
+                same `include` setting; any other token returns HTTP 400.
             affiliate_ids: Optional comma-separated sportsbook IDs, intersected with the
                 plan's allowed books. Since a line belongs to one sportsbook, excluding
                 that book yields no eligible prices. Omit for the plan's eligible
@@ -460,6 +498,8 @@ class AsyncV1Lines(AsyncResource):
             query=[
                 ("odds_format", q.text(odds_format)),
                 ("include", q.text(include)),
+                ("limit", q.text(limit)),
+                ("cursor", q.text(cursor)),
                 ("affiliate_ids", q.csv(affiliate_ids)),
             ],
             response_type=MoneylineHistoryResponse,
@@ -472,6 +512,8 @@ class AsyncV1Lines(AsyncResource):
         *,
         odds_format: Optional[OddsFormat] = None,
         include: Optional[LineInclude] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
         affiliate_ids: Optional[IdList] = None,
         timeout: Optional[float] = None,
         max_retries: Optional[int] = None,
@@ -481,11 +523,10 @@ class AsyncV1Lines(AsyncResource):
 
         Returns recorded spread and handicap price changes for one sportsbook line,
         newest first. Without `include`, the response contains full-game pregame
-        history. Each returned period is capped at the newest 1,000 eligible rows after
-        the plan delay is applied; this V1 route has no pagination. Authenticate with
-        `X-TheRundown-Key` (recommended) or the `key` query parameter. Available to API
-        plans within their allowed sportsbooks, periods, live-odds access and data-delay
-        settings.
+        history. Each page has up to `limit` rows per period, 1,000 by default. While
+        `meta.has_more` is `true`, older rows are left: send the same request again with
+        `cursor` set to `meta.next_cursor`. Authenticate with `X-TheRundown-Key`
+        (recommended) or the `key` query parameter.
 
         `GET /api/v1/lines/{id}/spread`
 
@@ -505,6 +546,13 @@ class AsyncV1Lines(AsyncResource):
                 quarters/periods together; tell them apart by `period_id` and
                 `period_description`). Live rows require a subscription with live odds
                 access.
+            limit: Rows per period on one page, newest first. A value above 5000 returns
+                up to 5000 rows; zero, a negative number, or a non-numeric value uses
+                1000. Default: 1000.
+            cursor: Page token. Leave it out for the first page. While `meta.has_more`
+                is `true`, send the same request again with `cursor` set to
+                `meta.next_cursor`. A token works only on the same endpoint and with the
+                same `include` setting; any other token returns HTTP 400.
             affiliate_ids: Optional comma-separated sportsbook IDs, intersected with the
                 plan's allowed books. Since a line belongs to one sportsbook, excluding
                 that book yields no eligible prices. Omit for the plan's eligible
@@ -523,6 +571,8 @@ class AsyncV1Lines(AsyncResource):
             query=[
                 ("odds_format", q.text(odds_format)),
                 ("include", q.text(include)),
+                ("limit", q.text(limit)),
+                ("cursor", q.text(cursor)),
                 ("affiliate_ids", q.csv(affiliate_ids)),
             ],
             response_type=SpreadHistoryResponse,
@@ -535,6 +585,8 @@ class AsyncV1Lines(AsyncResource):
         *,
         odds_format: Optional[OddsFormat] = None,
         include: Optional[LineInclude] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
         affiliate_ids: Optional[IdList] = None,
         timeout: Optional[float] = None,
         max_retries: Optional[int] = None,
@@ -544,11 +596,10 @@ class AsyncV1Lines(AsyncResource):
 
         Returns recorded over/under total price changes for one sportsbook line, newest
         first. Without `include`, the response contains full-game pregame history. Each
-        returned period is capped at the newest 1,000 eligible rows after the plan delay
-        is applied; this V1 route has no pagination. Authenticate with
-        `X-TheRundown-Key` (recommended) or the `key` query parameter. Available to API
-        plans within their allowed sportsbooks, periods, live-odds access and data-delay
-        settings.
+        page has up to `limit` rows per period, 1,000 by default. While `meta.has_more`
+        is `true`, older rows are left: send the same request again with `cursor` set to
+        `meta.next_cursor`. Authenticate with `X-TheRundown-Key` (recommended) or the
+        `key` query parameter.
 
         `GET /api/v1/lines/{id}/total`
 
@@ -568,6 +619,13 @@ class AsyncV1Lines(AsyncResource):
                 quarters/periods together; tell them apart by `period_id` and
                 `period_description`). Live rows require a subscription with live odds
                 access.
+            limit: Rows per period on one page, newest first. A value above 5000 returns
+                up to 5000 rows; zero, a negative number, or a non-numeric value uses
+                1000. Default: 1000.
+            cursor: Page token. Leave it out for the first page. While `meta.has_more`
+                is `true`, send the same request again with `cursor` set to
+                `meta.next_cursor`. A token works only on the same endpoint and with the
+                same `include` setting; any other token returns HTTP 400.
             affiliate_ids: Optional comma-separated sportsbook IDs, intersected with the
                 plan's allowed books. Since a line belongs to one sportsbook, excluding
                 that book yields no eligible prices. Omit for the plan's eligible
@@ -586,6 +644,8 @@ class AsyncV1Lines(AsyncResource):
             query=[
                 ("odds_format", q.text(odds_format)),
                 ("include", q.text(include)),
+                ("limit", q.text(limit)),
+                ("cursor", q.text(cursor)),
                 ("affiliate_ids", q.csv(affiliate_ids)),
             ],
             response_type=TotalHistoryResponse,
