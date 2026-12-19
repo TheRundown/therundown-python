@@ -697,10 +697,15 @@ class Odds(SyncResource):
                 and 3-way); live markets are rejected with 400.
             period_id: Optional non-live period ID (0 is full game). Omit to scan all
                 non-live periods; live periods are rejected with 400.
-            line: Exact stored line string to match, after whitespace trimming.
+            line: Exact line to match. Keeps only the rows at this line; both sides are
+                still priced, also when the other side has another line. Positive
+                spreads need their plus sign, such as `+3.5`. If you write the URL
+                yourself, send that as `%2B3.5`.
             include_alternates: Consider alternate/extended lines when no exact line is
                 specified. Default: false.
-            affiliate_ids: Positive affiliate IDs to filter participating quotes.
+            affiliate_ids: Positive affiliate IDs. Keeps only the rows of these venues.
+                Fair value is still priced from every eligible sportsbook, so one
+                exchange alone returns its rows.
             venue_type: Target venue class to score against sportsbook fair consensus.
                 Defaults to exchange.
             min_edge_bps: Minimum positive probability dislocation in basis points
@@ -715,7 +720,8 @@ class Odds(SyncResource):
                 Missing/invalid/below 3 uses 3; values above 20 are capped at 20.
                 Default: 3.
             limit: Maximum dislocation rows to return. Missing/invalid/below 1 uses 250;
-                capped at 1000. Default: 250.
+                capped at 1000. `meta.as_of` is the newest of all matching rows, also
+                the ones past the limit. Default: 250.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -788,10 +794,15 @@ class Odds(SyncResource):
                 and 3-way); live markets return 400.
             period_id: Optional non-live period ID (0 is full game). Omit to scan all
                 non-live periods; live periods return 400.
-            line: Exact stored line string to match, after whitespace trimming.
+            line: Exact line to match. Keeps only the rows at this line; both sides are
+                still priced, also when the other side has another line. Positive
+                spreads need their plus sign, such as `+3.5`. If you write the URL
+                yourself, send that as `%2B3.5`.
             include_alternates: Consider alternate/extended lines when no exact line is
                 specified. Default: false.
-            affiliate_ids: Positive affiliate IDs to filter participating quotes.
+            affiliate_ids: Positive affiliate IDs. Keeps only the rows of these venues.
+                Fair value is still priced from every eligible sportsbook, so one
+                exchange alone returns its rows.
             venue_type: Target venue class to score against sportsbook fair consensus.
                 Defaults to exchange.
             min_edge_bps: Minimum positive probability dislocation in basis points.
@@ -804,6 +815,8 @@ class Odds(SyncResource):
             min_books: Minimum independent books required for consensus (3..20).
                 Defaults to 3.
             limit: Maximum dislocation rows to return (1..1000). Defaults to 250.
+                `meta.as_of` is the newest of all matching rows, also the ones past the
+                limit.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -887,10 +900,15 @@ class Odds(SyncResource):
                 and 3-way); live markets return 400.
             period_id: Optional non-live period ID (0 is full game). Omit to scan all
                 non-live periods; live periods return 400.
-            line: Exact stored line string to match, after whitespace trimming.
+            line: Exact line to match. Keeps only the rows at this line; both sides are
+                still priced, also when the other side has another line. Positive
+                spreads need their plus sign, such as `+3.5`. If you write the URL
+                yourself, send that as `%2B3.5`.
             include_alternates: Consider alternate/extended lines when no exact line is
                 specified. Default: false.
-            affiliate_ids: Positive affiliate IDs to filter participating quotes.
+            affiliate_ids: Positive affiliate IDs. Keeps only the rows of these venues.
+                Fair value is still priced from every eligible sportsbook, so one
+                exchange alone returns its rows.
             venue_type: Target venue class to score against sportsbook fair consensus.
                 Defaults to exchange.
             min_edge_bps: Minimum positive probability dislocation in basis points.
@@ -905,6 +923,8 @@ class Odds(SyncResource):
             sample_limit: Raw candidate read cap. Missing/invalid/below 1 uses 10000;
                 capped at 20000. Default: 10000.
             limit: Maximum dislocation rows to return (1..1000). Defaults to 250.
+                `meta.as_of` is the newest of all matching rows, also the ones past the
+                limit.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -2095,10 +2115,15 @@ class AsyncOdds(AsyncResource):
                 and 3-way); live markets are rejected with 400.
             period_id: Optional non-live period ID (0 is full game). Omit to scan all
                 non-live periods; live periods are rejected with 400.
-            line: Exact stored line string to match, after whitespace trimming.
+            line: Exact line to match. Keeps only the rows at this line; both sides are
+                still priced, also when the other side has another line. Positive
+                spreads need their plus sign, such as `+3.5`. If you write the URL
+                yourself, send that as `%2B3.5`.
             include_alternates: Consider alternate/extended lines when no exact line is
                 specified. Default: false.
-            affiliate_ids: Positive affiliate IDs to filter participating quotes.
+            affiliate_ids: Positive affiliate IDs. Keeps only the rows of these venues.
+                Fair value is still priced from every eligible sportsbook, so one
+                exchange alone returns its rows.
             venue_type: Target venue class to score against sportsbook fair consensus.
                 Defaults to exchange.
             min_edge_bps: Minimum positive probability dislocation in basis points
@@ -2113,7 +2138,8 @@ class AsyncOdds(AsyncResource):
                 Missing/invalid/below 3 uses 3; values above 20 are capped at 20.
                 Default: 3.
             limit: Maximum dislocation rows to return. Missing/invalid/below 1 uses 250;
-                capped at 1000. Default: 250.
+                capped at 1000. `meta.as_of` is the newest of all matching rows, also
+                the ones past the limit. Default: 250.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -2186,10 +2212,15 @@ class AsyncOdds(AsyncResource):
                 and 3-way); live markets return 400.
             period_id: Optional non-live period ID (0 is full game). Omit to scan all
                 non-live periods; live periods return 400.
-            line: Exact stored line string to match, after whitespace trimming.
+            line: Exact line to match. Keeps only the rows at this line; both sides are
+                still priced, also when the other side has another line. Positive
+                spreads need their plus sign, such as `+3.5`. If you write the URL
+                yourself, send that as `%2B3.5`.
             include_alternates: Consider alternate/extended lines when no exact line is
                 specified. Default: false.
-            affiliate_ids: Positive affiliate IDs to filter participating quotes.
+            affiliate_ids: Positive affiliate IDs. Keeps only the rows of these venues.
+                Fair value is still priced from every eligible sportsbook, so one
+                exchange alone returns its rows.
             venue_type: Target venue class to score against sportsbook fair consensus.
                 Defaults to exchange.
             min_edge_bps: Minimum positive probability dislocation in basis points.
@@ -2202,6 +2233,8 @@ class AsyncOdds(AsyncResource):
             min_books: Minimum independent books required for consensus (3..20).
                 Defaults to 3.
             limit: Maximum dislocation rows to return (1..1000). Defaults to 250.
+                `meta.as_of` is the newest of all matching rows, also the ones past the
+                limit.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -2285,10 +2318,15 @@ class AsyncOdds(AsyncResource):
                 and 3-way); live markets return 400.
             period_id: Optional non-live period ID (0 is full game). Omit to scan all
                 non-live periods; live periods return 400.
-            line: Exact stored line string to match, after whitespace trimming.
+            line: Exact line to match. Keeps only the rows at this line; both sides are
+                still priced, also when the other side has another line. Positive
+                spreads need their plus sign, such as `+3.5`. If you write the URL
+                yourself, send that as `%2B3.5`.
             include_alternates: Consider alternate/extended lines when no exact line is
                 specified. Default: false.
-            affiliate_ids: Positive affiliate IDs to filter participating quotes.
+            affiliate_ids: Positive affiliate IDs. Keeps only the rows of these venues.
+                Fair value is still priced from every eligible sportsbook, so one
+                exchange alone returns its rows.
             venue_type: Target venue class to score against sportsbook fair consensus.
                 Defaults to exchange.
             min_edge_bps: Minimum positive probability dislocation in basis points.
@@ -2303,6 +2341,8 @@ class AsyncOdds(AsyncResource):
             sample_limit: Raw candidate read cap. Missing/invalid/below 1 uses 10000;
                 capped at 20000. Default: 10000.
             limit: Maximum dislocation rows to return (1..1000). Defaults to 250.
+                `meta.as_of` is the newest of all matching rows, also the ones past the
+                limit.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.

@@ -15112,7 +15112,7 @@ paths:
         - name: line
           in: query
           required: false
-          description: Exact stored line string to match, after whitespace trimming.
+          description: 'Exact line to match. Keeps only the rows at this line; both sides are still priced, also when the other side has another line. Positive spreads need their plus sign, such as `+3.5`. If you write the URL yourself, send that as `%2B3.5`.'
           schema:
             type: string
         - name: include_alternates
@@ -15125,7 +15125,7 @@ paths:
         - name: affiliate_ids
           in: query
           required: false
-          description: Comma-separated positive affiliate IDs to filter participating quotes.
+          description: 'Comma-separated positive affiliate IDs. Keeps only the rows of these venues. Fair value is still priced from every eligible sportsbook, so one exchange alone returns its rows.'
           schema:
             type: string
         - name: venue_type
@@ -15190,7 +15190,7 @@ paths:
         - name: limit
           in: query
           required: false
-          description: Maximum dislocation rows to return. Missing/invalid/below 1 uses 250; capped at 1000.
+          description: 'Maximum dislocation rows to return. Missing/invalid/below 1 uses 250; capped at 1000. `meta.as_of` is the newest of all matching rows, also the ones past the limit.'
           schema:
             type: integer
             default: 250
@@ -15298,7 +15298,7 @@ paths:
         - name: line
           in: query
           required: false
-          description: Exact stored line string to match, after whitespace trimming.
+          description: 'Exact line to match. Keeps only the rows at this line; both sides are still priced, also when the other side has another line. Positive spreads need their plus sign, such as `+3.5`. If you write the URL yourself, send that as `%2B3.5`.'
           schema:
             type: string
         - name: include_alternates
@@ -15311,7 +15311,7 @@ paths:
         - name: affiliate_ids
           in: query
           required: false
-          description: Comma-separated positive affiliate IDs to filter participating quotes.
+          description: 'Comma-separated positive affiliate IDs. Keeps only the rows of these venues. Fair value is still priced from every eligible sportsbook, so one exchange alone returns its rows.'
           schema:
             type: string
         - name: venue_type
@@ -15376,7 +15376,7 @@ paths:
         - name: limit
           in: query
           required: false
-          description: Maximum dislocation rows to return (1..1000). Defaults to 250.
+          description: 'Maximum dislocation rows to return (1..1000). Defaults to 250. `meta.as_of` is the newest of all matching rows, also the ones past the limit.'
           schema:
             type: integer
             default: 250
@@ -15486,7 +15486,7 @@ paths:
         - name: line
           in: query
           required: false
-          description: Exact stored line string to match, after whitespace trimming.
+          description: 'Exact line to match. Keeps only the rows at this line; both sides are still priced, also when the other side has another line. Positive spreads need their plus sign, such as `+3.5`. If you write the URL yourself, send that as `%2B3.5`.'
           schema:
             type: string
         - name: include_alternates
@@ -15499,7 +15499,7 @@ paths:
         - name: affiliate_ids
           in: query
           required: false
-          description: Comma-separated positive affiliate IDs to filter participating quotes.
+          description: 'Comma-separated positive affiliate IDs. Keeps only the rows of these venues. Fair value is still priced from every eligible sportsbook, so one exchange alone returns its rows.'
           schema:
             type: string
         - name: venue_type
@@ -15573,7 +15573,7 @@ paths:
         - name: limit
           in: query
           required: false
-          description: Maximum dislocation rows to return (1..1000). Defaults to 250.
+          description: 'Maximum dislocation rows to return (1..1000). Defaults to 250. `meta.as_of` is the newest of all matching rows, also the ones past the limit.'
           schema:
             type: integer
             default: 250
