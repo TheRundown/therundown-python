@@ -174,6 +174,7 @@ __all__ = [
     "V1Event",
     "V1EventsResponse",
     "V1MoneylineHistoryPeriods",
+    "V1LineHistoryMeta",
     "MoneylineHistoryResponse",
     "V1SpreadHistoryPeriods",
     "SpreadHistoryResponse",
@@ -4543,6 +4544,16 @@ class V1MoneylineHistoryPeriods(Model):
     """History rows for live full game."""
 
 
+class V1LineHistoryMeta(Model):
+    """Paging state of this response. Missing when the line has no rows."""
+
+    has_more: Optional[bool] = None
+    """`true` when older rows are left to read."""
+
+    next_cursor: Optional[str] = None
+    """Token for the next page. Present only when `has_more` is `true`."""
+
+
 class MoneylineHistoryResponse(Model):
     """Moneyline history for one V1 line."""
 
@@ -4553,6 +4564,8 @@ class MoneylineHistoryResponse(Model):
 
     moneyline_periods: Optional[V1MoneylineHistoryPeriods] = None
     """History grouped by period when include=all_periods is requested."""
+
+    meta: Optional[V1LineHistoryMeta] = None
 
 
 class V1SpreadHistoryPeriods(Model):
@@ -4594,6 +4607,8 @@ class SpreadHistoryResponse(Model):
     spread_periods: Optional[V1SpreadHistoryPeriods] = None
     """History grouped by period when include=all_periods is requested."""
 
+    meta: Optional[V1LineHistoryMeta] = None
+
 
 class V1TotalHistoryPeriods(Model):
     """History rows grouped by supported period; empty period groups are omitted."""
@@ -4633,6 +4648,8 @@ class TotalHistoryResponse(Model):
 
     total_periods: Optional[V1TotalHistoryPeriods] = None
     """History grouped by period when include=all_periods is requested."""
+
+    meta: Optional[V1LineHistoryMeta] = None
 
 
 class V1TeamTotal(Model):

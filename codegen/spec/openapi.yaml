@@ -9374,7 +9374,9 @@ paths:
             type: string
             enum:
               - all_periods
-          description: "Without `include`, only the pregame full-game price history is returned. With `include=all_periods`, rows are grouped by period (`period_full_game`, halves, quarters/periods) and in-play rows are returned under `period_live_full_game` (live full game, halves, and quarters/periods together; tell them apart by `period_id` and `period_description`). Live rows require a subscription with live odds access. Each period returns at most the newest 1,000 rows with no pagination; for full in-play history use `GET /api/v2/events/{eventID}/markets/history?market_ids=41,42,43,96` with `from`/`to` and `limit` up to 5000.\n"
+          description: "Without `include`, only the pregame full-game price history is returned. With `include=all_periods`, rows are grouped by period (`period_full_game`, halves, quarters/periods) and in-play rows are returned under `period_live_full_game` (live full game, halves, and quarters/periods together; tell them apart by `period_id` and `period_description`). Live rows require a subscription with live odds access. Each period is paged on its own, so later pages contain only the periods that have older rows.\n"
+        - $ref: "#/components/parameters/V1LineHistoryLimit"
+        - $ref: "#/components/parameters/V1LineHistoryCursor"
         - name: affiliate_ids
           in: query
           required: false
@@ -9398,6 +9400,8 @@ paths:
                     allOf:
                       - $ref: "#/components/schemas/V1MoneylineHistoryPeriods"
                     description: History grouped by period when include=all_periods is requested.
+                  meta:
+                    $ref: "#/components/schemas/V1LineHistoryMeta"
               example:
                 moneylines:
                   - moneyline_away: 0.0001
@@ -9424,6 +9428,9 @@ paths:
                     affiliate_id: 34
                     date_updated: "2026-12-04T00:19:35.539801Z"
                     format: American
+                meta:
+                  has_more: true
+                  next_cursor: eyJrIjp7InQiOjE3OTYzNDM1NzU1Mzk4MDEwMDAsImMiOlszMjYsLTQzNl19fQ
           headers:
             X-Datapoints:
               description: Data points returned by this response; zero on metadata and schedule routes.
@@ -9471,7 +9478,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/V1RESTError"
               example:
-                error: Invalid request parameter
+                error: 'invalid cursor: not a valid page token (use meta.next_cursor verbatim)'
         '500':
           description: Internal database, serialization or server failure. A recovered panic may return an empty body.
           content:
@@ -9481,20 +9488,20 @@ paths:
               example:
                 error: internal error
         '503':
-          description: Temporary archive or affiliate-visibility consistency failure; retry with bounded backoff.
+          description: 'The history could not be read in full (`line history unavailable; retry request`), the archive of older rows could not be read (`history archive unavailable`), or the archive and sportsbook visibility changed during the read. No partial page is returned. Retry the same request with bounded backoff. On a line with a very long history, `include=all_periods` can answer `history archive unavailable` every time. If it repeats, request the line without `include=all_periods`, which returns the full-game rows.'
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/V1RESTError"
               example:
                 error: affiliate visibility changed while reading response; retry request
-      description: 'Returns recorded moneyline price changes for one sportsbook line, newest first. Without `include`, the response contains full-game pregame history. Each returned period is capped at the newest 1,000 eligible rows after the plan delay is applied; this V1 route has no pagination. Authenticate with `X-TheRundown-Key` (recommended) or the `key` query parameter. Available to API plans within their allowed sportsbooks, periods, live-odds access and data-delay settings. Returned odds and score data are metered according to the plan; `X-Datapoints` and, when present, `X-Datapoints-Breakdown` report the response count. Each returned history row contributes one data point, summed across included periods. '
+      description: 'Returns recorded moneyline price changes for one sportsbook line, newest first. Without `include`, the response contains full-game pregame history. Each page has up to `limit` rows per period, 1,000 by default. While `meta.has_more` is `true`, older rows are left: send the same request again with `cursor` set to `meta.next_cursor`. Authenticate with `X-TheRundown-Key` (recommended) or the `key` query parameter. Available to API plans within their allowed sportsbooks, periods, live-odds access and data-delay settings. Returned odds and score data are metered according to the plan; `X-Datapoints` and, when present, `X-Datapoints-Breakdown` report the response count. Each returned history row contributes one data point, summed across included periods. '
       security:
         - ApiKeyHeader: []
         - ApiKeyQuery: []
       x-real-response-capture:
-        path: /api/v1/lines/19688436/moneyline
-        captured_at: "2026-12-05T01:38:17Z"
+        path: /api/v1/lines/19688436/moneyline?limit=2
+        captured_at: "2026-12-16T16:52:05Z"
   /api/v1/lines/{id}/spread:
     get:
       operationId: v1GetSpreads
@@ -9515,7 +9522,9 @@ paths:
             type: string
             enum:
               - all_periods
-          description: "Without `include`, only the pregame full-game price history is returned. With `include=all_periods`, rows are grouped by period (`period_full_game`, halves, quarters/periods) and in-play rows are returned under `period_live_full_game` (live full game, halves, and quarters/periods together; tell them apart by `period_id` and `period_description`). Live rows require a subscription with live odds access. Each period returns at most the newest 1,000 rows with no pagination; for full in-play history use `GET /api/v2/events/{eventID}/markets/history?market_ids=41,42,43,96` with `from`/`to` and `limit` up to 5000.\n"
+          description: "Without `include`, only the pregame full-game price history is returned. With `include=all_periods`, rows are grouped by period (`period_full_game`, halves, quarters/periods) and in-play rows are returned under `period_live_full_game` (live full game, halves, and quarters/periods together; tell them apart by `period_id` and `period_description`). Live rows require a subscription with live odds access. Each period is paged on its own, so later pages contain only the periods that have older rows.\n"
+        - $ref: "#/components/parameters/V1LineHistoryLimit"
+        - $ref: "#/components/parameters/V1LineHistoryCursor"
         - name: affiliate_ids
           in: query
           required: false
@@ -9539,6 +9548,8 @@ paths:
                     allOf:
                       - $ref: "#/components/schemas/V1SpreadHistoryPeriods"
                     description: History grouped by period when include=all_periods is requested.
+                  meta:
+                    $ref: "#/components/schemas/V1LineHistoryMeta"
               example:
                 spreads:
                   - point_spread_away: 0.0001
@@ -9569,6 +9580,9 @@ paths:
                     affiliate_id: 34
                     date_updated: "2026-12-04T00:22:03.610175Z"
                     format: American
+                meta:
+                  has_more: true
+                  next_cursor: eyJrIjp7InQiOjE3OTYzNDM3MjM2MTAxNzUwMDAsImMiOls5LjUsLTkuNSwtMTEwLC0xMTBdfX0
           headers:
             X-Datapoints:
               description: Data points returned by this response; zero on metadata and schedule routes.
@@ -9616,7 +9630,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/V1RESTError"
               example:
-                error: Invalid request parameter
+                error: 'invalid cursor: not a valid page token (use meta.next_cursor verbatim)'
         '500':
           description: Internal database, serialization or server failure. A recovered panic may return an empty body.
           content:
@@ -9626,20 +9640,20 @@ paths:
               example:
                 error: internal error
         '503':
-          description: Temporary archive or affiliate-visibility consistency failure; retry with bounded backoff.
+          description: 'The history could not be read in full (`line history unavailable; retry request`), the archive of older rows could not be read (`history archive unavailable`), or the archive and sportsbook visibility changed during the read. No partial page is returned. Retry the same request with bounded backoff. On a line with a very long history, `include=all_periods` can answer `history archive unavailable` every time. If it repeats, request the line without `include=all_periods`, which returns the full-game rows.'
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/V1RESTError"
               example:
                 error: affiliate visibility changed while reading response; retry request
-      description: 'Returns recorded spread and handicap price changes for one sportsbook line, newest first. Without `include`, the response contains full-game pregame history. Each returned period is capped at the newest 1,000 eligible rows after the plan delay is applied; this V1 route has no pagination. Authenticate with `X-TheRundown-Key` (recommended) or the `key` query parameter. Available to API plans within their allowed sportsbooks, periods, live-odds access and data-delay settings. Returned odds and score data are metered according to the plan; `X-Datapoints` and, when present, `X-Datapoints-Breakdown` report the response count. Each returned history row contributes one data point, summed across included periods. '
+      description: 'Returns recorded spread and handicap price changes for one sportsbook line, newest first. Without `include`, the response contains full-game pregame history. Each page has up to `limit` rows per period, 1,000 by default. While `meta.has_more` is `true`, older rows are left: send the same request again with `cursor` set to `meta.next_cursor`. Authenticate with `X-TheRundown-Key` (recommended) or the `key` query parameter. Available to API plans within their allowed sportsbooks, periods, live-odds access and data-delay settings. Returned odds and score data are metered according to the plan; `X-Datapoints` and, when present, `X-Datapoints-Breakdown` report the response count. Each returned history row contributes one data point, summed across included periods. '
       security:
         - ApiKeyHeader: []
         - ApiKeyQuery: []
       x-real-response-capture:
-        path: /api/v1/lines/19688436/spread
-        captured_at: "2026-12-05T01:38:17Z"
+        path: /api/v1/lines/19688436/spread?limit=2
+        captured_at: "2026-12-16T16:52:05Z"
   /api/v1/lines/{id}/total:
     get:
       operationId: v1GetTotals
@@ -9660,7 +9674,9 @@ paths:
             type: string
             enum:
               - all_periods
-          description: "Without `include`, only the pregame full-game price history is returned. With `include=all_periods`, rows are grouped by period (`period_full_game`, halves, quarters/periods) and in-play rows are returned under `period_live_full_game` (live full game, halves, and quarters/periods together; tell them apart by `period_id` and `period_description`). Live rows require a subscription with live odds access. Each period returns at most the newest 1,000 rows with no pagination; for full in-play history use `GET /api/v2/events/{eventID}/markets/history?market_ids=41,42,43,96` with `from`/`to` and `limit` up to 5000.\n"
+          description: "Without `include`, only the pregame full-game price history is returned. With `include=all_periods`, rows are grouped by period (`period_full_game`, halves, quarters/periods) and in-play rows are returned under `period_live_full_game` (live full game, halves, and quarters/periods together; tell them apart by `period_id` and `period_description`). Live rows require a subscription with live odds access. Each period is paged on its own, so later pages contain only the periods that have older rows.\n"
+        - $ref: "#/components/parameters/V1LineHistoryLimit"
+        - $ref: "#/components/parameters/V1LineHistoryCursor"
         - name: affiliate_ids
           in: query
           required: false
@@ -9684,6 +9700,8 @@ paths:
                     allOf:
                       - $ref: "#/components/schemas/V1TotalHistoryPeriods"
                     description: History grouped by period when include=all_periods is requested.
+                  meta:
+                    $ref: "#/components/schemas/V1LineHistoryMeta"
               example:
                 totals:
                   - total_over: 0.0001
@@ -9714,6 +9732,9 @@ paths:
                     affiliate_id: 34
                     date_updated: "2026-12-04T00:25:22.388875Z"
                     format: American
+                meta:
+                  has_more: true
+                  next_cursor: eyJrIjp7InQiOjE3OTYzNDM5MjIzODg4NzUwMDAsImMiOlsyMzEsMjMxLC0xMTAsLTExMF19fQ
           headers:
             X-Datapoints:
               description: Data points returned by this response; zero on metadata and schedule routes.
@@ -9761,7 +9782,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/V1RESTError"
               example:
-                error: Invalid request parameter
+                error: 'invalid cursor: not a valid page token (use meta.next_cursor verbatim)'
         '500':
           description: Internal database, serialization or server failure. A recovered panic may return an empty body.
           content:
@@ -9771,20 +9792,20 @@ paths:
               example:
                 error: internal error
         '503':
-          description: Temporary archive or affiliate-visibility consistency failure; retry with bounded backoff.
+          description: 'The history could not be read in full (`line history unavailable; retry request`), the archive of older rows could not be read (`history archive unavailable`), or the archive and sportsbook visibility changed during the read. No partial page is returned. Retry the same request with bounded backoff. On a line with a very long history, `include=all_periods` can answer `history archive unavailable` every time. If it repeats, request the line without `include=all_periods`, which returns the full-game rows.'
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/V1RESTError"
               example:
                 error: affiliate visibility changed while reading response; retry request
-      description: 'Returns recorded over/under total price changes for one sportsbook line, newest first. Without `include`, the response contains full-game pregame history. Each returned period is capped at the newest 1,000 eligible rows after the plan delay is applied; this V1 route has no pagination. Authenticate with `X-TheRundown-Key` (recommended) or the `key` query parameter. Available to API plans within their allowed sportsbooks, periods, live-odds access and data-delay settings. Returned odds and score data are metered according to the plan; `X-Datapoints` and, when present, `X-Datapoints-Breakdown` report the response count. Each returned history row contributes one data point, summed across included periods. '
+      description: 'Returns recorded over/under total price changes for one sportsbook line, newest first. Without `include`, the response contains full-game pregame history. Each page has up to `limit` rows per period, 1,000 by default. While `meta.has_more` is `true`, older rows are left: send the same request again with `cursor` set to `meta.next_cursor`. Authenticate with `X-TheRundown-Key` (recommended) or the `key` query parameter. Available to API plans within their allowed sportsbooks, periods, live-odds access and data-delay settings. Returned odds and score data are metered according to the plan; `X-Datapoints` and, when present, `X-Datapoints-Breakdown` report the response count. Each returned history row contributes one data point, summed across included periods. '
       security:
         - ApiKeyHeader: []
         - ApiKeyQuery: []
       x-real-response-capture:
-        path: /api/v1/lines/19688436/total
-        captured_at: "2026-12-05T01:38:17Z"
+        path: /api/v1/lines/19688436/total?limit=2
+        captured_at: "2026-12-16T16:52:05Z"
   /api/v1/lines/{id}/team_total:
     get:
       operationId: v1GetTeamTotals
@@ -16788,6 +16809,23 @@ components:
       description: Recommended API key request header for new integrations
 
   parameters:
+    V1LineHistoryLimit:
+      name: limit
+      in: query
+      required: false
+      schema:
+        type: integer
+        default: 1000
+        minimum: 1
+        maximum: 5000
+      description: Rows per period on one page, newest first. A value above 5000 returns up to 5000 rows; zero, a negative number, or a non-numeric value uses 1000.
+    V1LineHistoryCursor:
+      name: cursor
+      in: query
+      required: false
+      schema:
+        type: string
+      description: Page token. Leave it out for the first page. While `meta.has_more` is `true`, send the same request again with `cursor` set to `meta.next_cursor`. A token works only on the same endpoint and with the same `include` setting; any other token returns HTTP 400.
     OddsFormat:
       name: odds_format
       in: query
@@ -21486,6 +21524,16 @@ components:
             team_id:
               type: integer
               description: Team identifier whose scoring total this row prices.
+    V1LineHistoryMeta:
+      type: object
+      description: Paging state of this response. Missing when the line has no rows.
+      properties:
+        has_more:
+          type: boolean
+          description: "`true` when older rows are left to read."
+        next_cursor:
+          type: string
+          description: Token for the next page. Present only when `has_more` is `true`.
     V1MoneylineHistoryPeriods:
       type: object
       description: History rows grouped by supported period; empty period groups are omitted.

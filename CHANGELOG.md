@@ -8,6 +8,7 @@ All notable changes to this package are recorded in this file. The format follow
 
 - `client.markets.history_all` reads an event's whole price history page by page, and `client.markets.history` takes a `cursor`.
 - `client.odds.dislocations`, `client.odds.dislocations_for_event` and `client.odds.dislocations_by_date` for price differences between sportsbooks and exchanges, and `client.odds.sample` for the free sample.
+- `client.v1.lines.moneyline`, `spread` and `total` read a line's history page by page: they take `limit` and `cursor`, and the responses have `meta`. While `meta.has_more` is true, call again with `cursor` set to `meta.next_cursor`.
 
 ### Changed
 

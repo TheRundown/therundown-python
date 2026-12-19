@@ -32,5 +32,9 @@
       "date_updated": "2026-12-04T00:25:22.388875Z",
       "format": "American"
     }
-  ]
+  ],
+  "meta": {
+    "has_more": true,
+    "next_cursor": "eyJrIjp7InQiOjE3OTYzNDM5MjIzODg4NzUwMDAsImMiOlsyMzEsMjMxLC0xMTAsLTExMF19fQ"
+  }
 }
