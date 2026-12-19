@@ -45,8 +45,9 @@ class V1Sports(SyncResource):
         """List all sports.
 
         Lists the sport IDs and names used by the API. Use these IDs in sport-scoped
-        paths. No API key is required. This metadata response reports `X-Datapoints: 0`;
-        authenticated requests still follow account and request-rate limits.
+        paths. No API key is required. This metadata response uses no data points, so it
+        has no `X-Datapoints` header. Authenticated requests still follow account and
+        request-rate limits.
 
         `GET /api/v1/sports` This call needs no API key.
 
@@ -85,7 +86,8 @@ class V1Sports(SyncResource):
         values to choose a dated events request. Canceled events count unless explicitly
         excluded. Authenticate with `X-TheRundown-Key` (recommended) or the `key` query
         parameter. Available to API plans within their allowed sportsbooks, periods,
-        live-odds access and data-delay settings.
+        live-odds access and data-delay settings. This metadata response uses no data
+        points, so it has no `X-Datapoints` header.
 
         `GET /api/v1/sports/{sportID}/dates`
 
@@ -138,9 +140,9 @@ class V1Sports(SyncResource):
         available conference/division metadata. An unknown sport returns an empty teams
         list. Authenticate with `X-TheRundown-Key` (recommended) or the `key` query
         parameter. Available to API plans within their allowed sportsbooks, periods,
-        live-odds access and data-delay settings. This metadata response reports
-        `X-Datapoints: 0`; authenticated requests still follow account and request-rate
-        limits.
+        live-odds access and data-delay settings. This metadata response uses no data
+        points, so it has no `X-Datapoints` header. Authenticated requests still follow
+        account and request-rate limits.
 
         `GET /api/v1/sports/{sportID}/teams`
 
@@ -176,9 +178,9 @@ class V1Sports(SyncResource):
         filter event schedules and dated event listings. Unknown sports return an empty
         list. Authenticate with `X-TheRundown-Key` (recommended) or the `key` query
         parameter. Available to API plans within their allowed sportsbooks, periods,
-        live-odds access and data-delay settings. This metadata response reports
-        `X-Datapoints: 0`; authenticated requests still follow account and request-rate
-        limits.
+        live-odds access and data-delay settings. This metadata response uses no data
+        points, so it has no `X-Datapoints` header. Authenticated requests still follow
+        account and request-rate limits.
 
         `GET /api/v1/sports/{sportID}/divisions`
 
@@ -214,9 +216,9 @@ class V1Sports(SyncResource):
         filter event schedules and dated event listings. Unknown sports return an empty
         list. Authenticate with `X-TheRundown-Key` (recommended) or the `key` query
         parameter. Available to API plans within their allowed sportsbooks, periods,
-        live-odds access and data-delay settings. This metadata response reports
-        `X-Datapoints: 0`; authenticated requests still follow account and request-rate
-        limits.
+        live-odds access and data-delay settings. This metadata response uses no data
+        points, so it has no `X-Datapoints` header. Authenticated requests still follow
+        account and request-rate limits.
 
         `GET /api/v1/sports/{sportID}/conferences`
 
@@ -420,8 +422,9 @@ class AsyncV1Sports(AsyncResource):
         """List all sports.
 
         Lists the sport IDs and names used by the API. Use these IDs in sport-scoped
-        paths. No API key is required. This metadata response reports `X-Datapoints: 0`;
-        authenticated requests still follow account and request-rate limits.
+        paths. No API key is required. This metadata response uses no data points, so it
+        has no `X-Datapoints` header. Authenticated requests still follow account and
+        request-rate limits.
 
         `GET /api/v1/sports` This call needs no API key.
 
@@ -460,7 +463,8 @@ class AsyncV1Sports(AsyncResource):
         values to choose a dated events request. Canceled events count unless explicitly
         excluded. Authenticate with `X-TheRundown-Key` (recommended) or the `key` query
         parameter. Available to API plans within their allowed sportsbooks, periods,
-        live-odds access and data-delay settings.
+        live-odds access and data-delay settings. This metadata response uses no data
+        points, so it has no `X-Datapoints` header.
 
         `GET /api/v1/sports/{sportID}/dates`
 
@@ -513,9 +517,9 @@ class AsyncV1Sports(AsyncResource):
         available conference/division metadata. An unknown sport returns an empty teams
         list. Authenticate with `X-TheRundown-Key` (recommended) or the `key` query
         parameter. Available to API plans within their allowed sportsbooks, periods,
-        live-odds access and data-delay settings. This metadata response reports
-        `X-Datapoints: 0`; authenticated requests still follow account and request-rate
-        limits.
+        live-odds access and data-delay settings. This metadata response uses no data
+        points, so it has no `X-Datapoints` header. Authenticated requests still follow
+        account and request-rate limits.
 
         `GET /api/v1/sports/{sportID}/teams`
 
@@ -551,9 +555,9 @@ class AsyncV1Sports(AsyncResource):
         filter event schedules and dated event listings. Unknown sports return an empty
         list. Authenticate with `X-TheRundown-Key` (recommended) or the `key` query
         parameter. Available to API plans within their allowed sportsbooks, periods,
-        live-odds access and data-delay settings. This metadata response reports
-        `X-Datapoints: 0`; authenticated requests still follow account and request-rate
-        limits.
+        live-odds access and data-delay settings. This metadata response uses no data
+        points, so it has no `X-Datapoints` header. Authenticated requests still follow
+        account and request-rate limits.
 
         `GET /api/v1/sports/{sportID}/divisions`
 
@@ -589,9 +593,9 @@ class AsyncV1Sports(AsyncResource):
         filter event schedules and dated event listings. Unknown sports return an empty
         list. Authenticate with `X-TheRundown-Key` (recommended) or the `key` query
         parameter. Available to API plans within their allowed sportsbooks, periods,
-        live-odds access and data-delay settings. This metadata response reports
-        `X-Datapoints: 0`; authenticated requests still follow account and request-rate
-        limits.
+        live-odds access and data-delay settings. This metadata response uses no data
+        points, so it has no `X-Datapoints` header. Authenticated requests still follow
+        account and request-rate limits.
 
         `GET /api/v1/sports/{sportID}/conferences`
 

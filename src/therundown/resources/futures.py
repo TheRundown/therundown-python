@@ -93,9 +93,10 @@ class Futures(SyncResource):
                 events. Also lifts the default `from=now`, so settled history is
                 reachable: add explicit `from`/`to` bounds to scope it.
             market_ids: Market IDs, intersected with the future-class market set (1141 =
-                Tournament Winner on every futures sport; golf adds 1392 to 1396). When
-                omitted, all future-class markets are returned. Game-market IDs match no
-                markets here (events still return, with empty markets arrays).
+                Tournament Winner on every futures sport). `GET
+                /api/v2/markets?class=future` lists the whole set. When omitted, all
+                future-class markets are returned. Game-market IDs match no markets here
+                (events still return, with empty markets arrays).
             affiliate_ids: Sportsbook/affiliate IDs to filter. Common values include
                 DraftKings (19), FanDuel (23), BetMGM (22), BookMaker (7), BetCRIS (9),
                 Pinnacle (3), Polymarket US (31), Circa Sports (32), Bet105 (33), and
@@ -199,9 +200,10 @@ class Futures(SyncResource):
                 events. Also lifts the default `from=now`, so settled history is
                 reachable: add explicit `from`/`to` bounds to scope it.
             market_ids: Market IDs, intersected with the future-class market set (1141 =
-                Tournament Winner on every futures sport; golf adds 1392 to 1396). When
-                omitted, all future-class markets are returned. Game-market IDs match no
-                markets here (events still return, with empty markets arrays).
+                Tournament Winner on every futures sport). `GET
+                /api/v2/markets?class=future` lists the whole set. When omitted, all
+                future-class markets are returned. Game-market IDs match no markets here
+                (events still return, with empty markets arrays).
             affiliate_ids: Sportsbook/affiliate IDs to filter. Common values include
                 DraftKings (19), FanDuel (23), BetMGM (22), BookMaker (7), BetCRIS (9),
                 Pinnacle (3), Polymarket US (31), Circa Sports (32), Bet105 (33), and
@@ -393,9 +395,10 @@ class AsyncFutures(AsyncResource):
                 events. Also lifts the default `from=now`, so settled history is
                 reachable: add explicit `from`/`to` bounds to scope it.
             market_ids: Market IDs, intersected with the future-class market set (1141 =
-                Tournament Winner on every futures sport; golf adds 1392 to 1396). When
-                omitted, all future-class markets are returned. Game-market IDs match no
-                markets here (events still return, with empty markets arrays).
+                Tournament Winner on every futures sport). `GET
+                /api/v2/markets?class=future` lists the whole set. When omitted, all
+                future-class markets are returned. Game-market IDs match no markets here
+                (events still return, with empty markets arrays).
             affiliate_ids: Sportsbook/affiliate IDs to filter. Common values include
                 DraftKings (19), FanDuel (23), BetMGM (22), BookMaker (7), BetCRIS (9),
                 Pinnacle (3), Polymarket US (31), Circa Sports (32), Bet105 (33), and
@@ -499,9 +502,10 @@ class AsyncFutures(AsyncResource):
                 events. Also lifts the default `from=now`, so settled history is
                 reachable: add explicit `from`/`to` bounds to scope it.
             market_ids: Market IDs, intersected with the future-class market set (1141 =
-                Tournament Winner on every futures sport; golf adds 1392 to 1396). When
-                omitted, all future-class markets are returned. Game-market IDs match no
-                markets here (events still return, with empty markets arrays).
+                Tournament Winner on every futures sport). `GET
+                /api/v2/markets?class=future` lists the whole set. When omitted, all
+                future-class markets are returned. Game-market IDs match no markets here
+                (events still return, with empty markets arrays).
             affiliate_ids: Sportsbook/affiliate IDs to filter. Common values include
                 DraftKings (19), FanDuel (23), BetMGM (22), BookMaker (7), BetCRIS (9),
                 Pinnacle (3), Polymarket US (31), Circa Sports (32), Bet105 (33), and

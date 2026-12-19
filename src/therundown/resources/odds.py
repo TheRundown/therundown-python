@@ -93,7 +93,9 @@ class Odds(SyncResource):
             market_participant_id: Exact market participant row to price.
             side: Use over or under to rank total-style markets by bettor-favorable line
                 before price.
-            line: Exact line to match. Omit to allow main-line ranking.
+            line: Exact line to match. Positive spreads need their plus sign, such as
+                `+3.5`. If you write the URL yourself, send that as `%2B3.5`. Omit to
+                allow main-line ranking.
             include_alternates: Include alternate and extended lines. Default: false.
             affiliate_ids: Sportsbook affiliate IDs to include.
             limit: Maximum ranked prices to return. Default: 25.
@@ -186,7 +188,9 @@ class Odds(SyncResource):
             market_participant_id: Exact market participant row to price.
             side: Use over or under to rank total-style markets by bettor-favorable line
                 before price.
-            line: Exact line to match. Omit to allow main-line ranking.
+            line: Exact line to match. Positive spreads need their plus sign, such as
+                `+3.5`. If you write the URL yourself, send that as `%2B3.5`. Omit to
+                allow main-line ranking.
             include_alternates: Include alternate and extended lines. Default: false.
             affiliate_ids: Sportsbook affiliate IDs to include.
             limit: Maximum ranked prices to return. Default: 25.
@@ -279,8 +283,9 @@ class Odds(SyncResource):
             market_participant_id: Exact market participant row to price.
             side: Use over or under to rank total-style markets by bettor-favorable line
                 before price.
-            line: Exact line to match. Omit to rank main lines by bettor-favorable line,
-                then price.
+            line: Exact line to match. Positive spreads need their plus sign, such as
+                `+3.5`. If you write the URL yourself, send that as `%2B3.5`. Omit to
+                rank main lines by bettor-favorable line, then price.
             include_alternates: Include alternate and extended lines in the ranking
                 pool. Default: false.
             affiliate_ids: Sportsbook affiliate IDs to include.
@@ -375,7 +380,8 @@ class Odds(SyncResource):
             market_id: Prematch two-way market ID. Defaults to 1 (moneyline); a live
                 market is rejected.
             period_id: Period ID; omitted or malformed uses 0 (full game). Default: 0.
-            line: Exact stored line string to match, after whitespace trimming.
+            line: Exact line to match. Positive spreads need their plus sign, such as
+                `+3.5`. If you write the URL yourself, send that as `%2B3.5`.
             include_alternates: Consider alternate/extended lines when no exact line is
                 specified; malformed values use false. Default: false.
             affiliate_ids: Positive affiliate IDs, intersected with the caller's allowed
@@ -478,7 +484,8 @@ class Odds(SyncResource):
             market_id: Prematch two-way market ID. Defaults to 1 (moneyline); a live
                 market is rejected.
             period_id: Period ID; omitted or malformed uses 0 (full game). Default: 0.
-            line: Exact stored line string to match, after whitespace trimming.
+            line: Exact line to match. Positive spreads need their plus sign, such as
+                `+3.5`. If you write the URL yourself, send that as `%2B3.5`.
             include_alternates: Consider alternate/extended lines when no exact line is
                 specified; malformed values use false. Default: false.
             affiliate_ids: Positive affiliate IDs, intersected with the caller's allowed
@@ -592,7 +599,8 @@ class Odds(SyncResource):
             market_id: Prematch two-way market ID. Defaults to 1 (moneyline); a live
                 market is rejected.
             period_id: Period ID; omitted or malformed uses 0 (full game). Default: 0.
-            line: Exact stored line string to match, after whitespace trimming.
+            line: Exact line to match. Positive spreads need their plus sign, such as
+                `+3.5`. If you write the URL yourself, send that as `%2B3.5`.
             include_alternates: Consider alternate/extended lines when no exact line is
                 specified; malformed values use false. Default: false.
             affiliate_ids: Positive affiliate IDs, intersected with the caller's allowed
@@ -970,12 +978,9 @@ class Odds(SyncResource):
         """Get a fixed V2 odds showcase sample.
 
         Returns a fixed, marked single-event V2 odds showcase for schema and coverage
-        evaluation. Authenticate with X-TheRundown-Key (recommended) or key=. Returns
-        X-Datapoints: 0 and consumes zero data points. Accessible even after a Free API
-        key reaches its daily or monthly data-point cap. Demonstrates sharp and US
-        sportsbooks (including Pinnacle), prediction exchanges (Kalshi, Polymarket,
-        Polymarket US, Novig, ProphetX), player props, openers and closing snapshots,
-        fair-value consensus, and cross-venue dislocations.
+        evaluation. Authenticate with X-TheRundown-Key (recommended) or key=. Consumes
+        zero data points, so the response has no X-Datapoints header. Accessible even
+        after a Free API key reaches its daily or monthly data-point cap.
 
         `GET /api/v2/odds/sample`
 
@@ -1205,7 +1210,8 @@ class Odds(SyncResource):
                 when market_id is supplied.
             side: Use over or under to rank total lines from the bettor's perspective;
                 omit for price-only selection. Applied only when market_id is supplied.
-            line: Exact stored line string to match, after whitespace trimming. Applied
+            line: Exact line to match. Positive spreads need their plus sign, such as
+                `+3.5`. If you write the URL yourself, send that as `%2B3.5`. Applied
                 only when market_id is supplied.
             include_alternates: Consider alternate/extended lines when no exact line is
                 specified; malformed values use false. Applied only when market_id is
@@ -1318,7 +1324,8 @@ class Odds(SyncResource):
                 when market_id is supplied.
             side: Use over or under to rank total lines from the bettor's perspective;
                 omit for price-only selection. Applied only when market_id is supplied.
-            line: Exact stored line string to match, after whitespace trimming. Applied
+            line: Exact line to match. Positive spreads need their plus sign, such as
+                `+3.5`. If you write the URL yourself, send that as `%2B3.5`. Applied
                 only when market_id is supplied.
             include_alternates: Consider alternate/extended lines when no exact line is
                 specified; malformed values use false. Applied only when market_id is
@@ -1514,7 +1521,9 @@ class AsyncOdds(AsyncResource):
             market_participant_id: Exact market participant row to price.
             side: Use over or under to rank total-style markets by bettor-favorable line
                 before price.
-            line: Exact line to match. Omit to allow main-line ranking.
+            line: Exact line to match. Positive spreads need their plus sign, such as
+                `+3.5`. If you write the URL yourself, send that as `%2B3.5`. Omit to
+                allow main-line ranking.
             include_alternates: Include alternate and extended lines. Default: false.
             affiliate_ids: Sportsbook affiliate IDs to include.
             limit: Maximum ranked prices to return. Default: 25.
@@ -1607,7 +1616,9 @@ class AsyncOdds(AsyncResource):
             market_participant_id: Exact market participant row to price.
             side: Use over or under to rank total-style markets by bettor-favorable line
                 before price.
-            line: Exact line to match. Omit to allow main-line ranking.
+            line: Exact line to match. Positive spreads need their plus sign, such as
+                `+3.5`. If you write the URL yourself, send that as `%2B3.5`. Omit to
+                allow main-line ranking.
             include_alternates: Include alternate and extended lines. Default: false.
             affiliate_ids: Sportsbook affiliate IDs to include.
             limit: Maximum ranked prices to return. Default: 25.
@@ -1700,8 +1711,9 @@ class AsyncOdds(AsyncResource):
             market_participant_id: Exact market participant row to price.
             side: Use over or under to rank total-style markets by bettor-favorable line
                 before price.
-            line: Exact line to match. Omit to rank main lines by bettor-favorable line,
-                then price.
+            line: Exact line to match. Positive spreads need their plus sign, such as
+                `+3.5`. If you write the URL yourself, send that as `%2B3.5`. Omit to
+                rank main lines by bettor-favorable line, then price.
             include_alternates: Include alternate and extended lines in the ranking
                 pool. Default: false.
             affiliate_ids: Sportsbook affiliate IDs to include.
@@ -1796,7 +1808,8 @@ class AsyncOdds(AsyncResource):
             market_id: Prematch two-way market ID. Defaults to 1 (moneyline); a live
                 market is rejected.
             period_id: Period ID; omitted or malformed uses 0 (full game). Default: 0.
-            line: Exact stored line string to match, after whitespace trimming.
+            line: Exact line to match. Positive spreads need their plus sign, such as
+                `+3.5`. If you write the URL yourself, send that as `%2B3.5`.
             include_alternates: Consider alternate/extended lines when no exact line is
                 specified; malformed values use false. Default: false.
             affiliate_ids: Positive affiliate IDs, intersected with the caller's allowed
@@ -1899,7 +1912,8 @@ class AsyncOdds(AsyncResource):
             market_id: Prematch two-way market ID. Defaults to 1 (moneyline); a live
                 market is rejected.
             period_id: Period ID; omitted or malformed uses 0 (full game). Default: 0.
-            line: Exact stored line string to match, after whitespace trimming.
+            line: Exact line to match. Positive spreads need their plus sign, such as
+                `+3.5`. If you write the URL yourself, send that as `%2B3.5`.
             include_alternates: Consider alternate/extended lines when no exact line is
                 specified; malformed values use false. Default: false.
             affiliate_ids: Positive affiliate IDs, intersected with the caller's allowed
@@ -2013,7 +2027,8 @@ class AsyncOdds(AsyncResource):
             market_id: Prematch two-way market ID. Defaults to 1 (moneyline); a live
                 market is rejected.
             period_id: Period ID; omitted or malformed uses 0 (full game). Default: 0.
-            line: Exact stored line string to match, after whitespace trimming.
+            line: Exact line to match. Positive spreads need their plus sign, such as
+                `+3.5`. If you write the URL yourself, send that as `%2B3.5`.
             include_alternates: Consider alternate/extended lines when no exact line is
                 specified; malformed values use false. Default: false.
             affiliate_ids: Positive affiliate IDs, intersected with the caller's allowed
@@ -2391,12 +2406,9 @@ class AsyncOdds(AsyncResource):
         """Get a fixed V2 odds showcase sample.
 
         Returns a fixed, marked single-event V2 odds showcase for schema and coverage
-        evaluation. Authenticate with X-TheRundown-Key (recommended) or key=. Returns
-        X-Datapoints: 0 and consumes zero data points. Accessible even after a Free API
-        key reaches its daily or monthly data-point cap. Demonstrates sharp and US
-        sportsbooks (including Pinnacle), prediction exchanges (Kalshi, Polymarket,
-        Polymarket US, Novig, ProphetX), player props, openers and closing snapshots,
-        fair-value consensus, and cross-venue dislocations.
+        evaluation. Authenticate with X-TheRundown-Key (recommended) or key=. Consumes
+        zero data points, so the response has no X-Datapoints header. Accessible even
+        after a Free API key reaches its daily or monthly data-point cap.
 
         `GET /api/v2/odds/sample`
 
@@ -2626,7 +2638,8 @@ class AsyncOdds(AsyncResource):
                 when market_id is supplied.
             side: Use over or under to rank total lines from the bettor's perspective;
                 omit for price-only selection. Applied only when market_id is supplied.
-            line: Exact stored line string to match, after whitespace trimming. Applied
+            line: Exact line to match. Positive spreads need their plus sign, such as
+                `+3.5`. If you write the URL yourself, send that as `%2B3.5`. Applied
                 only when market_id is supplied.
             include_alternates: Consider alternate/extended lines when no exact line is
                 specified; malformed values use false. Applied only when market_id is
@@ -2739,7 +2752,8 @@ class AsyncOdds(AsyncResource):
                 when market_id is supplied.
             side: Use over or under to rank total lines from the bettor's perspective;
                 omit for price-only selection. Applied only when market_id is supplied.
-            line: Exact stored line string to match, after whitespace trimming. Applied
+            line: Exact line to match. Positive spreads need their plus sign, such as
+                `+3.5`. If you write the URL yourself, send that as `%2B3.5`. Applied
                 only when market_id is supplied.
             include_alternates: Consider alternate/extended lines when no exact line is
                 specified; malformed values use false. Applied only when market_id is
