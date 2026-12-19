@@ -710,8 +710,9 @@ class Odds(SyncResource):
                 Defaults to exchange.
             min_edge_bps: Minimum positive probability dislocation in basis points
                 (non-negative integer). Defaults to 50.
-            min_liquidity_usd: Minimum top-of-book USD liquidity for exchange quotes
-                (non-negative number). Suppresses thin exchange noise. Defaults to 100.
+            min_liquidity_usd: Minimum `liquidity_usd` for exchange rows. With a value
+                above `0`, exchange rows below it or without a size are left out.
+                Sportsbook rows are not filtered. Defaults to 100.
             sort: Ranking order for returned dislocations. Defaults to edge
                 (dislocation_bps descending).
             devig: Method to remove sportsbook margin. Unsupported values return 400.
@@ -807,8 +808,9 @@ class Odds(SyncResource):
                 Defaults to exchange.
             min_edge_bps: Minimum positive probability dislocation in basis points.
                 Defaults to 50.
-            min_liquidity_usd: Minimum top-of-book USD liquidity for exchange quotes.
-                Defaults to 100.
+            min_liquidity_usd: Minimum `liquidity_usd` for exchange rows. With a value
+                above `0`, exchange rows below it or without a size are left out.
+                Sportsbook rows are not filtered. Defaults to 100.
             sort: Ranking order for returned dislocations (edge, ev, profit). Defaults
                 to edge.
             devig: Method to remove sportsbook margin. Default: power.
@@ -913,8 +915,9 @@ class Odds(SyncResource):
                 Defaults to exchange.
             min_edge_bps: Minimum positive probability dislocation in basis points.
                 Defaults to 50.
-            min_liquidity_usd: Minimum top-of-book USD liquidity for exchange quotes.
-                Defaults to 100.
+            min_liquidity_usd: Minimum `liquidity_usd` for exchange rows. With a value
+                above `0`, exchange rows below it or without a size are left out.
+                Sportsbook rows are not filtered. Defaults to 100.
             sort: Ranking order for returned dislocations (edge, ev, profit). Defaults
                 to edge.
             devig: Method to remove sportsbook margin. Default: power.
@@ -2128,8 +2131,9 @@ class AsyncOdds(AsyncResource):
                 Defaults to exchange.
             min_edge_bps: Minimum positive probability dislocation in basis points
                 (non-negative integer). Defaults to 50.
-            min_liquidity_usd: Minimum top-of-book USD liquidity for exchange quotes
-                (non-negative number). Suppresses thin exchange noise. Defaults to 100.
+            min_liquidity_usd: Minimum `liquidity_usd` for exchange rows. With a value
+                above `0`, exchange rows below it or without a size are left out.
+                Sportsbook rows are not filtered. Defaults to 100.
             sort: Ranking order for returned dislocations. Defaults to edge
                 (dislocation_bps descending).
             devig: Method to remove sportsbook margin. Unsupported values return 400.
@@ -2225,8 +2229,9 @@ class AsyncOdds(AsyncResource):
                 Defaults to exchange.
             min_edge_bps: Minimum positive probability dislocation in basis points.
                 Defaults to 50.
-            min_liquidity_usd: Minimum top-of-book USD liquidity for exchange quotes.
-                Defaults to 100.
+            min_liquidity_usd: Minimum `liquidity_usd` for exchange rows. With a value
+                above `0`, exchange rows below it or without a size are left out.
+                Sportsbook rows are not filtered. Defaults to 100.
             sort: Ranking order for returned dislocations (edge, ev, profit). Defaults
                 to edge.
             devig: Method to remove sportsbook margin. Default: power.
@@ -2331,8 +2336,9 @@ class AsyncOdds(AsyncResource):
                 Defaults to exchange.
             min_edge_bps: Minimum positive probability dislocation in basis points.
                 Defaults to 50.
-            min_liquidity_usd: Minimum top-of-book USD liquidity for exchange quotes.
-                Defaults to 100.
+            min_liquidity_usd: Minimum `liquidity_usd` for exchange rows. With a value
+                above `0`, exchange rows below it or without a size are left out.
+                Sportsbook rows are not filtered. Defaults to 100.
             sort: Ranking order for returned dislocations (edge, ev, profit). Defaults
                 to edge.
             devig: Method to remove sportsbook margin. Default: power.
