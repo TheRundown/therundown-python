@@ -239,15 +239,20 @@ class PlayUpdate(Model):
     """Identifier of the play within the event."""
 
     sequence: Optional[int] = None
-    """Monotonic ordering key within the event. Use with `before_sequence` to page
-    backwards or `after_sequence` to fetch newer plays.
+    """Position of the play in the timeline. Use with `before_sequence` to page backwards
+    or `after_sequence` to fetch newer plays. Key stored plays by `play_id`, because a
+    confirmed basket or goal can move to a higher `sequence`.
     """
 
     team_id: Optional[int] = None
-    """Possession/acting team. May be omitted while per-play attribution rolls out."""
+    """Team the play belongs to. Omitted on plays without a team, such as the end of a
+    period.
+    """
 
     period: Optional[int] = None
-    """Quarter, half, inning or period in which the play occurred."""
+    """Quarter, half, inning, set, round or period of the play. Omitted on plays outside a
+    period.
+    """
 
     half_indicator: Optional[str] = None
     """Baseball half-inning indicator, such as top or bottom."""
@@ -259,13 +264,13 @@ class PlayUpdate(Model):
     """
 
     result: Optional[str] = None
-    """Recorded outcome of the play."""
+    """Outcome of the play, where it has one, such as `saved` for a soccer shot."""
 
     description: Optional[str] = None
     """Human-readable explanation of the play."""
 
     scoring_play: Optional[bool] = None
-    """Whether this play scored. May be omitted while per-play attribution rolls out."""
+    """Whether this play scored."""
 
     score_value: Optional[int] = None
     """Points/runs/goals credited by this play."""
@@ -277,15 +282,15 @@ class PlayUpdate(Model):
     """Home score after this play."""
 
     display_clock: Optional[str] = None
-    """Game clock display at the time of the play, where applicable."""
+    """Clock at the moment of the play. Football and basketball send the time left in the
+    period, hockey the time played, soccer the match minute. Baseball omits it.
+    """
 
     occurred_at: Optional[str] = None
     """Timestamp at which this play occurred, in UTC."""
 
     participants: Optional[List[PlayParticipant]] = None
-    """Players involved in the play. May be omitted while per-play attribution rolls out;
-    not available for NFL/NCAAF live plays.
-    """
+    """Players involved in the play. Omitted when the play names no player."""
 
     mlb: Optional[PlayMlb] = None
     """Baseball-only play details."""
@@ -294,10 +299,9 @@ class PlayUpdate(Model):
     """NFL/NCAAF-only play details."""
 
     provisional: Optional[bool] = None
-    """Present and true when a basket or goal is provisional and has not yet been
-    officially confirmed. The same play retains its identity on confirmation; this
-    member is then omitted. Clients should upsert by play_id rather than append a second
-    copy.
+    """Present and true while a basket or goal waits for confirmation. The confirmed play
+    keeps its `play_id` and omits this field, but it can move to a higher `sequence`.
+    Update by `play_id` rather than append a second copy.
     """
 
     event_id: Optional[str] = None

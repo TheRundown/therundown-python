@@ -39,8 +39,8 @@ class V1Reference(SyncResource):
 
         Lists the enabled sportsbooks/affiliates and their public URLs/status. Include
         regions or sport-scoped status when needed. No API key is required. This
-        metadata response reports `X-Datapoints: 0`; authenticated requests still follow
-        account and request-rate limits.
+        metadata response uses no data points, so it has no `X-Datapoints` header.
+        Authenticated requests still follow account and request-rate limits.
 
         `GET /api/v1/affiliates` This call needs no API key.
 
@@ -81,9 +81,9 @@ class V1Reference(SyncResource):
         """List all sportsbooks (alias).
 
         Alias of `/api/v1/affiliates`: lists the enabled sportsbooks and their public
-        URLs/status. No API key is required. This metadata response reports
-        `X-Datapoints: 0`; authenticated requests still follow account and request-rate
-        limits.
+        URLs/status. No API key is required. This metadata response uses no data points,
+        so it has no `X-Datapoints` header. Authenticated requests still follow account
+        and request-rate limits.
 
         `GET /api/v1/sportsbooks` This call needs no API key.
 
@@ -126,8 +126,7 @@ class V1Reference(SyncResource):
         this V1 path requires authentication. Authenticate with `X-TheRundown-Key`
         (recommended) or the `key` query parameter. Available to API plans within their
         allowed sportsbooks, periods, live-odds access and data-delay settings. This
-        metadata response reports `X-Datapoints: 0`; authenticated requests still follow
-        account and request-rate limits.
+        metadata response uses no data points, so it has no `X-Datapoints` header.
 
         `GET /api/v1/season_types`
 
@@ -167,8 +166,8 @@ class AsyncV1Reference(AsyncResource):
 
         Lists the enabled sportsbooks/affiliates and their public URLs/status. Include
         regions or sport-scoped status when needed. No API key is required. This
-        metadata response reports `X-Datapoints: 0`; authenticated requests still follow
-        account and request-rate limits.
+        metadata response uses no data points, so it has no `X-Datapoints` header.
+        Authenticated requests still follow account and request-rate limits.
 
         `GET /api/v1/affiliates` This call needs no API key.
 
@@ -209,9 +208,9 @@ class AsyncV1Reference(AsyncResource):
         """List all sportsbooks (alias).
 
         Alias of `/api/v1/affiliates`: lists the enabled sportsbooks and their public
-        URLs/status. No API key is required. This metadata response reports
-        `X-Datapoints: 0`; authenticated requests still follow account and request-rate
-        limits.
+        URLs/status. No API key is required. This metadata response uses no data points,
+        so it has no `X-Datapoints` header. Authenticated requests still follow account
+        and request-rate limits.
 
         `GET /api/v1/sportsbooks` This call needs no API key.
 
@@ -254,8 +253,7 @@ class AsyncV1Reference(AsyncResource):
         this V1 path requires authentication. Authenticate with `X-TheRundown-Key`
         (recommended) or the `key` query parameter. Available to API plans within their
         allowed sportsbooks, periods, live-odds access and data-delay settings. This
-        metadata response reports `X-Datapoints: 0`; authenticated requests still follow
-        account and request-rate limits.
+        metadata response uses no data points, so it has no `X-Datapoints` header.
 
         `GET /api/v1/season_types`
 

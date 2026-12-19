@@ -21,11 +21,16 @@ info:
     ## RapidAPI compatibility
     `/api/v1/v2/*` is an alias of `/api/v2/*` for RapidAPI integrations. These aliases use the same V2 handlers and response representations; the canonical V2 paths are documented once here.
 
-    ## Off-the-Board Sentinel Value
-    The value **0.0001** indicates a line is "off the board": the sportsbook has temporarily removed pricing (e.g., pending injury news). This is NOT an error. Display as "Off Board" or "N/A" in your UI.
+    ## Closed Prices
+    In V2, a price with `closed_at` is closed: the sportsbook has taken it down, and `price` is the last value before the close. In V1, a closed line has the value **0.0001**. This is NOT an error. Display it as "Off Board" or "N/A" in your UI.
 
     ## Rate Limiting
-    Requests are rate-limited per API key tier. Check response headers for current limits.
+    Each key can send a fixed number of requests per second: 1 on Free, 2 to 50 on the paid plans. The `X-Rate-Limit` response header names the number. Faster requests get `429` with `Retry-After: 1`: wait that many seconds, then send the request again. Refused requests count too. A `Retry-After` of more than a minute means that the data-point allowance is used up.
+
+    To read several sports on one date, send one request to `/api/v2/sports/events/{date}` with `sport_ids`, not one request per sport.
+
+    ## Books and markets in your plan
+    A Free key reads DraftKings (19), BetMGM (22) and FanDuel (23), and the full-game moneyline, spread and total. A book or market outside the plan is not an error: the API leaves its ID out of `affiliate_ids` or `market_ids`. If none of the IDs is in the plan, it answers as if the parameter was not sent, and those prices cost data points. Check the affiliate and market IDs in the response.
 
     ## Data Updates
     - Live odds update in real-time during games
@@ -261,7 +266,7 @@ paths:
       tags:
         - V2 Sports
       summary: Get event snapshots across sports for a date
-      description: "Returns event snapshots across the requested sports for one date, including scores, teams and matching market prices. Omit sport_ids to select all game sports in the one-day window; futures/competition events use the futures endpoints. The normal plan event cap applies independently per sport. When truncation occurs, X-Total-Events is the combined pre-cap count and X-Events-Limit is the per-sport cap. Authenticate with X-TheRundown-Key (recommended) or key=. Sportsbook, market, participant, period, live-odds and data-delay access follow the subscription. This uses the same snapshot, visibility and cursor behavior as the single-sport events route. Returned event, score and odds data are metered; X-Datapoints and X-Datapoints-Breakdown report the actual response charge."
+      description: "Returns event snapshots across the requested sports for one date, including scores, teams and matching market prices. Name the sports, markets and books you need with sport_ids, market_ids and affiliate_ids: without these filters a busy day can return several megabytes and take more than 10 seconds. Omit sport_ids to select all game sports in the one-day window; futures/competition events use the futures endpoints. The normal plan event cap applies independently per sport. When truncation occurs, X-Total-Events is the combined pre-cap count and X-Events-Limit is the per-sport cap. Authenticate with X-TheRundown-Key (recommended) or key=. Sportsbook, market, participant, period, live-odds and data-delay access follow the subscription. This uses the same snapshot, visibility and cursor behavior as the single-sport events route. Returned event, score and odds data are metered; X-Datapoints and X-Datapoints-Breakdown report the actual response charge."
       parameters:
         - name: odds_format
           in: query
@@ -330,7 +335,7 @@ paths:
               - "true"
               - "false"
             default: "false"
-          description: Only literal true enables main-line-only prices. Uses the same event snapshot logic as the single-sport route; main_line=true takes precedence over line_scope and returns open main lines.
+          description: Only literal true enables main-line-only prices. Uses the same event snapshot logic as the single-sport route; main_line=true takes precedence over line_scope and returns open main lines. A live moneyline with only one side on offer is not a main line.
         - name: hide_closed
           in: query
           schema:
@@ -897,7 +902,7 @@ paths:
       tags:
         - V2 Sports
       summary: Get available markets by date
-      description: "Lists available market definitions for events on a caller-local date, grouped by sport. Use include_counts=1 to add distinct sportsbook coverage counts without returning the full event-price tree.\n\nAuthenticate server-side using X-TheRundown-Key, or the legacy key query parameter. Availability, bookmaker/period filters, history depth and data delay follow the API key’s plan. This endpoint consumes zero data points."
+      description: "Lists available market definitions for events on a caller-local date, grouped by sport. Use include_counts=1 to add the number of games and sportsbooks per market without returning the full event-price tree.\n\nAuthenticate server-side using X-TheRundown-Key, or the legacy key query parameter. Availability, bookmaker/period filters, history depth and data delay follow the API key’s plan. This endpoint consumes zero data points."
       parameters:
         - name: date
           in: path
@@ -942,7 +947,7 @@ paths:
           required: false
         - name: include_counts
           in: query
-          description: Set to 1 to add event_count and open_event_count to each market definition. Omitted and all other values keep the legacy response shape.
+          description: Set to 1 to add event_count, open_event_count and book_count to each market definition. Omitted and all other values keep the legacy response shape.
           schema:
             type: string
             default: "0"
@@ -977,6 +982,9 @@ paths:
                           open_event_count:
                             type: integer
                             description: Present only with `include_counts=1`. Number of those games with at least one currently open price after the request's filters.
+                          book_count:
+                            type: integer
+                            description: Present only with `include_counts=1`. Number of distinct sportsbooks with at least one price for this market after the request's filters.
                 properties:
                   '1':
                     type: array
@@ -991,6 +999,9 @@ paths:
                             open_event_count:
                               type: integer
                               description: Present only with `include_counts=1`. Number of those games with at least one currently open price after the request's filters.
+                            book_count:
+                              type: integer
+                              description: Present only with `include_counts=1`. Number of distinct sportsbooks with at least one price for this market after the request's filters.
                     description: Optional illustrated entry copied from the real example. Actual response keys vary by sport ID, with the available market definitions for each sport.
                 description: Dictionary keyed by sport ID, with the available market definitions for each sport. The optional concrete key shown in the field reference illustrates one captured entry; all other keys follow additionalProperties.
               example:
@@ -1097,7 +1108,7 @@ paths:
           required: true
           schema:
             type: integer
-          description: "Sport ID. Common values: 1=NCAAF, 2=NFL, 3=MLB, 4=NBA, 5=NCAAB, 6=NHL, 7=UFC, 8=WNBA, 9=CFL, 10=MLS, 11=EPL, 16=UEFA Champions League, 17=UEFA Europa League (listed as UEFAEURO; 33 returns no events), 34=Liga MX, 38=ATP Tennis, 39=WTA Tennis, 40=PGA Tour Golf, 41=Formula 1, 44=Copa del Rey, 45=Coupe de France (schedule only)\n"
+          description: "Sport ID. Common values: 1=NCAAF, 2=NFL, 3=MLB, 4=NBA, 5=NCAAB, 6=NHL, 7=UFC, 8=WNBA, 10=MLS, 11=EPL, 16=UEFA Champions League, 17=UEFA Europa League (listed as UEFAEURO; 33 returns no events), 34=Liga MX, 38=ATP Tennis, 39=WTA Tennis, 40=PGA Tour Golf, 41=Formula 1, 44=Copa del Rey, 45=Coupe de France (schedule only)\n"
       responses:
         '200':
           description: List of teams
@@ -1188,7 +1199,7 @@ paths:
           required: true
           schema:
             type: integer
-          description: "Sport ID. Common values: 1=NCAAF, 2=NFL, 3=MLB, 4=NBA, 5=NCAAB, 6=NHL, 7=UFC, 8=WNBA, 9=CFL, 10=MLS, 11=EPL, 16=UEFA Champions League, 17=UEFA Europa League (listed as UEFAEURO; 33 returns no events), 34=Liga MX, 38=ATP Tennis, 39=WTA Tennis, 40=PGA Tour Golf, 41=Formula 1, 44=Copa del Rey, 45=Coupe de France (schedule only)\n"
+          description: "Sport ID. Common values: 1=NCAAF, 2=NFL, 3=MLB, 4=NBA, 5=NCAAB, 6=NHL, 7=UFC, 8=WNBA, 10=MLS, 11=EPL, 16=UEFA Champions League, 17=UEFA Europa League (listed as UEFAEURO; 33 returns no events), 34=Liga MX, 38=ATP Tennis, 39=WTA Tennis, 40=PGA Tour Golf, 41=Formula 1, 44=Copa del Rey, 45=Coupe de France (schedule only)\n"
         - name: date
           in: path
           required: true
@@ -1237,7 +1248,7 @@ paths:
               - "true"
               - "false"
             default: "false"
-          description: Only return main lines (primary odds, not alternates). On opening and closing endpoints, this selects main lines in the snapshot. Use history to follow which line was main at each timestamp.
+          description: Only return main lines (primary odds, not alternates). On opening and closing endpoints, this selects main lines in the snapshot. Use history to follow which line was main at each timestamp. A live moneyline with only one side on offer is not a main line.
         - name: hide_closed
           in: query
           schema:
@@ -1991,7 +2002,7 @@ paths:
           required: true
           schema:
             type: integer
-          description: "Sport ID. Common values: 1=NCAAF, 2=NFL, 3=MLB, 4=NBA, 5=NCAAB, 6=NHL, 7=UFC, 8=WNBA, 9=CFL, 10=MLS, 11=EPL, 16=UEFA Champions League, 17=UEFA Europa League (listed as UEFAEURO; 33 returns no events), 34=Liga MX, 38=ATP Tennis, 39=WTA Tennis, 40=PGA Tour Golf, 41=Formula 1, 44=Copa del Rey, 45=Coupe de France (schedule only)\n"
+          description: "Sport ID. Common values: 1=NCAAF, 2=NFL, 3=MLB, 4=NBA, 5=NCAAB, 6=NHL, 7=UFC, 8=WNBA, 10=MLS, 11=EPL, 16=UEFA Champions League, 17=UEFA Europa League (listed as UEFAEURO; 33 returns no events), 34=Liga MX, 38=ATP Tennis, 39=WTA Tennis, 40=PGA Tour Golf, 41=Formula 1, 44=Copa del Rey, 45=Coupe de France (schedule only)\n"
         - name: offset
           in: query
           schema:
@@ -2104,7 +2115,7 @@ paths:
           required: true
           schema:
             type: integer
-          description: "Sport ID. Common values: 1=NCAAF, 2=NFL, 3=MLB, 4=NBA, 5=NCAAB, 6=NHL, 7=UFC, 8=WNBA, 9=CFL, 10=MLS, 11=EPL, 16=UEFA Champions League, 17=UEFA Europa League (listed as UEFAEURO; 33 returns no events), 34=Liga MX, 38=ATP Tennis, 39=WTA Tennis, 40=PGA Tour Golf, 41=Formula 1, 44=Copa del Rey, 45=Coupe de France (schedule only)\n"
+          description: "Sport ID. Common values: 1=NCAAF, 2=NFL, 3=MLB, 4=NBA, 5=NCAAB, 6=NHL, 7=UFC, 8=WNBA, 10=MLS, 11=EPL, 16=UEFA Champions League, 17=UEFA Europa League (listed as UEFAEURO; 33 returns no events), 34=Liga MX, 38=ATP Tennis, 39=WTA Tennis, 40=PGA Tour Golf, 41=Formula 1, 44=Copa del Rey, 45=Coupe de France (schedule only)\n"
       responses:
         '200':
           description: List of divisions
@@ -2170,7 +2181,7 @@ paths:
           required: true
           schema:
             type: integer
-          description: "Sport ID. Common values: 1=NCAAF, 2=NFL, 3=MLB, 4=NBA, 5=NCAAB, 6=NHL, 7=UFC, 8=WNBA, 9=CFL, 10=MLS, 11=EPL, 16=UEFA Champions League, 17=UEFA Europa League (listed as UEFAEURO; 33 returns no events), 34=Liga MX, 38=ATP Tennis, 39=WTA Tennis, 40=PGA Tour Golf, 41=Formula 1, 44=Copa del Rey, 45=Coupe de France (schedule only)\n"
+          description: "Sport ID. Common values: 1=NCAAF, 2=NFL, 3=MLB, 4=NBA, 5=NCAAB, 6=NHL, 7=UFC, 8=WNBA, 10=MLS, 11=EPL, 16=UEFA Champions League, 17=UEFA Europa League (listed as UEFAEURO; 33 returns no events), 34=Liga MX, 38=ATP Tennis, 39=WTA Tennis, 40=PGA Tour Golf, 41=Formula 1, 44=Copa del Rey, 45=Coupe de France (schedule only)\n"
       responses:
         '200':
           description: List of conferences
@@ -2248,7 +2259,7 @@ paths:
           required: true
           schema:
             type: integer
-          description: "Sport ID. Common values: 1=NCAAF, 2=NFL, 3=MLB, 4=NBA, 5=NCAAB, 6=NHL, 7=UFC, 8=WNBA, 9=CFL, 10=MLS, 11=EPL, 16=UEFA Champions League, 17=UEFA Europa League (listed as UEFAEURO; 33 returns no events), 34=Liga MX, 38=ATP Tennis, 39=WTA Tennis, 40=PGA Tour Golf, 41=Formula 1, 44=Copa del Rey, 45=Coupe de France (schedule only)\n"
+          description: "Sport ID. Common values: 1=NCAAF, 2=NFL, 3=MLB, 4=NBA, 5=NCAAB, 6=NHL, 7=UFC, 8=WNBA, 10=MLS, 11=EPL, 16=UEFA Champions League, 17=UEFA Europa League (listed as UEFAEURO; 33 returns no events), 34=Liga MX, 38=ATP Tennis, 39=WTA Tennis, 40=PGA Tour Golf, 41=Formula 1, 44=Copa del Rey, 45=Coupe de France (schedule only)\n"
         - name: date
           in: path
           required: true
@@ -2848,7 +2859,7 @@ paths:
           required: true
           schema:
             type: integer
-          description: "Sport ID. Common values: 1=NCAAF, 2=NFL, 3=MLB, 4=NBA, 5=NCAAB, 6=NHL, 7=UFC, 8=WNBA, 9=CFL, 10=MLS, 11=EPL, 16=UEFA Champions League, 17=UEFA Europa League (listed as UEFAEURO; 33 returns no events), 34=Liga MX, 38=ATP Tennis, 39=WTA Tennis, 40=PGA Tour Golf, 41=Formula 1, 44=Copa del Rey, 45=Coupe de France (schedule only)\n"
+          description: "Sport ID. Common values: 1=NCAAF, 2=NFL, 3=MLB, 4=NBA, 5=NCAAB, 6=NHL, 7=UFC, 8=WNBA, 10=MLS, 11=EPL, 16=UEFA Champions League, 17=UEFA Europa League (listed as UEFAEURO; 33 returns no events), 34=Liga MX, 38=ATP Tennis, 39=WTA Tennis, 40=PGA Tour Golf, 41=Formula 1, 44=Copa del Rey, 45=Coupe de France (schedule only)\n"
         - name: date
           in: path
           required: true
@@ -3434,7 +3445,7 @@ paths:
           required: true
           schema:
             type: integer
-          description: "Sport ID. Common values: 1=NCAAF, 2=NFL, 3=MLB, 4=NBA, 5=NCAAB, 6=NHL, 7=UFC, 8=WNBA, 9=CFL, 10=MLS, 11=EPL, 16=UEFA Champions League, 17=UEFA Europa League (listed as UEFAEURO; 33 returns no events), 34=Liga MX, 38=ATP Tennis, 39=WTA Tennis, 40=PGA Tour Golf, 41=Formula 1, 44=Copa del Rey, 45=Coupe de France (schedule only)\n"
+          description: "Sport ID. Common values: 1=NCAAF, 2=NFL, 3=MLB, 4=NBA, 5=NCAAB, 6=NHL, 7=UFC, 8=WNBA, 10=MLS, 11=EPL, 16=UEFA Champions League, 17=UEFA Europa League (listed as UEFAEURO; 33 returns no events), 34=Liga MX, 38=ATP Tennis, 39=WTA Tennis, 40=PGA Tour Golf, 41=Formula 1, 44=Copa del Rey, 45=Coupe de France (schedule only)\n"
         - name: date
           in: path
           required: true
@@ -3478,7 +3489,7 @@ paths:
           required: false
         - name: include_counts
           in: query
-          description: Set to 1 to add event_count and open_event_count to each market definition. Omitted and all other values keep the legacy response shape.
+          description: Set to 1 to add event_count, open_event_count and book_count to each market definition. Omitted and all other values keep the legacy response shape.
           schema:
             type: string
             default: "0"
@@ -3513,6 +3524,9 @@ paths:
                           open_event_count:
                             type: integer
                             description: Present only with `include_counts=1`. Number of those games with at least one currently open price after the request's filters.
+                          book_count:
+                            type: integer
+                            description: Present only with `include_counts=1`. Number of distinct sportsbooks with at least one price for this market after the request's filters.
                 properties:
                   '4':
                     type: array
@@ -3527,6 +3541,9 @@ paths:
                             open_event_count:
                               type: integer
                               description: Present only with `include_counts=1`. Number of those games with at least one currently open price after the request's filters.
+                            book_count:
+                              type: integer
+                              description: Present only with `include_counts=1`. Number of distinct sportsbooks with at least one price for this market after the request's filters.
                     description: Optional illustrated entry copied from the real example. Actual response keys vary by sport ID, with the available market definitions for the requested sport.
                 description: Dictionary keyed by sport ID, with the available market definitions for the requested sport. The optional concrete key shown in the field reference illustrates one captured entry; all other keys follow additionalProperties.
               example:
@@ -3601,7 +3618,7 @@ paths:
                 $ref: "#/components/schemas/COS126V2Error"
               example:
                 error: market read timed out
-      description: "Lists available market definitions for one sport and caller-local date. With include_counts=1 each definition also reports the number of distinct matching sportsbooks; filters constrain the count.\n\nAuthenticate server-side using X-TheRundown-Key, or the legacy key query parameter. Availability, bookmaker/period filters, history depth and data delay follow the API key’s plan. This endpoint consumes zero data points."
+      description: "Lists available market definitions for one sport and caller-local date. With include_counts=1 each definition also has the number of matching games and sportsbooks. Your filters apply to these counts.\n\nAuthenticate server-side using X-TheRundown-Key, or the legacy key query parameter. Availability, bookmaker/period filters, history depth and data delay follow the API key’s plan. This endpoint consumes zero data points."
       security:
         - ApiKeyHeader: []
         - ApiKeyQuery: []
@@ -3665,7 +3682,7 @@ paths:
               - "true"
               - "false"
             default: "false"
-          description: Only return main lines (primary odds, not alternates). On opening and closing endpoints, this selects main lines in the snapshot. Use history to follow which line was main at each timestamp.
+          description: Only return main lines (primary odds, not alternates). On opening and closing endpoints, this selects main lines in the snapshot. Use history to follow which line was main at each timestamp. A live moneyline with only one side on offer is not a main line.
         - name: hide_closed
           in: query
           schema:
@@ -4908,7 +4925,7 @@ paths:
             default: 1000
             maximum: 5000
             minimum: 1
-          description: 'Maximum rows on each page, default 1000. A value above 5000 returns up to 5000 rows; zero, a negative number, or a non-numeric value uses 1000. Without `main_line`, the limit applies to each requested market, and one response carries at most 15,000 rows. With `main_line=true`, it applies to the whole response.'
+          description: 'Maximum rows on each page, default 1000. A value above 5000 returns up to 5000 rows; zero, a negative number, or a non-numeric value uses 1000. Without `main_line`, the limit applies to each requested market, and one response carries at most 15,000 rows. With `main_line=true`, it applies to the whole response. This route takes 10 requests per second for your whole account, and a request counts once for every 1,000 of its limit: five times with `limit=5000`, however few rows come back.'
         - name: cursor
           in: query
           required: false
@@ -5009,13 +5026,13 @@ paths:
               example:
                 error: Account suspended
         '429':
-          description: Burst throttle or data-point cap reached. Honor Retry-After when returned.
+          description: Burst throttle, the history limit of 10 requests per second, or data-point cap reached. Honor Retry-After when returned.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/COS126V2Error"
               example:
-                error: Rate limit exceeded
+                error: History request rate limit exceeded; retry after one second
         '500':
           description: Unexpected encoding or database/service failure. Unhandled failures can have an empty body.
           content:
@@ -5233,7 +5250,7 @@ paths:
           in: query
           schema:
             type: string
-          description: Filter by line value
+          description: Exact line to match. Positive spreads need their plus sign, such as `+3.5`. If you write the URL yourself, send that as `%2B3.5`.
         - name: from
           in: query
           schema:
@@ -5523,7 +5540,7 @@ paths:
         - name: stat_ids
           in: query
           required: false
-          description: Legacy alias of stats_ids. Used only when stats_ids is absent; at most12 nonempty IDs.
+          description: Legacy alias of stats_ids. Used only when stats_ids is absent; at most 12 nonempty IDs.
           schema:
             type: string
           deprecated: true
@@ -5693,7 +5710,7 @@ paths:
         - name: stat_ids
           in: query
           required: false
-          description: Legacy alias of stats_ids. Used only when stats_ids is absent; at most12 nonempty IDs.
+          description: Legacy alias of stats_ids. Used only when stats_ids is absent; at most 12 nonempty IDs.
           schema:
             type: string
           deprecated: true
@@ -5859,7 +5876,7 @@ paths:
       tags:
         - V2 Events
       summary: Get play-by-play for an event
-      description: "Returns the play-by-play timeline for a live or completed event: one entry per play with description, period, game clock, running score, and (as attribution rolls out) the players involved. Live game state and play-by-play require an **Ultra plan or higher**; keys on lower tiers receive a `403`. The companion `live_game_state` snapshot (current inning/quarter, count, base runners, possession, and more) is embedded on live event payloads for entitled keys. Also available for streaming via the `plays` channel on the V2 WebSocket.\n\n\nAuthenticate server-side using X-TheRundown-Key, or the legacy key query parameter. Availability, bookmaker/period filters, history depth and data delay follow the API key’s plan. Each returned play counts as one scores data point; read X-Datapoints for the response total."
+      description: "Returns the play-by-play timeline for a live or completed event: one entry per play with description, period, game clock, running score and the players involved. Live game state and play-by-play require an **Ultra plan or higher**; keys on lower tiers receive a `403`. The companion `live_game_state` snapshot (current inning/quarter, count, base runners, possession, and more) is embedded on live event payloads for entitled keys. Also available for streaming via the `plays` channel on the V2 WebSocket.\n\n\nAuthenticate server-side using X-TheRundown-Key, or the legacy key query parameter. Availability, bookmaker/period filters, history depth and data delay follow the API key’s plan. Each returned play counts as one scores data point; read X-Datapoints for the response total."
       parameters:
         - name: eventID
           in: path
@@ -5884,7 +5901,7 @@ paths:
           schema:
             type: integer
             minimum: 1
-          description: 'Catch-up cursor: returns plays with `sequence` higher than this value, oldest first, up to `limit`. Pass the highest `sequence` you already have to fetch newer plays; if a page returns `limit` plays, repeat with the new highest `sequence`. Cannot be combined with `before_sequence` (HTTP 400). `0` or a non-numeric value is ignored.'
+          description: 'Catch-up cursor: returns plays with `sequence` higher than this value, oldest first, up to `limit`. Pass the highest `sequence` you already have to fetch newer plays; if a page returns `limit` plays, repeat with the new highest `sequence`. Cannot be combined with `before_sequence` (HTTP 400). `0` or a non-numeric value is ignored, and you get the newest plays.'
       responses:
         '200':
           description: Play-by-play timeline
@@ -6011,7 +6028,7 @@ paths:
             type: string
         - name: sport_id
           in: query
-          description: One positive sport ID between1 and4294967295. Unknown valid IDs return an empty list; invalid IDs return 400.
+          description: One positive sport ID between 1 and 4294967295. Unknown valid IDs return an empty list; invalid IDs return 400.
           schema:
             type: integer
             format: int64
@@ -6162,7 +6179,7 @@ paths:
             default: 1000
             maximum: 5000
             minimum: 1
-          description: Maximum returned delta rows. Default1000; invalid or nonpositive values use1000 and values above5000 are capped.
+          description: Maximum returned delta rows. Default 1000; invalid or nonpositive values use 1000 and values above 5000 are capped.
         - name: affiliate_visibility_token
           in: query
           required: false
@@ -6599,7 +6616,7 @@ paths:
           required: true
           schema:
             type: integer
-          description: "Sport ID. Common values: 1=NCAAF, 2=NFL, 3=MLB, 4=NBA, 5=NCAAB, 6=NHL, 7=UFC, 8=WNBA, 9=CFL, 10=MLS, 11=EPL, 16=UEFA Champions League, 17=UEFA Europa League (listed as UEFAEURO; 33 returns no events), 34=Liga MX, 38=ATP Tennis, 39=WTA Tennis, 40=PGA Tour Golf, 41=Formula 1, 44=Copa del Rey, 45=Coupe de France (schedule only)\n"
+          description: "Sport ID. Common values: 1=NCAAF, 2=NFL, 3=MLB, 4=NBA, 5=NCAAB, 6=NHL, 7=UFC, 8=WNBA, 10=MLS, 11=EPL, 16=UEFA Champions League, 17=UEFA Europa League (listed as UEFAEURO; 33 returns no events), 34=Liga MX, 38=ATP Tennis, 39=WTA Tennis, 40=PGA Tour Golf, 41=Formula 1, 44=Copa del Rey, 45=Coupe de France (schedule only)\n"
         - name: from
           in: query
           schema:
@@ -6641,7 +6658,7 @@ paths:
           in: query
           schema:
             type: string
-          description: Comma-separated market IDs, intersected with the future-class market set (1141 = Tournament Winner on every futures sport; golf adds 1392–1396). When omitted, all future-class markets are returned. Game-market IDs match no markets here (events still return, with empty markets arrays).
+          description: Comma-separated market IDs, intersected with the future-class market set (1141 = Tournament Winner on every futures sport). `GET /api/v2/markets?class=future` lists the whole set. When omitted, all future-class markets are returned. Game-market IDs match no markets here (events still return, with empty markets arrays).
           example: "1141"
         - name: affiliate_ids
           in: query
@@ -6989,7 +7006,7 @@ paths:
           required: true
           schema:
             type: integer
-          description: "Sport ID. Common values: 1=NCAAF, 2=NFL, 3=MLB, 4=NBA, 5=NCAAB, 6=NHL, 7=UFC, 8=WNBA, 9=CFL, 10=MLS, 11=EPL, 16=UEFA Champions League, 17=UEFA Europa League (listed as UEFAEURO; 33 returns no events), 34=Liga MX, 38=ATP Tennis, 39=WTA Tennis, 40=PGA Tour Golf, 41=Formula 1, 44=Copa del Rey, 45=Coupe de France (schedule only)\n"
+          description: "Sport ID. Common values: 1=NCAAF, 2=NFL, 3=MLB, 4=NBA, 5=NCAAB, 6=NHL, 7=UFC, 8=WNBA, 10=MLS, 11=EPL, 16=UEFA Champions League, 17=UEFA Europa League (listed as UEFAEURO; 33 returns no events), 34=Liga MX, 38=ATP Tennis, 39=WTA Tennis, 40=PGA Tour Golf, 41=Formula 1, 44=Copa del Rey, 45=Coupe de France (schedule only)\n"
         - name: eventID
           in: path
           required: true
@@ -7399,7 +7416,7 @@ paths:
                 type: string
                 description: Plain-text failure message; unhandled failures can have an empty body.
               example: internal error
-      description: "Returns normalized players currently associated with a canonical team ID. Use the player IDs for participant filters and player statistics; unknown team IDs return an empty players array.\n\nAuthenticate server-side using X-TheRundown-Key, or the legacy key query parameter. Availability, bookmaker/period filters, history depth and data delay follow the API key’s plan. This endpoint consumes zero data points."
+      description: "Returns every player saved under a canonical team ID, including former players. For the current roster, keep the players whose `active` is `true`. Use the player IDs for participant filters and player statistics; unknown team IDs return an empty players array.\n\nAuthenticate server-side using X-TheRundown-Key, or the legacy key query parameter. Availability, bookmaker/period filters, history depth and data delay follow the API key’s plan. This endpoint consumes zero data points."
       security:
         - ApiKeyHeader: []
         - ApiKeyQuery: []
@@ -7426,17 +7443,17 @@ paths:
           in: query
           schema:
             type: integer
-          description: 'Season year as an integer. Omit for the key policy’s current league season (legacy policy: current calendar year). Invalid integers return 400 text/plain: Invalid year parameter.'
+          description: 'Season year, such as `2027` for the 2026-27 NBA season. Send it with every request. Without it, accounts created before September 7, 2026 get the current calendar year, and newer accounts get the current season of the sport. Invalid integers return 400 text/plain: Invalid year parameter.'
         - name: season_type
           in: query
           schema:
             type: string
             default: "2"
-          description: Season type ID, default 2 (regular season). Use the season_types reference to discover source-specific values.
+          description: 'Season type ID. Default `2`, the regular season in most sports; `3` is the postseason. Send `1` for the career record of a UFC fighter.'
         - name: stat_ids
           in: query
           required: false
-          description: Legacy alias of stats_ids. Used only when stats_ids is absent; at most12 nonempty IDs.
+          description: Legacy alias of stats_ids. Used only when stats_ids is absent; at most 12 nonempty IDs.
           schema:
             type: string
           deprecated: true
@@ -7532,7 +7549,7 @@ paths:
                 error: Statistics metadata is temporarily unavailable
                 code: stats_metadata_unavailable
                 retryable: true
-      description: "Returns team season aggregates for a canonical team. Without year, the new-account policy uses the current league season; legacy policy uses the current calendar year. season_type defaults to regular season (2).\n\nAuthenticate server-side using X-TheRundown-Key, or the legacy key query parameter. Availability, bookmaker/period filters, history depth and data delay follow the API key’s plan. Production statistics use the key’s game, season, history and live-stat capabilities; see [Stats Access](/guides/stats-access). Missing capabilities return 403 and unresolved policy/metadata returns non-billable 503. Each returned stat value counts as one data point; read X-Datapoints for the response total."
+      description: "Returns team season aggregates for a canonical team. Send `year` with every request, such as `2027` for the 2026-27 NBA season: without it, accounts created before September 7, 2026 get the current calendar year, and newer accounts get the current season of the sport. `season_type` defaults to `2`, the regular season in most sports. For UFC fighters, send `1`.\n\nAuthenticate server-side using X-TheRundown-Key, or the legacy key query parameter. Availability, bookmaker/period filters, history depth and data delay follow the API key’s plan. Production statistics use the key’s game, season, history and live-stat capabilities; see [Stats Access](/guides/stats-access). Missing capabilities return 403 and unresolved policy/metadata returns non-billable 503. Each returned stat value counts as one data point; read X-Datapoints for the response total."
       security:
         - ApiKeyHeader: []
         - ApiKeyQuery: []
@@ -7564,17 +7581,17 @@ paths:
           in: query
           schema:
             type: integer
-          description: 'Season year as an integer. Omit for the key policy’s current league season (legacy policy: current calendar year). Invalid integers return 400 text/plain: Invalid year parameter.'
+          description: 'Season year, such as `2027` for the 2026-27 NBA season. Send it with every request. Without it, accounts created before September 7, 2026 get the current calendar year, and newer accounts get the current season of the sport. Invalid integers return 400 text/plain: Invalid year parameter.'
         - name: season_type
           in: query
           schema:
             type: string
             default: "2"
-          description: Season type ID, default 2 (regular season). Use the season_types reference to discover source-specific values.
+          description: 'Season type ID. Default `2`, the regular season in most sports and the season so far in soccer; `3` is the postseason. For one stage of a soccer competition, send its ID from `GET /api/v2/season_types`.'
         - name: stat_ids
           in: query
           required: false
-          description: Legacy alias of stats_ids. Used only when stats_ids is absent; at most12 nonempty IDs.
+          description: Legacy alias of stats_ids. Used only when stats_ids is absent; at most 12 nonempty IDs.
           schema:
             type: string
           deprecated: true
@@ -7748,7 +7765,7 @@ paths:
                 error: Statistics metadata is temporarily unavailable
                 code: stats_metadata_unavailable
                 retryable: true
-      description: "Returns season aggregates for players on a canonical team, optionally filtered by player and stat IDs. Without year, the current league season is selected for a policy-governed key; legacy policy uses the calendar year.\n\nAuthenticate server-side using X-TheRundown-Key, or the legacy key query parameter. Availability, bookmaker/period filters, history depth and data delay follow the API key’s plan. Production statistics use the key’s game, season, history and live-stat capabilities; see [Stats Access](/guides/stats-access). Missing capabilities return 403 and unresolved policy/metadata returns non-billable 503. Each returned stat value counts as one data point; read X-Datapoints for the response total."
+      description: "Returns season aggregates for players on a canonical team, optionally filtered by player and stat IDs. Send `year` with every request, such as `2027` for the 2026-27 NBA season: without it, accounts created before September 7, 2026 get the current calendar year, and newer accounts get the current season of the sport. `season_type` defaults to `2`, the regular season in most sports and the season so far in soccer.\n\nAuthenticate server-side using X-TheRundown-Key, or the legacy key query parameter. Availability, bookmaker/period filters, history depth and data delay follow the API key’s plan. Production statistics use the key’s game, season, history and live-stat capabilities; see [Stats Access](/guides/stats-access). Missing capabilities return 403 and unresolved policy/metadata returns non-billable 503. Each returned stat value counts as one data point; read X-Datapoints for the response total."
       security:
         - ApiKeyHeader: []
         - ApiKeyQuery: []
@@ -8481,7 +8498,10 @@ paths:
         }
         ```
 
-        **Queue**: 1024-message buffer per client. If the client falls behind, messages are dropped.
+        **Queue**: Up to 8,192 messages can wait for a slow client. If more are waiting, the
+        server sends an `error` message with code `buffer_overflow` and closes the connection.
+        Reconnect and load the current state again over REST. An `error` message has neither
+        `meta` nor `data`.
       parameters:
         - $ref: "#/components/parameters/AffiliateIDsQuery"
         - name: sport_ids
@@ -8619,9 +8639,18 @@ paths:
         (`snapshot` frames, then `snapshot_complete`) before deltas begin; an active
         subscription can request a fresh snapshot at any time with
         `{"action":"snapshot","id":"p1"}`. Snapshot requests need a bounded scope and
-        are metered as data points like the equivalent REST reads. Snapshots are not
-        supported on `stats`; a request returns `snapshot_error` with code
-        `unsupported_snapshot`. A `live` snapshot does not include a game-stat baseline.
+        are metered as data points like the equivalent REST reads. The `stats`
+        channel has no snapshot data: a request returns only `snapshot_complete`. A `live` snapshot does not include a game-stat baseline.
+
+        **Resume**: after a short disconnect, `markets` and `plays` can send what you
+        missed. Add `resume` to the `params` of your `subscribe` message:
+        `{"markets":{"since_ms":<meta.timestamp_ms of the last update you received>}}` or
+        `{"plays":{"<eventID>":<last sequence>}}`. If the server no longer has all the
+        missed price updates, the `markets` subscription ends with the error
+        `resume_window_expired`. Then subscribe again without `resume` and load the
+        current prices with a snapshot or over REST. See
+        [Markets Resume](/api-reference/v2/websocket#markets-resume) and
+        [Durable Play Resume](/api-reference/v2/websocket#durable-play-resume).
 
         **Errors**: `{"type":"error","id":"...","code":"...","message":"..."}` with codes
         `forbidden` (plays/stats/live without Ultra+), `invalid_channel`, `missing_id`,
@@ -9395,7 +9424,7 @@ paths:
                     type: array
                     items:
                       $ref: "#/components/schemas/V1Moneyline"
-                    description: Full-game history rows, omitted when there are none or a grouped response is requested.
+                    description: 'Full-game history rows. An empty array when no row matches, for example when `affiliate_ids` leaves out the line''s sportsbook. Left out when a grouped response is requested.'
                   moneyline_periods:
                     allOf:
                       - $ref: "#/components/schemas/V1MoneylineHistoryPeriods"
@@ -9495,7 +9524,7 @@ paths:
                 $ref: "#/components/schemas/V1RESTError"
               example:
                 error: affiliate visibility changed while reading response; retry request
-      description: 'Returns recorded moneyline price changes for one sportsbook line, newest first. Without `include`, the response contains full-game pregame history. Each page has up to `limit` rows per period, 1,000 by default. While `meta.has_more` is `true`, older rows are left: send the same request again with `cursor` set to `meta.next_cursor`. Authenticate with `X-TheRundown-Key` (recommended) or the `key` query parameter. Available to API plans within their allowed sportsbooks, periods, live-odds access and data-delay settings. Returned odds and score data are metered according to the plan; `X-Datapoints` and, when present, `X-Datapoints-Breakdown` report the response count. Each returned history row contributes one data point, summed across included periods. '
+      description: 'Returns recorded moneyline price changes for one sportsbook line, newest first. Without `include`, the response contains full-game pregame history. Each page has up to `limit` rows per period, 1,000 by default. While `meta.has_more` is `true`, older rows are left: send the same request again with `cursor` set to `meta.next_cursor`. A page can hold fewer rows than `limit` and still have more, so stop only when `has_more` is `false`. Authenticate with `X-TheRundown-Key` (recommended) or the `key` query parameter. Available to API plans within their allowed sportsbooks, periods, live-odds access and data-delay settings. Returned odds and score data are metered according to the plan; `X-Datapoints` and, when present, `X-Datapoints-Breakdown` report the response count. Each returned history row contributes one data point, summed across included periods. '
       security:
         - ApiKeyHeader: []
         - ApiKeyQuery: []
@@ -9543,7 +9572,7 @@ paths:
                     type: array
                     items:
                       $ref: "#/components/schemas/V1Spread"
-                    description: Full-game history rows, omitted when there are none or a grouped response is requested.
+                    description: 'Full-game history rows. An empty array when no row matches, for example when `affiliate_ids` leaves out the line''s sportsbook. Left out when a grouped response is requested.'
                   spread_periods:
                     allOf:
                       - $ref: "#/components/schemas/V1SpreadHistoryPeriods"
@@ -9647,7 +9676,7 @@ paths:
                 $ref: "#/components/schemas/V1RESTError"
               example:
                 error: affiliate visibility changed while reading response; retry request
-      description: 'Returns recorded spread and handicap price changes for one sportsbook line, newest first. Without `include`, the response contains full-game pregame history. Each page has up to `limit` rows per period, 1,000 by default. While `meta.has_more` is `true`, older rows are left: send the same request again with `cursor` set to `meta.next_cursor`. Authenticate with `X-TheRundown-Key` (recommended) or the `key` query parameter. Available to API plans within their allowed sportsbooks, periods, live-odds access and data-delay settings. Returned odds and score data are metered according to the plan; `X-Datapoints` and, when present, `X-Datapoints-Breakdown` report the response count. Each returned history row contributes one data point, summed across included periods. '
+      description: 'Returns recorded spread and handicap price changes for one sportsbook line, newest first. Without `include`, the response contains full-game pregame history. Each page has up to `limit` rows per period, 1,000 by default. While `meta.has_more` is `true`, older rows are left: send the same request again with `cursor` set to `meta.next_cursor`. A page can hold fewer rows than `limit` and still have more, so stop only when `has_more` is `false`. Authenticate with `X-TheRundown-Key` (recommended) or the `key` query parameter. Available to API plans within their allowed sportsbooks, periods, live-odds access and data-delay settings. Returned odds and score data are metered according to the plan; `X-Datapoints` and, when present, `X-Datapoints-Breakdown` report the response count. Each returned history row contributes one data point, summed across included periods. '
       security:
         - ApiKeyHeader: []
         - ApiKeyQuery: []
@@ -9695,7 +9724,7 @@ paths:
                     type: array
                     items:
                       $ref: "#/components/schemas/V1Total"
-                    description: Full-game history rows, omitted when there are none or a grouped response is requested.
+                    description: 'Full-game history rows. An empty array when no row matches, for example when `affiliate_ids` leaves out the line''s sportsbook. Left out when a grouped response is requested.'
                   total_periods:
                     allOf:
                       - $ref: "#/components/schemas/V1TotalHistoryPeriods"
@@ -9799,7 +9828,7 @@ paths:
                 $ref: "#/components/schemas/V1RESTError"
               example:
                 error: affiliate visibility changed while reading response; retry request
-      description: 'Returns recorded over/under total price changes for one sportsbook line, newest first. Without `include`, the response contains full-game pregame history. Each page has up to `limit` rows per period, 1,000 by default. While `meta.has_more` is `true`, older rows are left: send the same request again with `cursor` set to `meta.next_cursor`. Authenticate with `X-TheRundown-Key` (recommended) or the `key` query parameter. Available to API plans within their allowed sportsbooks, periods, live-odds access and data-delay settings. Returned odds and score data are metered according to the plan; `X-Datapoints` and, when present, `X-Datapoints-Breakdown` report the response count. Each returned history row contributes one data point, summed across included periods. '
+      description: 'Returns recorded over/under total price changes for one sportsbook line, newest first. Without `include`, the response contains full-game pregame history. Each page has up to `limit` rows per period, 1,000 by default. While `meta.has_more` is `true`, older rows are left: send the same request again with `cursor` set to `meta.next_cursor`. A page can hold fewer rows than `limit` and still have more, so stop only when `has_more` is `false`. Authenticate with `X-TheRundown-Key` (recommended) or the `key` query parameter. Available to API plans within their allowed sportsbooks, periods, live-odds access and data-delay settings. Returned odds and score data are metered according to the plan; `X-Datapoints` and, when present, `X-Datapoints-Breakdown` report the response count. Each returned history row contributes one data point, summed across included periods. '
       security:
         - ApiKeyHeader: []
         - ApiKeyQuery: []
@@ -9980,7 +10009,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/V1RESTError"
-      description: 'Lists the sport IDs and names used by the API. Use these IDs in sport-scoped paths. No API key is required. This metadata response reports `X-Datapoints: 0`; authenticated requests still follow account and request-rate limits. '
+      description: 'Lists the sport IDs and names used by the API. Use these IDs in sport-scoped paths. No API key is required. This metadata response uses no data points, so it has no `X-Datapoints` header. Authenticated requests still follow account and request-rate limits. '
       parameters: []
   /api/v1/sports/{sportID}/teams:
     get:
@@ -10066,7 +10095,7 @@ paths:
               schema:
                 type: string
               example: internal error
-      description: 'Lists normalized teams or individual competitors for one exact sport ID, with available conference/division metadata. An unknown sport returns an empty teams list. Authenticate with `X-TheRundown-Key` (recommended) or the `key` query parameter. Available to API plans within their allowed sportsbooks, periods, live-odds access and data-delay settings. This metadata response reports `X-Datapoints: 0`; authenticated requests still follow account and request-rate limits. '
+      description: 'Lists normalized teams or individual competitors for one exact sport ID, with available conference/division metadata. An unknown sport returns an empty teams list. Authenticate with `X-TheRundown-Key` (recommended) or the `key` query parameter. Available to API plans within their allowed sportsbooks, periods, live-odds access and data-delay settings. This metadata response uses no data points, so it has no `X-Datapoints` header. Authenticated requests still follow account and request-rate limits. '
       security:
         - ApiKeyHeader: []
         - ApiKeyQuery: []
@@ -10143,7 +10172,7 @@ paths:
               schema:
                 type: string
               example: internal error
-      description: 'Lists the divisions defined for one sport. Use the returned division IDs to filter event schedules and dated event listings. Unknown sports return an empty list. Authenticate with `X-TheRundown-Key` (recommended) or the `key` query parameter. Available to API plans within their allowed sportsbooks, periods, live-odds access and data-delay settings. This metadata response reports `X-Datapoints: 0`; authenticated requests still follow account and request-rate limits. '
+      description: 'Lists the divisions defined for one sport. Use the returned division IDs to filter event schedules and dated event listings. Unknown sports return an empty list. Authenticate with `X-TheRundown-Key` (recommended) or the `key` query parameter. Available to API plans within their allowed sportsbooks, periods, live-odds access and data-delay settings. This metadata response uses no data points, so it has no `X-Datapoints` header. Authenticated requests still follow account and request-rate limits. '
       security:
         - ApiKeyHeader: []
         - ApiKeyQuery: []
@@ -10218,7 +10247,7 @@ paths:
               schema:
                 type: string
               example: internal error
-      description: 'Lists the conferences defined for one sport. Use the returned conference IDs to filter event schedules and dated event listings. Unknown sports return an empty list. Authenticate with `X-TheRundown-Key` (recommended) or the `key` query parameter. Available to API plans within their allowed sportsbooks, periods, live-odds access and data-delay settings. This metadata response reports `X-Datapoints: 0`; authenticated requests still follow account and request-rate limits. '
+      description: 'Lists the conferences defined for one sport. Use the returned conference IDs to filter event schedules and dated event listings. Unknown sports return an empty list. Authenticate with `X-TheRundown-Key` (recommended) or the `key` query parameter. Available to API plans within their allowed sportsbooks, periods, live-odds access and data-delay settings. This metadata response uses no data points, so it has no `X-Datapoints` header. Authenticated requests still follow account and request-rate limits. '
       security:
         - ApiKeyHeader: []
         - ApiKeyQuery: []
@@ -10305,7 +10334,7 @@ paths:
                 $ref: "#/components/schemas/V1RESTError"
               example:
                 error: internal error
-      description: 'Lists the caller-local dates with upcoming events for one exact sport, retaining the previous local date while any of its events is unfinished. Use these date values to choose a dated events request. Canceled events count unless explicitly excluded. Authenticate with `X-TheRundown-Key` (recommended) or the `key` query parameter. Available to API plans within their allowed sportsbooks, periods, live-odds access and data-delay settings. This metadata response reports `X-Datapoints: 0`; authenticated requests still follow account and request-rate limits. '
+      description: 'Lists the caller-local dates with upcoming events for one exact sport, retaining the previous local date while any of its events is unfinished. Use these date values to choose a dated events request. Canceled events count unless explicitly excluded. Authenticate with `X-TheRundown-Key` (recommended) or the `key` query parameter. Available to API plans within their allowed sportsbooks, periods, live-odds access and data-delay settings. This metadata response uses no data points, so it has no `X-Datapoints` header. Authenticated requests still follow account and request-rate limits. '
       security:
         - ApiKeyHeader: []
         - ApiKeyQuery: []
@@ -10315,7 +10344,7 @@ paths:
       tags:
         - V1 Sports
       summary: Get event schedule for a sport
-      description: 'Lists scheduled event metadata without sportsbook prices. Use it to discover event IDs, normalized teams and start times before requesting odds. The exclusive `last_event_uuid` cursor pages the schedule in event-UUID order. Without a cursor, `from` bounds start times in the selected sort direction; with a cursor, the UUID bound replaces that date bound. Authenticate with `X-TheRundown-Key` (recommended) or the `key` query parameter. Available to API plans within their allowed sportsbooks, periods, live-odds access and data-delay settings. This metadata response reports `X-Datapoints: 0`; authenticated requests still follow account and request-rate limits. '
+      description: 'Lists scheduled event metadata without sportsbook prices. Use it to discover event IDs, normalized teams and start times before requesting odds. The exclusive `last_event_uuid` cursor pages the schedule in event-UUID order. Without a cursor, `from` bounds start times in the selected sort direction; with a cursor, the UUID bound replaces that date bound. Authenticate with `X-TheRundown-Key` (recommended) or the `key` query parameter. Available to API plans within their allowed sportsbooks, periods, live-odds access and data-delay settings. This metadata response uses no data points, so it has no `X-Datapoints` header. Authenticated requests still follow account and request-rate limits. '
       parameters:
         - $ref: "#/components/parameters/SportIDPath"
         - name: limit
@@ -12648,7 +12677,7 @@ paths:
       tags:
         - V1 Reference
       summary: List all sportsbooks/affiliates
-      description: 'Lists the enabled sportsbooks/affiliates and their public URLs/status. Include regions or sport-scoped status when needed. No API key is required. This metadata response reports `X-Datapoints: 0`; authenticated requests still follow account and request-rate limits. '
+      description: 'Lists the enabled sportsbooks/affiliates and their public URLs/status. Include regions or sport-scoped status when needed. No API key is required. This metadata response uses no data points, so it has no `X-Datapoints` header. Authenticated requests still follow account and request-rate limits. '
       security: []
       parameters:
         - name: include
@@ -12709,7 +12738,7 @@ paths:
       tags:
         - V1 Reference
       summary: List all sportsbooks (alias)
-      description: 'Alias of `/api/v1/affiliates`: lists the enabled sportsbooks and their public URLs/status. No API key is required. This metadata response reports `X-Datapoints: 0`; authenticated requests still follow account and request-rate limits. '
+      description: 'Alias of `/api/v1/affiliates`: lists the enabled sportsbooks and their public URLs/status. No API key is required. This metadata response uses no data points, so it has no `X-Datapoints` header. Authenticated requests still follow account and request-rate limits. '
       security: []
       parameters:
         - name: include
@@ -12832,7 +12861,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/V1RESTError"
-      description: 'Lists season types observed for games, grouped by sport metadata. Use the returned season type IDs in schedule filters. Unlike `/api/v2/season_types`, this V1 path requires authentication. Authenticate with `X-TheRundown-Key` (recommended) or the `key` query parameter. Available to API plans within their allowed sportsbooks, periods, live-odds access and data-delay settings. This metadata response reports `X-Datapoints: 0`; authenticated requests still follow account and request-rate limits. '
+      description: 'Lists season types observed for games, grouped by sport metadata. Use the returned season type IDs in schedule filters. Unlike `/api/v2/season_types`, this V1 path requires authentication. Authenticate with `X-TheRundown-Key` (recommended) or the `key` query parameter. Available to API plans within their allowed sportsbooks, periods, live-odds access and data-delay settings. This metadata response uses no data points, so it has no `X-Datapoints` header. Authenticated requests still follow account and request-rate limits. '
       security:
         - ApiKeyHeader: []
         - ApiKeyQuery: []
@@ -12855,11 +12884,14 @@ paths:
         - `affiliate_ids`: comma-separated affiliate IDs
         - `sport_ids`: comma-separated sport IDs (V1 messages only)
         - `event_ids`: comma-separated event IDs
-        - `date`: date filter in YYYY-MM-DD format (V1 messages only)
+        - `date`: date filter in YYYY-MM-DD format (V1 messages only). It drops messages without `event_date`, which is more than half of them. Use `event_ids` to select the games of a day
 
         **Heartbeat**: Every 15 seconds.
 
-        **Message queue**: 1024-message buffer. Messages dropped if client falls behind.
+        **Queue**: Up to 8,192 messages can wait for a slow client. If more are waiting, the
+        server sends an `error` message with code `buffer_overflow` and closes the connection.
+        Reconnect and load the current state again over REST. An `error` message has neither
+        `meta` nor `data`.
       parameters:
         - $ref: "#/components/parameters/AffiliateIDsQuery"
         - name: sport_ids
@@ -12964,7 +12996,7 @@ paths:
               - under
         - name: line
           in: query
-          description: Exact line to match. Omit to allow main-line ranking.
+          description: Exact line to match. Positive spreads need their plus sign, such as `+3.5`. If you write the URL yourself, send that as `%2B3.5`. Omit to allow main-line ranking.
           schema:
             type: string
         - name: include_alternates
@@ -13202,7 +13234,7 @@ paths:
               - under
         - name: line
           in: query
-          description: Exact line to match. Omit to allow main-line ranking.
+          description: Exact line to match. Positive spreads need their plus sign, such as `+3.5`. If you write the URL yourself, send that as `%2B3.5`. Omit to allow main-line ranking.
           schema:
             type: string
         - name: include_alternates
@@ -13446,7 +13478,7 @@ paths:
               - under
         - name: line
           in: query
-          description: Exact line to match. Omit to rank main lines by bettor-favorable line, then price.
+          description: Exact line to match. Positive spreads need their plus sign, such as `+3.5`. If you write the URL yourself, send that as `%2B3.5`. Omit to rank main lines by bettor-favorable line, then price.
           schema:
             type: string
         - name: include_alternates
@@ -13995,7 +14027,7 @@ paths:
         - name: line
           in: query
           required: false
-          description: Exact stored line string to match, after whitespace trimming. Applied only when market_id is supplied.
+          description: Exact line to match. Positive spreads need their plus sign, such as `+3.5`. If you write the URL yourself, send that as `%2B3.5`. Applied only when market_id is supplied.
           schema:
             type: string
         - name: include_alternates
@@ -14202,7 +14234,7 @@ paths:
         - name: line
           in: query
           required: false
-          description: Exact stored line string to match, after whitespace trimming. Applied only when market_id is supplied.
+          description: Exact line to match. Positive spreads need their plus sign, such as `+3.5`. If you write the URL yourself, send that as `%2B3.5`. Applied only when market_id is supplied.
           schema:
             type: string
         - name: include_alternates
@@ -14367,7 +14399,7 @@ paths:
         - name: line
           in: query
           required: false
-          description: Exact stored line string to match, after whitespace trimming.
+          description: Exact line to match. Positive spreads need their plus sign, such as `+3.5`. If you write the URL yourself, send that as `%2B3.5`.
           schema:
             type: string
         - name: include_alternates
@@ -14591,7 +14623,7 @@ paths:
         - name: line
           in: query
           required: false
-          description: Exact stored line string to match, after whitespace trimming.
+          description: Exact line to match. Positive spreads need their plus sign, such as `+3.5`. If you write the URL yourself, send that as `%2B3.5`.
           schema:
             type: string
         - name: include_alternates
@@ -14823,7 +14855,7 @@ paths:
         - name: line
           in: query
           required: false
-          description: Exact stored line string to match, after whitespace trimming.
+          description: Exact line to match. Positive spreads need their plus sign, such as `+3.5`. If you write the URL yourself, send that as `%2B3.5`.
           schema:
             type: string
         - name: include_alternates
@@ -15053,7 +15085,7 @@ paths:
       summary: Get a fixed V2 odds showcase sample
       tags:
         - V2 Odds
-      description: "Returns a fixed, marked single-event V2 odds showcase for schema and coverage evaluation. Authenticate with X-TheRundown-Key (recommended) or key=. Returns X-Datapoints: 0 and consumes zero data points. Accessible even after a Free API key reaches its daily or monthly data-point cap. Demonstrates sharp and US sportsbooks (including Pinnacle), prediction exchanges (Kalshi, Polymarket, Polymarket US, Novig, ProphetX), player props, openers and closing snapshots, fair-value consensus, and cross-venue dislocations. Static fixture; does not update, grants no production access, and must not be polled."
+      description: "Returns a fixed, marked single-event V2 odds showcase for schema and coverage evaluation. Authenticate with X-TheRundown-Key (recommended) or key=. Consumes zero data points, so the response has no X-Datapoints header. Accessible even after a Free API key reaches its daily or monthly data-point cap. Demonstrates sharp and US sportsbooks (including Pinnacle), prediction exchanges (Kalshi, Polymarket, Polymarket US, Novig, ProphetX), player props, openers and closing snapshots, fair-value consensus, and cross-venue dislocations. Static fixture; does not update, grants no production access, and must not be polled."
       security:
         - ApiKeyHeader: []
         - ApiKeyQuery: []
@@ -16844,7 +16876,7 @@ components:
       schema:
         type: integer
       description: |
-        Sport ID. Common values: 1=NCAAF, 2=NFL, 3=MLB, 4=NBA, 5=NCAAB, 6=NHL, 7=UFC, 8=WNBA, 9=CFL, 10=MLS, 11=EPL, 16=UEFA Champions League, 17=UEFA Europa League (listed as UEFAEURO; 33 returns no events), 34=Liga MX, 38=ATP Tennis, 39=WTA Tennis, 40=PGA Tour Golf, 41=Formula 1, 44=Copa del Rey, 45=Coupe de France (schedule only)
+        Sport ID. Common values: 1=NCAAF, 2=NFL, 3=MLB, 4=NBA, 5=NCAAB, 6=NHL, 7=UFC, 8=WNBA, 10=MLS, 11=EPL, 16=UEFA Champions League, 17=UEFA Europa League (listed as UEFAEURO; 33 returns no events), 34=Liga MX, 38=ATP Tennis, 39=WTA Tennis, 40=PGA Tour Golf, 41=Formula 1, 44=Copa del Rey, 45=Coupe de France (schedule only)
 
     EventIDPath:
       name: eventID
@@ -17319,10 +17351,10 @@ components:
           description: Number of recorded seasons of player experience.
         active:
           type: boolean
-          description: Whether the player profile currently reports an active player.
+          description: '`true` for a current player. Use this field, not `status`, to pick the current roster.'
         status:
           type: string
-          description: Current status text for the player.
+          description: 'Status text. Former players can still have `Active` here: use `active` to pick current players.'
         bats:
           type: string
           description: "MLB only: batting side"
@@ -17797,7 +17829,7 @@ components:
           oneOf:
             - type: number
             - type: string
-          description: American odds price. Value of 0.0001 means "off the board".
+          description: "American odds price. If `closed_at` is set, the line is closed and this is the last price before the close."
           example: -110
         price_delta:
           type:
@@ -17907,12 +17939,10 @@ components:
           description: Line or threshold associated with the price, such as -3.5 or 224.5; empty for markets without a numeric line.
         price:
           type: string
-          description: Quoted odds in the response odds format; 0.0001 is the off-board sentinel.
+          description: "Quoted odds in the response odds format. Rows from before February 2026 can have `0.0001` for a withdrawn line."
         previous_price:
-          type:
-            - string
-            - "null"
-          description: Price recorded immediately before this history update.
+          type: string
+          description: Price before this change. Omitted on `open` rows, which have none.
         closed_at:
           type: string
           format: date-time
@@ -18035,10 +18065,8 @@ components:
           type: string
           description: American odds price as a string (e.g., "-110", "150")
         previous_price:
-          type:
-            - string
-            - "null"
-          description: Previous price before this change
+          type: string
+          description: Price before this change. Omitted on `open` rows, which have none.
         change_type:
           type: string
           description: 'Type of change: `price`, `open`, `close`, `reopen`, `main_line` (main-line flag changed at the same odds), or `liquidity` (size changed at the same odds; `price` equals `previous_price`). This delta response omits the size amount.'
@@ -18185,7 +18213,7 @@ components:
                         properties:
                           price:
                             type: string
-                            description: Quoted odds in the response odds format; 0.0001 is the off-board sentinel.
+                            description: "Quoted odds in the response odds format. Rows from before February 2026 can have `0.0001` for a withdrawn line."
                           timestamp:
                             type: string
                             format: date-time
@@ -18892,14 +18920,14 @@ components:
           description: Sport identifier returned by the sports directory.
         sport:
           type: string
-          description: "Sport slug: `mlb`, `nba`, `nba-summer`, `ncaab`, `nfl`, `ncaaf`, `nhl`, `wnba`, `soccer`, or `tennis`"
+          description: "Sport slug: `mlb`, `nba`, `nba-summer`, `ncaab`, `nfl`, `ncaaf`, `nhl`, `wnba`, `soccer`, `tennis`, or `ufc`"
           example: mlb
         period:
           type: integer
           description: Current period/inning/quarter number
         half_indicator:
           type: string
-          description: Half within the period where applicable (`top` or `bot` for MLB innings)
+          description: "`top` or `bot` in baseball, and `half` at halftime in basketball. Omitted otherwise."
         display_clock:
           type: string
           description: Clock display string. Omitted when inapplicable or not yet known.
@@ -18908,7 +18936,7 @@ components:
           description: The same clock in seconds. Omitted when inapplicable or not yet known.
         clock_running:
           type: boolean
-          description: Whether the clock has been observed running. Omitted when inapplicable or not yet known.
+          description: Whether the clock has been observed running. Sent for football and soccer. Basketball and hockey games usually omit it until the game is over, when it is `false`.
         clock_as_of:
           type: string
           format: date-time
@@ -18935,13 +18963,13 @@ components:
               description: Outs in the current half-inning.
             on_first:
               $ref: "#/components/schemas/PlayPlayerSummary"
-              description: Whether first base is occupied.
+              description: Runner on first base. Omitted when the base is empty. When the runner is not identified, `player_id` is 0 and `name` is empty.
             on_second:
               $ref: "#/components/schemas/PlayPlayerSummary"
-              description: Whether second base is occupied.
+              description: Runner on second base. Omitted when the base is empty. When the runner is not identified, `player_id` is 0 and `name` is empty.
             on_third:
               $ref: "#/components/schemas/PlayPlayerSummary"
-              description: Whether third base is occupied.
+              description: Runner on third base. Omitted when the base is empty. When the runner is not identified, `player_id` is 0 and `name` is empty.
             current_batter:
               $ref: "#/components/schemas/PlayPlayerSummary"
               description: Current batter profile, when supplied.
@@ -18993,16 +19021,16 @@ components:
               description: Team identifier currently recorded in possession.
             home_timeouts:
               type: integer
-              description: Remaining home-team timeouts.
+              description: Remaining home-team timeouts. Not sent yet.
             away_timeouts:
               type: integer
-              description: Remaining away-team timeouts.
+              description: Remaining away-team timeouts. Not sent yet.
             home_in_bonus:
               type: boolean
-              description: Whether the home team is currently in the bonus.
+              description: Whether the home team is currently in the bonus. Not sent yet.
             away_in_bonus:
               type: boolean
-              description: Whether the away team is currently in the bonus.
+              description: Whether the away team is currently in the bonus. Not sent yet.
         hockey:
           type: object
           description: NHL-only snapshot
@@ -19012,10 +19040,10 @@ components:
               description: Team identifier currently recorded in possession.
             strength:
               type: string
-              description: Skater strength situation (e.g. even strength, power play)
+              description: Skater strength situation (e.g. even strength, power play). Not sent yet.
             power_play_team_id:
               type: integer
-              description: Team identifier currently on a power play, when applicable.
+              description: Team identifier currently on a power play, when applicable. Not sent yet.
             home_shots_on_goal:
               type: integer
               description: Recorded home shots on goal.
@@ -19024,10 +19052,10 @@ components:
               description: Recorded away shots on goal.
             home_goalie_pulled:
               type: boolean
-              description: Whether the home goalie is currently pulled.
+              description: Whether the home goalie is currently pulled. Not sent yet.
             away_goalie_pulled:
               type: boolean
-              description: Whether the away goalie is currently pulled.
+              description: Whether the away goalie is currently pulled. Not sent yet.
         soccer:
           type: object
           description: Soccer-only snapshot
@@ -19118,7 +19146,7 @@ components:
           description: Sport-specific play type.
         result:
           type: string
-          description: Recorded outcome of the play.
+          description: Outcome of the play, where it has one, such as `saved` for a soccer shot.
         description:
           type: string
           description: Human-readable explanation of the play.
@@ -19140,7 +19168,7 @@ components:
           items:
             $ref: "#/components/schemas/PlayParticipant"
 
-          description: Participants represented in this market.
+          description: Players involved in the play. Omitted when the play names no player.
     PlaysResponse:
       type: object
       properties:
@@ -19177,13 +19205,13 @@ components:
           description: Identifier of the play within the event.
         sequence:
           type: integer
-          description: Monotonic ordering key within the event. Use with `before_sequence` to page backwards or `after_sequence` to fetch newer plays.
+          description: Position of the play in the timeline. Use with `before_sequence` to page backwards or `after_sequence` to fetch newer plays. Key stored plays by `play_id`, because a confirmed basket or goal can move to a higher `sequence`.
         team_id:
           type: integer
-          description: Possession/acting team. May be omitted while per-play attribution rolls out.
+          description: Team the play belongs to. Omitted on plays without a team, such as the end of a period.
         period:
           type: integer
-          description: Quarter, half, inning or period in which the play occurred.
+          description: Quarter, half, inning, set, round or period of the play. Omitted on plays outside a period.
         half_indicator:
           type: string
           description: Baseball half-inning indicator, such as top or bottom.
@@ -19192,14 +19220,14 @@ components:
           description: Play type slug from the source feed (e.g. `pitch` or `play_result` for MLB, `jump_shot` or `defensive_rebound` for NBA, `shot` or `face_off` for NHL, `rush` or `pass_reception` for NFL)
         result:
           type: string
-          description: Recorded outcome of the play.
+          description: Outcome of the play, where it has one, such as `saved` for a soccer shot.
         description:
           type: string
           example: "Bobby Witt doubles"
           description: Human-readable explanation of the play.
         scoring_play:
           type: boolean
-          description: Whether this play scored. May be omitted while per-play attribution rolls out.
+          description: Whether this play scored.
         score_value:
           type: integer
           description: Points/runs/goals credited by this play
@@ -19211,14 +19239,14 @@ components:
           description: Home score after this play
         display_clock:
           type: string
-          description: Game clock display at the time of the play, where applicable
+          description: Clock at the moment of the play. Football and basketball send the time left in the period, hockey the time played, soccer the match minute. Baseball omits it.
         occurred_at:
           type: string
           format: date-time
           description: Timestamp at which this play occurred, in UTC.
         participants:
           type: array
-          description: Players involved in the play. May be omitted while per-play attribution rolls out; not available for NFL/NCAAF live plays.
+          description: Players involved in the play. Omitted when the play names no player.
           items:
             $ref: "#/components/schemas/PlayParticipant"
         mlb:
@@ -19239,13 +19267,13 @@ components:
               description: Pitch velocity in miles per hour, when supplied.
             exit_velocity_mph:
               type: number
-              description: Batted-ball exit velocity in miles per hour, when supplied.
+              description: Batted-ball exit velocity in miles per hour. Not sent yet.
             hit_distance_ft:
               type: number
-              description: Batted-ball travel distance in feet, when supplied.
+              description: Batted-ball travel distance in feet. Not sent yet.
             launch_angle_deg:
               type: number
-              description: Batted-ball launch angle in degrees, when supplied.
+              description: Batted-ball launch angle in degrees. Not sent yet.
         football:
           type: object
           description: NFL/NCAAF-only play details
@@ -19278,7 +19306,7 @@ components:
               description: Source-provided starting down-and-distance label, such as 2nd & Goal. Omitted when absent or blank.
         provisional:
           type: boolean
-          description: Present and true when a basket or goal is provisional and has not yet been officially confirmed. The same play retains its identity on confirmation; this member is then omitted. Clients should upsert by play_id rather than append a second copy.
+          description: Present and true while a basket or goal waits for confirmation. The confirmed play keeps its `play_id` and omits this field, but it can move to a higher `sequence`. Update by `play_id` rather than append a second copy.
       description: A recorded play with sport-specific details and participants.
     PlayParticipant:
       type: object
@@ -19296,12 +19324,12 @@ components:
         role:
           type: string
           example: batter
-          description: Role of this participant in the play.
+          description: Role of this participant in the play, such as `scorer`, `passer` or `batter`. Tennis omits it.
         position:
           type: string
 
-          description: Full position name.
-      description: Player or team participating in a play.
+          description: Position abbreviation, such as `G`, `QB` or `LW`.
+      description: Player or team that took part in the play.
     PlayPlayerSummary:
       type: object
       properties:

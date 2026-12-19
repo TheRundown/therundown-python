@@ -126,8 +126,8 @@ class Markets(SyncResource):
         """Get available markets for a sport and date.
 
         Lists available market definitions for one sport and caller-local date. With
-        include_counts=1 each definition also reports the number of distinct matching
-        sportsbooks; filters constrain the count. Authenticate server-side using
+        include_counts=1 each definition also has the number of matching games and
+        sportsbooks. Your filters apply to these counts. Authenticate server-side using
         X-TheRundown-Key, or the legacy key query parameter. Availability,
         bookmaker/period filters, history depth and data delay follow the API key's
         plan. This endpoint consumes zero data points.
@@ -150,9 +150,9 @@ class Markets(SyncResource):
                 TYPE_RESULT. Other values are treated as no type filter.
             hide_closed_markets: Set to 1 to omit definitions without matching open
                 prices; omitted or other values include closed-market definitions.
-            include_counts: Set to 1 to add event_count and open_event_count to each
-                market definition. Omitted and all other values keep the legacy response
-                shape.
+            include_counts: Set to 1 to add event_count, open_event_count and book_count
+                to each market definition. Omitted and all other values keep the legacy
+                response shape.
             offset: Minutes behind UTC for the date boundary. Positive in the United
                 States, negative for time zones ahead of UTC. US zone values change with
                 daylight saving time (daylight / standard), so use the value in effect
@@ -201,9 +201,9 @@ class Markets(SyncResource):
         """Get available markets by date.
 
         Lists available market definitions for events on a caller-local date, grouped by
-        sport. Use include_counts=1 to add distinct sportsbook coverage counts without
-        returning the full event-price tree. Authenticate server-side using
-        X-TheRundown-Key, or the legacy key query parameter. Availability,
+        sport. Use include_counts=1 to add the number of games and sportsbooks per
+        market without returning the full event-price tree. Authenticate server-side
+        using X-TheRundown-Key, or the legacy key query parameter. Availability,
         bookmaker/period filters, history depth and data delay follow the API key's
         plan. This endpoint consumes zero data points.
 
@@ -223,9 +223,9 @@ class Markets(SyncResource):
                 TYPE_RESULT. Other values are treated as no type filter.
             hide_closed_markets: Set to 1 to omit definitions without matching open
                 prices; omitted or other values include closed-market definitions.
-            include_counts: Set to 1 to add event_count and open_event_count to each
-                market definition. Omitted and all other values keep the legacy response
-                shape.
+            include_counts: Set to 1 to add event_count, open_event_count and book_count
+                to each market definition. Omitted and all other values keep the legacy
+                response shape.
             offset: Minutes behind UTC for the date boundary. Positive in the United
                 States, negative for time zones ahead of UTC. US zone values change with
                 daylight saving time (daylight / standard), so use the value in effect
@@ -638,7 +638,8 @@ class Markets(SyncResource):
                 DraftKings (19), FanDuel (23), BetMGM (22), BookMaker (7), BetCRIS (9),
                 Pinnacle (3), Polymarket US (31), Circa Sports (32), Bet105 (33), and
                 Heritage Sports (34). Availability varies by sport and market.
-            line: Filter by line value.
+            line: Exact line to match. Positive spreads need their plus sign, such as
+                `+3.5`. If you write the URL yourself, send that as `%2B3.5`.
             from_: Inclusive lower timestamp bound in RFC3339. Invalid timestamps are
                 ignored by the current handler; plan history/data-delay limits still
                 apply.
@@ -860,7 +861,7 @@ class Markets(SyncResource):
                 include `1,2,3,41,42,43`; event snapshots expand `1,2,3` to include the
                 in-play IDs.
             event_id: Filter by event ID.
-            limit: Maximum returned delta rows. Default1000; invalid or nonpositive
+            limit: Maximum returned delta rows. Default 1000; invalid or nonpositive
                 values use 1000 and values above 5000 are capped.
             affiliate_visibility_token: The `meta.affiliate_visibility_token` from the
                 response that gave you your starting cursor. Send it on every poll. It
@@ -990,8 +991,8 @@ class AsyncMarkets(AsyncResource):
         """Get available markets for a sport and date.
 
         Lists available market definitions for one sport and caller-local date. With
-        include_counts=1 each definition also reports the number of distinct matching
-        sportsbooks; filters constrain the count. Authenticate server-side using
+        include_counts=1 each definition also has the number of matching games and
+        sportsbooks. Your filters apply to these counts. Authenticate server-side using
         X-TheRundown-Key, or the legacy key query parameter. Availability,
         bookmaker/period filters, history depth and data delay follow the API key's
         plan. This endpoint consumes zero data points.
@@ -1014,9 +1015,9 @@ class AsyncMarkets(AsyncResource):
                 TYPE_RESULT. Other values are treated as no type filter.
             hide_closed_markets: Set to 1 to omit definitions without matching open
                 prices; omitted or other values include closed-market definitions.
-            include_counts: Set to 1 to add event_count and open_event_count to each
-                market definition. Omitted and all other values keep the legacy response
-                shape.
+            include_counts: Set to 1 to add event_count, open_event_count and book_count
+                to each market definition. Omitted and all other values keep the legacy
+                response shape.
             offset: Minutes behind UTC for the date boundary. Positive in the United
                 States, negative for time zones ahead of UTC. US zone values change with
                 daylight saving time (daylight / standard), so use the value in effect
@@ -1065,9 +1066,9 @@ class AsyncMarkets(AsyncResource):
         """Get available markets by date.
 
         Lists available market definitions for events on a caller-local date, grouped by
-        sport. Use include_counts=1 to add distinct sportsbook coverage counts without
-        returning the full event-price tree. Authenticate server-side using
-        X-TheRundown-Key, or the legacy key query parameter. Availability,
+        sport. Use include_counts=1 to add the number of games and sportsbooks per
+        market without returning the full event-price tree. Authenticate server-side
+        using X-TheRundown-Key, or the legacy key query parameter. Availability,
         bookmaker/period filters, history depth and data delay follow the API key's
         plan. This endpoint consumes zero data points.
 
@@ -1087,9 +1088,9 @@ class AsyncMarkets(AsyncResource):
                 TYPE_RESULT. Other values are treated as no type filter.
             hide_closed_markets: Set to 1 to omit definitions without matching open
                 prices; omitted or other values include closed-market definitions.
-            include_counts: Set to 1 to add event_count and open_event_count to each
-                market definition. Omitted and all other values keep the legacy response
-                shape.
+            include_counts: Set to 1 to add event_count, open_event_count and book_count
+                to each market definition. Omitted and all other values keep the legacy
+                response shape.
             offset: Minutes behind UTC for the date boundary. Positive in the United
                 States, negative for time zones ahead of UTC. US zone values change with
                 daylight saving time (daylight / standard), so use the value in effect
@@ -1502,7 +1503,8 @@ class AsyncMarkets(AsyncResource):
                 DraftKings (19), FanDuel (23), BetMGM (22), BookMaker (7), BetCRIS (9),
                 Pinnacle (3), Polymarket US (31), Circa Sports (32), Bet105 (33), and
                 Heritage Sports (34). Availability varies by sport and market.
-            line: Filter by line value.
+            line: Exact line to match. Positive spreads need their plus sign, such as
+                `+3.5`. If you write the URL yourself, send that as `%2B3.5`.
             from_: Inclusive lower timestamp bound in RFC3339. Invalid timestamps are
                 ignored by the current handler; plan history/data-delay limits still
                 apply.
@@ -1724,7 +1726,7 @@ class AsyncMarkets(AsyncResource):
                 include `1,2,3,41,42,43`; event snapshots expand `1,2,3` to include the
                 in-play IDs.
             event_id: Filter by event ID.
-            limit: Maximum returned delta rows. Default1000; invalid or nonpositive
+            limit: Maximum returned delta rows. Default 1000; invalid or nonpositive
                 values use 1000 and values above 5000 are capped.
             affiliate_visibility_token: The `meta.affiliate_visibility_token` from the
                 response that gave you your starting cursor. Send it on every poll. It

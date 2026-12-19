@@ -553,7 +553,9 @@ class MarketLinePriceResponse(Model):
     """Identifier of this book line-price record."""
 
     price: Optional[Union[int, float, str]] = None
-    """American odds price. Value of 0.0001 means "off the board"."""
+    """American odds price. If `closed_at` is set, the line is closed and this is the last
+    price before the close.
+    """
 
     price_delta: Optional[float] = None
     """Change from previous price."""
@@ -667,7 +669,7 @@ class MarketResponse(Model):
 
 
 class PlayParticipant(Model):
-    """Player or team participating in a play."""
+    """Player or team that took part in the play."""
 
     player_id: Optional[int] = None
     """Normalized player ID: joins to the players endpoints."""
@@ -679,10 +681,12 @@ class PlayParticipant(Model):
     """Team identifier returned by the team and roster endpoints."""
 
     role: Optional[str] = None
-    """Role of this participant in the play."""
+    """Role of this participant in the play, such as `scorer`, `passer` or `batter`. Tennis
+    omits it.
+    """
 
     position: Optional[str] = None
-    """Full position name."""
+    """Position abbreviation, such as `G`, `QB` or `LW`."""
 
 
 class LastPlayRef(Model):
@@ -703,7 +707,7 @@ class LastPlayRef(Model):
     """Sport-specific play type."""
 
     result: Optional[str] = None
-    """Recorded outcome of the play."""
+    """Outcome of the play, where it has one, such as `saved` for a soccer shot."""
 
     description: Optional[str] = None
     """Human-readable explanation of the play."""
@@ -721,7 +725,7 @@ class LastPlayRef(Model):
     """Timestamp at which this play occurred, in UTC."""
 
     participants: Optional[List[PlayParticipant]] = None
-    """Participants represented in this market."""
+    """Players involved in the play. Omitted when the play names no player."""
 
 
 class PlayPlayerSummary(Model):
@@ -750,13 +754,19 @@ class LiveGameStateMlb(Model):
     """Outs in the current half-inning."""
 
     on_first: Optional[PlayPlayerSummary] = None
-    """Whether first base is occupied."""
+    """Runner on first base. Omitted when the base is empty. When the runner is not
+    identified, `player_id` is 0 and `name` is empty.
+    """
 
     on_second: Optional[PlayPlayerSummary] = None
-    """Whether second base is occupied."""
+    """Runner on second base. Omitted when the base is empty. When the runner is not
+    identified, `player_id` is 0 and `name` is empty.
+    """
 
     on_third: Optional[PlayPlayerSummary] = None
-    """Whether third base is occupied."""
+    """Runner on third base. Omitted when the base is empty. When the runner is not
+    identified, `player_id` is 0 and `name` is empty.
+    """
 
     current_batter: Optional[PlayPlayerSummary] = None
     """Current batter profile, when supplied."""
@@ -806,16 +816,16 @@ class LiveGameStateBasketball(Model):
     """Team identifier currently recorded in possession."""
 
     home_timeouts: Optional[int] = None
-    """Remaining home-team timeouts."""
+    """Remaining home-team timeouts. Not sent yet."""
 
     away_timeouts: Optional[int] = None
-    """Remaining away-team timeouts."""
+    """Remaining away-team timeouts. Not sent yet."""
 
     home_in_bonus: Optional[bool] = None
-    """Whether the home team is currently in the bonus."""
+    """Whether the home team is currently in the bonus. Not sent yet."""
 
     away_in_bonus: Optional[bool] = None
-    """Whether the away team is currently in the bonus."""
+    """Whether the away team is currently in the bonus. Not sent yet."""
 
 
 class LiveGameStateHockey(Model):
@@ -825,10 +835,10 @@ class LiveGameStateHockey(Model):
     """Team identifier currently recorded in possession."""
 
     strength: Optional[str] = None
-    """Skater strength situation (e.g. even strength, power play)."""
+    """Skater strength situation (e.g. even strength, power play). Not sent yet."""
 
     power_play_team_id: Optional[int] = None
-    """Team identifier currently on a power play, when applicable."""
+    """Team identifier currently on a power play, when applicable. Not sent yet."""
 
     home_shots_on_goal: Optional[int] = None
     """Recorded home shots on goal."""
@@ -837,10 +847,10 @@ class LiveGameStateHockey(Model):
     """Recorded away shots on goal."""
 
     home_goalie_pulled: Optional[bool] = None
-    """Whether the home goalie is currently pulled."""
+    """Whether the home goalie is currently pulled. Not sent yet."""
 
     away_goalie_pulled: Optional[bool] = None
-    """Whether the away goalie is currently pulled."""
+    """Whether the away goalie is currently pulled. Not sent yet."""
 
 
 class LiveGameStateSoccer(Model):
@@ -935,14 +945,15 @@ class LiveGameState(Model):
 
     sport: Optional[str] = None
     """Sport slug: `mlb`, `nba`, `nba-summer`, `ncaab`, `nfl`, `ncaaf`, `nhl`, `wnba`,
-    `soccer`, or `tennis`.
+    `soccer`, `tennis`, or `ufc`.
     """
 
     period: Optional[int] = None
     """Current period/inning/quarter number."""
 
     half_indicator: Optional[str] = None
-    """Half within the period where applicable (`top` or `bot` for MLB innings)."""
+    """`top` or `bot` in baseball, and `half` at halftime in basketball. Omitted otherwise.
+    """
 
     display_clock: Optional[str] = None
     """Clock display string. Omitted when inapplicable or not yet known."""
@@ -951,8 +962,9 @@ class LiveGameState(Model):
     """The same clock in seconds. Omitted when inapplicable or not yet known."""
 
     clock_running: Optional[bool] = None
-    """Whether the clock has been observed running. Omitted when inapplicable or not yet
-    known.
+    """Whether the clock has been observed running. Sent for football and soccer.
+    Basketball and hockey games usually omit it until the game is over, when it is
+    `false`.
     """
 
     clock_as_of: Optional[str] = None
@@ -1193,13 +1205,13 @@ class PlayMlb(Model):
     """Pitch velocity in miles per hour, when supplied."""
 
     exit_velocity_mph: Optional[float] = None
-    """Batted-ball exit velocity in miles per hour, when supplied."""
+    """Batted-ball exit velocity in miles per hour. Not sent yet."""
 
     hit_distance_ft: Optional[float] = None
-    """Batted-ball travel distance in feet, when supplied."""
+    """Batted-ball travel distance in feet. Not sent yet."""
 
     launch_angle_deg: Optional[float] = None
-    """Batted-ball launch angle in degrees, when supplied."""
+    """Batted-ball launch angle in degrees. Not sent yet."""
 
 
 class PlayFootball(Model):
@@ -1240,15 +1252,20 @@ class Play(Model):
     """Identifier of the play within the event."""
 
     sequence: Optional[int] = None
-    """Monotonic ordering key within the event. Use with `before_sequence` to page
-    backwards or `after_sequence` to fetch newer plays.
+    """Position of the play in the timeline. Use with `before_sequence` to page backwards
+    or `after_sequence` to fetch newer plays. Key stored plays by `play_id`, because a
+    confirmed basket or goal can move to a higher `sequence`.
     """
 
     team_id: Optional[int] = None
-    """Possession/acting team. May be omitted while per-play attribution rolls out."""
+    """Team the play belongs to. Omitted on plays without a team, such as the end of a
+    period.
+    """
 
     period: Optional[int] = None
-    """Quarter, half, inning or period in which the play occurred."""
+    """Quarter, half, inning, set, round or period of the play. Omitted on plays outside a
+    period.
+    """
 
     half_indicator: Optional[str] = None
     """Baseball half-inning indicator, such as top or bottom."""
@@ -1260,13 +1277,13 @@ class Play(Model):
     """
 
     result: Optional[str] = None
-    """Recorded outcome of the play."""
+    """Outcome of the play, where it has one, such as `saved` for a soccer shot."""
 
     description: Optional[str] = None
     """Human-readable explanation of the play."""
 
     scoring_play: Optional[bool] = None
-    """Whether this play scored. May be omitted while per-play attribution rolls out."""
+    """Whether this play scored."""
 
     score_value: Optional[int] = None
     """Points/runs/goals credited by this play."""
@@ -1278,15 +1295,15 @@ class Play(Model):
     """Home score after this play."""
 
     display_clock: Optional[str] = None
-    """Game clock display at the time of the play, where applicable."""
+    """Clock at the moment of the play. Football and basketball send the time left in the
+    period, hockey the time played, soccer the match minute. Baseball omits it.
+    """
 
     occurred_at: Optional[str] = None
     """Timestamp at which this play occurred, in UTC."""
 
     participants: Optional[List[PlayParticipant]] = None
-    """Players involved in the play. May be omitted while per-play attribution rolls out;
-    not available for NFL/NCAAF live plays.
-    """
+    """Players involved in the play. Omitted when the play names no player."""
 
     mlb: Optional[PlayMlb] = None
     """Baseball-only play details."""
@@ -1295,10 +1312,9 @@ class Play(Model):
     """NFL/NCAAF-only play details."""
 
     provisional: Optional[bool] = None
-    """Present and true when a basket or goal is provisional and has not yet been
-    officially confirmed. The same play retains its identity on confirmation; this
-    member is then omitted. Clients should upsert by play_id rather than append a second
-    copy.
+    """Present and true while a basket or goal waits for confirmation. The confirmed play
+    keeps its `play_id` and omits this field, but it can move to a higher `sequence`.
+    Update by `play_id` rather than append a second copy.
     """
 
 
@@ -1507,6 +1523,11 @@ class AvailableMarket(Model):
     currently open price after the request's filters.
     """
 
+    book_count: Optional[int] = None
+    """Present only with `include_counts=1`. Number of distinct sportsbooks with at least
+    one price for this market after the request's filters.
+    """
+
 
 class EventMarket(Model):
     """A market definition with the number of sportsbooks that price it for the event."""
@@ -1611,10 +1632,12 @@ class MarketLinePriceHistory(Model):
     """
 
     price: Optional[str] = None
-    """Quoted odds in the response odds format; 0.0001 is the off-board sentinel."""
+    """Quoted odds in the response odds format. Rows from before February 2026 can have
+    `0.0001` for a withdrawn line.
+    """
 
     previous_price: Optional[str] = None
-    """Price recorded immediately before this history update."""
+    """Price before this change. Omitted on `open` rows, which have none."""
 
     closed_at: Optional[str] = None
     """Closing timestamp for this history row; omitted if no recorded closure."""
@@ -1665,7 +1688,9 @@ class OpeningPricesPrice(Model):
     """The first price one sportsbook recorded for a line."""
 
     price: Optional[str] = None
-    """Quoted odds in the response odds format; 0.0001 is the off-board sentinel."""
+    """Quoted odds in the response odds format. Rows from before February 2026 can have
+    `0.0001` for a withdrawn line.
+    """
 
     timestamp: Optional[str] = None
     """Time at which this opening price was recorded, in UTC."""
@@ -1876,7 +1901,7 @@ class MarketDeltaEntry(Model):
     """American odds price as a string (e.g., "-110", "150")."""
 
     previous_price: Optional[str] = None
-    """Previous price before this change."""
+    """Price before this change. Omitted on `open` rows, which have none."""
 
     change_type: Optional[str] = None
     """Type of change: `price`, `open`, `close`, `reopen`, `main_line` (main-line flag
@@ -3116,10 +3141,14 @@ class PlayerNormalized(Model):
     """Number of recorded seasons of player experience."""
 
     active: Optional[bool] = None
-    """Whether the player profile currently reports an active player."""
+    """`true` for a current player. Use this field, not `status`, to pick the current
+    roster.
+    """
 
     status: Optional[str] = None
-    """Current status text for the player."""
+    """Status text. Former players can still have `Active` here: use `active` to pick
+    current players.
+    """
 
     bats: Optional[str] = None
     """MLB only: batting side."""
@@ -4558,8 +4587,9 @@ class MoneylineHistoryResponse(Model):
     """Moneyline history for one V1 line."""
 
     moneylines: Optional[List[V1Moneyline]] = None
-    """Full-game history rows, omitted when there are none or a grouped response is
-    requested.
+    """Full-game history rows. An empty array when no row matches, for example when
+    `affiliate_ids` leaves out the line's sportsbook. Left out when a grouped response
+    is requested.
     """
 
     moneyline_periods: Optional[V1MoneylineHistoryPeriods] = None
@@ -4600,8 +4630,9 @@ class SpreadHistoryResponse(Model):
     """Spread history for one V1 line."""
 
     spreads: Optional[List[V1Spread]] = None
-    """Full-game history rows, omitted when there are none or a grouped response is
-    requested.
+    """Full-game history rows. An empty array when no row matches, for example when
+    `affiliate_ids` leaves out the line's sportsbook. Left out when a grouped response
+    is requested.
     """
 
     spread_periods: Optional[V1SpreadHistoryPeriods] = None
@@ -4642,8 +4673,9 @@ class TotalHistoryResponse(Model):
     """Total history for one V1 line."""
 
     totals: Optional[List[V1Total]] = None
-    """Full-game history rows, omitted when there are none or a grouped response is
-    requested.
+    """Full-game history rows. An empty array when no row matches, for example when
+    `affiliate_ids` leaves out the line's sportsbook. Left out when a grouped response
+    is requested.
     """
 
     total_periods: Optional[V1TotalHistoryPeriods] = None

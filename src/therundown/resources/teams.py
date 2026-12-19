@@ -71,8 +71,9 @@ class Teams(SyncResource):
     ) -> APIResult[PlayersResponse]:
         """Get players for a team.
 
-        Returns normalized players currently associated with a canonical team ID. Use
-        the player IDs for participant filters and player statistics; unknown team IDs
+        Returns every player saved under a canonical team ID, including former players.
+        For the current roster, keep the players whose `active` is `true`. Use the
+        player IDs for participant filters and player statistics; unknown team IDs
         return an empty players array. Authenticate server-side using X-TheRundown-Key,
         or the legacy key query parameter. Availability, bookmaker/period filters,
         history depth and data delay follow the API key's plan. This endpoint consumes
@@ -111,12 +112,12 @@ class Teams(SyncResource):
     ) -> APIResult[List[TeamStats]]:
         """Get season stats for a team.
 
-        Returns team season aggregates for a canonical team. Without year, the
-        new-account policy uses the current league season; legacy policy uses the
-        current calendar year. season_type defaults to regular season (2). Authenticate
-        server-side using X-TheRundown-Key, or the legacy key query parameter.
-        Availability, bookmaker/period filters, history depth and data delay follow the
-        API key's plan.
+        Returns team season aggregates for a canonical team. Send `year` with every
+        request, such as `2027` for the 2026-27 NBA season: without it, accounts created
+        before September 7, 2026 get the current calendar year, and newer accounts get
+        the current season of the sport. `season_type` defaults to `2`, the regular
+        season in most sports. For UFC fighters, send `1`. Authenticate server-side
+        using X-TheRundown-Key, or the legacy key query parameter.
 
         `GET /api/v2/teams/{teamID}/stats`
 
@@ -124,11 +125,13 @@ class Teams(SyncResource):
             team_id: Canonical normalized team ID from a teams response.
             stats_ids: Statistic definition IDs, in requested order; only the first 12
                 nonempty IDs are used. Takes precedence over the legacy stat_ids alias.
-            year: Season year as an integer. Omit for the key policy's current league
-                season (legacy policy: current calendar year). Invalid integers return
-                400 text/plain: Invalid year parameter.
-            season_type: Season type ID, default 2 (regular season). Use the
-                season_types reference to discover source-specific values.
+            year: Season year, such as `2027` for the 2026-27 NBA season. Send it with
+                every request. Without it, accounts created before September 7, 2026 get
+                the current calendar year, and newer accounts get the current season of
+                the sport. Invalid integers return 400 text/plain: Invalid year
+                parameter.
+            season_type: Season type ID. Default `2`, the regular season in most sports;
+                `3` is the postseason. Send `1` for the career record of a UFC fighter.
             stat_ids: Legacy alias of stats_ids. Used only when stats_ids is absent; at
                 most 12 nonempty IDs.
             timeout: Seconds allowed for each attempt of this call.
@@ -168,11 +171,12 @@ class Teams(SyncResource):
         """Get player season stats for a team.
 
         Returns season aggregates for players on a canonical team, optionally filtered
-        by player and stat IDs. Without year, the current league season is selected for
-        a policy-governed key; legacy policy uses the calendar year. Authenticate
-        server-side using X-TheRundown-Key, or the legacy key query parameter.
-        Availability, bookmaker/period filters, history depth and data delay follow the
-        API key's plan.
+        by player and stat IDs. Send `year` with every request, such as `2027` for the
+        2026-27 NBA season: without it, accounts created before September 7, 2026 get
+        the current calendar year, and newer accounts get the current season of the
+        sport. `season_type` defaults to `2`, the regular season in most sports and the
+        season so far in soccer. Authenticate server-side using X-TheRundown-Key, or the
+        legacy key query parameter.
 
         `GET /api/v2/teams/{teamID}/players/stats`
 
@@ -182,11 +186,14 @@ class Teams(SyncResource):
                 nonempty IDs are used. Takes precedence over the legacy stat_ids alias.
             player_ids: Player IDs. Only the first six nonempty IDs are used; omit to
                 include all matching players.
-            year: Season year as an integer. Omit for the key policy's current league
-                season (legacy policy: current calendar year). Invalid integers return
-                400 text/plain: Invalid year parameter.
-            season_type: Season type ID, default 2 (regular season). Use the
-                season_types reference to discover source-specific values.
+            year: Season year, such as `2027` for the 2026-27 NBA season. Send it with
+                every request. Without it, accounts created before September 7, 2026 get
+                the current calendar year, and newer accounts get the current season of
+                the sport. Invalid integers return 400 text/plain: Invalid year
+                parameter.
+            season_type: Season type ID. Default `2`, the regular season in most sports
+                and the season so far in soccer; `3` is the postseason. For one stage of
+                a soccer competition, send its ID from `GET /api/v2/season_types`.
             stat_ids: Legacy alias of stats_ids. Used only when stats_ids is absent; at
                 most 12 nonempty IDs.
             timeout: Seconds allowed for each attempt of this call.
@@ -263,8 +270,9 @@ class AsyncTeams(AsyncResource):
     ) -> APIResult[PlayersResponse]:
         """Get players for a team.
 
-        Returns normalized players currently associated with a canonical team ID. Use
-        the player IDs for participant filters and player statistics; unknown team IDs
+        Returns every player saved under a canonical team ID, including former players.
+        For the current roster, keep the players whose `active` is `true`. Use the
+        player IDs for participant filters and player statistics; unknown team IDs
         return an empty players array. Authenticate server-side using X-TheRundown-Key,
         or the legacy key query parameter. Availability, bookmaker/period filters,
         history depth and data delay follow the API key's plan. This endpoint consumes
@@ -303,12 +311,12 @@ class AsyncTeams(AsyncResource):
     ) -> APIResult[List[TeamStats]]:
         """Get season stats for a team.
 
-        Returns team season aggregates for a canonical team. Without year, the
-        new-account policy uses the current league season; legacy policy uses the
-        current calendar year. season_type defaults to regular season (2). Authenticate
-        server-side using X-TheRundown-Key, or the legacy key query parameter.
-        Availability, bookmaker/period filters, history depth and data delay follow the
-        API key's plan.
+        Returns team season aggregates for a canonical team. Send `year` with every
+        request, such as `2027` for the 2026-27 NBA season: without it, accounts created
+        before September 7, 2026 get the current calendar year, and newer accounts get
+        the current season of the sport. `season_type` defaults to `2`, the regular
+        season in most sports. For UFC fighters, send `1`. Authenticate server-side
+        using X-TheRundown-Key, or the legacy key query parameter.
 
         `GET /api/v2/teams/{teamID}/stats`
 
@@ -316,11 +324,13 @@ class AsyncTeams(AsyncResource):
             team_id: Canonical normalized team ID from a teams response.
             stats_ids: Statistic definition IDs, in requested order; only the first 12
                 nonempty IDs are used. Takes precedence over the legacy stat_ids alias.
-            year: Season year as an integer. Omit for the key policy's current league
-                season (legacy policy: current calendar year). Invalid integers return
-                400 text/plain: Invalid year parameter.
-            season_type: Season type ID, default 2 (regular season). Use the
-                season_types reference to discover source-specific values.
+            year: Season year, such as `2027` for the 2026-27 NBA season. Send it with
+                every request. Without it, accounts created before September 7, 2026 get
+                the current calendar year, and newer accounts get the current season of
+                the sport. Invalid integers return 400 text/plain: Invalid year
+                parameter.
+            season_type: Season type ID. Default `2`, the regular season in most sports;
+                `3` is the postseason. Send `1` for the career record of a UFC fighter.
             stat_ids: Legacy alias of stats_ids. Used only when stats_ids is absent; at
                 most 12 nonempty IDs.
             timeout: Seconds allowed for each attempt of this call.
@@ -360,11 +370,12 @@ class AsyncTeams(AsyncResource):
         """Get player season stats for a team.
 
         Returns season aggregates for players on a canonical team, optionally filtered
-        by player and stat IDs. Without year, the current league season is selected for
-        a policy-governed key; legacy policy uses the calendar year. Authenticate
-        server-side using X-TheRundown-Key, or the legacy key query parameter.
-        Availability, bookmaker/period filters, history depth and data delay follow the
-        API key's plan.
+        by player and stat IDs. Send `year` with every request, such as `2027` for the
+        2026-27 NBA season: without it, accounts created before September 7, 2026 get
+        the current calendar year, and newer accounts get the current season of the
+        sport. `season_type` defaults to `2`, the regular season in most sports and the
+        season so far in soccer. Authenticate server-side using X-TheRundown-Key, or the
+        legacy key query parameter.
 
         `GET /api/v2/teams/{teamID}/players/stats`
 
@@ -374,11 +385,14 @@ class AsyncTeams(AsyncResource):
                 nonempty IDs are used. Takes precedence over the legacy stat_ids alias.
             player_ids: Player IDs. Only the first six nonempty IDs are used; omit to
                 include all matching players.
-            year: Season year as an integer. Omit for the key policy's current league
-                season (legacy policy: current calendar year). Invalid integers return
-                400 text/plain: Invalid year parameter.
-            season_type: Season type ID, default 2 (regular season). Use the
-                season_types reference to discover source-specific values.
+            year: Season year, such as `2027` for the 2026-27 NBA season. Send it with
+                every request. Without it, accounts created before September 7, 2026 get
+                the current calendar year, and newer accounts get the current season of
+                the sport. Invalid integers return 400 text/plain: Invalid year
+                parameter.
+            season_type: Season type ID. Default `2`, the regular season in most sports
+                and the season so far in soccer; `3` is the postseason. For one stage of
+                a soccer competition, send its ID from `GET /api/v2/season_types`.
             stat_ids: Legacy alias of stats_ids. Used only when stats_ids is absent; at
                 most 12 nonempty IDs.
             timeout: Seconds allowed for each attempt of this call.
