@@ -346,10 +346,12 @@ class AsyncMultiplexedStream(AsyncReconnectingStream[MultiplexedStreamMessage]):
 
     @property
     def last_delta_id(self) -> Optional[str]:
-        """The newest position in the market delta feed that the stream has seen.
+        """The newest market delta position the stream has seen on any message, such as a delta,
+        `snapshot_complete` or `resume_complete`.
 
-        After a reconnect, pass it to `client.markets.delta(last_id=...)` to fetch the price
-        changes you missed.
+        It is only a recent position in the feed and can be past changes you have not received,
+        so do not resume `client.markets.delta()` from it. Keep your own checkpoint:
+        https://docs.therundown.io/api-reference/v2/websocket#catch-up-on-every-change
         """
         return self._last_delta_id
 

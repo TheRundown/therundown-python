@@ -49,6 +49,8 @@ __all__ = [
     "PlaysSnapshotFrame",
     "ResumeCompleteFrame",
     "ResyncAckFrame",
+    "ResyncHintFrame",
+    "ResyncHintMessage",
     "ScoreDelta",
     "ScoreMessage",
     "SnapshotCompleteFrame",
@@ -56,6 +58,7 @@ __all__ = [
     "SnapshotFrame",
     "StreamErrorFrame",
     "StreamMeta",
+    "StreamResyncHint",
     "SubscribedFrame",
     "UnknownFrame",
     "UnsubscribedFrame",
@@ -132,6 +135,30 @@ class UsageMessage(Model):
     type: Literal["usage"] = "usage"
     meta: StreamMeta = Field(default_factory=StreamMeta)
     data: StreamUsage = Field(default_factory=StreamUsage)
+
+
+class StreamResyncHint(Model):
+    """What a `resync_hint` message on the markets stream says."""
+
+    code: Optional[str] = None
+    """A machine-readable code, such as `history_tail_gap`."""
+
+    reason: Optional[str] = None
+    """A short reason, such as `queue_overflow`. Only the markets stream sends it."""
+
+    message: Optional[str] = None
+    """A description for people."""
+
+
+class ResyncHintMessage(Model):
+    """The server may have missed some price updates. The connection stays open. Load the
+    current prices over REST. To get every change, read `markets.delta()` from your
+    checkpoint; this stream carries no cursor.
+    """
+
+    type: Literal["resync_hint"] = "resync_hint"
+    meta: StreamMeta = Field(default_factory=StreamMeta)
+    data: StreamResyncHint = Field(default_factory=StreamResyncHint)
 
 
 class V1LineMessage(Model):
@@ -211,7 +238,9 @@ class _SnapshotBase(Model):
     """The subscription's channel."""
 
     delta_last_id: Optional[str] = None
-    """A position in the market delta feed taken before the snapshot was read."""
+    """A position in the market delta feed taken before the snapshot was read, the lowest of
+    the parts sent so far. A later part can lower it, so take your checkpoint from
+    `snapshot_complete`."""
 
     scope: Optional[Dict[str, Any]] = None
     """The filters the server applied."""
@@ -259,7 +288,11 @@ class SnapshotCompleteFrame(Model):
     id: str = ""
     sequence: Optional[int] = None
     channel: Optional[str] = None
+
     delta_last_id: Optional[str] = None
+    """The lowest position in the market delta feed taken before the snapshot was read. Once
+    you have applied the whole snapshot, it is a checkpoint for `markets.delta()`."""
+
     message: Optional[str] = None
 
 
@@ -282,6 +315,20 @@ class ResyncAckFrame(Model):
 
     type: Literal["resync_ack"] = "resync_ack"
     id: str = ""
+    message: Optional[str] = None
+    sequence: Optional[int] = None
+
+
+class ResyncHintFrame(Model):
+    """The server may have missed some price updates on a `markets` or `futures` subscription.
+    The connection stays open. Call `resync(id)` for its current prices, or load them over REST
+    if the server refuses with `resync_cooldown`. To get every change, read `markets.delta()`
+    from your checkpoint. This is not a skipped `sub_sequence`, which `on_gap` reports.
+    """
+
+    type: Literal["resync_hint"] = "resync_hint"
+    id: str = ""
+    code: Optional[str] = None
     message: Optional[str] = None
     sequence: Optional[int] = None
 
@@ -310,7 +357,10 @@ class _DeltaBase(Model):
     """A counter for this subscription that goes up by one per update, starting at 1."""
 
     delta_last_id: Optional[str] = None
-    """A position in the market delta feed, for catching up over REST with `markets.delta()`."""
+    """A recent position in the market delta feed when this update was sent. It is not this
+    update's own position and can be past changes you have not received, so do not resume
+    `markets.delta()` from it: keep a checkpoint instead. On `score`, `play` and `game_stats`
+    deltas it is still a markets delta position, not a play or stat cursor."""
 
 
 class MarketPriceDelta(_DeltaBase):
@@ -357,7 +407,12 @@ DeltaFrame = Union[MarketPriceDelta, ScoreDelta, PlayDelta, GameStatsDelta]
 """A live update on a subscription. The class, or `kind`, tells which shape `data.data` has."""
 
 MarketsStreamMessage = Union[
-    MarketPriceMessage, UsageMessage, HeartbeatMessage, StreamErrorFrame, UnknownFrame
+    MarketPriceMessage,
+    ResyncHintMessage,
+    UsageMessage,
+    HeartbeatMessage,
+    StreamErrorFrame,
+    UnknownFrame,
 ]
 """What the markets stream (`/api/v2/ws/markets`) delivers."""
 
@@ -381,6 +436,8 @@ MultiplexedStreamMessage = Union[
     SnapshotCompleteFrame,
     SnapshotErrorFrame,
     ResyncAckFrame,
+    ResyncHintFrame,
+    ResyncHintMessage,
     ResumeCompleteFrame,
     MarketPriceDelta,
     ScoreDelta,
@@ -407,6 +464,7 @@ _ENVELOPES: Mapping[str, Type[Model]] = {
     "usage": UsageMessage,
     "error": StreamErrorFrame,
 }
+# `resync_hint` is a type name on both shapes, so it is not in the tables: `_hint_class` picks.
 
 _FRAMES: Mapping[str, Type[Model]] = {
     "subscribed": SubscribedFrame,
@@ -451,9 +509,17 @@ def delta_kind(frame: Dict[str, Any]) -> str:
     return value if isinstance(value, str) else ""
 
 
+def _hint_class(frame: Dict[str, Any]) -> Type[Model]:
+    """The class of a `resync_hint`: a top-level `type` is the multiplexed shape, and a
+    `meta.type` is the `{ meta, data }` envelope."""
+    return ResyncHintFrame if isinstance(frame.get("type"), str) else ResyncHintMessage
+
+
 def build_envelope(frame: Dict[str, Any], fallback: Type[Model] = UnknownFrame) -> Any:
     """A message of the markets or V1 stream from its frame."""
     kind = frame_type(frame)
+    if kind == "resync_hint" and fallback is UnknownFrame:
+        return parse_as(_hint_class(frame), {**frame, "type": kind})
     return parse_as(_ENVELOPES.get(kind, fallback), {**frame, "type": kind})
 
 
@@ -470,6 +536,8 @@ def build_multiplexed(frame: Dict[str, Any]) -> Any:
         cls = _SNAPSHOTS.get(str(frame.get("snapshot_type")))
         if cls is not None:
             return parse_as(cls, frame)
+    elif kind == "resync_hint":
+        return parse_as(_hint_class(frame), {**frame, "type": kind})
     else:
         cls = _FRAMES.get(kind)
         if cls is not None:
