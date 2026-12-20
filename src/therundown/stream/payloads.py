@@ -241,7 +241,8 @@ class PlayUpdate(Model):
     sequence: Optional[int] = None
     """Position of the play in the timeline. Use with `before_sequence` to page backwards
     or `after_sequence` to fetch newer plays. Key stored plays by `play_id`, because a
-    confirmed basket or goal can move to a higher `sequence`.
+    confirmed basket or goal can move to a higher `sequence`. A football play keeps its
+    `sequence` when it is confirmed.
     """
 
     team_id: Optional[int] = None
@@ -276,10 +277,16 @@ class PlayUpdate(Model):
     """Points/runs/goals credited by this play."""
 
     score_away_after: Optional[int] = None
-    """Away score after this play."""
+    """Away score after this play. Omitted on provisional college football plays. On a
+    provisional NFL play it is the game score when the play arrived, so a touchdown can
+    show 6 points before the extra point is added.
+    """
 
     score_home_after: Optional[int] = None
-    """Home score after this play."""
+    """Home score after this play. Omitted on provisional college football plays. On a
+    provisional NFL play it is the game score when the play arrived, so a touchdown can
+    show 6 points before the extra point is added.
+    """
 
     display_clock: Optional[str] = None
     """Clock at the moment of the play. Football and basketball send the time left in the
@@ -299,9 +306,11 @@ class PlayUpdate(Model):
     """NFL/NCAAF-only play details."""
 
     provisional: Optional[bool] = None
-    """Present and true while a basket or goal waits for confirmation. The confirmed play
-    keeps its `play_id` and omits this field, but it can move to a higher `sequence`.
-    Update by `play_id` rather than append a second copy.
+    """`true` while a play waits for confirmation. In football that is most runs, passes,
+    kickoffs and punts. In basketball, hockey and soccer it is a basket or a goal. The
+    confirmed play keeps its `play_id` and omits this field, but a basketball, hockey or
+    soccer play can move to a higher `sequence`. Update by `play_id` rather than append
+    a second copy.
     """
 
     event_id: Optional[str] = None
