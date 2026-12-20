@@ -28,7 +28,6 @@ from .payloads import (
     PlayUpdate,
     ScoreUpdate,
     StreamHeartbeat,
-    StreamResyncHint,
     StreamUsage,
     V1LineUpdate,
 )
@@ -59,6 +58,7 @@ __all__ = [
     "SnapshotFrame",
     "StreamErrorFrame",
     "StreamMeta",
+    "StreamResyncHint",
     "SubscribedFrame",
     "UnknownFrame",
     "UnsubscribedFrame",
@@ -84,9 +84,6 @@ class StreamMeta(Model):
 
     timestamp: Optional[int] = None
     """When the server produced the message, in Unix seconds."""
-
-    timestamp_ms: Optional[int] = None
-    """When the server produced the message, in Unix milliseconds. Not on every message."""
 
 
 class MarketPriceMessage(Model):
@@ -140,12 +137,23 @@ class UsageMessage(Model):
     data: StreamUsage = Field(default_factory=StreamUsage)
 
 
-class ResyncHintMessage(Model):
-    """The server may have missed some price updates. The connection stays open.
+class StreamResyncHint(Model):
+    """What a `resync_hint` message on the markets stream says."""
 
-    This is the form the markets stream uses. To catch up, load current prices over REST, or
-    resume `client.markets.delta()` from your own checkpoint. The multiplexed stream sends a
-    `ResyncHintFrame` instead.
+    code: Optional[str] = None
+    """A machine-readable code, such as `history_tail_gap`."""
+
+    reason: Optional[str] = None
+    """A short reason, such as `queue_overflow`. Only the markets stream sends it."""
+
+    message: Optional[str] = None
+    """A description for people."""
+
+
+class ResyncHintMessage(Model):
+    """The server may have missed some price updates. The connection stays open. Load the
+    current prices over REST. To get every change, read `markets.delta()` from your
+    checkpoint; this stream carries no cursor.
     """
 
     type: Literal["resync_hint"] = "resync_hint"
@@ -230,7 +238,9 @@ class _SnapshotBase(Model):
     """The subscription's channel."""
 
     delta_last_id: Optional[str] = None
-    """A position in the market delta feed taken before the snapshot was read."""
+    """A position in the market delta feed taken before the snapshot was read, the lowest of
+    the parts sent so far. A later part can lower it, so take your checkpoint from
+    `snapshot_complete`."""
 
     scope: Optional[Dict[str, Any]] = None
     """The filters the server applied."""
@@ -280,8 +290,8 @@ class SnapshotCompleteFrame(Model):
     channel: Optional[str] = None
 
     delta_last_id: Optional[str] = None
-    """A position in the market delta feed, taken before the snapshot was read. Once you have
-    applied the whole snapshot, you can resume `markets.delta()` from it."""
+    """The lowest position in the market delta feed taken before the snapshot was read. Once
+    you have applied the whole snapshot, it is a checkpoint for `markets.delta()`."""
 
     message: Optional[str] = None
 
@@ -310,12 +320,10 @@ class ResyncAckFrame(Model):
 
 
 class ResyncHintFrame(Model):
-    """The server may have missed some price updates on a subscription. The connection stays
-    open.
-
-    `id` names the subscription. Call `resync(id)` for its current prices, or resume
-    `client.markets.delta()` from your own checkpoint. The markets stream sends a
-    `ResyncHintMessage` instead.
+    """The server may have missed some price updates on a `markets` or `futures` subscription.
+    The connection stays open. Call `resync(id)` for its current prices, or load them over REST
+    if the server refuses with `resync_cooldown`. To get every change, read `markets.delta()`
+    from your checkpoint. This is not a skipped `sub_sequence`, which `on_gap` reports.
     """
 
     type: Literal["resync_hint"] = "resync_hint"
@@ -350,7 +358,9 @@ class _DeltaBase(Model):
 
     delta_last_id: Optional[str] = None
     """A recent position in the market delta feed when this update was sent. It is not this
-    update's own position, so do not resume `markets.delta()` from it."""
+    update's own position and can be past changes you have not received, so do not resume
+    `markets.delta()` from it: keep a checkpoint instead. On `score`, `play` and `game_stats`
+    deltas it is still a markets delta position, not a play or stat cursor."""
 
 
 class MarketPriceDelta(_DeltaBase):

@@ -32,7 +32,6 @@ __all__ = [
     "GameStatsUpdate",
     "StreamUsage",
     "StreamHeartbeat",
-    "StreamResyncHint",
     "V1LineUpdate",
 ]
 
@@ -397,19 +396,6 @@ class StreamHeartbeat(Model):
 
     now: Optional[str] = None
     """The server's time, in UTC."""
-
-
-class StreamResyncHint(Model):
-    """What a `resync_hint` message on the markets stream says."""
-
-    code: Optional[str] = None
-    """A machine-readable code, such as `history_tail_gap`."""
-
-    reason: Optional[str] = None
-    """A short reason, such as `queue_overflow`. Only the markets stream sends it."""
-
-    message: Optional[str] = None
-    """A description for people."""
 
 
 class V1LineUpdate(Model):
