@@ -242,10 +242,11 @@ class MultiplexedStream(_SyncStream[MultiplexedStreamMessage, AsyncMultiplexedSt
 
     @property
     def last_delta_id(self) -> Optional[str]:
-        """The newest position in the market delta feed that the stream has seen.
+        """The newest market delta position the stream has seen on any message.
 
-        After a reconnect, pass it to `client.markets.delta(last_id=...)` to fetch the price
-        changes you missed.
+        It is not a record of what reached you, so do not resume `client.markets.delta()` from
+        it. Resume from your own checkpoint: the `delta_last_id` of the last delta page you
+        fully applied, or of a `snapshot_complete` once you applied the whole snapshot.
         """
         return self._inner.last_delta_id
 

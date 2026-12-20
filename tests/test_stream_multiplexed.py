@@ -397,6 +397,53 @@ async def test_gaps_are_reported(server):
     assert [(await conn.next())["id"] for _ in range(3)] == ["a", "b", "a"]
 
 
+async def test_a_resync_hint_is_delivered_and_is_not_a_gap(server):
+    gaps = []
+    stream, conn, _ = await open_mux(server, on_gap=gaps.append)
+    await subscribe(stream, conn, "markets", id="nba-markets")
+    hint = {
+        "type": "resync_hint",
+        "id": "nba-markets",
+        "code": "history_tail_gap",
+        "message": "history tail dropped rows (queue_overflow); send resync or fetch REST snapshot/delta to catch up",
+        "sequence": 812,
+    }
+    envelope = {
+        "meta": {"type": "resync_hint", "version": "v2"},
+        "data": {"code": "history_tail_gap", "reason": "queue_overflow", "message": "m"},
+    }
+    await conn.send(
+        delta("nba-markets", 1),
+        delta("nba-markets", 2),
+        hint,
+        envelope,
+        {**hint, "cursor": "42"},
+        delta("nba-markets", 3),
+    )
+    frames = [await within(stream.__anext__()) for _ in range(7)][1:]
+    assert [type(frame).__name__ for frame in frames] == [
+        "MarketPriceDelta",
+        "MarketPriceDelta",
+        "ResyncHintFrame",
+        "ResyncHintMessage",
+        "ResyncHintFrame",
+        "MarketPriceDelta",
+    ]
+    first = frames[2]
+    assert (first.id, first.code, first.message, first.sequence) == (
+        "nba-markets",
+        "history_tail_gap",
+        hint["message"],
+        812,
+    )
+    assert frames[3].data.reason == "queue_overflow"
+    assert frames[4].model_extra == {"cursor": "42"}
+    assert gaps == []
+    # The hint changes nothing the stream sends or remembers.
+    await sent_nothing(stream, conn)
+    assert stream.last_delta_id is None
+
+
 async def test_the_last_delta_id(server):
     stream, conn, _ = await open_mux(server)
     assert stream.last_delta_id is None

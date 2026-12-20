@@ -285,6 +285,8 @@ with client.stream.markets(sport_ids=[2, 4], market_ids=[1, 2, 3], main_line=Tru
                 break
 ```
 
+The server may miss some price updates. When it does, this stream sends a `resync_hint` message (`ResyncHintMessage`) and stays open. Load current prices over REST, or resume `client.markets.delta()` from your checkpoint.
+
 ### Multiplexed stream
 
 One connection that carries several subscriptions: `markets`, `scores`, `plays`, `stats`, `live` and `futures`. Ask for a snapshot to receive the current state first, then live updates:
@@ -348,8 +350,8 @@ asyncio.run(main())
 
 Good to know:
 
-- **Reconnects.** After a reconnect the stream sends every subscription again. A `plays` subscription with `event_ids` resumes from the last play it delivered, so no play is lost. For prices, `stream.last_delta_id` is the position to pass to `client.markets.delta()` to fetch what you missed.
-- **Gaps.** Pass `on_gap` to learn when a subscription skipped updates, then call `stream.resync(id)`.
+- **Reconnects.** After a reconnect the stream sends every subscription again. A `plays` subscription with `event_ids` resumes from the last play it delivered, so no play is lost. For prices, resume `client.markets.delta()` from your own checkpoint: the `delta_last_id` of the last delta page you fully applied, or of a `snapshot_complete` once you applied the whole snapshot (see [Polling for changes](#polling-for-changes)). Do not resume from `stream.last_delta_id`: it is the newest position the stream has seen, not a record of what reached you.
+- **Missed updates.** When the server may have missed some price updates, a `markets` or `futures` subscription gets a `resync_hint` frame (`ResyncHintFrame`) with its `id`, and the connection stays open. For current prices, call `stream.resync(id)`; if the server refuses with `resync_cooldown`, load them over REST. For every change, resume `client.markets.delta()` from your checkpoint, as after a reconnect. `on_gap` reports a skipped `sub_sequence`, which is a different signal.
 - **When a stream ends.** The loop raises when the stream cannot go on: `AuthenticationError` or `PermissionDeniedError` for a refused key or plan, `RateLimitError` when the plan's connection limit is reached, and `StreamClosedError` when the server says not to reconnect.
 - **Slow consumers.** Messages wait in a buffer while your loop is busy. If more than `max_buffered_messages` (65,536 by default) pile up, the loop raises a `StreamBufferOverflowError`.
 - **Usage.** Pass `usage_frames=60` to receive a `usage` message with your data point totals every 60 seconds.

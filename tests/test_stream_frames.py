@@ -21,6 +21,8 @@ TYPES = {
     "snapshot_complete": stream.SnapshotCompleteFrame,
     "snapshot_error": stream.SnapshotErrorFrame,
     "resync_ack": stream.ResyncAckFrame,
+    "resync_hint": stream.ResyncHintFrame,
+    "markets_resync_hint": stream.ResyncHintMessage,
     "resume_complete": stream.ResumeCompleteFrame,
     "error": stream.StreamErrorFrame,
     "delta.market_price": stream.MarketPriceDelta,
@@ -32,6 +34,35 @@ TYPES = {
     "market_price": stream.MarketPriceMessage,
     "score": stream.ScoreMessage,
     "v1_line": stream.V1LineMessage,
+}
+# Frames the API documents but that the captures do not hold yet: (stream, kind, frame).
+DOCUMENTED = {
+    "resync_hint": (
+        "multiplexed",
+        {
+            "type": "resync_hint",
+            "id": "nba-markets",
+            "code": "history_tail_gap",
+            "message": "history tail dropped rows (queue_overflow); send resync or fetch REST snapshot/delta to catch up",
+            "sequence": 812,
+        },
+    ),
+    "markets_resync_hint": (
+        "markets",
+        {
+            "meta": {
+                "type": "resync_hint",
+                "version": "v2",
+                "timestamp": 1797440000,
+                "timestamp_ms": 1797440000123,
+            },
+            "data": {
+                "code": "history_tail_gap",
+                "reason": "queue_overflow",
+                "message": "history tail dropped rows; fetch REST snapshot/delta to catch up",
+            },
+        },
+    ),
 }
 CLIENT = AsyncTheRundown(KEY)
 
@@ -68,7 +99,42 @@ def test_a_captured_frame_keeps_its_type_and_everything_in_it(entry):
 
 
 def test_every_kind_of_frame_was_captured():
-    assert {entry["kind"] for entry in CAPTURED["frames"]} == set(TYPES)
+    assert {entry["kind"] for entry in CAPTURED["frames"]} == set(TYPES) - set(DOCUMENTED)
+
+
+@pytest.mark.parametrize("kind", DOCUMENTED)
+def test_a_documented_frame_keeps_its_type_and_everything_in_it(kind):
+    name, frame = DOCUMENTED[kind]
+    (message,) = messages(name, frame)
+    assert type(message) is TYPES[kind]
+    assert unknown_fields(message) == []
+    assert dump(message) == {"type": "resync_hint", **frame}
+
+
+def test_a_resync_hint_is_told_apart_by_its_shape():
+    # Each shape decodes the same way on either stream that can carry it.
+    for kind, (_, frame) in DOCUMENTED.items():
+        for name in ("markets", "multiplexed"):
+            (message,) = messages(name, frame)
+            assert type(message) is TYPES[kind]
+    (hint,) = messages("multiplexed", DOCUMENTED["resync_hint"][1])
+    assert (hint.id, hint.code, hint.sequence) == ("nba-markets", "history_tail_gap", 812)
+    (hint,) = messages("markets", DOCUMENTED["markets_resync_hint"][1])
+    assert (hint.data.code, hint.data.reason) == ("history_tail_gap", "queue_overflow")
+
+
+@pytest.mark.parametrize("kind", DOCUMENTED)
+def test_a_resync_hint_with_a_field_this_version_does_not_know_is_still_typed(kind):
+    name, frame = DOCUMENTED[kind]
+    where = frame["data"] if "data" in frame else frame
+    (message,) = messages(
+        name,
+        {**frame, "data": {**where, "cursor": "42"}}
+        if "data" in frame
+        else {**frame, "cursor": "42"},
+    )
+    assert type(message) is TYPES[kind]
+    assert (message.data if "data" in frame else message).model_extra == {"cursor": "42"}
 
 
 @pytest.mark.parametrize(
