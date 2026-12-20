@@ -690,10 +690,13 @@ class PlayParticipant(Model):
 
 
 class LastPlayRef(Model):
-    """Reference to the most recent play, mirrored from the play-by-play timeline"""
+    """Short form of the latest confirmed play. While a newer play is provisional, this
+    still shows the play before it. It does not include the score after the play.
+    """
 
     display_clock: Optional[str] = None
-    """Game clock at the moment of the play, frozen thereafter. The live clock is
+    """Clock when the play happened. It does not run with the game clock, but it can be
+    corrected, usually by a few seconds, when the play is confirmed. The live clock is
     `display_clock` on `live_game_state`.
     """
 
@@ -1218,10 +1221,13 @@ class PlayFootball(Model):
     """NFL/NCAAF-only play details"""
 
     start_yard_line: Optional[int] = None
-    """Field position at the start of the play."""
+    """Field position at the start of the play, 0 to 100 from the home team's goal line.
+    """
 
     end_yard_line: Optional[int] = None
-    """Field position at the end of the play."""
+    """Field position at the end of the play, 0 to 100 from the home team's goal line.
+    Omitted while the play is provisional.
+    """
 
     stat_yardage: Optional[int] = None
     """Yardage credited in the play statistics, when supplied."""
@@ -1235,8 +1241,9 @@ class PlayFootball(Model):
     """
 
     start_distance: Optional[int] = None
-    """Distance to gain at the start of the football play, when supplied. Zero represents
-    goal-to-go. Omitted when missing, negative or outside the supported range.
+    """Distance to gain at the start of the football play, when supplied. On goal-to-go
+    this is the distance to the goal line. Zero means there is no down, as on a kickoff
+    or a timeout. Omitted when missing, negative or outside the supported range.
     """
 
     start_down_distance_text: Optional[str] = None
@@ -1254,7 +1261,8 @@ class Play(Model):
     sequence: Optional[int] = None
     """Position of the play in the timeline. Use with `before_sequence` to page backwards
     or `after_sequence` to fetch newer plays. Key stored plays by `play_id`, because a
-    confirmed basket or goal can move to a higher `sequence`.
+    confirmed basket or goal can move to a higher `sequence`. A football play keeps its
+    `sequence` when it is confirmed.
     """
 
     team_id: Optional[int] = None
@@ -1289,10 +1297,16 @@ class Play(Model):
     """Points/runs/goals credited by this play."""
 
     score_away_after: Optional[int] = None
-    """Away score after this play."""
+    """Away score after this play. Omitted on provisional college football plays. On a
+    provisional NFL play it is the game score when the play arrived, so a touchdown can
+    show 6 points before the extra point is added.
+    """
 
     score_home_after: Optional[int] = None
-    """Home score after this play."""
+    """Home score after this play. Omitted on provisional college football plays. On a
+    provisional NFL play it is the game score when the play arrived, so a touchdown can
+    show 6 points before the extra point is added.
+    """
 
     display_clock: Optional[str] = None
     """Clock at the moment of the play. Football and basketball send the time left in the
@@ -1312,9 +1326,11 @@ class Play(Model):
     """NFL/NCAAF-only play details."""
 
     provisional: Optional[bool] = None
-    """Present and true while a basket or goal waits for confirmation. The confirmed play
-    keeps its `play_id` and omits this field, but it can move to a higher `sequence`.
-    Update by `play_id` rather than append a second copy.
+    """`true` while a play waits for confirmation. In football that is most runs, passes,
+    kickoffs and punts. In basketball, hockey and soccer it is a basket or a goal. The
+    confirmed play keeps its `play_id` and omits this field, but a basketball, hockey or
+    soccer play can move to a higher `sequence`. Update by `play_id` rather than append
+    a second copy.
     """
 
 

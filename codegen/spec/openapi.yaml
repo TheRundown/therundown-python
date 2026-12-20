@@ -5876,7 +5876,7 @@ paths:
       tags:
         - V2 Events
       summary: Get play-by-play for an event
-      description: "Returns the play-by-play timeline for a live or completed event: one entry per play with description, period, game clock, running score and the players involved. Live game state and play-by-play require an **Ultra plan or higher**; keys on lower tiers receive a `403`. The companion `live_game_state` snapshot (current inning/quarter, count, base runners, possession, and more) is embedded on live event payloads for entitled keys. Also available for streaming via the `plays` channel on the V2 WebSocket.\n\n\nAuthenticate server-side using X-TheRundown-Key, or the legacy key query parameter. Availability, bookmaker/period filters, history depth and data delay follow the API key’s plan. Each returned play counts as one scores data point; read X-Datapoints for the response total."
+      description: "Returns the play-by-play timeline for a live or completed event: one entry per play with the description, period, game clock, running score and, once confirmed, the players involved. Live game state and play-by-play require an **Ultra plan or higher**; keys on lower tiers receive a `403`. The companion `live_game_state` snapshot (current inning/quarter, count, base runners, possession, and more) is embedded on live event payloads for entitled keys. Also available for streaming via the `plays` channel on the V2 WebSocket.\n\n\nAuthenticate server-side using X-TheRundown-Key, or the legacy key query parameter. Availability, bookmaker/period filters, history depth and data delay follow the API key’s plan. Each returned play counts as one scores data point; read X-Datapoints for the response total."
       parameters:
         - name: eventID
           in: path
@@ -5901,7 +5901,7 @@ paths:
           schema:
             type: integer
             minimum: 1
-          description: 'Catch-up cursor: returns plays with `sequence` higher than this value, oldest first, up to `limit`. Pass the highest `sequence` you already have to fetch newer plays; if a page returns `limit` plays, repeat with the new highest `sequence`. Cannot be combined with `before_sequence` (HTTP 400). `0` or a non-numeric value is ignored, and you get the newest plays.'
+          description: 'Catch-up cursor: returns plays with `sequence` higher than this value, oldest first, up to `limit`. Pass the highest `sequence` you already have to fetch newer plays; if a page returns `limit` plays, repeat with the new highest `sequence`. Cannot be combined with `before_sequence` (HTTP 400). `0` or a non-numeric value is ignored, and you get the newest plays. It does not return corrections to plays you already have.'
       responses:
         '200':
           description: Play-by-play timeline
@@ -8645,10 +8645,14 @@ paths:
         **Resume**: after a short disconnect, `markets` and `plays` can send what you
         missed. Add `resume` to the `params` of your `subscribe` message:
         `{"markets":{"since_ms":<meta.timestamp_ms of the last update you received>}}` or
-        `{"plays":{"<eventID>":<last sequence>}}`. If the server no longer has all the
-        missed price updates, the `markets` subscription ends with the error
+        `{"plays":{"<eventID>":<last sequence>}}`. If your `markets` resume point is older
+        than the recent updates the server keeps, the subscription ends with the error
         `resume_window_expired`. Then subscribe again without `resume` and load the
-        current prices with a snapshot or over REST. See
+        current prices with a snapshot or over REST. A `markets` resume that succeeds
+        can still leave out updates that the server dropped. To get every change, read
+        `GET /api/v2/markets/delta` from a checkpoint, as
+        [Catch up on every change](/api-reference/v2/websocket#catch-up-on-every-change)
+        describes. See
         [Markets Resume](/api-reference/v2/websocket#markets-resume) and
         [Durable Play Resume](/api-reference/v2/websocket#durable-play-resume).
 
@@ -19129,11 +19133,11 @@ components:
               description: Free-text note on the match situation, such as the reason for a suspension.
     LastPlayRef:
       type: object
-      description: Reference to the most recent play, mirrored from the play-by-play timeline
+      description: Short form of the latest confirmed play. While a newer play is provisional, this still shows the play before it. It does not include the score after the play.
       properties:
         display_clock:
           type: string
-          description: Game clock at the moment of the play, frozen thereafter. The live clock is `display_clock` on `live_game_state`.
+          description: Clock when the play happened. It does not run with the game clock, but it can be corrected, usually by a few seconds, when the play is confirmed. The live clock is `display_clock` on `live_game_state`.
         play_id:
           type: integer
           format: int64
@@ -19205,7 +19209,7 @@ components:
           description: Identifier of the play within the event.
         sequence:
           type: integer
-          description: Position of the play in the timeline. Use with `before_sequence` to page backwards or `after_sequence` to fetch newer plays. Key stored plays by `play_id`, because a confirmed basket or goal can move to a higher `sequence`.
+          description: Position of the play in the timeline. Use with `before_sequence` to page backwards or `after_sequence` to fetch newer plays. Key stored plays by `play_id`, because a confirmed basket or goal can move to a higher `sequence`. A football play keeps its `sequence` when it is confirmed.
         team_id:
           type: integer
           description: Team the play belongs to. Omitted on plays without a team, such as the end of a period.
@@ -19233,10 +19237,10 @@ components:
           description: Points/runs/goals credited by this play
         score_away_after:
           type: integer
-          description: Away score after this play
+          description: Away score after this play. Omitted on provisional college football plays. On a provisional NFL play it is the game score when the play arrived, so a touchdown can show 6 points before the extra point is added.
         score_home_after:
           type: integer
-          description: Home score after this play
+          description: Home score after this play. Omitted on provisional college football plays. On a provisional NFL play it is the game score when the play arrived, so a touchdown can show 6 points before the extra point is added.
         display_clock:
           type: string
           description: Clock at the moment of the play. Football and basketball send the time left in the period, hockey the time played, soccer the match minute. Baseball omits it.
@@ -19280,10 +19284,10 @@ components:
           properties:
             start_yard_line:
               type: integer
-              description: Field position at the start of the play.
+              description: Field position at the start of the play, 0 to 100 from the home team's goal line.
             end_yard_line:
               type: integer
-              description: Field position at the end of the play.
+              description: Field position at the end of the play, 0 to 100 from the home team's goal line. Omitted while the play is provisional.
             stat_yardage:
               type: integer
               description: Yardage credited in the play statistics, when supplied.
@@ -19300,13 +19304,13 @@ components:
               type: integer
               minimum: 0
               maximum: 32767
-              description: Distance to gain at the start of the football play, when supplied. Zero represents goal-to-go. Omitted when missing, negative or outside the supported range.
+              description: Distance to gain at the start of the football play, when supplied. On goal-to-go this is the distance to the goal line. Zero means there is no down, as on a kickoff or a timeout. Omitted when missing, negative or outside the supported range.
             start_down_distance_text:
               type: string
               description: Source-provided starting down-and-distance label, such as 2nd & Goal. Omitted when absent or blank.
         provisional:
           type: boolean
-          description: Present and true while a basket or goal waits for confirmation. The confirmed play keeps its `play_id` and omits this field, but it can move to a higher `sequence`. Update by `play_id` rather than append a second copy.
+          description: "`true` while a play waits for confirmation. In football that is most runs, passes, kickoffs and punts. In basketball, hockey and soccer it is a basket or a goal. The confirmed play keeps its `play_id` and omits this field, but a basketball, hockey or soccer play can move to a higher `sequence`. Update by `play_id` rather than append a second copy."
       description: A recorded play with sport-specific details and participants.
     PlayParticipant:
       type: object
