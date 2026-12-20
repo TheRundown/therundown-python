@@ -369,6 +369,8 @@ After a reconnect or a `resync_hint`, read `client.markets.delta()` from your ch
 
 Live updates never move your checkpoint: only a delta page or a whole snapshot that you have applied does. Move it forward with regular delta reads, or the next catch-up has to read through every change since. Not every missed update gets its own hint, so if you need every change, also read from your checkpoint at a steady interval that fits your rate limit, not only when a hint arrives.
 
+If a `resync_hint` arrives while you are already reading from your checkpoint, do not drop it: read on until `meta.has_more` is `false`, then read once more from the cursor of the last page you applied. Do this even if your prices already match, because matching prices do not show that you have every change. If a read fails, the catch-up is still due, so try again later from the same checkpoint.
+
 If you need only the current prices, a fresh snapshot is enough: `resync()` or `snapshot()` on the multiplexed stream, or a REST snapshot. It does not include the changes in between. See [Catch up on every change](https://docs.therundown.io/api-reference/v2/websocket#catch-up-on-every-change) in the API docs.
 
 The [WebSocket guide](https://docs.therundown.io/guides/websocket-streaming) and the [WebSocket reference](https://docs.therundown.io/api-reference/v2/websocket) describe the protocol, channels and per-plan limits.
