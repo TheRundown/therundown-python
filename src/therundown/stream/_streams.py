@@ -132,9 +132,9 @@ class MultiplexedStreamOptions(StreamOptions, total=False):
     a row the connection ended before the subscription's `resume_complete`, with no replayed
     play. The server closes such a connection with `resume_failed:reconnect_and_retry`, but that
     reason does not always arrive, so any end counts except the closes the server plans
-    (`server_draining`, `...:reconnect_normally`). The stream then subscribes it again without
-    `resume`, with its events in `event_ids`, and calls this once that subscribe's `subscribed`
-    arrives. Plays
+    (`server_draining`, `server_shutdown`, `...:reconnect_normally`). The stream then subscribes
+    it again without `resume`, with its events in `event_ids`, and calls this once that
+    subscribe's `subscribed` arrives. Plays
     after `cursors` may be missing: read them then, as
     https://docs.therundown.io/api-reference/v2/websocket#when-a-plays-resume-fails describes."""
 
@@ -539,7 +539,9 @@ class AsyncMultiplexedStream(AsyncReconnectingStream[MultiplexedStreamMessage]):
         # A close the server plans says nothing about a replay. Any other end counts against
         # every replay still under way: the close names no subscription, and its reason
         # (`resume_failed:reconnect_and_retry`) does not always reach the client.
-        planned = reason.endswith(":reconnect_normally") or reason.startswith("server_draining")
+        planned = reason.endswith(":reconnect_normally") or reason.startswith(
+            ("server_draining", "server_shutdown")
+        )
         for registered in self._subscriptions.values():
             cursors = registered.resuming
             if cursors is None:
