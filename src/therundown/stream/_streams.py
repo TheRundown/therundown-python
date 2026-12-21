@@ -53,7 +53,7 @@ statistics."""
 
 CHANNELS = ("markets", "scores", "plays", "stats", "live", "futures")
 MAX_RESUME_EVENTS = 256
-# A replay that the server fails this many times in a row is given up.
+# A replay that does not complete this many times in a row is given up.
 MAX_RESUME_FAILURES = 2
 ACK_TIMEOUT = 30.0
 
@@ -128,10 +128,13 @@ class MultiplexedStreamOptions(StreamOptions, total=False):
     Call `resync(id)` to get a fresh snapshot."""
 
     on_resume_failed: Callable[[ResumeFailure], Any]
-    """Called when the server could not replay the plays that a `plays` subscription missed:
-    twice in a row it closed the stream with `resume_failed:reconnect_and_retry` before the
-    subscription's `resume_complete`. The stream then subscribes it again without `resume`, with
-    its events in `event_ids`, and calls this once that subscribe's `subscribed` arrives. Plays
+    """Called when the plays that a `plays` subscription missed could not be replayed: twice in
+    a row the connection ended before the subscription's `resume_complete`, with no replayed
+    play. The server closes such a connection with `resume_failed:reconnect_and_retry`, but that
+    reason does not always arrive, so any end counts except the closes the server plans
+    (`server_draining`, `...:reconnect_normally`). The stream then subscribes it again without
+    `resume`, with its events in `event_ids`, and calls this once that subscribe's `subscribed`
+    arrives. Plays
     after `cursors` may be missing: read them then, as
     https://docs.therundown.io/api-reference/v2/websocket#when-a-plays-resume-fails describes."""
 
@@ -300,9 +303,9 @@ class _Registered:
         self.last_sub_sequence = 0
         # The last play sequence seen per event, for a replay after a reconnect.
         self.play_cursors: Dict[str, int] = {}
-        # The positions of the replay asked for on this connection, until its `resume_complete`.
+        # The positions of the replay asked for on this connection, until it completes or ends.
         self.resuming: Optional[Dict[str, int]] = None
-        # `resume_failed` closes in a row while a replay of this subscription was under way.
+        # Replays of this subscription in a row that ended without completing or progressing.
         self.resume_failures = 0
         # A replay given up on, reported when the subscription is live again.
         self.failure: Optional[ResumeFailure] = None
@@ -533,19 +536,28 @@ class AsyncMultiplexedStream(AsyncReconnectingStream[MultiplexedStreamMessage]):
             await self._send_subscribe(registered)
 
     def _on_disconnected(self, reason: str) -> None:
-        if not reason.startswith("resume_failed"):
-            return
-        # The close names no subscription, so every replay still under way may be the one.
+        # A close the server plans says nothing about a replay. Any other end counts against
+        # every replay still under way: the close names no subscription, and its reason
+        # (`resume_failed:reconnect_and_retry`) does not always reach the client.
+        planned = reason.endswith(":reconnect_normally") or reason.startswith("server_draining")
         for registered in self._subscriptions.values():
-            if registered.resuming is None:
+            cursors = registered.resuming
+            if cursors is None:
                 continue
-            registered.resume_failures += 1
+            # The replay ended with the connection, so an attempt that does not connect cannot
+            # count it again.
+            registered.resuming = None
+            if planned:
+                continue
+            # A replay that delivered plays made progress, and the next one starts from there.
+            played = registered.play_cursors
+            progressed = any(played.get(event, 0) > sequence for event, sequence in cursors.items())
+            registered.resume_failures = 0 if progressed else registered.resume_failures + 1
             if registered.resume_failures >= MAX_RESUME_FAILURES:
-                failure = ResumeFailure(registered.id, registered.resuming)
                 registered.give_up_resume()
                 # Reported once the subscription is live again, so that a catch-up from REST
                 # misses nothing that the new subscription does not deliver.
-                registered.failure = failure
+                registered.failure = ResumeFailure(registered.id, cursors)
 
     def _on_ended(self, error: Optional[BaseException]) -> None:
         for registered in self._subscriptions.values():

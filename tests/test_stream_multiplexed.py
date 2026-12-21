@@ -458,6 +458,58 @@ async def test_only_replays_under_way_count(server, monkeypatch):
     assert failures == [ResumeFailure("b", {"e2": 4}), ResumeFailure("a", {"e1": 3})]
 
 
+async def test_a_replay_counts_as_failed_however_the_connection_ends(server):
+    failures = []
+    stream, conn, _ = await open_mux(server, on_resume_failed=failures.append)
+    _, sent = await subscribe(stream, conn, "plays", id="p", resume={"plays": {"e1": 5}})
+    resumed = {**sent, "params": {"resume": {"plays": {"e1": 7}}}}
+
+    async def lifetime_ends():
+        await conn.ws.close(1000, "max_lifetime:reconnect_normally")
+
+    async def server_drains():
+        await conn.ws.close(1001, "server_draining")
+
+    async def refused_then_drop():
+        # The attempt after it is refused, and that does not count a second time.
+        server.refusals.append((503, {}, {}))
+        conn.ws.transport.abort()
+
+    async def progress_then_drop():
+        await conn.send(delta("p", 1, "play", event_id="e1", sequence=7))
+        await read_through(stream, conn)
+        conn.ws.transport.abort()
+
+    async def drop():
+        conn.ws.transport.abort()
+
+    # Each step ends the connection, then checks what the next one sends.
+    for end, want in (
+        # Closes the server plans do not count.
+        (lifetime_ends, sent),
+        (server_drains, sent),
+        # A connection that ends with no reason counts, because the reason can be lost.
+        (refused_then_drop, sent),
+        # A replayed play is progress, so the count starts again from the new position.
+        (progress_then_drop, resumed),
+        (drop, resumed),
+    ):
+        await end()
+        conn = await server.next()
+        assert await conn.next() == want
+    await read_through(stream, conn)
+    assert failures == []
+    # A second end in a row with no progress gives the replay up.
+    conn.ws.transport.abort()
+    conn = await server.next()
+    assert await conn.next() == {**sent, "params": {"event_ids": ["e1"]}}
+    await conn.send({"type": "subscribed", "id": "p"})
+    await read_through(stream, conn)
+    assert failures == [ResumeFailure("p", {"e1": 7})]
+    # Seven connections and the refused attempt.
+    assert len(server.requests) == 8
+
+
 async def test_gaps_are_reported(server):
     log = []
 

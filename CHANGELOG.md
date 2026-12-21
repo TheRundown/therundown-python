@@ -23,7 +23,7 @@ All notable changes to this package are recorded in this file. The format follow
 
 ### Fixed
 
-- When the server cannot replay the plays a `plays` subscription missed, it closes the stream with `resume_failed:reconnect_and_retry`. The stream asked for the same replay on every reconnect, without end, and each time it sent the other subscriptions again, whose snapshots cost their data points again. It now gives up after two such closes in a row, subscribes again without `resume`, with the events in `event_ids`, and calls `on_resume_failed`.
+- When the server cannot replay the plays a `plays` subscription missed, it closes the stream with `resume_failed:reconnect_and_retry`. The stream asked for the same replay on every reconnect, without end, and each time it sent the other subscriptions again, whose snapshots cost their data points again. It now gives up when two connections in a row end before the subscription's `resume_complete` with no replayed play, whatever the close reason, because that reason does not always arrive; closes the server plans do not count. It then subscribes again without `resume`, with the events in `event_ids`, and calls `on_resume_failed`.
 - A `plays` subscription made with `resume` and no `event_ids` asked for the positions you passed on every reconnect, so plays came again. It now resumes from the last play it delivered.
 - A response header with a non-ASCII character no longer ends a stream whose connection was refused, and with `auth="query"` it no longer replaces the API's error with a `UnicodeEncodeError`.
 - The message of an internal stream error no longer shows the API key.
