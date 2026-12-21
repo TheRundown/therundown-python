@@ -470,6 +470,9 @@ async def test_a_replay_counts_as_failed_however_the_connection_ends(server):
     async def server_drains():
         await conn.ws.close(1001, "server_draining")
 
+    async def server_shuts_down():
+        await conn.ws.close(1001, "server_shutdown:retry_with_backoff")
+
     async def refused_then_drop():
         # The attempt after it is refused, and that does not count a second time.
         server.refusals.append((503, {}, {}))
@@ -488,6 +491,7 @@ async def test_a_replay_counts_as_failed_however_the_connection_ends(server):
         # Closes the server plans do not count.
         (lifetime_ends, sent),
         (server_drains, sent),
+        (server_shuts_down, sent),
         # A connection that ends with no reason counts, because the reason can be lost.
         (refused_then_drop, sent),
         # A replayed play is progress, so the count starts again from the new position.
@@ -506,8 +510,8 @@ async def test_a_replay_counts_as_failed_however_the_connection_ends(server):
     await conn.send({"type": "subscribed", "id": "p"})
     await read_through(stream, conn)
     assert failures == [ResumeFailure("p", {"e1": 7})]
-    # Seven connections and the refused attempt.
-    assert len(server.requests) == 8
+    # Eight connections and the refused attempt.
+    assert len(server.requests) == 9
 
 
 async def test_gaps_are_reported(server):
