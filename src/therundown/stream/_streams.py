@@ -507,16 +507,17 @@ class AsyncMultiplexedStream(AsyncReconnectingStream[MultiplexedStreamMessage]):
 
     async def _send_subscribe(self, registered: _Registered) -> None:
         params = registered.params
-        if registered.channel == "plays":
-            # Lossless replay after a reconnect needs a position for every subscribed event.
-            # Without event_ids, the events of the caller's resume are the subscription's.
-            events = params.get("event_ids") or list(params.get("resume", {}).get("plays", {}))
+        if registered.channel == "plays" and registered.play_cursors:
+            # A replay needs a position for every subscribed event: for each, the later of the
+            # one the caller passed and the last play delivered, so that a replay cut short
+            # resumes from where it got to. Without event_ids, the events of the caller's resume
+            # are the subscription's. Before any play, the caller's own parameters go as they are.
+            given = params.get("resume", {}).get("plays", {})
+            events = params.get("event_ids") or list(given)
             cursors = registered.play_cursors
-            if 0 < len(events) <= MAX_RESUME_EVENTS and all(event in cursors for event in events):
-                params = {
-                    **params,
-                    "resume": {"plays": {event: cursors[event] for event in events}},
-                }
+            plays = {event: max(cursors.get(event, 0), given.get(event, 0)) for event in events}
+            if 0 < len(events) <= MAX_RESUME_EVENTS and all(plays.values()):
+                params = {**params, "resume": {"plays": plays}}
                 for name in ("snapshot", "before_sequence", "after_sequence"):
                     params.pop(name, None)
         resume = params.get("resume") if registered.channel == "plays" else None
