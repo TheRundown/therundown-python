@@ -130,9 +130,10 @@ class MultiplexedStreamOptions(StreamOptions, total=False):
     on_resume_failed: Callable[[ResumeFailure], Any]
     """Called when the server could not replay the plays that a `plays` subscription missed:
     twice in a row it closed the stream with `resume_failed:reconnect_and_retry` before the
-    subscription's `resume_complete`. The stream then subscribes it again without `resume`, so
-    plays after `cursors` may be missing. Read them with `client.events.plays(event_id,
-    after_sequence=...)`."""
+    subscription's `resume_complete`. The stream then subscribes it again without `resume`, with
+    its events in `event_ids`, and calls this once that subscribe's `subscribed` arrives. Plays
+    after `cursors` may be missing: read them then, as
+    https://docs.therundown.io/api-reference/v2/websocket#when-a-plays-resume-fails describes."""
 
 
 class ResumeParams(TypedDict):
@@ -297,12 +298,14 @@ class _Registered:
         self.answer: asyncio.Future[None] = asyncio.get_running_loop().create_future()
         # The last `sub_sequence` seen, for gap detection.
         self.last_sub_sequence = 0
-        # The last play sequence seen per event, for lossless replay after a reconnect.
+        # The last play sequence seen per event, for a replay after a reconnect.
         self.play_cursors: Dict[str, int] = {}
         # The positions of the replay asked for on this connection, until its `resume_complete`.
         self.resuming: Optional[Dict[str, int]] = None
         # `resume_failed` closes in a row while a replay of this subscription was under way.
         self.resume_failures = 0
+        # A replay given up on, reported when the subscription is live again.
+        self.failure: Optional[ResumeFailure] = None
 
     def give_up_resume(self) -> None:
         """Stops asking for a replay. A `resume` from the caller goes, and its events stay the
@@ -375,7 +378,8 @@ class AsyncMultiplexedStream(AsyncReconnectingStream[MultiplexedStreamMessage]):
 
     After a reconnect the stream subscribes again by itself. A `plays` subscription resumes
     from the last play it delivered for each of its events. When the server cannot replay the
-    plays it missed, the stream gives up on that replay and calls `on_resume_failed`.
+    plays it missed, the stream gives up on that replay and calls `on_resume_failed` once the
+    subscription is live again.
     """
 
     def __init__(self, client: BaseClient, options: Mapping[str, Any]) -> None:
@@ -539,7 +543,9 @@ class AsyncMultiplexedStream(AsyncReconnectingStream[MultiplexedStreamMessage]):
             if registered.resume_failures >= MAX_RESUME_FAILURES:
                 failure = ResumeFailure(registered.id, registered.resuming)
                 registered.give_up_resume()
-                self._emit_callback(self._on_resume_failed, failure)
+                # Reported once the subscription is live again, so that a catch-up from REST
+                # misses nothing that the new subscription does not deliver.
+                registered.failure = failure
 
     def _on_ended(self, error: Optional[BaseException]) -> None:
         for registered in self._subscriptions.values():
@@ -580,6 +586,9 @@ class AsyncMultiplexedStream(AsyncReconnectingStream[MultiplexedStreamMessage]):
         elif kind == "subscribed":
             if not registered.answer.done():
                 registered.answer.set_result(None)
+            if registered.failure is not None:
+                self._emit_callback(self._on_resume_failed, registered.failure)
+                registered.failure = None
         elif kind == "unsubscribed" or (kind == "error" and not registered.answer.done()):
             # The server ended it, for example after a failed first snapshot, or refused it.
             del self._subscriptions[registered.id]

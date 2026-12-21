@@ -6,7 +6,7 @@ All notable changes to this package are recorded in this file. The format follow
 
 ### Added
 
-- `on_resume_failed` and `ResumeFailure`: the multiplexed stream tells you when it gave up on replaying the plays a `plays` subscription missed, with the subscription's id and the positions the replay started from.
+- `on_resume_failed` and `ResumeFailure`: the multiplexed stream tells you when it gave up on replaying the plays a `plays` subscription missed, with the subscription's id and the positions the replay started from. It is called once the subscription is live again, so a catch-up from REST can start then.
 - `resync_hint` is now typed: `ResyncHintFrame` on the multiplexed stream and `ResyncHintMessage` on the markets stream. Before, it arrived as `UnknownFrame`.
 - `client.markets.history_all` reads an event's whole price history page by page, and `client.markets.history` takes a `cursor`.
 - `client.odds.dislocations`, `client.odds.dislocations_for_event` and `client.odds.dislocations_by_date` for price differences between sportsbooks and exchanges, and `client.odds.sample` for the free sample.

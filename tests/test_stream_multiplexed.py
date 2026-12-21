@@ -378,14 +378,26 @@ async def test_a_replay_the_server_cannot_send_is_given_up_after_two_tries(serve
     await conn.send(delta("p", 1, "play", event_id="e1", sequence=12))
     await conn.ws.close(1001)
     resumed = {**plays, "params": {"event_ids": ["e1"], "resume": {"plays": {"e1": 12}}}}
-    # After two failures it subscribes as at first, and a later reconnect asks for no replay.
-    for want in (resumed, resumed, plays, plays):
+    for _ in range(2):
         conn = await server.next()
         # The other subscriptions come back each time.
-        assert [await conn.next(), await conn.next()] == [markets, want]
-        await (conn.ws.close(1000, FAILED) if want is resumed else conn.ws.close(1001))
-    await read_through(stream, await server.next())
+        assert [await conn.next(), await conn.next()] == [markets, resumed]
+        await conn.ws.close(1000, FAILED)
+    # It subscribes as at first, and reports the failure once that subscription is live.
+    conn = await server.next()
+    assert [await conn.next(), await conn.next()] == [markets, plays]
+    await read_through(stream, conn)
+    assert failures == []
+    await conn.send({"type": "subscribed", "id": "p"})
+    await read_through(stream, conn)
     assert failures == [ResumeFailure("p", {"e1": 12})]
+    # A later reconnect asks for no replay and reports nothing more.
+    await conn.ws.close(1001)
+    conn = await server.next()
+    assert [await conn.next(), await conn.next()] == [markets, plays]
+    await conn.send({"type": "subscribed", "id": "p"})
+    await read_through(stream, conn)
+    assert len(failures) == 1
 
 
 async def test_a_resume_you_passed_is_given_up_the_same_way(server):
@@ -400,6 +412,9 @@ async def test_a_resume_you_passed_is_given_up_the_same_way(server):
     conn = await server.next()
     # Its events stay the filter.
     assert await conn.next() == {**sent, "params": {"limit": 50, "event_ids": ["e1", "e2"]}}
+    await read_through(stream, conn)
+    assert failures == []
+    await conn.send({"type": "subscribed", "id": "p"})
     await read_through(stream, conn)
     assert failures == [ResumeFailure("p", {"e1": 5, "e2": 9})]
 
@@ -421,6 +436,7 @@ async def test_only_replays_under_way_count(server, monkeypatch):
         return {**sent, "params": {**sent["params"], "resume": {"plays": plays}}}
 
     a_resumes, b_resumes = resume(a, e1=3), resume(b, e2=4)
+    accepted = [{"type": "subscribed", "id": "a"}, {"type": "subscribed", "id": "b"}]
     # What the stream sends on each connection, and whose replay completes before the failure.
     for want, completed in (
         ([a_resumes, b_resumes], []),
@@ -428,14 +444,17 @@ async def test_only_replays_under_way_count(server, monkeypatch):
         # b failed twice in a row and is given up; a failed once since its replay completed.
         ([a_resumes, b], []),
         ([a_resumes, b], []),
-        # a has now failed twice in a row too.
-        ([a, b], []),
     ):
         conn = await server.next()
         assert [await conn.next(), await conn.next()] == want
-        await conn.send(*({"type": "resume_complete", "id": id, "cursors": {}} for id in completed))
+        replayed = [{"type": "resume_complete", "id": id, "cursors": {}} for id in completed]
+        await conn.send(*accepted, *replayed)
         await conn.ws.close(1000, FAILED)
-    await read_through(stream, await server.next())
+    # a has now failed twice in a row too.
+    conn = await server.next()
+    assert [await conn.next(), await conn.next()] == [a, b]
+    await conn.send(*accepted)
+    await read_through(stream, conn)
     assert failures == [ResumeFailure("b", {"e2": 4}), ResumeFailure("a", {"e1": 3})]
 
 

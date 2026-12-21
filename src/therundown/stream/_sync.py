@@ -236,8 +236,10 @@ class MultiplexedStream(_SyncStream[MultiplexedStreamMessage, AsyncMultiplexedSt
                 print(frame.data.data.line, frame.data.data.price)
     ```
 
-    After a reconnect the stream subscribes again by itself. A `plays` subscription with
-    `event_ids` resumes from the last play it delivered, so no play is lost.
+    After a reconnect the stream subscribes again by itself. A `plays` subscription resumes
+    from the last play it delivered for each of its events. When the server cannot replay the
+    plays it missed, the stream gives up on that replay and calls `on_resume_failed` once the
+    subscription is live again.
     """
 
     @property
