@@ -514,6 +514,27 @@ async def test_a_replay_counts_as_failed_however_the_connection_ends(server):
     assert len(server.requests) == 9
 
 
+async def test_a_replay_cut_short_resumes_from_the_newer_position_of_each_event(server):
+    failures = []
+    stream, conn, _ = await open_mux(server, on_resume_failed=failures.append)
+    _, sent = await subscribe(stream, conn, "plays", id="p", resume={"plays": {"a": 7, "b": 11}})
+    # The replay delivers a play of a, then the connection ends before b and resume_complete.
+    await conn.send(delta("p", 1, "play", event_id="a", sequence=8))
+    await read_through(stream, conn)
+    conn.ws.transport.abort()
+    # That was progress. Then two ends in a row without a new play give the replay up.
+    resumed = {**sent, "params": {"resume": {"plays": {"a": 8, "b": 11}}}}
+    for _ in range(2):
+        conn = await server.next()
+        assert await conn.next() == resumed
+        conn.ws.transport.abort()
+    conn = await server.next()
+    assert await conn.next() == {**sent, "params": {"event_ids": ["a", "b"]}}
+    await conn.send({"type": "subscribed", "id": "p"})
+    await read_through(stream, conn)
+    assert failures == [ResumeFailure("p", {"a": 8, "b": 11})]
+
+
 async def test_gaps_are_reported(server):
     log = []
 
