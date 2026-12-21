@@ -40,6 +40,7 @@ __all__ = [
     "AsyncV1Stream",
     "Channel",
     "MultiplexedStreamOptions",
+    "ResumeFailure",
     "ResumeParams",
     "StreamGap",
     "StreamOptions",
@@ -52,6 +53,8 @@ statistics."""
 
 CHANNELS = ("markets", "scores", "plays", "stats", "live", "futures")
 MAX_RESUME_EVENTS = 256
+# A replay that the server fails this many times in a row is given up.
+MAX_RESUME_FAILURES = 2
 ACK_TIMEOUT = 30.0
 
 
@@ -68,6 +71,20 @@ class StreamGap:
     id: str
     expected: int
     received: int
+
+
+@dataclass(frozen=True)
+class ResumeFailure:
+    """Passed to `on_resume_failed` when the server could not replay the plays that a `plays`
+    subscription missed.
+
+    Attributes:
+        id: The subscription.
+        cursors: The last play `sequence` per event that the replay started from.
+    """
+
+    id: str
+    cursors: Dict[str, int]
 
 
 class StreamOptions(TypedDict, total=False):
@@ -109,6 +126,13 @@ class MultiplexedStreamOptions(StreamOptions, total=False):
     on_gap: Callable[[StreamGap], Any]
     """Called when a subscription's `sub_sequence` skips, which means updates were missed.
     Call `resync(id)` to get a fresh snapshot."""
+
+    on_resume_failed: Callable[[ResumeFailure], Any]
+    """Called when the server could not replay the plays that a `plays` subscription missed:
+    twice in a row it closed the stream with `resume_failed:reconnect_and_retry` before the
+    subscription's `resume_complete`. The stream then subscribes it again without `resume`, so
+    plays after `cursors` may be missing. Read them with `client.events.plays(event_id,
+    after_sequence=...)`."""
 
 
 class ResumeParams(TypedDict):
@@ -188,9 +212,10 @@ class SubscriptionParams(TypedDict, total=False):
     """Return plays after this sequence in a play snapshot. `plays` and `live`."""
 
     resume: ResumeParams
-    """Replay plays missed since a known position, without loss. `plays`. Cannot be combined
-    with `snapshot`, `before_sequence` or `after_sequence`. After a reconnect the SDK fills
-    this in for you."""
+    """Replay plays missed since a known position. `plays`. Cannot be combined with
+    `snapshot`, `before_sequence` or `after_sequence`. Without `event_ids`, its events are the
+    subscription's events. After a reconnect the SDK fills this in for you, and it gives up on
+    a replay that the server cannot send: see `on_resume_failed`."""
 
 
 PARAM_NAMES = frozenset(SubscriptionParams.__annotations__)
@@ -266,7 +291,7 @@ class _Registered:
     def __init__(self, id: str, channel: str, params: Dict[str, Any]) -> None:
         self.id = id
         self.channel = channel
-        # As they are sent.
+        # As they are sent, less a `resume` that the stream gave up on.
         self.params = params
         # Done when the server has answered the first subscribe.
         self.answer: asyncio.Future[None] = asyncio.get_running_loop().create_future()
@@ -274,6 +299,21 @@ class _Registered:
         self.last_sub_sequence = 0
         # The last play sequence seen per event, for lossless replay after a reconnect.
         self.play_cursors: Dict[str, int] = {}
+        # The positions of the replay asked for on this connection, until its `resume_complete`.
+        self.resuming: Optional[Dict[str, int]] = None
+        # `resume_failed` closes in a row while a replay of this subscription was under way.
+        self.resume_failures = 0
+
+    def give_up_resume(self) -> None:
+        """Stops asking for a replay. A `resume` from the caller goes, and its events stay the
+        filter. The positions go too, so that a later reconnect does not ask for the same
+        replay again."""
+        resume = self.params.pop("resume", None)
+        if resume is not None and not self.params.get("event_ids"):
+            self.params["event_ids"] = list(resume["plays"])
+        self.play_cursors.clear()
+        self.resuming = None
+        self.resume_failures = 0
 
     def fail(self, error: BaseException) -> None:
         """Ends the wait for the answer, if it still goes on."""
@@ -333,13 +373,18 @@ class AsyncMultiplexedStream(AsyncReconnectingStream[MultiplexedStreamMessage]):
                 print(frame.data.data.line, frame.data.data.price)
     ```
 
-    After a reconnect the stream subscribes again by itself. A `plays` subscription with
-    `event_ids` resumes from the last play it delivered, so no play is lost.
+    After a reconnect the stream subscribes again by itself. A `plays` subscription resumes
+    from the last play it delivered for each of its events. When the server cannot replay the
+    plays it missed, the stream gives up on that replay and calls `on_resume_failed`.
     """
 
     def __init__(self, client: BaseClient, options: Mapping[str, Any]) -> None:
-        super().__init__(client, "/api/v2/ws", [], options, (*OPTION_NAMES, "on_gap"))
+        names = (*OPTION_NAMES, "on_gap", "on_resume_failed")
+        super().__init__(client, "/api/v2/ws", [], options, names)
         self._on_gap: Optional[Callable[[StreamGap], Any]] = options.get("on_gap")
+        self._on_resume_failed: Optional[Callable[[ResumeFailure], Any]] = options.get(
+            "on_resume_failed"
+        )
         self._subscriptions: Dict[str, _Registered] = {}
         self._numbers = itertools.count(1)
         self._last_delta_id: Optional[str] = None
@@ -457,7 +502,8 @@ class AsyncMultiplexedStream(AsyncReconnectingStream[MultiplexedStreamMessage]):
         params = registered.params
         if registered.channel == "plays":
             # Lossless replay after a reconnect needs a position for every subscribed event.
-            events = params.get("event_ids", [])
+            # Without event_ids, the events of the caller's resume are the subscription's.
+            events = params.get("event_ids") or list(params.get("resume", {}).get("plays", {}))
             cursors = registered.play_cursors
             if 0 < len(events) <= MAX_RESUME_EVENTS and all(event in cursors for event in events):
                 params = {
@@ -466,6 +512,8 @@ class AsyncMultiplexedStream(AsyncReconnectingStream[MultiplexedStreamMessage]):
                 }
                 for name in ("snapshot", "before_sequence", "after_sequence"):
                     params.pop(name, None)
+        resume = params.get("resume") if registered.channel == "plays" else None
+        registered.resuming = None if resume is None else dict(resume["plays"])
         registered.last_sub_sequence = 0
         await self._send_json(
             {
@@ -479,6 +527,19 @@ class AsyncMultiplexedStream(AsyncReconnectingStream[MultiplexedStreamMessage]):
     async def _on_connected(self) -> None:
         for registered in list(self._subscriptions.values()):
             await self._send_subscribe(registered)
+
+    def _on_disconnected(self, reason: str) -> None:
+        if not reason.startswith("resume_failed"):
+            return
+        # The close names no subscription, so every replay still under way may be the one.
+        for registered in self._subscriptions.values():
+            if registered.resuming is None:
+                continue
+            registered.resume_failures += 1
+            if registered.resume_failures >= MAX_RESUME_FAILURES:
+                failure = ResumeFailure(registered.id, registered.resuming)
+                registered.give_up_resume()
+                self._emit_callback(self._on_resume_failed, failure)
 
     def _on_ended(self, error: Optional[BaseException]) -> None:
         for registered in self._subscriptions.values():
@@ -510,6 +571,8 @@ class AsyncMultiplexedStream(AsyncReconnectingStream[MultiplexedStreamMessage]):
                 if isinstance(play, dict):
                     registered.played(play.get("event_id"), play.get("sequence"))
         elif kind == "resume_complete":
+            registered.resuming = None
+            registered.resume_failures = 0
             cursors = frame.get("cursors")
             if isinstance(cursors, dict):
                 for event, sequence in cursors.items():

@@ -6,6 +6,7 @@ All notable changes to this package are recorded in this file. The format follow
 
 ### Added
 
+- `on_resume_failed` and `ResumeFailure`: the multiplexed stream tells you when it gave up on replaying the plays a `plays` subscription missed, with the subscription's id and the positions the replay started from.
 - `resync_hint` is now typed: `ResyncHintFrame` on the multiplexed stream and `ResyncHintMessage` on the markets stream. Before, it arrived as `UnknownFrame`.
 - `client.markets.history_all` reads an event's whole price history page by page, and `client.markets.history` takes a `cursor`.
 - `client.odds.dislocations`, `client.odds.dislocations_for_event` and `client.odds.dislocations_by_date` for price differences between sportsbooks and exchanges, and `client.odds.sample` for the free sample.
@@ -22,6 +23,8 @@ All notable changes to this package are recorded in this file. The format follow
 
 ### Fixed
 
+- When the server cannot replay the plays a `plays` subscription missed, it closes the stream with `resume_failed:reconnect_and_retry`. The stream asked for the same replay on every reconnect, without end, and each time it sent the other subscriptions again, whose snapshots cost their data points again. It now gives up after two such closes in a row, subscribes again without `resume`, with the events in `event_ids`, and calls `on_resume_failed`.
+- A `plays` subscription made with `resume` and no `event_ids` asked for the positions you passed on every reconnect, so plays came again. It now resumes from the last play it delivered.
 - A response header with a non-ASCII character no longer ends a stream whose connection was refused, and with `auth="query"` it no longer replaces the API's error with a `UnicodeEncodeError`.
 - The message of an internal stream error no longer shows the API key.
 - A stream keeps reconnecting however long an outage lasts. Before, it stopped with an internal error after 1,024 attempts in a row: about eight and a half hours with the default waits, or about 17 minutes with a `max_delay` of one second.

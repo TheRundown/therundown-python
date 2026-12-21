@@ -41,6 +41,7 @@ from ._types import RetryOptions
 from ._version import __version__
 from .stream import (
     ReconnectOptions,
+    ResumeFailure,
     StreamActionError,
     StreamBufferOverflowError,
     StreamClosedError,
@@ -68,6 +69,7 @@ __all__ = [
     "RateLimitError",
     "ReconnectOptions",
     "ResponseInfo",
+    "ResumeFailure",
     "RetryOptions",
     "ServerError",
     "StreamActionError",
