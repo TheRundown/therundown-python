@@ -201,7 +201,7 @@ class AsyncReconnectingStream(Generic[M]):
         self._include_heartbeats = options.get("include_heartbeats", False) is True
         self._on_open: Optional[Callable[[StreamOpenInfo], Any]] = options.get("on_open")
         self._on_close: Optional[Callable[[StreamCloseInfo], Any]] = options.get("on_close")
-        for name in ("on_open", "on_close", "on_gap"):
+        for name in ("on_open", "on_close", "on_gap", "on_resume_failed"):
             if options.get(name) is not None and not callable(options[name]):
                 raise InvalidArgumentError(f"{name} must be callable")
 
@@ -296,6 +296,10 @@ class AsyncReconnectingStream(Generic[M]):
 
     async def _on_connected(self) -> None:
         """Runs each time a connection opens, before any message is delivered."""
+
+    def _on_disconnected(self, reason: str) -> None:
+        """Runs each time a connection ends and the stream is going to reconnect, with the close
+        reason, before `on_close` is called."""
 
     def _on_ended(self, error: Optional[BaseException]) -> None:
         """Runs when the stream ends for good, with the error that ended it, if any."""
@@ -538,6 +542,7 @@ class AsyncReconnectingStream(Generic[M]):
         if delay is None:
             delay = backoff(self._closes, self._initial_delay, self._max_delay)
         self._state = "reconnecting"
+        self._on_disconnected(reason)
         self._emit_callback(self._on_close, StreamCloseInfo(code, reason, True, delay))
         return delay
 

@@ -185,6 +185,7 @@ USAGE = "usage_frames must be a whole number of seconds, or 0 for off"
     [
         ({"bogus": 1}, "unknown option 'bogus'; the options are usage_frames, reconnect, "),
         ({"on_gap": print}, "unknown option 'on_gap'"),
+        ({"on_resume_failed": print}, "unknown option 'on_resume_failed'"),
         ({"usage_frames": -1}, USAGE),
         ({"usage_frames": True}, USAGE),
         ({"usage_frames": 1.5}, USAGE),
@@ -226,6 +227,8 @@ def test_every_stream_needs_a_key_and_checks_its_options():
                 getattr(cls(KEY).stream, name)(bogus=1)
     with pytest.raises(InvalidArgumentError, match="on_gap must be callable"):
         AsyncTheRundown(KEY).stream.multiplexed(on_gap="no")
+    with pytest.raises(InvalidArgumentError, match="on_resume_failed must be callable"):
+        AsyncTheRundown(KEY).stream.multiplexed(on_resume_failed="no")
 
 
 async def test_a_stream_refused_by_the_api(server):

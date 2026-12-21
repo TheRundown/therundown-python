@@ -12,7 +12,7 @@ from therundown import (
     StreamActionError,
     StreamClosedError,
 )
-from therundown.stream import StreamGap, SubscribedFrame, _streams
+from therundown.stream import ResumeFailure, StreamGap, SubscribedFrame, _engine, _streams
 from therundown.stream._streams import CHANNELS, wire_params
 
 
@@ -43,6 +43,13 @@ async def sent_nothing(stream, conn):
 def delta(id, sub_sequence, kind="market_price", **data):
     data = {"meta": {"type": kind}, "data": data}
     return {"type": "delta", "id": id, "sub_sequence": sub_sequence, "data": data}
+
+
+async def read_through(stream, conn):
+    """Reads up to a frame sent now, so that every callback queued before it has run."""
+    await conn.send(delta("marker", 1))
+    while getattr(await within(stream.__anext__()), "id", None) != "marker":
+        pass
 
 
 def details(error):
@@ -338,6 +345,8 @@ async def test_which_subscriptions_resume(server):
     cases = [
         ("plays", {"event_ids": events[:1]}, {"e0": 7}),
         ("plays", {"event_ids": events[:1], "resume": given}, {"e0": 7}),
+        # Without event_ids, the events of the resume are the subscription's.
+        ("plays", {"resume": given}, {"e0": 7}),
         # The most events a resume can have, and one more.
         ("plays", {"event_ids": events[:256]}, dict.fromkeys(events[:256], 7)),
         ("plays", {"event_ids": events}, None),
@@ -354,6 +363,80 @@ async def test_which_subscriptions_resume(server):
     for _, params, plays in cases:
         want = params if plays is None else {**params, "resume": {"plays": plays}}
         assert (await conn.next())["params"] == want
+
+
+FAILED = "resume_failed:reconnect_and_retry"
+
+
+async def test_a_replay_the_server_cannot_send_is_given_up_after_two_tries(server, monkeypatch):
+    # Every connection counts as healthy, which starts the backoff again. The failures still count.
+    monkeypatch.setattr(_engine, "STABLE_AFTER", 0.0)
+    failures = []
+    stream, conn, _ = await open_mux(server, on_resume_failed=failures.append)
+    _, markets = await subscribe(stream, conn, "markets", id="m", snapshot=True)
+    _, plays = await subscribe(stream, conn, "plays", id="p", event_ids=["e1"], snapshot=True)
+    await conn.send(delta("p", 1, "play", event_id="e1", sequence=12))
+    await conn.ws.close(1001)
+    resumed = {**plays, "params": {"event_ids": ["e1"], "resume": {"plays": {"e1": 12}}}}
+    # After two failures it subscribes as at first, and a later reconnect asks for no replay.
+    for want in (resumed, resumed, plays, plays):
+        conn = await server.next()
+        # The other subscriptions come back each time.
+        assert [await conn.next(), await conn.next()] == [markets, want]
+        await (conn.ws.close(1000, FAILED) if want is resumed else conn.ws.close(1001))
+    await read_through(stream, await server.next())
+    assert failures == [ResumeFailure("p", {"e1": 12})]
+
+
+async def test_a_resume_you_passed_is_given_up_the_same_way(server):
+    failures = []
+    stream, conn, _ = await open_mux(server, on_resume_failed=failures.append)
+    resume = {"plays": {"e1": 5, "e2": 9}}
+    _, sent = await subscribe(stream, conn, "plays", id="p", limit=50, resume=resume)
+    await conn.ws.close(1000, FAILED)
+    conn = await server.next()
+    assert await conn.next() == sent
+    await conn.ws.close(1000, FAILED)
+    conn = await server.next()
+    # Its events stay the filter.
+    assert await conn.next() == {**sent, "params": {"limit": 50, "event_ids": ["e1", "e2"]}}
+    await read_through(stream, conn)
+    assert failures == [ResumeFailure("p", {"e1": 5, "e2": 9})]
+
+
+async def test_only_replays_under_way_count(server, monkeypatch):
+    # Every connection counts as healthy, as one open for more than five seconds does.
+    monkeypatch.setattr(_engine, "STABLE_AFTER", 0.0)
+    failures = []
+    stream, conn, _ = await open_mux(server, on_resume_failed=failures.append)
+    _, a = await subscribe(stream, conn, "plays", id="a", event_ids=["e1"])
+    _, b = await subscribe(stream, conn, "plays", id="b", event_ids=["e2"])
+    await conn.send(
+        delta("a", 1, "play", event_id="e1", sequence=3),
+        delta("b", 1, "play", event_id="e2", sequence=4),
+    )
+    await conn.ws.close(1001)
+
+    def resume(sent, **plays):
+        return {**sent, "params": {**sent["params"], "resume": {"plays": plays}}}
+
+    a_resumes, b_resumes = resume(a, e1=3), resume(b, e2=4)
+    # What the stream sends on each connection, and whose replay completes before the failure.
+    for want, completed in (
+        ([a_resumes, b_resumes], []),
+        ([a_resumes, b_resumes], ["a"]),
+        # b failed twice in a row and is given up; a failed once since its replay completed.
+        ([a_resumes, b], []),
+        ([a_resumes, b], []),
+        # a has now failed twice in a row too.
+        ([a, b], []),
+    ):
+        conn = await server.next()
+        assert [await conn.next(), await conn.next()] == want
+        await conn.send(*({"type": "resume_complete", "id": id, "cursors": {}} for id in completed))
+        await conn.ws.close(1000, FAILED)
+    await read_through(stream, await server.next())
+    assert failures == [ResumeFailure("b", {"e2": 4}), ResumeFailure("a", {"e1": 3})]
 
 
 async def test_gaps_are_reported(server):
