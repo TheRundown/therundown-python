@@ -147,9 +147,10 @@ class Markets(SyncResource):
             participant_ids: Canonical participant IDs. An absent value leaves the
                 participant filter unset; the listing parses at most 99 IDs.
             participant_type: Participant kind filter: TYPE_TEAM, TYPE_PLAYER or
-                TYPE_RESULT. Other values are treated as no type filter.
-            hide_closed_markets: Set to 1 to omit definitions without matching open
-                prices; omitted or other values include closed-market definitions.
+                TYPE_RESULT. The short forms team, player and result work too. Other
+                values are treated as no type filter.
+            hide_closed_markets: Set to 1 or true to omit definitions without matching
+                open prices; omitted or other values include closed-market definitions.
             include_counts: Set to 1 to add event_count, open_event_count and book_count
                 to each market definition. Omitted and all other values keep the legacy
                 response shape.
@@ -220,9 +221,10 @@ class Markets(SyncResource):
             participant_ids: Canonical participant IDs. An absent value leaves the
                 participant filter unset; the listing parses at most 99 IDs.
             participant_type: Participant kind filter: TYPE_TEAM, TYPE_PLAYER or
-                TYPE_RESULT. Other values are treated as no type filter.
-            hide_closed_markets: Set to 1 to omit definitions without matching open
-                prices; omitted or other values include closed-market definitions.
+                TYPE_RESULT. The short forms team, player and result work too. Other
+                values are treated as no type filter.
+            hide_closed_markets: Set to 1 or true to omit definitions without matching
+                open prices; omitted or other values include closed-market definitions.
             include_counts: Set to 1 to add event_count, open_event_count and book_count
                 to each market definition. Omitted and all other values keep the legacy
                 response shape.
@@ -301,7 +303,8 @@ class Markets(SyncResource):
             participant_ids: Canonical participant IDs. An absent value leaves the
                 participant filter unset; the listing parses at most 99 IDs.
             participant_type: Participant kind filter: TYPE_TEAM, TYPE_PLAYER or
-                TYPE_RESULT. Other values are treated as no type filter.
+                TYPE_RESULT. The short forms team, player and result work too. Other
+                values are treated as no type filter.
             affiliate_ids: Optional comma-separated affiliate IDs used to filter the
                 price rows that determine which market definitions are returned. On this
                 endpoint, 0 is an ordinary filter value, not the scores-only sentinel
@@ -785,7 +788,8 @@ class Markets(SyncResource):
             participant_ids: Canonical participant IDs. An absent value leaves the
                 participant filter unset; the listing parses at most 99 IDs.
             participant_type: Participant kind filter: TYPE_TEAM, TYPE_PLAYER or
-                TYPE_RESULT. Other values are treated as no type filter.
+                TYPE_RESULT. The short forms team, player and result work too. Other
+                values are treated as no type filter.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -1012,9 +1016,10 @@ class AsyncMarkets(AsyncResource):
             participant_ids: Canonical participant IDs. An absent value leaves the
                 participant filter unset; the listing parses at most 99 IDs.
             participant_type: Participant kind filter: TYPE_TEAM, TYPE_PLAYER or
-                TYPE_RESULT. Other values are treated as no type filter.
-            hide_closed_markets: Set to 1 to omit definitions without matching open
-                prices; omitted or other values include closed-market definitions.
+                TYPE_RESULT. The short forms team, player and result work too. Other
+                values are treated as no type filter.
+            hide_closed_markets: Set to 1 or true to omit definitions without matching
+                open prices; omitted or other values include closed-market definitions.
             include_counts: Set to 1 to add event_count, open_event_count and book_count
                 to each market definition. Omitted and all other values keep the legacy
                 response shape.
@@ -1085,9 +1090,10 @@ class AsyncMarkets(AsyncResource):
             participant_ids: Canonical participant IDs. An absent value leaves the
                 participant filter unset; the listing parses at most 99 IDs.
             participant_type: Participant kind filter: TYPE_TEAM, TYPE_PLAYER or
-                TYPE_RESULT. Other values are treated as no type filter.
-            hide_closed_markets: Set to 1 to omit definitions without matching open
-                prices; omitted or other values include closed-market definitions.
+                TYPE_RESULT. The short forms team, player and result work too. Other
+                values are treated as no type filter.
+            hide_closed_markets: Set to 1 or true to omit definitions without matching
+                open prices; omitted or other values include closed-market definitions.
             include_counts: Set to 1 to add event_count, open_event_count and book_count
                 to each market definition. Omitted and all other values keep the legacy
                 response shape.
@@ -1166,7 +1172,8 @@ class AsyncMarkets(AsyncResource):
             participant_ids: Canonical participant IDs. An absent value leaves the
                 participant filter unset; the listing parses at most 99 IDs.
             participant_type: Participant kind filter: TYPE_TEAM, TYPE_PLAYER or
-                TYPE_RESULT. Other values are treated as no type filter.
+                TYPE_RESULT. The short forms team, player and result work too. Other
+                values are treated as no type filter.
             affiliate_ids: Optional comma-separated affiliate IDs used to filter the
                 price rows that determine which market definitions are returned. On this
                 endpoint, 0 is an ordinary filter value, not the scores-only sentinel
@@ -1650,7 +1657,8 @@ class AsyncMarkets(AsyncResource):
             participant_ids: Canonical participant IDs. An absent value leaves the
                 participant filter unset; the listing parses at most 99 IDs.
             participant_type: Participant kind filter: TYPE_TEAM, TYPE_PLAYER or
-                TYPE_RESULT. Other values are treated as no type filter.
+                TYPE_RESULT. The short forms team, player and result work too. Other
+                values are treated as no type filter.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.

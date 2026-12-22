@@ -101,7 +101,9 @@ class Odds(SyncResource):
                 allow main-line ranking.
             include_alternates: Include alternate and extended lines. Default: false.
             affiliate_ids: Sportsbook affiliate IDs to include.
-            limit: Maximum ranked prices to return. Default: 25.
+            limit: Maximum ranked prices to return. Every side of the market counts, so
+                the default of 25 can leave out sportsbooks. To rank one side, add
+                `participant_id`. To get more rows, raise `limit`.
             include_live: After the requested market/period yields no eligible prices,
                 allow an automatic retry against its catalog-declared live market twin
                 only when period_id is entirely absent. Only literal false disables this
@@ -199,7 +201,9 @@ class Odds(SyncResource):
                 allow main-line ranking.
             include_alternates: Include alternate and extended lines. Default: false.
             affiliate_ids: Sportsbook affiliate IDs to include.
-            limit: Maximum ranked prices to return. Default: 25.
+            limit: Maximum ranked prices to return. Every side of the market counts, so
+                the default of 25 can leave out sportsbooks. To rank one side, add
+                `participant_id`. To get more rows, raise `limit`.
             include_live: After the requested market/period yields no eligible prices,
                 allow an automatic retry against its catalog-declared live market twin
                 only when period_id is entirely absent. Only literal false disables this
@@ -694,12 +698,12 @@ class Odds(SyncResource):
         """Get cross-venue dislocations.
 
         Scan a single event for ranked positive-edge dislocations where prediction
-        exchanges (Kalshi, Polymarket, Polymarket US, Novig, ProphetX, Gemini,
-        Matchbook) or retail sportsbooks quote a price richer than the de-vigged
-        fair-value sportsbook consensus across all prematch markets (moneyline, spread,
-        total, halves/quarters, team totals, player props, and 3-way markets). Served
-        from an event-driven in-memory engine (meta.source=memory). Authenticate with
-        X-TheRundown-Key (recommended) or key=.
+        exchanges (such as Kalshi, Polymarket, Polymarket US, Novig, ProphetX, Gemini,
+        Matchbook, and Onyx Odds) or retail sportsbooks quote a price richer than the
+        de-vigged fair-value sportsbook consensus across all prematch markets
+        (moneyline, spread, total, halves/quarters, team totals, player props, and 3-way
+        markets). Served from an event-driven in-memory engine (meta.source=memory).
+        Authenticate with X-TheRundown-Key (recommended) or key=.
 
         `GET /api/v2/odds/dislocations`
 
@@ -727,7 +731,8 @@ class Odds(SyncResource):
                 (non-negative integer). Defaults to 50.
             min_liquidity_usd: Minimum `liquidity_usd` for exchange rows. With a value
                 above `0`, exchange rows below it or without a size are left out.
-                Sportsbook rows are not filtered. Defaults to 100.
+                Matchbook (`16`) and Onyx Odds (`38`) send no size, so set `0` to get
+                their rows. Sportsbook rows are not filtered. Defaults to 100.
             sort: Ranking order for returned dislocations. Defaults to edge
                 (dislocation_bps descending).
             devig: Method to remove sportsbook margin. Unsupported values return 400.
@@ -793,11 +798,12 @@ class Odds(SyncResource):
         """Get event cross-venue dislocations.
 
         Path-parameter equivalent of GET /api/v2/odds/dislocations. Scans a single event
-        for ranked positive-edge dislocations across prediction exchanges (Kalshi,
-        Polymarket, Polymarket US, Novig, ProphetX, Gemini, Matchbook) and/or retail
-        sportsbooks versus de-vigged fair-value sportsbook consensus across all prematch
-        markets (moneyline, spread, total, halves/quarters, team totals, player props,
-        and 3-way). Served from an event-driven in-memory engine (meta.source=memory).
+        for ranked positive-edge dislocations across prediction exchanges (such as
+        Kalshi, Polymarket, Polymarket US, Novig, ProphetX, Gemini, Matchbook, and Onyx
+        Odds) and/or retail sportsbooks versus de-vigged fair-value sportsbook consensus
+        across all prematch markets (moneyline, spread, total, halves/quarters, team
+        totals, player props, and 3-way). Served from an event-driven in-memory engine
+        (meta.source=memory).
 
         `GET /api/v2/events/{eventID}/odds/dislocations`
 
@@ -825,7 +831,8 @@ class Odds(SyncResource):
                 Defaults to 50.
             min_liquidity_usd: Minimum `liquidity_usd` for exchange rows. With a value
                 above `0`, exchange rows below it or without a size are left out.
-                Sportsbook rows are not filtered. Defaults to 100.
+                Matchbook (`16`) and Onyx Odds (`38`) send no size, so set `0` to get
+                their rows. Sportsbook rows are not filtered. Defaults to 100.
             sort: Ranking order for returned dislocations (edge, ev, profit). Defaults
                 to edge.
             devig: Method to remove sportsbook margin. Default: power.
@@ -891,12 +898,12 @@ class Odds(SyncResource):
         """Get cross-venue dislocations by sport and date.
 
         Scan an entire prematch sport/date slate for ranked positive-edge dislocations
-        across prediction exchanges (Kalshi, Polymarket, Polymarket US, Novig, ProphetX,
-        Gemini, Matchbook) and/or retail sportsbooks versus de-vigged fair-value
-        sportsbook consensus across all prematch markets (moneyline, spread, total,
-        halves/quarters, team totals, player props, and 3-way). Served from an
-        event-driven in-memory engine (meta.source=memory). Authenticate with
-        X-TheRundown-Key (recommended) or key=.
+        across prediction exchanges (such as Kalshi, Polymarket, Polymarket US, Novig,
+        ProphetX, Gemini, Matchbook, and Onyx Odds) and/or retail sportsbooks versus
+        de-vigged fair-value sportsbook consensus across all prematch markets
+        (moneyline, spread, total, halves/quarters, team totals, player props, and
+        3-way). Served from an event-driven in-memory engine (meta.source=memory).
+        Authenticate with X-TheRundown-Key (recommended) or key=.
 
         `GET /api/v2/sports/{sportID}/odds/dislocations/{date}`
 
@@ -932,7 +939,8 @@ class Odds(SyncResource):
                 Defaults to 50.
             min_liquidity_usd: Minimum `liquidity_usd` for exchange rows. With a value
                 above `0`, exchange rows below it or without a size are left out.
-                Sportsbook rows are not filtered. Defaults to 100.
+                Matchbook (`16`) and Onyx Odds (`38`) send no size, so set `0` to get
+                their rows. Sportsbook rows are not filtered. Defaults to 100.
             sort: Ranking order for returned dislocations (edge, ev, profit). Defaults
                 to edge.
             devig: Method to remove sportsbook margin. Default: power.
@@ -1051,7 +1059,8 @@ class Odds(SyncResource):
                 Mountain `360` / `420`, Pacific `420` / `480`. Without this, the API day
                 boundary is midnight UTC. Default: 0.
             window_minutes: Lookback in minutes. Omitted, malformed or below 1 uses 5;
-                values above 120 are capped at 120. Default: 5.
+                values above 120 are capped at 120. A busy sport reaches the limit of
+                5,000 prices sooner. Default: 5.
             affiliate_ids: Positive affiliate IDs, intersected with the caller's allowed
                 books. Invalid or blank list entries are ignored.
             limit: Maximum returned rows. Omitted, malformed or below 1 uses 25; values
@@ -1124,7 +1133,8 @@ class Odds(SyncResource):
                 Mountain `360` / `420`, Pacific `420` / `480`. Without this, the API day
                 boundary is midnight UTC. Default: 0.
             window_minutes: Lookback in minutes. Omitted, malformed or below 1 uses 5;
-                values above 120 are capped at 120. Default: 5.
+                values above 120 are capped at 120. A busy sport reaches the limit of
+                5,000 prices sooner. Default: 5.
             affiliate_ids: Positive affiliate IDs, intersected with the caller's allowed
                 books. Invalid or blank list entries are ignored.
             limit: Maximum returned rows. Omitted, malformed or below 1 uses 25; values
@@ -1538,7 +1548,9 @@ class AsyncOdds(AsyncResource):
                 allow main-line ranking.
             include_alternates: Include alternate and extended lines. Default: false.
             affiliate_ids: Sportsbook affiliate IDs to include.
-            limit: Maximum ranked prices to return. Default: 25.
+            limit: Maximum ranked prices to return. Every side of the market counts, so
+                the default of 25 can leave out sportsbooks. To rank one side, add
+                `participant_id`. To get more rows, raise `limit`.
             include_live: After the requested market/period yields no eligible prices,
                 allow an automatic retry against its catalog-declared live market twin
                 only when period_id is entirely absent. Only literal false disables this
@@ -1636,7 +1648,9 @@ class AsyncOdds(AsyncResource):
                 allow main-line ranking.
             include_alternates: Include alternate and extended lines. Default: false.
             affiliate_ids: Sportsbook affiliate IDs to include.
-            limit: Maximum ranked prices to return. Default: 25.
+            limit: Maximum ranked prices to return. Every side of the market counts, so
+                the default of 25 can leave out sportsbooks. To rank one side, add
+                `participant_id`. To get more rows, raise `limit`.
             include_live: After the requested market/period yields no eligible prices,
                 allow an automatic retry against its catalog-declared live market twin
                 only when period_id is entirely absent. Only literal false disables this
@@ -2131,12 +2145,12 @@ class AsyncOdds(AsyncResource):
         """Get cross-venue dislocations.
 
         Scan a single event for ranked positive-edge dislocations where prediction
-        exchanges (Kalshi, Polymarket, Polymarket US, Novig, ProphetX, Gemini,
-        Matchbook) or retail sportsbooks quote a price richer than the de-vigged
-        fair-value sportsbook consensus across all prematch markets (moneyline, spread,
-        total, halves/quarters, team totals, player props, and 3-way markets). Served
-        from an event-driven in-memory engine (meta.source=memory). Authenticate with
-        X-TheRundown-Key (recommended) or key=.
+        exchanges (such as Kalshi, Polymarket, Polymarket US, Novig, ProphetX, Gemini,
+        Matchbook, and Onyx Odds) or retail sportsbooks quote a price richer than the
+        de-vigged fair-value sportsbook consensus across all prematch markets
+        (moneyline, spread, total, halves/quarters, team totals, player props, and 3-way
+        markets). Served from an event-driven in-memory engine (meta.source=memory).
+        Authenticate with X-TheRundown-Key (recommended) or key=.
 
         `GET /api/v2/odds/dislocations`
 
@@ -2164,7 +2178,8 @@ class AsyncOdds(AsyncResource):
                 (non-negative integer). Defaults to 50.
             min_liquidity_usd: Minimum `liquidity_usd` for exchange rows. With a value
                 above `0`, exchange rows below it or without a size are left out.
-                Sportsbook rows are not filtered. Defaults to 100.
+                Matchbook (`16`) and Onyx Odds (`38`) send no size, so set `0` to get
+                their rows. Sportsbook rows are not filtered. Defaults to 100.
             sort: Ranking order for returned dislocations. Defaults to edge
                 (dislocation_bps descending).
             devig: Method to remove sportsbook margin. Unsupported values return 400.
@@ -2230,11 +2245,12 @@ class AsyncOdds(AsyncResource):
         """Get event cross-venue dislocations.
 
         Path-parameter equivalent of GET /api/v2/odds/dislocations. Scans a single event
-        for ranked positive-edge dislocations across prediction exchanges (Kalshi,
-        Polymarket, Polymarket US, Novig, ProphetX, Gemini, Matchbook) and/or retail
-        sportsbooks versus de-vigged fair-value sportsbook consensus across all prematch
-        markets (moneyline, spread, total, halves/quarters, team totals, player props,
-        and 3-way). Served from an event-driven in-memory engine (meta.source=memory).
+        for ranked positive-edge dislocations across prediction exchanges (such as
+        Kalshi, Polymarket, Polymarket US, Novig, ProphetX, Gemini, Matchbook, and Onyx
+        Odds) and/or retail sportsbooks versus de-vigged fair-value sportsbook consensus
+        across all prematch markets (moneyline, spread, total, halves/quarters, team
+        totals, player props, and 3-way). Served from an event-driven in-memory engine
+        (meta.source=memory).
 
         `GET /api/v2/events/{eventID}/odds/dislocations`
 
@@ -2262,7 +2278,8 @@ class AsyncOdds(AsyncResource):
                 Defaults to 50.
             min_liquidity_usd: Minimum `liquidity_usd` for exchange rows. With a value
                 above `0`, exchange rows below it or without a size are left out.
-                Sportsbook rows are not filtered. Defaults to 100.
+                Matchbook (`16`) and Onyx Odds (`38`) send no size, so set `0` to get
+                their rows. Sportsbook rows are not filtered. Defaults to 100.
             sort: Ranking order for returned dislocations (edge, ev, profit). Defaults
                 to edge.
             devig: Method to remove sportsbook margin. Default: power.
@@ -2328,12 +2345,12 @@ class AsyncOdds(AsyncResource):
         """Get cross-venue dislocations by sport and date.
 
         Scan an entire prematch sport/date slate for ranked positive-edge dislocations
-        across prediction exchanges (Kalshi, Polymarket, Polymarket US, Novig, ProphetX,
-        Gemini, Matchbook) and/or retail sportsbooks versus de-vigged fair-value
-        sportsbook consensus across all prematch markets (moneyline, spread, total,
-        halves/quarters, team totals, player props, and 3-way). Served from an
-        event-driven in-memory engine (meta.source=memory). Authenticate with
-        X-TheRundown-Key (recommended) or key=.
+        across prediction exchanges (such as Kalshi, Polymarket, Polymarket US, Novig,
+        ProphetX, Gemini, Matchbook, and Onyx Odds) and/or retail sportsbooks versus
+        de-vigged fair-value sportsbook consensus across all prematch markets
+        (moneyline, spread, total, halves/quarters, team totals, player props, and
+        3-way). Served from an event-driven in-memory engine (meta.source=memory).
+        Authenticate with X-TheRundown-Key (recommended) or key=.
 
         `GET /api/v2/sports/{sportID}/odds/dislocations/{date}`
 
@@ -2369,7 +2386,8 @@ class AsyncOdds(AsyncResource):
                 Defaults to 50.
             min_liquidity_usd: Minimum `liquidity_usd` for exchange rows. With a value
                 above `0`, exchange rows below it or without a size are left out.
-                Sportsbook rows are not filtered. Defaults to 100.
+                Matchbook (`16`) and Onyx Odds (`38`) send no size, so set `0` to get
+                their rows. Sportsbook rows are not filtered. Defaults to 100.
             sort: Ranking order for returned dislocations (edge, ev, profit). Defaults
                 to edge.
             devig: Method to remove sportsbook margin. Default: power.
@@ -2488,7 +2506,8 @@ class AsyncOdds(AsyncResource):
                 Mountain `360` / `420`, Pacific `420` / `480`. Without this, the API day
                 boundary is midnight UTC. Default: 0.
             window_minutes: Lookback in minutes. Omitted, malformed or below 1 uses 5;
-                values above 120 are capped at 120. Default: 5.
+                values above 120 are capped at 120. A busy sport reaches the limit of
+                5,000 prices sooner. Default: 5.
             affiliate_ids: Positive affiliate IDs, intersected with the caller's allowed
                 books. Invalid or blank list entries are ignored.
             limit: Maximum returned rows. Omitted, malformed or below 1 uses 25; values
@@ -2561,7 +2580,8 @@ class AsyncOdds(AsyncResource):
                 Mountain `360` / `420`, Pacific `420` / `480`. Without this, the API day
                 boundary is midnight UTC. Default: 0.
             window_minutes: Lookback in minutes. Omitted, malformed or below 1 uses 5;
-                values above 120 are capped at 120. Default: 5.
+                values above 120 are capped at 120. A busy sport reaches the limit of
+                5,000 prices sooner. Default: 5.
             affiliate_ids: Positive affiliate IDs, intersected with the caller's allowed
                 books. Invalid or blank list entries are ignored.
             limit: Maximum returned rows. Omitted, malformed or below 1 uses 25; values

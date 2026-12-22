@@ -1380,6 +1380,12 @@ class DeltaMeta(Model):
     snapshot.
     """
 
+    has_more: Optional[bool] = None
+    """Sent only by the event delta endpoints. `true` when the response reached its limit
+    and more changes are waiting after `delta_last_id`: send the next request right
+    away. `false` when you are caught up.
+    """
+
 
 class EventDeltaMeta(Model):
     """Names the kind of change."""
@@ -2060,9 +2066,10 @@ class OddsPrice(Model):
     """UTC time the price document was indexed for odds discovery, when supplied."""
 
     liquidity_usd: Optional[float] = None
-    """Approximate USD resting-order depth reported by the venue (exchange-style sources
-    only: Kalshi, Polymarket). Omitted entirely, never explicit null, when the venue
-    does not report liquidity, which is every traditional sportsbook today.
+    """USD size or maximum stake that the source sends with this price. What it measures
+    depends on the source, as listed in [Liquidity and max
+    stake](https://docs.therundown.io/api-reference/v2/websocket#liquidity-and-max-stake).
+    Left out when the source sends none.
     """
 
 
@@ -2077,7 +2084,9 @@ class BestPriceResponse(Model):
     """
 
     all: Optional[List[OddsPrice]] = None
-    """Ranked matching open prices, bounded by the applicable limit parameter."""
+    """Matching open prices, best first, up to `limit`. Every side of the market counts, so
+    the default of 25 can leave out sportsbooks.
+    """
 
 
 class BestPricesRow(Model):
@@ -2627,9 +2636,10 @@ class OutlierPrice(Model):
     """UTC time the price document was indexed for odds discovery, when supplied."""
 
     liquidity_usd: Optional[float] = None
-    """Approximate USD resting-order depth reported by the venue (exchange-style sources
-    only: Kalshi, Polymarket). Omitted entirely, never explicit null, when the venue
-    does not report liquidity, which is every traditional sportsbook today.
+    """USD size or maximum stake that the source sends with this price. What it measures
+    depends on the source, as listed in [Liquidity and max
+    stake](https://docs.therundown.io/api-reference/v2/websocket#liquidity-and-max-stake).
+    Left out when the source sends none.
     """
 
     consensus_probability: Optional[float] = None
@@ -2850,10 +2860,11 @@ class FuturesEvent(Model):
     """Settlement horizon: when the competition must have graded (interval end)."""
 
     event_status: Optional[str] = None
-    """Event status. Season-long team competitions currently remain `STATUS_SCHEDULED` for
-    the life of the board (live in-progress status for team seasons is not yet
-    populated); short competitions like golf tournaments do transition to
-    `STATUS_IN_PROGRESS` and `STATUS_FINAL`.
+    """Event status. The champion boards of most leagues, golf tournaments and some
+    regular-season team boards move to `STATUS_IN_PROGRESS` when the competition starts.
+    Division, conference and award boards stay `STATUS_SCHEDULED` until they are
+    settled. Do not use this field to find open boards: a price without `closed_at` is
+    open.
     """
 
     settlement: Optional[Dict[str, FuturesSettlement]] = None
@@ -3005,10 +3016,11 @@ class FuturesEventDetail(Model):
     """Settlement horizon: when the competition must have graded (interval end)."""
 
     event_status: Optional[str] = None
-    """Event status. Season-long team competitions currently remain `STATUS_SCHEDULED` for
-    the life of the board (live in-progress status for team seasons is not yet
-    populated); short competitions like golf tournaments do transition to
-    `STATUS_IN_PROGRESS` and `STATUS_FINAL`.
+    """Event status. The champion boards of most leagues, golf tournaments and some
+    regular-season team boards move to `STATUS_IN_PROGRESS` when the competition starts.
+    Division, conference and award boards stay `STATUS_SCHEDULED` until they are
+    settled. Do not use this field to find open boards: a price without `closed_at` is
+    open.
     """
 
     settlement: Optional[Dict[str, FuturesSettlement]] = None

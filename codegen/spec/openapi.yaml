@@ -266,7 +266,7 @@ paths:
       tags:
         - V2 Sports
       summary: Get event snapshots across sports for a date
-      description: "Returns event snapshots across the requested sports for one date, including scores, teams and matching market prices. Name the sports, markets and books you need with sport_ids, market_ids and affiliate_ids: without these filters a busy day can return several megabytes and take more than 10 seconds. Omit sport_ids to select all game sports in the one-day window; futures/competition events use the futures endpoints. The normal plan event cap applies independently per sport. When truncation occurs, X-Total-Events is the combined pre-cap count and X-Events-Limit is the per-sport cap. Authenticate with X-TheRundown-Key (recommended) or key=. Sportsbook, market, participant, period, live-odds and data-delay access follow the subscription. This uses the same snapshot, visibility and cursor behavior as the single-sport events route. Returned event, score and odds data are metered; X-Datapoints and X-Datapoints-Breakdown report the actual response charge."
+      description: "Returns event snapshots across the requested sports for one date, including scores, teams and matching market prices. Name the sports, markets and books you need with sport_ids, market_ids and affiliate_ids: without these filters a busy day can return several megabytes and take more than 10 seconds. Set main_line=true unless you need alternate lines, which can be most of the data points. For a finished day, set line_scope=main and include_live=false instead, because main_line=true leaves out closed prices. You get the main line that each sportsbook had when it closed the market, usually at the real start of the game. For days before September 8, 2026, use the [closing routes](/guides/line-movement-and-closing-lines): line_scope=main has no spreads and totals for them. To ask only for days with games, read /api/v2/sports/dates first: it costs no data points. Omit sport_ids to select all game sports in the one-day window; futures/competition events use the futures endpoints. The normal plan event cap applies independently per sport. When truncation occurs, X-Total-Events is the combined pre-cap count and X-Events-Limit is the per-sport cap. Authenticate with X-TheRundown-Key (recommended) or key=. Sportsbook, market, participant, period, live-odds and data-delay access follow the subscription. This uses the same snapshot, visibility and cursor behavior as the single-sport events route. Returned event, score and odds data are metered; X-Datapoints and X-Datapoints-Breakdown report the actual response charge."
       parameters:
         - name: odds_format
           in: query
@@ -321,7 +321,7 @@ paths:
               - TYPE_TEAM
               - TYPE_PLAYER
               - TYPE_RESULT
-          description: 'Participant kind filter: TYPE_TEAM, TYPE_PLAYER or TYPE_RESULT. Other values are treated as no type filter.'
+          description: 'Participant kind filter: TYPE_TEAM, TYPE_PLAYER or TYPE_RESULT. The short forms team, player and result work too. Other values are treated as no type filter.'
         - name: affiliate_ids
           in: query
           schema:
@@ -367,7 +367,7 @@ paths:
         - name: line_scope
           in: query
           required: false
-          description: all returns every line. main returns main lines, including closed main lines. main_line=true takes precedence and returns only open main lines.
+          description: all returns every line. main returns main lines, including closed main lines. main_line=true takes precedence and returns only open main lines. Spreads and totals of games before September 8, 2026, and moneylines of games before May 19, 2026, are not marked as main lines, so main leaves them out.
           schema:
             type: string
             default: all
@@ -377,7 +377,7 @@ paths:
         - name: include_live
           in: query
           required: false
-          description: Only literal false stops auto-adding live twins of requested market IDs. Explicit live IDs remain requested and plan live-odds access still applies.
+          description: "The API adds the in-play IDs of [some markets](/reference/markets#which-in-play-ids-are-added-for-you) to market_ids, for example 41,42,43 for 1,2,3. It does not add them for quarters and most player props: request those yourself. Only the literal value false turns this off. In-play IDs that you send are kept, and plan live-odds access still applies."
           schema:
             type: string
             default: "true"
@@ -387,7 +387,7 @@ paths:
         - name: include
           in: query
           required: false
-          description: Compatibility expansion hint. Repeat include=teams and/or include=all_periods; V2 retains its canonical event/market response structure.
+          description: 'Accepted for compatibility, but has no effect here. V2 always returns the teams. For other periods, send their market IDs in `market_ids`, for example `4,5,6` for the first half (Starter and above).'
           schema:
             type: string
             enum:
@@ -934,7 +934,7 @@ paths:
               - TYPE_TEAM
               - TYPE_PLAYER
               - TYPE_RESULT
-          description: 'Participant kind filter: TYPE_TEAM, TYPE_PLAYER or TYPE_RESULT. Other values are treated as no type filter.'
+          description: 'Participant kind filter: TYPE_TEAM, TYPE_PLAYER or TYPE_RESULT. The short forms team, player and result work too. Other values are treated as no type filter.'
         - name: hide_closed_markets
           in: query
           schema:
@@ -943,7 +943,7 @@ paths:
             enum:
               - "0"
               - "1"
-          description: Set to 1 to omit definitions without matching open prices; omitted or other values include closed-market definitions.
+          description: Set to 1 or true to omit definitions without matching open prices; omitted or other values include closed-market definitions.
           required: false
         - name: include_counts
           in: query
@@ -1179,7 +1179,7 @@ paths:
       tags:
         - V2 Events
       summary: Get events with markets for a sport and date
-      description: "Returns events with full market/odds data for the specified sport and date. This is the primary endpoint for building odds screens.\n\n`main_line=true` also excludes closed prices while selecting main lines.\n\nFor known zero-delay access, this response's positive whole-integer `meta.delta_last_id` can bootstrap `/api/v2/markets/delta` only when this response explicitly reports `X-Data-Delay-Seconds: 0`. If that header is positive, absent, or invalid, use scoped snapshots instead; do not start market-delta polling with `0`.\n\n\nAuthenticate server-side using X-TheRundown-Key, or the legacy key query parameter. Availability, bookmaker/period filters, history depth and data delay follow the API key’s plan. Returned events, score/state objects and odds cells are metered; use X-Datapoints and X-Datapoints-Breakdown for the actual response total."
+      description: "Returns events with full market/odds data for the specified sport and date. This is the primary endpoint for building odds screens.\n\nFor several sports on one date, send one request to `GET /api/v2/sports/events/{date}` with `sport_ids` and `main_line=true` instead of one request per sport. Every plan limits the requests per second, and a Free key can send one. Most sports don't play every day: [`GET /api/v2/sports/{sportID}/dates`](/api-reference/generated/v2-sports/get-available-dates-for-a-sport) lists the days with games and costs no data points. Without `main_line=true`, the answer also has alternate and closed lines: on December 22, 2026, the NFL, NBA and NHL games of the coming Sunday cost 5,305 data points from three sportsbooks without it and 218 with it. For a finished day, use `line_scope=main&include_live=false` instead, because `main_line=true` leaves out closed prices. You get the main line that each sportsbook had when it closed the market, usually at the real start of the game. For days before September 8, 2026, use the [closing routes](/guides/line-movement-and-closing-lines): `line_scope=main` has no spreads and totals for them.\n\n`main_line=true` also excludes closed prices while selecting main lines.\n\nFor known zero-delay access, this response's positive whole-integer `meta.delta_last_id` can bootstrap `/api/v2/markets/delta` only when this response explicitly reports `X-Data-Delay-Seconds: 0`. If that header is positive, absent, or invalid, use scoped snapshots instead; do not start market-delta polling with `0`.\n\n\nAuthenticate server-side using X-TheRundown-Key, or the legacy key query parameter. Availability, bookmaker/period filters, history depth and data delay follow the API key’s plan. Returned events, score/state objects and odds cells are metered; use X-Datapoints and X-Datapoints-Breakdown for the actual response total."
       parameters:
         - name: odds_format
           in: query
@@ -1234,7 +1234,7 @@ paths:
               - TYPE_TEAM
               - TYPE_PLAYER
               - TYPE_RESULT
-          description: 'Participant kind filter: TYPE_TEAM, TYPE_PLAYER or TYPE_RESULT. Other values are treated as no type filter.'
+          description: 'Participant kind filter: TYPE_TEAM, TYPE_PLAYER or TYPE_RESULT. The short forms team, player and result work too. Other values are treated as no type filter.'
         - name: affiliate_ids
           in: query
           schema:
@@ -1280,7 +1280,7 @@ paths:
         - name: line_scope
           in: query
           required: false
-          description: all returns every line. main returns main lines, including closed main lines. main_line=true takes precedence and returns only open main lines.
+          description: all returns every line. main returns main lines, including closed main lines. main_line=true takes precedence and returns only open main lines. Spreads and totals of games before September 8, 2026, and moneylines of games before May 19, 2026, are not marked as main lines, so main leaves them out.
           schema:
             type: string
             default: all
@@ -1290,7 +1290,7 @@ paths:
         - name: include_live
           in: query
           required: false
-          description: Only literal false stops auto-adding live twins of requested market IDs. Explicit live IDs remain requested and plan live-odds access still applies.
+          description: "The API adds the in-play IDs of [some markets](/reference/markets#which-in-play-ids-are-added-for-you) to market_ids, for example 41,42,43 for 1,2,3. It does not add them for quarters and most player props: request those yourself. Only the literal value false turns this off. In-play IDs that you send are kept, and plan live-odds access still applies."
           schema:
             type: string
             default: "true"
@@ -1300,7 +1300,7 @@ paths:
         - name: include
           in: query
           required: false
-          description: Compatibility expansion hint. Repeat include=teams and/or include=all_periods; V2 retains its canonical event/market response structure.
+          description: 'Accepted for compatibility, but has no effect here. V2 always returns the teams. For other periods, send their market IDs in `market_ids`, for example `4,5,6` for the first half (Starter and above).'
           schema:
             type: string
             enum:
@@ -3476,7 +3476,7 @@ paths:
               - TYPE_TEAM
               - TYPE_PLAYER
               - TYPE_RESULT
-          description: 'Participant kind filter: TYPE_TEAM, TYPE_PLAYER or TYPE_RESULT. Other values are treated as no type filter.'
+          description: 'Participant kind filter: TYPE_TEAM, TYPE_PLAYER or TYPE_RESULT. The short forms team, player and result work too. Other values are treated as no type filter.'
         - name: hide_closed_markets
           in: query
           schema:
@@ -3485,7 +3485,7 @@ paths:
             enum:
               - "0"
               - "1"
-          description: Set to 1 to omit definitions without matching open prices; omitted or other values include closed-market definitions.
+          description: Set to 1 or true to omit definitions without matching open prices; omitted or other values include closed-market definitions.
           required: false
         - name: include_counts
           in: query
@@ -3668,7 +3668,7 @@ paths:
               - TYPE_TEAM
               - TYPE_PLAYER
               - TYPE_RESULT
-          description: 'Participant kind filter: TYPE_TEAM, TYPE_PLAYER or TYPE_RESULT. Other values are treated as no type filter.'
+          description: 'Participant kind filter: TYPE_TEAM, TYPE_PLAYER or TYPE_RESULT. The short forms team, player and result work too. Other values are treated as no type filter.'
         - name: affiliate_ids
           in: query
           schema:
@@ -3695,7 +3695,7 @@ paths:
         - name: line_scope
           in: query
           required: false
-          description: all returns every line. main returns main lines, including closed main lines. main_line=true takes precedence and returns only open main lines.
+          description: all returns every line. main returns main lines, including closed main lines. main_line=true takes precedence and returns only open main lines. Spreads and totals of games before September 8, 2026, and moneylines of games before May 19, 2026, are not marked as main lines, so main leaves them out.
           schema:
             type: string
             default: all
@@ -3705,7 +3705,7 @@ paths:
         - name: include_live
           in: query
           required: false
-          description: Only literal false stops auto-adding live twins of requested market IDs. Explicit live IDs remain requested and plan live-odds access still applies.
+          description: "The API adds the in-play IDs of [some markets](/reference/markets#which-in-play-ids-are-added-for-you) to market_ids, for example 41,42,43 for 1,2,3. It does not add them for quarters and most player props: request those yourself. Only the literal value false turns this off. In-play IDs that you send are kept, and plan live-odds access still applies."
           schema:
             type: string
             default: "true"
@@ -4751,7 +4751,7 @@ paths:
               - TYPE_TEAM
               - TYPE_PLAYER
               - TYPE_RESULT
-          description: 'Participant kind filter: TYPE_TEAM, TYPE_PLAYER or TYPE_RESULT. Other values are treated as no type filter.'
+          description: 'Participant kind filter: TYPE_TEAM, TYPE_PLAYER or TYPE_RESULT. The short forms team, player and result work too. Other values are treated as no type filter.'
         - name: affiliate_ids
           in: query
           schema:
@@ -4983,7 +4983,7 @@ paths:
                     is_main_line: true
                     updated_at: "2026-12-04T00:41:25Z"
         '400':
-          description: "With `main_line=true`, `affiliate_ids` is missing, blank, zero, non-numeric, or lists more than 3 distinct sportsbooks; no history read runs. Also returned when the request covers more current or closed lines than the per-request limit (20,000 without `main_line`, 2,000 with it). Alternate lines count, and `from` and `to` do not lower the count. Also returned when `cursor` is not a valid page token.\n"
+          description: "With `main_line=true`, `affiliate_ids` is missing, blank, zero, non-numeric, or lists more than 3 distinct sportsbooks; no history read runs. Also returned when the request covers more than 20,000 current or closed lines. Alternate lines count, with `main_line=true` too, and `from` and `to` do not lower the count. Also returned when `cursor` is not a valid page token.\n"
           content:
             application/json:
               schema:
@@ -6527,7 +6527,7 @@ paths:
               - TYPE_PLAYER
               - TYPE_RESULT
             example: TYPE_RESULT
-          description: 'Participant kind filter: TYPE_TEAM, TYPE_PLAYER or TYPE_RESULT. Other values are treated as no type filter.'
+          description: 'Participant kind filter: TYPE_TEAM, TYPE_PLAYER or TYPE_RESULT. The short forms team, player and result work too. Other values are treated as no type filter.'
       responses:
         '200':
           description: Market participants
@@ -8226,7 +8226,7 @@ paths:
       tags:
         - V2 Events
       summary: Get event changes since a delta ID
-      description: "Returns the changes since `last_id`, one entry per change. Each entry is an object with `meta` and `data`. `meta.type` names what changed: a line (`moneyline`, `spread` or `total`, with live and period variants such as `moneyline_live` or `spread_first_half`), a `score`, or an `event` (a game's start time or teams changed). `data` is structured JSON, not a JSON-encoded string, and holds the current values and the `event_id`. A line entry also has the `line_id` and, for each value, a `_delta` field with its change since the previous update. Line entries use V1 field names and values, not V2 market objects: a line that the sportsbook took down has `0.0001` and no `closed_at`. `affiliate_ids` filters the line entries only: `score` and `event` entries always come. Apply each entry to the event you already hold, and fetch the full event when an entry names an event you do not hold. Send `affiliate_visibility_token` on every poll. After a `409`, take a new cursor and reload the events you hold. One response holds at most 5,000 changes. If you get exactly 5,000, more are waiting: request the next page right away. A cursor older than 30 minutes returns HTTP 400.\n\nThe response is wrapped in a `meta` object containing the `delta_last_id` cursor for subsequent polling.\n\n\nAuthenticate server-side using X-TheRundown-Key, or the legacy key query parameter. Availability, bookmaker/period filters, history depth and data delay follow the API key’s plan. Returned changed odds data is metered; use the X-Datapoints response header rather than inferring charges from JSON size."
+      description: "Returns the changes since `last_id`, one entry per change. Each entry is an object with `meta` and `data`. `meta.type` names what changed: a line (`moneyline`, `spread` or `total`, with live and period variants such as `moneyline_live` or `spread_first_half`), a `score`, or an `event` (a game's start time or teams changed). `data` is structured JSON, not a JSON-encoded string, and holds the current values and the `event_id`. A line entry also has the `line_id` and, for each value, a `_delta` field with its change since the previous update. Line entries use V1 field names and values, not V2 market objects: a line that the sportsbook took down has `0.0001` and no `closed_at`. `affiliate_ids` filters the line entries only: `score` and `event` entries always come. Apply each entry to the event you already hold, and fetch the full event when an entry names an event you do not hold. Send `affiliate_visibility_token` on every poll. After a `409`, take a new cursor and reload the events you hold. One response holds at most 5,000 changes. While `meta.has_more` is `true`, more are waiting: request the next page right away. A cursor older than 30 minutes returns HTTP 400.\n\nThe response is wrapped in a `meta` object containing the `delta_last_id` cursor for subsequent polling.\n\n\nAuthenticate server-side using X-TheRundown-Key, or the legacy key query parameter. Availability, bookmaker/period filters, history depth and data delay follow the API key’s plan. Returned changed odds data is metered; use the X-Datapoints response header rather than inferring charges from JSON size."
       parameters:
         - name: last_id
           in: query
@@ -8329,6 +8329,7 @@ paths:
                 meta:
                   delta_last_id: "11f1-fdb3-bf52b679-87e6-4773027079e3"
                   affiliate_visibility_token: enabled-e58a0874d7c63bd8
+                  has_more: false
         '401':
           description: Missing, invalid or expired API credentials.
           content:
@@ -8356,6 +8357,7 @@ paths:
                   delta_last_id: 11f1-f047-c6836fd5-8313-32d9e45258bc
                   affiliate_visibility_token: enabled-e58a0874d7c63bd8
                   reset_required: true
+                  has_more: false
                 deltas: []
                 error: affiliate visibility changed; re-bootstrap from a fresh snapshot before polling again
         '429':
@@ -12217,6 +12219,7 @@ paths:
                 meta:
                   delta_last_id: 11f1-f049-6050b1a0-87b9-49c5774c7327
                   affiliate_visibility_token: enabled-e58a0874d7c63bd8
+                  has_more: false
                 events:
                   - event_id: 2122797058b29532f546258461ed0b33
                     event_uuid: 11f1-f9c1-c1c34400-8d57-112e959c0118
@@ -12614,6 +12617,7 @@ paths:
                   delta_last_id: 11f1-f049-6050b1a0-87b9-49c5774c7327
                   affiliate_visibility_token: enabled-e58a0874d7c63bd8
                   reset_required: true
+                  has_more: false
                 events: []
                 error: affiliate visibility changed; re-bootstrap from a fresh snapshot before polling again
         '429':
@@ -12645,7 +12649,7 @@ paths:
                 $ref: "#/components/schemas/V1RESTError"
               example:
                 error: internal error
-      description: 'Returns current V1 event snapshots for events whose data changed after the supplied event-delta cursor. Use it to keep a retained V1 event view current. The cursor must be known and newer than 30 minutes; the all-zero bootstrap cursor is not accepted here. Bootstrap with `/api/v1/deltaV2`, then pass each response’s `meta.delta_last_id`. One response covers at most 75 changed events. If more changed, `meta.delta_last_id` stops at the last change it covers and the next request continues from there; no field marks this. Send `sport_id` and poll every 3–5 seconds. A client that polls more slowly can fall behind until its cursor is older than 30 minutes, and then gets HTTP 400. Authenticate with `X-TheRundown-Key` (recommended) or the `key` query parameter. Available to API plans within their allowed sportsbooks, periods, live-odds access and data-delay settings. Returned odds and score data are metered according to the plan; `X-Datapoints` and, when present, `X-Datapoints-Breakdown` report the response count. '
+      description: 'Returns current V1 event snapshots for events whose data changed after the supplied event-delta cursor. Use it to keep a retained V1 event view current. Games without a V1 line are left out. With `affiliate_ids`, so are games without a line from those sportsbooks, even if their score changed. The cursor must be known and newer than 30 minutes; the all-zero bootstrap cursor is not accepted here. Bootstrap with `/api/v1/deltaV2`, then pass each response’s `meta.delta_last_id`. One response covers at most 75 changed events. If more changed, `meta.has_more` is `true` and `meta.delta_last_id` stops at the last change it covers: send the next request right away. Send `sport_id` and poll every 3–5 seconds. A client that polls more slowly can fall behind until its cursor is older than 30 minutes, and then gets HTTP 400. Authenticate with `X-TheRundown-Key` (recommended) or the `key` query parameter. Available to API plans within their allowed sportsbooks, periods, live-odds access and data-delay settings. Returned odds and score data are metered according to the plan; `X-Datapoints` and, when present, `X-Datapoints-Breakdown` report the response count. '
       security:
         - ApiKeyHeader: []
         - ApiKeyQuery: []
@@ -12655,7 +12659,7 @@ paths:
       tags:
         - V1 Delta
       summary: Get event deltas (V2 format via V1 path)
-      description: 'Returns the same entries as `/api/v2/delta` through the V1 path, one per change. `meta.type` names what changed: a line (`moneyline`, `spread` or `total`, with live and period variants such as `moneyline_live` or `spread_first_half`), a `score`, or an `event` (a game''s start time or teams changed). This is an event-delta stream, not the integer-cursor market price delta feed. The all-zero cursor returns the current cursor with an empty `deltas` array; subsequently pass each response’s `meta.delta_last_id`. Non-bootstrap cursors must be known and newer than 30 minutes. Authenticate with `X-TheRundown-Key` (recommended) or the `key` query parameter. Available to API plans within their allowed sportsbooks, periods, live-odds access and data-delay settings. Returned odds and score data are metered according to the plan; `X-Datapoints` and, when present, `X-Datapoints-Breakdown` report the response count. Each returned delta row contributes one odds data point; the bootstrap and empty responses contribute zero. One response holds at most 5,000 changes. If you get exactly 5,000, more are waiting: request the next page right away. '
+      description: 'Returns the same entries as `/api/v2/delta` through the V1 path, one per change. `meta.type` names what changed: a line (`moneyline`, `spread` or `total`, with live and period variants such as `moneyline_live` or `spread_first_half`), a `score`, or an `event` (a game''s start time or teams changed). This is an event-delta stream, not the integer-cursor market price delta feed. `affiliate_ids` filters the line entries only: `score` and `event` entries always come. The all-zero cursor returns the current cursor with an empty `deltas` array; subsequently pass each response’s `meta.delta_last_id`. Non-bootstrap cursors must be known and newer than 30 minutes. Authenticate with `X-TheRundown-Key` (recommended) or the `key` query parameter. Available to API plans within their allowed sportsbooks, periods, live-odds access and data-delay settings. Returned odds and score data are metered according to the plan; `X-Datapoints` and, when present, `X-Datapoints-Breakdown` report the response count. Each returned delta row contributes one odds data point; the bootstrap and empty responses contribute zero. One response holds at most 5,000 changes. While `meta.has_more` is `true`, more are waiting: request the next page right away. '
       parameters:
         - $ref: "#/components/parameters/OddsFormat"
         - name: last_id
@@ -12755,6 +12759,7 @@ paths:
                 meta:
                   delta_last_id: "11f1-fdb3-bf52b679-87e6-4773027079e3"
                   affiliate_visibility_token: enabled-e58a0874d7c63bd8
+                  has_more: false
           headers:
             X-Datapoints:
               description: Data points returned by this response; zero on metadata and schedule routes.
@@ -12786,6 +12791,7 @@ paths:
                   delta_last_id: 11f1-f047-c6836fd5-8313-32d9e45258bc
                   affiliate_visibility_token: enabled-e58a0874d7c63bd8
                   reset_required: true
+                  has_more: false
                 deltas: []
                 error: affiliate visibility changed; re-bootstrap from a fresh snapshot before polling again
         '429':
@@ -13162,7 +13168,7 @@ paths:
           example: 1,2,3
         - name: limit
           in: query
-          description: Maximum ranked prices to return.
+          description: Maximum ranked prices to return. Every side of the market counts, so the default of 25 can leave out sportsbooks. To rank one side, add `participant_id`. To get more rows, raise `limit`.
           schema:
             type: integer
             minimum: 1
@@ -13400,7 +13406,7 @@ paths:
           example: 1,2,3
         - name: limit
           in: query
-          description: Maximum ranked prices to return.
+          description: Maximum ranked prices to return. Every side of the market counts, so the default of 25 can leave out sportsbooks. To rank one side, add `participant_id`. To get more rows, raise `limit`.
           schema:
             type: integer
             minimum: 1
@@ -13816,7 +13822,7 @@ paths:
       summary: Get steamers
       tags:
         - V2 Odds
-      description: Find open prices with the largest absolute implied-probability movements in a bounded recent window. Authenticate with X-TheRundown-Key (recommended) or key=. Returned books, player props, live periods and data delay respect the subscription. No extra product-tier gate applies beyond the subscription’s allowed data. X-Datapoints is the number of returned result rows; repeated prices nested within a bulk best-line row are not counted again. Results are ordered by move_bps descending, then updated_at descending.
+      description: Find open prices with the largest absolute implied-probability movements in a bounded recent window. Authenticate with X-TheRundown-Key (recommended) or key=. Returned books, player props, live periods and data delay respect the subscription. No extra product-tier gate applies beyond the subscription’s allowed data. X-Datapoints is the number of returned result rows; repeated prices nested within a bulk best-line row are not counted again. Results are ordered by move_bps descending, then updated_at descending. One request reads at most the 5,000 most recently changed prices of that day’s games, across all sportsbooks. If more prices changed within window_minutes, older moves are left out and meta.warnings says so. With many games in play, 5,000 changes can be a few seconds, and affiliate_ids does not widen that.
       security:
         - ApiKeyHeader: []
         - ApiKeyQuery: []
@@ -13851,7 +13857,7 @@ paths:
         - name: window_minutes
           in: query
           required: false
-          description: Lookback in minutes. Omitted, malformed or below 1 uses 5; values above 120 are capped at 120.
+          description: Lookback in minutes. Omitted, malformed or below 1 uses 5; values above 120 are capped at 120. A busy sport reaches the limit of 5,000 prices sooner.
           schema:
             type: integer
             default: 5
@@ -13881,15 +13887,53 @@ paths:
                 $ref: "#/components/schemas/RestNewSteamerResponse"
               example:
                 meta:
-                  source: redis
-                  as_of: "2026-12-05T01:04:09.645542134Z"
-                  count: 0
+                  source: db_fallback
+                  as_of: "2026-12-22T23:15:32Z"
+                  count: 2
                   sport_id: 4
-                  date: "2026-12-05"
-                  date_from: "2026-12-05T00:00:00Z"
-                  date_to: "2026-12-05T23:59:59.999999999Z"
+                  date: "2026-12-22"
+                  date_from: "2026-12-22T05:00:00Z"
+                  date_to: "2026-12-23T04:59:59.999999999Z"
                   window_minutes: 60
-                steamers: []
+                  warnings:
+                    - "bounded DB steamer query reached the 5000-row safety bound; older moves in the window may be omitted"
+                steamers:
+                  - id: 753464268
+                    event_id: "6432d60d4acf36d10f0a5ed865b68d28"
+                    sport_id: 4
+                    affiliate_id: 19
+                    affiliate_name: Draftkings
+                    market_id: 99
+                    market_participant_id: 45037507
+                    participant_id: 16337
+                    participant_type: 2
+                    period_id: 0
+                    line: Over 25.5
+                    price: "-113.0000"
+                    previous_price: "-103.0000"
+                    implied_probability: 0.5305164319248826
+                    move_bps: 231
+                    is_main_line: true
+                    updated_at: "2026-12-22T23:15:32Z"
+                    indexed_at: "2026-12-22T23:15:32Z"
+                  - id: 753573705
+                    event_id: "6432d60d4acf36d10f0a5ed865b68d28"
+                    sport_id: 4
+                    affiliate_id: 19
+                    affiliate_name: Draftkings
+                    market_id: 29
+                    market_participant_id: 45037472
+                    participant_id: 16337
+                    participant_type: 2
+                    period_id: 0
+                    line: Over 22.5
+                    price: "-124.0000"
+                    previous_price: "-114.0000"
+                    implied_probability: 0.5535714285714286
+                    move_bps: 209
+                    is_main_line: true
+                    updated_at: "2026-12-22T23:15:32Z"
+                    indexed_at: "2026-12-22T23:15:32Z"
           headers:
             X-Datapoints:
               description: Billable result count for this response, as described above.
@@ -13954,7 +13998,7 @@ paths:
       summary: Get steamers by sport and date
       tags:
         - V2 Odds
-      description: Find open prices with the largest absolute implied-probability movements in a bounded recent window. Authenticate with X-TheRundown-Key (recommended) or key=. Returned books, player props, live periods and data delay respect the subscription. No extra product-tier gate applies beyond the subscription’s allowed data. X-Datapoints is the number of returned result rows; repeated prices nested within a bulk best-line row are not counted again. Results are ordered by move_bps descending, then updated_at descending.
+      description: Find open prices with the largest absolute implied-probability movements in a bounded recent window. Authenticate with X-TheRundown-Key (recommended) or key=. Returned books, player props, live periods and data delay respect the subscription. No extra product-tier gate applies beyond the subscription’s allowed data. X-Datapoints is the number of returned result rows; repeated prices nested within a bulk best-line row are not counted again. Results are ordered by move_bps descending, then updated_at descending. One request reads at most the 5,000 most recently changed prices of that day’s games, across all sportsbooks. If more prices changed within window_minutes, older moves are left out and meta.warnings says so. With many games in play, 5,000 changes can be a few seconds, and affiliate_ids does not widen that.
       security:
         - ApiKeyHeader: []
         - ApiKeyQuery: []
@@ -13989,7 +14033,7 @@ paths:
         - name: window_minutes
           in: query
           required: false
-          description: Lookback in minutes. Omitted, malformed or below 1 uses 5; values above 120 are capped at 120.
+          description: Lookback in minutes. Omitted, malformed or below 1 uses 5; values above 120 are capped at 120. A busy sport reaches the limit of 5,000 prices sooner.
           schema:
             type: integer
             default: 5
@@ -14019,15 +14063,51 @@ paths:
                 $ref: "#/components/schemas/RestNewSteamerResponse"
               example:
                 meta:
-                  source: redis
-                  as_of: "2026-12-05T01:04:09.34145761Z"
-                  count: 0
-                  sport_id: 4
-                  date: "2026-12-05"
-                  date_from: "2026-12-05T00:00:00Z"
-                  date_to: "2026-12-05T23:59:59.999999999Z"
-                  window_minutes: 60
-                steamers: []
+                  source: db_fallback
+                  as_of: "2026-12-22T23:13:37Z"
+                  count: 2
+                  sport_id: 6
+                  date: "2026-12-22"
+                  date_from: "2026-12-22T05:00:00Z"
+                  date_to: "2026-12-23T04:59:59.999999999Z"
+                  window_minutes: 5
+                steamers:
+                  - id: 753254927
+                    event_id: "96a9d7572f80ad55775af407ac196761"
+                    sport_id: 6
+                    affiliate_id: 19
+                    affiliate_name: Draftkings
+                    market_id: 97
+                    market_participant_id: 45051189
+                    participant_id: 1090779
+                    participant_type: 2
+                    period_id: 0
+                    line: Over 2.5
+                    price: "-180.0000"
+                    previous_price: "-160.0000"
+                    implied_probability: 0.6428571428571429
+                    move_bps: 275
+                    is_main_line: false
+                    updated_at: "2026-12-22T23:13:37Z"
+                    indexed_at: "2026-12-22T23:13:37Z"
+                  - id: 753463669
+                    event_id: a0bf8d0e49a655062defe69a988b15dd
+                    sport_id: 6
+                    affiliate_id: 19
+                    affiliate_name: Draftkings
+                    market_id: 97
+                    market_participant_id: 45091267
+                    participant_id: 1182314
+                    participant_type: 2
+                    period_id: 0
+                    line: Under 1.5
+                    price: "-180.0000"
+                    previous_price: "-160.0000"
+                    implied_probability: 0.6428571428571429
+                    move_bps: 275
+                    is_main_line: true
+                    updated_at: "2026-12-22T23:13:25Z"
+                    indexed_at: "2026-12-22T23:13:25Z"
           headers:
             X-Datapoints:
               description: Billable result count for this response, as described above.
@@ -14227,14 +14307,56 @@ paths:
                 $ref: "#/components/schemas/RestNewOutlierResponse"
               example:
                 meta:
-                  source: redis
-                  as_of: "2026-12-05T01:04:09.676105068Z"
-                  count: 0
+                  source: db_fallback
+                  as_of: "2026-12-22T23:14:37Z"
+                  count: 2
                   sport_id: 4
-                  date: "2026-12-05"
-                  date_from: "2026-12-05T00:00:00Z"
-                  date_to: "2026-12-05T23:59:59.999999999Z"
-                outliers: []
+                  date: "2026-12-22"
+                  date_from: "2026-12-22T05:00:00Z"
+                  date_to: "2026-12-23T04:59:59.999999999Z"
+                outliers:
+                  - id: 753598413
+                    event_id: "74f5c9ffafdd778b4c7b6cb35622fb25"
+                    sport_id: 4
+                    affiliate_id: 19
+                    affiliate_name: Draftkings
+                    market_id: 29
+                    market_participant_id: 45041875
+                    participant_id: 15870
+                    participant_type: 2
+                    period_id: 0
+                    line: Over 11.5
+                    price: "-117.0000"
+                    previous_price: "-115.0000"
+                    implied_probability: 0.5391705069124424
+                    move_bps: 43
+                    is_main_line: true
+                    updated_at: "2026-12-22T23:14:37Z"
+                    indexed_at: "2026-12-22T23:14:37Z"
+                    consensus_probability: 0.609391513341763
+                    deviation_bps: 702
+                    peer_count: 7
+                  - id: 753665687
+                    event_id: "1049919342d5b1428d8df85610e1b1a3"
+                    sport_id: 4
+                    affiliate_id: 19
+                    affiliate_name: Draftkings
+                    market_id: 29
+                    market_participant_id: 45044819
+                    participant_id: 11439420
+                    participant_type: 2
+                    period_id: 0
+                    line: Under 17.5
+                    price: "-126.0000"
+                    previous_price: "-125.0000"
+                    implied_probability: 0.5575221238938053
+                    move_bps: 20
+                    is_main_line: true
+                    updated_at: "2026-12-22T23:07:21Z"
+                    indexed_at: "2026-12-22T23:07:21Z"
+                    consensus_probability: 0.6100916181037691
+                    deviation_bps: 525
+                    peer_count: 5
           headers:
             X-Datapoints:
               description: Billable result count for this response, as described above.
@@ -14434,14 +14556,59 @@ paths:
                 $ref: "#/components/schemas/RestNewOutlierResponse"
               example:
                 meta:
-                  source: redis
-                  as_of: "2026-12-05T01:04:09.365122167Z"
-                  count: 0
-                  sport_id: 4
-                  date: "2026-12-05"
-                  date_from: "2026-12-05T00:00:00Z"
-                  date_to: "2026-12-05T23:59:59.999999999Z"
-                outliers: []
+                  source: db_fallback
+                  as_of: "2026-12-22T22:19:41Z"
+                  count: 2
+                  sport_id: 6
+                  date: "2026-12-22"
+                  date_from: "2026-12-22T05:00:00Z"
+                  date_to: "2026-12-23T04:59:59.999999999Z"
+                  stale: true
+                  warnings:
+                    - "latest price update is older than 15 minutes; quiet books can still have valid unchanged prices"
+                outliers:
+                  - id: 752236691
+                    event_id: f899b77930ef01554501a631c3939408
+                    sport_id: 6
+                    affiliate_id: 23
+                    affiliate_name: Fanduel
+                    market_id: 3
+                    market_participant_id: 44933678
+                    participant_id: 10
+                    participant_type: 3
+                    period_id: 0
+                    line: "5.5"
+                    price: "-105.0000"
+                    previous_price: "102.0000"
+                    implied_probability: 0.5121951219512195
+                    move_bps: 171
+                    is_main_line: true
+                    updated_at: "2026-12-22T22:11:52Z"
+                    indexed_at: "2026-12-22T22:11:52Z"
+                    consensus_probability: 0.4925243991441091
+                    deviation_bps: 196
+                    peer_count: 29
+                  - id: 752238317
+                    event_id: "138b30059aa498193a7e6b141fdd9bab"
+                    sport_id: 6
+                    affiliate_id: 23
+                    affiliate_name: Fanduel
+                    market_id: 3
+                    market_participant_id: 44933770
+                    participant_id: 10
+                    participant_type: 3
+                    period_id: 0
+                    line: "6.5"
+                    price: "100.0000"
+                    previous_price: "104.0000"
+                    implied_probability: 0.5
+                    move_bps: 98
+                    is_main_line: true
+                    updated_at: "2026-12-22T22:19:41Z"
+                    indexed_at: "2026-12-22T22:19:41Z"
+                    consensus_probability: 0.4818483944155729
+                    deviation_bps: 181
+                    peer_count: 29
           headers:
             X-Datapoints:
               description: Billable result count for this response, as described above.
@@ -15274,7 +15441,7 @@ paths:
       summary: Get cross-venue dislocations
       tags:
         - V2 Odds
-      description: Scan a single event for ranked positive-edge dislocations where prediction exchanges (Kalshi, Polymarket, Polymarket US, Novig, ProphetX, Gemini, Matchbook) or retail sportsbooks quote a price richer than the de-vigged fair-value sportsbook consensus across all prematch markets (moneyline, spread, total, halves/quarters, team totals, player props, and 3-way markets). Served from an event-driven in-memory engine (meta.source=memory). Authenticate with X-TheRundown-Key (recommended) or key=. Requires Ultra+ API access (Ultra, Super, Mega, Max or Enterprise); web access separately admits Pro+ and active HedgeMaker pass or add-on sessions. Exchanges never vote in the sportsbook consensus core. Each returned dislocation row costs one data point (minimum 1 for an empty response). Events more than 10 minutes past scheduled start return an empty array with a warning.
+      description: Scan a single event for ranked positive-edge dislocations where prediction exchanges (such as Kalshi, Polymarket, Polymarket US, Novig, ProphetX, Gemini, Matchbook, and Onyx Odds) or retail sportsbooks quote a price richer than the de-vigged fair-value sportsbook consensus across all prematch markets (moneyline, spread, total, halves/quarters, team totals, player props, and 3-way markets). Served from an event-driven in-memory engine (meta.source=memory). Authenticate with X-TheRundown-Key (recommended) or key=. Requires Ultra+ API access (Ultra, Super, Mega, Max or Enterprise); web access separately admits Pro+ and active HedgeMaker pass or add-on sessions. Exchanges never vote in the sportsbook consensus core. Each returned dislocation row costs one data point (minimum 1 for an empty response). Events more than 10 minutes past scheduled start return an empty array with a warning.
       security:
         - ApiKeyHeader: []
         - ApiKeyQuery: []
@@ -15352,7 +15519,7 @@ paths:
         - name: min_liquidity_usd
           in: query
           required: false
-          description: "Minimum `liquidity_usd` for exchange rows. With a value above `0`, exchange rows below it or without a size are left out. Sportsbook rows are not filtered. Defaults to 100."
+          description: "Minimum `liquidity_usd` for exchange rows. With a value above `0`, exchange rows below it or without a size are left out. Matchbook (`16`) and Onyx Odds (`38`) send no size, so set `0` to get their rows. Sportsbook rows are not filtered. Defaults to 100."
           schema:
             type: number
             default: 100
@@ -15494,7 +15661,7 @@ paths:
       summary: Get event cross-venue dislocations
       tags:
         - V2 Odds
-      description: Path-parameter equivalent of GET /api/v2/odds/dislocations. Scans a single event for ranked positive-edge dislocations across prediction exchanges (Kalshi, Polymarket, Polymarket US, Novig, ProphetX, Gemini, Matchbook) and/or retail sportsbooks versus de-vigged fair-value sportsbook consensus across all prematch markets (moneyline, spread, total, halves/quarters, team totals, player props, and 3-way). Served from an event-driven in-memory engine (meta.source=memory). Authenticate with X-TheRundown-Key (recommended) or key=. Requires Ultra+ API access; web access separately admits Pro+ and active HedgeMaker pass or add-on sessions.
+      description: Path-parameter equivalent of GET /api/v2/odds/dislocations. Scans a single event for ranked positive-edge dislocations across prediction exchanges (such as Kalshi, Polymarket, Polymarket US, Novig, ProphetX, Gemini, Matchbook, and Onyx Odds) and/or retail sportsbooks versus de-vigged fair-value sportsbook consensus across all prematch markets (moneyline, spread, total, halves/quarters, team totals, player props, and 3-way). Served from an event-driven in-memory engine (meta.source=memory). Authenticate with X-TheRundown-Key (recommended) or key=. Requires Ultra+ API access; web access separately admits Pro+ and active HedgeMaker pass or add-on sessions.
       security:
         - ApiKeyHeader: []
         - ApiKeyQuery: []
@@ -15572,7 +15739,7 @@ paths:
         - name: min_liquidity_usd
           in: query
           required: false
-          description: "Minimum `liquidity_usd` for exchange rows. With a value above `0`, exchange rows below it or without a size are left out. Sportsbook rows are not filtered. Defaults to 100."
+          description: "Minimum `liquidity_usd` for exchange rows. With a value above `0`, exchange rows below it or without a size are left out. Matchbook (`16`) and Onyx Odds (`38`) send no size, so set `0` to get their rows. Sportsbook rows are not filtered. Defaults to 100."
           schema:
             type: number
             default: 100
@@ -15707,7 +15874,7 @@ paths:
       summary: Get cross-venue dislocations by sport and date
       tags:
         - V2 Odds
-      description: Scan an entire prematch sport/date slate for ranked positive-edge dislocations across prediction exchanges (Kalshi, Polymarket, Polymarket US, Novig, ProphetX, Gemini, Matchbook) and/or retail sportsbooks versus de-vigged fair-value sportsbook consensus across all prematch markets (moneyline, spread, total, halves/quarters, team totals, player props, and 3-way). Served from an event-driven in-memory engine (meta.source=memory). Authenticate with X-TheRundown-Key (recommended) or key=. Requires Ultra+ API access; web access separately admits Pro+ and active HedgeMaker pass or add-on sessions. Each returned dislocation row costs one data point (minimum 1 for an empty response).
+      description: Scan an entire prematch sport/date slate for ranked positive-edge dislocations across prediction exchanges (such as Kalshi, Polymarket, Polymarket US, Novig, ProphetX, Gemini, Matchbook, and Onyx Odds) and/or retail sportsbooks versus de-vigged fair-value sportsbook consensus across all prematch markets (moneyline, spread, total, halves/quarters, team totals, player props, and 3-way). Served from an event-driven in-memory engine (meta.source=memory). Authenticate with X-TheRundown-Key (recommended) or key=. Requires Ultra+ API access; web access separately admits Pro+ and active HedgeMaker pass or add-on sessions. Each returned dislocation row costs one data point (minimum 1 for an empty response).
       security:
         - ApiKeyHeader: []
         - ApiKeyQuery: []
@@ -15794,7 +15961,7 @@ paths:
         - name: min_liquidity_usd
           in: query
           required: false
-          description: "Minimum `liquidity_usd` for exchange rows. With a value above `0`, exchange rows below it or without a size are left out. Sportsbook rows are not filtered. Defaults to 100."
+          description: "Minimum `liquidity_usd` for exchange rows. With a value above `0`, exchange rows below it or without a size are left out. Matchbook (`16`) and Onyx Odds (`38`) send no size, so set `0` to get their rows. Sportsbook rows are not filtered. Defaults to 100."
           schema:
             type: number
             default: 100
@@ -16124,13 +16291,13 @@ paths:
       summary: Get public delayed odds
       tags:
         - V2 Public
-      description: 'Get keyless, deliberately limited odds with prices delayed by at least 10 minutes. Only books 19 (DraftKings), 22 (BetMGM), and 23 (FanDuel) are exposed, at most 40 events and three delayed in-play games per sport. Upcoming games normally cover today through six days ahead in America/Chicago. Sport 45 is schedule-only, so its markets arrays are empty. Snapshot scope filters are ignored; odds_format changes presentation only. Each event may include opening_markets: the opening main line itself, not the first price of the line that is main now. NFL uses the main line standing at the last Sunday 5 PM Eastern at least 3.5 days before kickoff, or the first later main line if none stood then. Regular-season NCAAF uses the line standing at 11 PM Eastern on the game’s day one week earlier, or the first later line; bowls/playoffs and other sports use the first recorded main line. An opening is omitted before its applicable anchor or when no record exists. No authentication or data-point billing applies. Sport/tournament and book allowlists are fixed; requesting a wider scope does not expand them. In the default odds format, every `200` carries an `ETag`. Send it back in `If-None-Match`, and an unchanged response returns `304` with no body.'
+      description: 'Get keyless, deliberately limited odds with prices delayed by at least 10 minutes. Only books 19 (DraftKings), 22 (BetMGM), and 23 (FanDuel) are exposed, at most 40 events and three delayed in-play games per sport. Upcoming games normally cover today through six days ahead in America/Chicago. These three books have not priced sport 45, so its markets arrays are empty. Snapshot scope filters are ignored; odds_format changes presentation only. Each event may include opening_markets: the opening main line itself, not the first price of the line that is main now. NFL uses the main line standing at the last Sunday 5 PM Eastern at least 3.5 days before kickoff, or the first later main line if none stood then. Regular-season NCAAF uses the line standing at 11 PM Eastern on the game’s day one week earlier, or the first later line; bowls/playoffs and other sports use the first recorded main line. An opening is omitted before its applicable anchor or when no record exists. No authentication or data-point billing applies. Sport/tournament and book allowlists are fixed; requesting a wider scope does not expand them. In the default odds format, every `200` carries an `ETag`. Send it back in `If-None-Match`, and an unchanged response returns `304` with no body.'
       security: []
       parameters:
         - name: sportID
           in: path
           required: true
-          description: Allowlisted sport/league ID. Unsupported IDs return 404. Sport 45 is schedule-only and has no prices.
+          description: Allowlisted sport/league ID. Unsupported IDs return 404. Sport 45 has a schedule here and no prices.
           schema:
             type: integer
             enum:
@@ -16374,7 +16541,7 @@ paths:
         - name: sportID
           in: path
           required: true
-          description: Allowlisted sport/league ID. Unsupported IDs return 404. Sport 45 is schedule-only and has no prices.
+          description: Allowlisted sport/league ID. Unsupported IDs return 404. Sport 45 has a schedule here and no prices.
           schema:
             type: integer
             enum:
@@ -16554,7 +16721,7 @@ paths:
         - name: sportID
           in: path
           required: true
-          description: Allowlisted sport/league ID. Unsupported IDs return 404. Sport 45 is schedule-only and has no prices.
+          description: Allowlisted sport/league ID. Unsupported IDs return 404. Sport 45 has a schedule here and no prices.
           schema:
             type: integer
             enum:
@@ -18452,7 +18619,7 @@ components:
               description: Always `0`. Only `/api/v2/markets/delta` sends it.
             has_more:
               type: boolean
-              description: Always `false`. Only `/api/v2/markets/delta` sends it.
+              description: Always `false`.
         deltas:
           type: array
           description: Always empty. `/api/v1/delta` sends `events` instead.
@@ -18737,11 +18904,12 @@ components:
         event_status:
           type: string
           description: >-
-            Event status. Season-long team competitions currently remain
-            `STATUS_SCHEDULED` for the life of the board (live in-progress
-            status for team seasons is not yet populated); short competitions
-            like golf tournaments do transition to `STATUS_IN_PROGRESS` and
-            `STATUS_FINAL`.
+            Event status. The champion boards of most leagues, golf
+            tournaments and some regular-season team boards move to
+            `STATUS_IN_PROGRESS` when the competition starts. Division,
+            conference and award boards stay `STATUS_SCHEDULED` until they are
+            settled. Do not use this field to find open boards: a price
+            without `closed_at` is open.
           example: STATUS_SCHEDULED
         settlement:
           type: object
@@ -19280,6 +19448,9 @@ components:
         reset_required:
           type: boolean
           description: 'Sent only by the delta endpoints. `true` when the request left out `affiliate_visibility_token` (HTTP 200, changes included) or sent one that is out of date (HTTP 409, no changes). After a 409, replace retained state from a new snapshot.'
+        has_more:
+          type: boolean
+          description: 'Sent only by the event delta endpoints. `true` when the response reached its limit and more changes are waiting after `delta_last_id`: send the next request right away. `false` when you are caught up.'
       description: Legacy delta continuation metadata.
     MarketDeltaCursor:
       description: >-
@@ -20501,7 +20672,7 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/RestNewOddsPrice"
-          description: Ranked matching open prices, bounded by the applicable limit parameter.
+          description: Matching open prices, best first, up to `limit`. Every side of the market counts, so the default of 25 can leave out sportsbooks.
       description: BestLine response.
     RestNewOddsDiscoveryMeta:
       type: object
@@ -20614,7 +20785,7 @@ components:
           description: UTC time the price document was indexed for odds discovery, when supplied.
         liquidity_usd:
           type: number
-          description: 'Approximate USD resting-order depth reported by the venue (exchange-style sources only: Kalshi, Polymarket). Omitted entirely — never explicit null — when the venue does not report liquidity, which is every traditional sportsbook today.'
+          description: 'USD size or maximum stake that the source sends with this price. What it measures depends on the source, as listed in [Liquidity and max stake](/api-reference/v2/websocket#liquidity-and-max-stake). Left out when the source sends none.'
           example: 4210.5
       description: One eligible sportsbook or exchange price with selection identity and timestamps.
     RestNewBulkBestLineResponse:

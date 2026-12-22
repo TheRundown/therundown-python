@@ -1,12 +1,59 @@
 {
   "meta": {
-    "source": "redis",
-    "as_of": "2026-12-05T01:04:09.676105068Z",
-    "count": 0,
+    "source": "db_fallback",
+    "as_of": "2026-12-22T23:14:37Z",
+    "count": 2,
     "sport_id": 4,
-    "date": "2026-12-05",
-    "date_from": "2026-12-05T00:00:00Z",
-    "date_to": "2026-12-05T23:59:59.999999999Z"
+    "date": "2026-12-22",
+    "date_from": "2026-12-22T05:00:00Z",
+    "date_to": "2026-12-23T04:59:59.999999999Z"
   },
-  "outliers": []
+  "outliers": [
+    {
+      "id": 753598413,
+      "event_id": "74f5c9ffafdd778b4c7b6cb35622fb25",
+      "sport_id": 4,
+      "affiliate_id": 19,
+      "affiliate_name": "Draftkings",
+      "market_id": 29,
+      "market_participant_id": 45041875,
+      "participant_id": 15870,
+      "participant_type": 2,
+      "period_id": 0,
+      "line": "Over 11.5",
+      "price": "-117.0000",
+      "previous_price": "-115.0000",
+      "implied_probability": 0.5391705069124424,
+      "move_bps": 43,
+      "is_main_line": true,
+      "updated_at": "2026-12-22T23:14:37Z",
+      "indexed_at": "2026-12-22T23:14:37Z",
+      "consensus_probability": 0.609391513341763,
+      "deviation_bps": 702,
+      "peer_count": 7
+    },
+    {
+      "id": 753665687,
+      "event_id": "1049919342d5b1428d8df85610e1b1a3",
+      "sport_id": 4,
+      "affiliate_id": 19,
+      "affiliate_name": "Draftkings",
+      "market_id": 29,
+      "market_participant_id": 45044819,
+      "participant_id": 11439420,
+      "participant_type": 2,
+      "period_id": 0,
+      "line": "Under 17.5",
+      "price": "-126.0000",
+      "previous_price": "-125.0000",
+      "implied_probability": 0.5575221238938053,
+      "move_bps": 20,
+      "is_main_line": true,
+      "updated_at": "2026-12-22T23:07:21Z",
+      "indexed_at": "2026-12-22T23:07:21Z",
+      "consensus_probability": 0.6100916181037691,
+      "deviation_bps": 525,
+      "peer_count": 5
+    }
+  ]
 }

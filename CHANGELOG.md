@@ -12,6 +12,7 @@ All notable changes to this package are recorded in this file. The format follow
 - `client.odds.dislocations`, `client.odds.dislocations_for_event` and `client.odds.dislocations_by_date` for price differences between sportsbooks and exchanges, and `client.odds.sample` for the free sample.
 - `client.v1.lines.moneyline`, `spread` and `total` read a line's history page by page: they take `limit` and `cursor`, and the responses have `meta`. While `meta.has_more` is true, call again with `cursor` set to `meta.next_cursor`.
 - `AvailableMarket` has `book_count`: with `include_counts`, the number of sportsbooks that price the market, from `client.markets.available` and `available_by_date`.
+- `DeltaMeta` has `has_more`: while it is true on `client.events.delta`, `client.v1.events.delta` or `client.v1.events.delta_v2`, more changes are waiting. Send the next request right away.
 
 ### Changed
 
@@ -19,7 +20,7 @@ All notable changes to this package are recorded in this file. The format follow
 - The descriptions of `offset` say which way it counts: minutes behind UTC, so 300 for US Eastern standard time.
 - Public odds, schedule and tournament events use the shared `Score`, `Schedule` and `TeamNormalized` models. Their shorter copies, such as `PublicOddsScore` and `PublicScheduleEventSchedule`, are gone.
 - `meta` of `client.markets.history` has no `market_id`. The API never sent it.
-- The API description is the published one at docs `a5bd589`. About 180 descriptions change. Among them: responses that use no data points have no `X-Datapoints` header, a V1 line history page can hold fewer rows than the limit and still have more, and `moneyline` and `spread` of a V1 line can be `None` in college basketball games at a neutral site.
+- The API description is the published one at docs `ff7be73`. About 210 descriptions change. Among them: `line_scope=main` has spreads and totals only for games from September 8, 2026 on, responses that use no data points have no `X-Datapoints` header, a V1 line history page can hold fewer rows than the limit and still have more, and `moneyline` and `spread` of a V1 line can be `None` in college basketball games at a neutral site.
 
 ### Fixed
 

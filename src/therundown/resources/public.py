@@ -42,9 +42,9 @@ class Public(SyncResource):
         Get keyless, deliberately limited odds with prices delayed by at least 10
         minutes. Only books 19 (DraftKings), 22 (BetMGM), and 23 (FanDuel) are exposed,
         at most 40 events and three delayed in-play games per sport. Upcoming games
-        normally cover today through six days ahead in America/Chicago. Sport 45 is
-        schedule-only, so its markets arrays are empty. Snapshot scope filters are
-        ignored; odds_format changes presentation only.
+        normally cover today through six days ahead in America/Chicago. These three
+        books have not priced sport 45, so its markets arrays are empty. Snapshot scope
+        filters are ignored; odds_format changes presentation only.
 
         `GET /api/v2/public/odds/{sportID}` This call needs no API key.
 
@@ -250,9 +250,9 @@ class AsyncPublic(AsyncResource):
         Get keyless, deliberately limited odds with prices delayed by at least 10
         minutes. Only books 19 (DraftKings), 22 (BetMGM), and 23 (FanDuel) are exposed,
         at most 40 events and three delayed in-play games per sport. Upcoming games
-        normally cover today through six days ahead in America/Chicago. Sport 45 is
-        schedule-only, so its markets arrays are empty. Snapshot scope filters are
-        ignored; odds_format changes presentation only.
+        normally cover today through six days ahead in America/Chicago. These three
+        books have not priced sport 45, so its markets arrays are empty. Snapshot scope
+        filters are ignored; odds_format changes presentation only.
 
         `GET /api/v2/public/odds/{sportID}` This call needs no API key.
 

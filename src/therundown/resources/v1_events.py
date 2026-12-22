@@ -458,9 +458,11 @@ class V1Events(SyncResource):
 
         Returns current V1 event snapshots for events whose data changed after the
         supplied event-delta cursor. Use it to keep a retained V1 event view current.
-        The cursor must be known and newer than 30 minutes; the all-zero bootstrap
-        cursor is not accepted here. Bootstrap with `/api/v1/deltaV2`, then pass each
-        response's `meta.delta_last_id`. One response covers at most 75 changed events.
+        Games without a V1 line are left out. With `affiliate_ids`, so are games without
+        a line from those sportsbooks, even if their score changed. The cursor must be
+        known and newer than 30 minutes; the all-zero bootstrap cursor is not accepted
+        here. Bootstrap with `/api/v1/deltaV2`, then pass each response's
+        `meta.delta_last_id`.
 
         `GET /api/v1/delta`
 
@@ -534,9 +536,9 @@ class V1Events(SyncResource):
         `meta.type` names what changed: a line (`moneyline`, `spread` or `total`, with
         live and period variants such as `moneyline_live` or `spread_first_half`), a
         `score`, or an `event` (a game's start time or teams changed). This is an
-        event-delta stream, not the integer-cursor market price delta feed. The all-zero
-        cursor returns the current cursor with an empty `deltas` array; subsequently
-        pass each response's `meta.delta_last_id`.
+        event-delta stream, not the integer-cursor market price delta feed.
+        `affiliate_ids` filters the line entries only: `score` and `event` entries
+        always come.
 
         `GET /api/v1/deltaV2`
 
@@ -1019,9 +1021,11 @@ class AsyncV1Events(AsyncResource):
 
         Returns current V1 event snapshots for events whose data changed after the
         supplied event-delta cursor. Use it to keep a retained V1 event view current.
-        The cursor must be known and newer than 30 minutes; the all-zero bootstrap
-        cursor is not accepted here. Bootstrap with `/api/v1/deltaV2`, then pass each
-        response's `meta.delta_last_id`. One response covers at most 75 changed events.
+        Games without a V1 line are left out. With `affiliate_ids`, so are games without
+        a line from those sportsbooks, even if their score changed. The cursor must be
+        known and newer than 30 minutes; the all-zero bootstrap cursor is not accepted
+        here. Bootstrap with `/api/v1/deltaV2`, then pass each response's
+        `meta.delta_last_id`.
 
         `GET /api/v1/delta`
 
@@ -1095,9 +1099,9 @@ class AsyncV1Events(AsyncResource):
         `meta.type` names what changed: a line (`moneyline`, `spread` or `total`, with
         live and period variants such as `moneyline_live` or `spread_first_half`), a
         `score`, or an `event` (a game's start time or teams changed). This is an
-        event-delta stream, not the integer-cursor market price delta feed. The all-zero
-        cursor returns the current cursor with an empty `deltas` array; subsequently
-        pass each response's `meta.delta_last_id`.
+        event-delta stream, not the integer-cursor market price delta feed.
+        `affiliate_ids` filters the line entries only: `score` and `event` entries
+        always come.
 
         `GET /api/v1/deltaV2`
 
