@@ -88,8 +88,11 @@ class Odds(SyncResource):
                 existing parser default 0. Only when this parameter is omitted,
                 include_live is not literal false, and the fully filtered original
                 result is empty may the handler retry a declared live-market twin.
-            participant_id: Participant to price.
-            participant_type: Participant type identifier.
+            participant_id: Participant to price. Without it, all participants are
+                ranked together, and `best` can be either side. On a moneyline that is
+                usually the underdog.
+            participant_type: Numeric participant type: `1` team, `2` player, `3`
+                result. `0` or omission does not restrict the type.
             market_participant_id: Exact market participant row to price.
             side: Use over or under to rank total-style markets by bettor-favorable line
                 before price.
@@ -183,8 +186,11 @@ class Odds(SyncResource):
                 existing parser default 0. Only when this parameter is omitted,
                 include_live is not literal false, and the fully filtered original
                 result is empty may the handler retry a declared live-market twin.
-            participant_id: Participant to price.
-            participant_type: Participant type identifier.
+            participant_id: Participant to price. Without it, all participants are
+                ranked together, and `best` can be either side. On a moneyline that is
+                usually the underdog.
+            participant_type: Numeric participant type: `1` team, `2` player, `3`
+                result. `0` or omission does not restrict the type.
             market_participant_id: Exact market participant row to price.
             side: Use over or under to rank total-style markets by bettor-favorable line
                 before price.
@@ -279,7 +285,8 @@ class Odds(SyncResource):
                 not converted. Default: american.
             period_id: Market period. Defaults to the full-game period.
             participant_id: Optional participant to price across all events on the date.
-            participant_type: Participant type identifier.
+            participant_type: Numeric participant type: `1` team, `2` player, `3`
+                result. `0` or omission does not restrict the type.
             market_participant_id: Exact market participant row to price.
             side: Use over or under to rank total-style markets by bettor-favorable line
                 before price.
@@ -931,8 +938,8 @@ class Odds(SyncResource):
             devig: Method to remove sportsbook margin. Default: power.
             min_books: Minimum independent books required for consensus (3..20).
                 Defaults to 3.
-            sample_limit: Raw candidate read cap. Missing/invalid/below 1 uses 10000;
-                capped at 20000. Default: 10000.
+            sample_limit: Has no effect on this route. Use `limit` to cap the number of
+                rows.
             limit: Maximum dislocation rows to return (1..1000). Defaults to 250.
                 `meta.as_of` is the newest of all matching rows, also the ones past the
                 limit.
@@ -1204,8 +1211,9 @@ class Odds(SyncResource):
                 when market_id is supplied. Default: 0.
             participant_id: Optional exact participant ID. 0 or omission does not
                 restrict participant. Applied only when market_id is supplied.
-            participant_type: Optional numeric participant type. 0 or omission does not
-                restrict type. Applied only when market_id is supplied.
+            participant_type: Numeric participant type: `1` team, `2` player, `3`
+                result. `0` or omission does not restrict the type. Applied only when
+                market_id is supplied.
             market_participant_id: Optional exact market participant ID. Applied only
                 when market_id is supplied.
             side: Use over or under to rank total lines from the bettor's perspective;
@@ -1318,8 +1326,9 @@ class Odds(SyncResource):
                 when market_id is supplied. Default: 0.
             participant_id: Optional exact participant ID. 0 or omission does not
                 restrict participant. Applied only when market_id is supplied.
-            participant_type: Optional numeric participant type. 0 or omission does not
-                restrict type. Applied only when market_id is supplied.
+            participant_type: Numeric participant type: `1` team, `2` player, `3`
+                result. `0` or omission does not restrict the type. Applied only when
+                market_id is supplied.
             market_participant_id: Optional exact market participant ID. Applied only
                 when market_id is supplied.
             side: Use over or under to rank total lines from the bettor's perspective;
@@ -1516,8 +1525,11 @@ class AsyncOdds(AsyncResource):
                 existing parser default 0. Only when this parameter is omitted,
                 include_live is not literal false, and the fully filtered original
                 result is empty may the handler retry a declared live-market twin.
-            participant_id: Participant to price.
-            participant_type: Participant type identifier.
+            participant_id: Participant to price. Without it, all participants are
+                ranked together, and `best` can be either side. On a moneyline that is
+                usually the underdog.
+            participant_type: Numeric participant type: `1` team, `2` player, `3`
+                result. `0` or omission does not restrict the type.
             market_participant_id: Exact market participant row to price.
             side: Use over or under to rank total-style markets by bettor-favorable line
                 before price.
@@ -1611,8 +1623,11 @@ class AsyncOdds(AsyncResource):
                 existing parser default 0. Only when this parameter is omitted,
                 include_live is not literal false, and the fully filtered original
                 result is empty may the handler retry a declared live-market twin.
-            participant_id: Participant to price.
-            participant_type: Participant type identifier.
+            participant_id: Participant to price. Without it, all participants are
+                ranked together, and `best` can be either side. On a moneyline that is
+                usually the underdog.
+            participant_type: Numeric participant type: `1` team, `2` player, `3`
+                result. `0` or omission does not restrict the type.
             market_participant_id: Exact market participant row to price.
             side: Use over or under to rank total-style markets by bettor-favorable line
                 before price.
@@ -1707,7 +1722,8 @@ class AsyncOdds(AsyncResource):
                 not converted. Default: american.
             period_id: Market period. Defaults to the full-game period.
             participant_id: Optional participant to price across all events on the date.
-            participant_type: Participant type identifier.
+            participant_type: Numeric participant type: `1` team, `2` player, `3`
+                result. `0` or omission does not restrict the type.
             market_participant_id: Exact market participant row to price.
             side: Use over or under to rank total-style markets by bettor-favorable line
                 before price.
@@ -2359,8 +2375,8 @@ class AsyncOdds(AsyncResource):
             devig: Method to remove sportsbook margin. Default: power.
             min_books: Minimum independent books required for consensus (3..20).
                 Defaults to 3.
-            sample_limit: Raw candidate read cap. Missing/invalid/below 1 uses 10000;
-                capped at 20000. Default: 10000.
+            sample_limit: Has no effect on this route. Use `limit` to cap the number of
+                rows.
             limit: Maximum dislocation rows to return (1..1000). Defaults to 250.
                 `meta.as_of` is the newest of all matching rows, also the ones past the
                 limit.
@@ -2632,8 +2648,9 @@ class AsyncOdds(AsyncResource):
                 when market_id is supplied. Default: 0.
             participant_id: Optional exact participant ID. 0 or omission does not
                 restrict participant. Applied only when market_id is supplied.
-            participant_type: Optional numeric participant type. 0 or omission does not
-                restrict type. Applied only when market_id is supplied.
+            participant_type: Numeric participant type: `1` team, `2` player, `3`
+                result. `0` or omission does not restrict the type. Applied only when
+                market_id is supplied.
             market_participant_id: Optional exact market participant ID. Applied only
                 when market_id is supplied.
             side: Use over or under to rank total lines from the bettor's perspective;
@@ -2746,8 +2763,9 @@ class AsyncOdds(AsyncResource):
                 when market_id is supplied. Default: 0.
             participant_id: Optional exact participant ID. 0 or omission does not
                 restrict participant. Applied only when market_id is supplied.
-            participant_type: Optional numeric participant type. 0 or omission does not
-                restrict type. Applied only when market_id is supplied.
+            participant_type: Numeric participant type: `1` team, `2` player, `3`
+                result. `0` or omission does not restrict the type. Applied only when
+                market_id is supplied.
             market_participant_id: Optional exact market participant ID. Applied only
                 when market_id is supplied.
             side: Use over or under to rank total lines from the bettor's perspective;

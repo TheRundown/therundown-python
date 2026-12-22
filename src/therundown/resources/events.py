@@ -811,10 +811,12 @@ class Events(SyncResource):
     ) -> APIResult[DeltasResponse]:
         """Get event changes since a delta ID.
 
-        Returns the changes since `last_id`, one entry per change. Each entry is a raw
-        delta producer envelope: an object with `meta` and `data`. `meta.type` names
-        what changed, a line (`moneyline`, `spread` or `total`, with live and period
-        variants such as `moneyline_live` or `spread_first_half`) or a `score`.
+        Returns the changes since `last_id`, one entry per change. Each entry is an
+        object with `meta` and `data`. `meta.type` names what changed: a line
+        (`moneyline`, `spread` or `total`, with live and period variants such as
+        `moneyline_live` or `spread_first_half`), a `score`, or an `event` (a game's
+        start time or teams changed). `data` is structured JSON, not a JSON-encoded
+        string, and holds the current values and the `event_id`.
 
         `GET /api/v2/delta`
 
@@ -1639,10 +1641,12 @@ class AsyncEvents(AsyncResource):
     ) -> APIResult[DeltasResponse]:
         """Get event changes since a delta ID.
 
-        Returns the changes since `last_id`, one entry per change. Each entry is a raw
-        delta producer envelope: an object with `meta` and `data`. `meta.type` names
-        what changed, a line (`moneyline`, `spread` or `total`, with live and period
-        variants such as `moneyline_live` or `spread_first_half`) or a `score`.
+        Returns the changes since `last_id`, one entry per change. Each entry is an
+        object with `meta` and `data`. `meta.type` names what changed: a line
+        (`moneyline`, `spread` or `total`, with live and period variants such as
+        `moneyline_live` or `spread_first_half`), a `score`, or an `event` (a game's
+        start time or teams changed). `data` is structured JSON, not a JSON-encoded
+        string, and holds the current values and the `event_id`.
 
         `GET /api/v2/delta`
 

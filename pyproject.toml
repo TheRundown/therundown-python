@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "therundown"
 dynamic = ["version"]
-description = "Official Python SDK for TheRundown sports data API: real-time odds from 25+ sportsbooks, scores, schedules, player props and a live WebSocket stream."
+description = "Official Python SDK for TheRundown sports data API: real-time odds from 30+ books, scores, schedules, player props and a live WebSocket stream."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]

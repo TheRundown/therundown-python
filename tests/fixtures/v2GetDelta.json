@@ -1,7 +1,89 @@
 {
-  "deltas": [],
+  "deltas": [
+    {
+      "meta": {
+        "type": "event"
+      },
+      "data": {
+        "id": "8750863",
+        "event_uuid": "11f1-fdab-64f1d000-8de0-9709caca6ed1",
+        "event_id": "8e4b4ac8c23c64f90e0465ad41d6f620",
+        "sport_id": 5,
+        "season_type": "Regular Season",
+        "season_year": 2027,
+        "away_team_id": 283,
+        "home_team_id": 349,
+        "date_event": "2026-12-22T02:30:00Z",
+        "neutral_site": false,
+        "conference_competition": false,
+        "away_score": 0,
+        "home_score": 0,
+        "league_name": "NCAA Men's Basketball",
+        "headline": "Sun Bowl Invitational - Championship",
+        "event_name": "Sun Bowl Invitational - Championship - Kent State at UTEP - 2026-12-22T02:30:00Z",
+        "broadcast": "YouTube",
+        "event_location": "Don Haskins Center",
+        "attendance": 0,
+        "created_at": "2026-10-28T14:46:54.555Z",
+        "updated_at": "2026-12-22T02:23:45.59306924Z"
+      }
+    },
+    {
+      "meta": {
+        "type": "moneyline"
+      },
+      "data": {
+        "moneyline_away": 150,
+        "moneyline_away_delta": 0,
+        "moneyline_home": -183,
+        "moneyline_home_delta": -18,
+        "moneyline_draw": 0.0001,
+        "moneyline_draw_delta": 0,
+        "line_id": 19722661,
+        "event_id": "8e4b4ac8c23c64f90e0465ad41d6f620",
+        "sport_id": 5,
+        "affiliate_id": 19,
+        "rotation_number_away": 650,
+        "rotation_number_home": 651,
+        "date_updated": "2026-12-22T02:28:18.715156727Z",
+        "event_date": "2026-12-22T02:35:00Z",
+        "format": "American",
+        "period_id": 0
+      }
+    },
+    {
+      "meta": {
+        "type": "score"
+      },
+      "data": {
+        "sport_id": 5,
+        "event_id": "8e4b4ac8c23c64f90e0465ad41d6f620",
+        "event_status": "STATUS_IN_PROGRESS",
+        "team_id_away": 283,
+        "team_id_home": 349,
+        "score_away": 9,
+        "score_home": 9,
+        "winner_away": 0,
+        "winner_home": 0,
+        "score_home_by_period": [
+          9
+        ],
+        "score_away_by_period": [
+          9
+        ],
+        "venue_name": "Don Haskins Center",
+        "venue_location": "El Paso, TX",
+        "game_clock": 772,
+        "display_clock": "12:52",
+        "game_period": 1,
+        "broadcast": "YouTube",
+        "event_status_detail": "12:52 - 1st Half",
+        "updated_at": "2026-12-22T02:59:47Z"
+      }
+    }
+  ],
   "meta": {
-    "delta_last_id": "11f1-f047-c6836fd5-8313-32d9e45258bc",
+    "delta_last_id": "11f1-fdb3-bf52b679-87e6-4773027079e3",
     "affiliate_visibility_token": "enabled-e58a0874d7c63bd8"
   }
 }
