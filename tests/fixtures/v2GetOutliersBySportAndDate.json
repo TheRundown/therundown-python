@@ -1,12 +1,63 @@
 {
   "meta": {
-    "source": "redis",
-    "as_of": "2026-12-05T01:04:09.365122167Z",
-    "count": 0,
-    "sport_id": 4,
-    "date": "2026-12-05",
-    "date_from": "2026-12-05T00:00:00Z",
-    "date_to": "2026-12-05T23:59:59.999999999Z"
+    "source": "db_fallback",
+    "as_of": "2026-12-22T22:19:41Z",
+    "count": 2,
+    "sport_id": 6,
+    "date": "2026-12-22",
+    "date_from": "2026-12-22T05:00:00Z",
+    "date_to": "2026-12-23T04:59:59.999999999Z",
+    "stale": true,
+    "warnings": [
+      "latest price update is older than 15 minutes; quiet books can still have valid unchanged prices"
+    ]
   },
-  "outliers": []
+  "outliers": [
+    {
+      "id": 752236691,
+      "event_id": "f899b77930ef01554501a631c3939408",
+      "sport_id": 6,
+      "affiliate_id": 23,
+      "affiliate_name": "Fanduel",
+      "market_id": 3,
+      "market_participant_id": 44933678,
+      "participant_id": 10,
+      "participant_type": 3,
+      "period_id": 0,
+      "line": "5.5",
+      "price": "-105.0000",
+      "previous_price": "102.0000",
+      "implied_probability": 0.5121951219512195,
+      "move_bps": 171,
+      "is_main_line": true,
+      "updated_at": "2026-12-22T22:11:52Z",
+      "indexed_at": "2026-12-22T22:11:52Z",
+      "consensus_probability": 0.4925243991441091,
+      "deviation_bps": 196,
+      "peer_count": 29
+    },
+    {
+      "id": 752238317,
+      "event_id": "138b30059aa498193a7e6b141fdd9bab",
+      "sport_id": 6,
+      "affiliate_id": 23,
+      "affiliate_name": "Fanduel",
+      "market_id": 3,
+      "market_participant_id": 44933770,
+      "participant_id": 10,
+      "participant_type": 3,
+      "period_id": 0,
+      "line": "6.5",
+      "price": "100.0000",
+      "previous_price": "104.0000",
+      "implied_probability": 0.5,
+      "move_bps": 98,
+      "is_main_line": true,
+      "updated_at": "2026-12-22T22:19:41Z",
+      "indexed_at": "2026-12-22T22:19:41Z",
+      "consensus_probability": 0.4818483944155729,
+      "deviation_bps": 181,
+      "peer_count": 29
+    }
+  ]
 }
