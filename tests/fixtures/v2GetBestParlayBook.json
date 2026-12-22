@@ -1,11 +1,113 @@
 {
   "meta": {
     "source": "mixed",
-    "as_of": "2026-12-05T01:00:00Z",
-    "count": 0,
+    "as_of": "2026-12-22T18:03:44.002687788Z",
+    "count": 2,
     "warnings": [
+      "served from bounded filtered db fallback because redis index was empty, unrelated, or unsafe to truncate",
       "best_same_book_combined_price does not guarantee sportsbook betslip eligibility"
     ]
   },
-  "books": []
+  "books": [
+    {
+      "affiliate_id": 31,
+      "affiliate_name": "Polymarket US",
+      "decimal_odds": 4.0015,
+      "american_odds": 300,
+      "best_same_book_combined_only": true,
+      "legs": [
+        {
+          "id": 738983675,
+          "event_id": "6432d60d4acf36d10f0a5ed865b68d28",
+          "sport_id": 4,
+          "affiliate_id": 31,
+          "affiliate_name": "Polymarket US",
+          "market_id": 1,
+          "market_participant_id": 41621977,
+          "participant_id": 15,
+          "participant_type": 1,
+          "period_id": 0,
+          "line": "Washington Wizards",
+          "price": "-104.0000",
+          "previous_price": "-104.0000",
+          "implied_probability": 0.5098039215686274,
+          "is_main_line": true,
+          "updated_at": "2026-12-22T18:03:28Z",
+          "indexed_at": "2026-12-22T18:03:28Z",
+          "liquidity_usd": 16928.71
+        },
+        {
+          "id": 752369589,
+          "event_id": "6432d60d4acf36d10f0a5ed865b68d28",
+          "sport_id": 4,
+          "affiliate_id": 31,
+          "affiliate_name": "Polymarket US",
+          "market_id": 3,
+          "market_participant_id": 44950205,
+          "participant_id": 9,
+          "participant_type": 3,
+          "period_id": 0,
+          "line": "221.5",
+          "price": "104.0000",
+          "previous_price": "104.0000",
+          "implied_probability": 0.49019607843137253,
+          "is_main_line": true,
+          "updated_at": "2026-12-22T17:55:22Z",
+          "indexed_at": "2026-12-22T17:55:22Z",
+          "liquidity_usd": 2593.64
+        }
+      ]
+    },
+    {
+      "affiliate_id": 30,
+      "affiliate_name": "Novig",
+      "decimal_odds": 3.9231,
+      "american_odds": 292,
+      "best_same_book_combined_only": true,
+      "legs": [
+        {
+          "id": 750148909,
+          "event_id": "6432d60d4acf36d10f0a5ed865b68d28",
+          "sport_id": 4,
+          "affiliate_id": 30,
+          "affiliate_name": "Novig",
+          "market_id": 1,
+          "market_participant_id": 44625629,
+          "participant_id": 15,
+          "participant_type": 1,
+          "period_id": 0,
+          "line": "Washington Wizards",
+          "price": "-104.0000",
+          "previous_price": "-106.0000",
+          "implied_probability": 0.5098039215686274,
+          "move_bps": 48,
+          "is_main_line": true,
+          "updated_at": "2026-12-22T17:57:51Z",
+          "indexed_at": "2026-12-22T17:57:51Z",
+          "liquidity_usd": 89893.05
+        },
+        {
+          "id": 753088122,
+          "event_id": "6432d60d4acf36d10f0a5ed865b68d28",
+          "sport_id": 4,
+          "affiliate_id": 30,
+          "affiliate_name": "Novig",
+          "market_id": 3,
+          "market_participant_id": 45031712,
+          "participant_id": 9,
+          "participant_type": 3,
+          "period_id": 0,
+          "line": "221.5",
+          "price": "-100.0000",
+          "previous_price": "-102.0000",
+          "implied_probability": 0.5,
+          "move_bps": 50,
+          "is_main_line": true,
+          "updated_at": "2026-12-22T17:51:49Z",
+          "indexed_at": "2026-12-22T17:51:49Z",
+          "liquidity_usd": 31251.46
+        }
+      ]
+    }
+  ]
 }

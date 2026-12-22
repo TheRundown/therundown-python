@@ -19,7 +19,7 @@ All notable changes to this package are recorded in this file. The format follow
 - The descriptions of `offset` say which way it counts: minutes behind UTC, so 300 for US Eastern standard time.
 - Public odds, schedule and tournament events use the shared `Score`, `Schedule` and `TeamNormalized` models. Their shorter copies, such as `PublicOddsScore` and `PublicScheduleEventSchedule`, are gone.
 - `meta` of `client.markets.history` has no `market_id`. The API never sent it.
-- The API description is the published one at docs `c18eb57`. About 100 descriptions change. Among them: responses that use no data points have no `X-Datapoints` header, and a V1 line history page can hold fewer rows than the limit and still have more.
+- The API description is the published one at docs `a5bd589`. About 180 descriptions change. Among them: responses that use no data points have no `X-Datapoints` header, a V1 line history page can hold fewer rows than the limit and still have more, and `moneyline` and `spread` of a V1 line can be `None` in college basketball games at a neutral site.
 
 ### Fixed
 

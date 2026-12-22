@@ -23,7 +23,7 @@ from __future__ import annotations
 import re
 import textwrap
 from collections.abc import Iterable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
@@ -287,6 +287,9 @@ class Builder:
         types = schema.get("type", "object" if "allOf" in schema else [])
         types = {types} if isinstance(types, str) else set(types)
         if "oneOf" in schema:
+            members = [member for member in schema["oneOf"] if member.get("type") != "null"]
+            if len(members) == 1:  # this type, or null
+                return replace(self.type_of(members[0], source), nullable=True)
             types = {member.get("type") for member in schema["oneOf"]}
         nullable = "null" in types
         kind = _KINDS.get(frozenset(types - {"null"}))

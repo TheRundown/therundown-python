@@ -4983,7 +4983,7 @@ paths:
                     is_main_line: true
                     updated_at: "2026-12-04T00:41:25Z"
         '400':
-          description: "With `main_line=true`, `affiliate_ids` is missing, blank, zero, non-numeric, or lists more than 3 distinct sportsbooks; no history read runs. Also returned when the request covers more current or closed lines than the per-request limit (20,000 without `main_line`, 2,000 with it), or when `cursor` is not a valid page token.\n"
+          description: "With `main_line=true`, `affiliate_ids` is missing, blank, zero, non-numeric, or lists more than 3 distinct sportsbooks; no history read runs. Also returned when the request covers more current or closed lines than the per-request limit (20,000 without `main_line`, 2,000 with it). Alternate lines count, and `from` and `to` do not lower the count. Also returned when `cursor` is not a valid page token.\n"
           content:
             application/json:
               schema:
@@ -5008,7 +5008,7 @@ paths:
                 too_wide:
                   summary: More current or closed lines than the per-request limit
                   value:
-                    error: event market history for this request covers more than 20000 current or closed lines, the per-request limit; pass fewer affiliate_ids and/or a tighter market_ids, from, or to window
+                    error: event market history for this request covers more than 20000 current or closed lines, the per-request limit; pass fewer affiliate_ids and/or fewer market_ids
         '401':
           description: Missing, invalid or expired API credentials.
           content:
@@ -5026,13 +5026,28 @@ paths:
               example:
                 error: Account suspended
         '429':
-          description: Burst throttle, the history limit of 10 requests per second, or data-point cap reached. Honor Retry-After when returned.
+          description: Burst throttle, the history limit of 10 requests per second, a second large `main_line=true` read while one is running, or data-point cap reached. Honor Retry-After when returned.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/COS126V2Error"
-              example:
-                error: History request rate limit exceeded; retry after one second
+              examples:
+                history_rate_limit:
+                  summary: More than 10 history requests in one second
+                  value:
+                    error: History request rate limit exceeded; retry after one second
+                history_concurrency_limit:
+                  summary: Another large main_line=true read of your account is running
+                  value:
+                    error: too many concurrent main_line history reads for this account; send one at a time, retry after Retry-After, or narrow with from/to (<= 2h) and limit < 1000
+                    code: history_concurrency_limit
+                    scope: account
+                history_busy:
+                  summary: The server is busy with large main_line=true reads of other customers
+                  value:
+                    error: server busy serving concurrent main_line history reads; retry after Retry-After, or narrow with from/to (<= 2h) and limit < 1000
+                    code: history_busy
+                    scope: fleet
         '500':
           description: Unexpected encoding or database/service failure. Unhandled failures can have an empty body.
           content:
@@ -6986,7 +7001,7 @@ paths:
       tags:
         - V2 Futures
       summary: Get one futures competition, with progress and leaders
-      description: "Returns **one** futures/outright competition event, the same envelope and event object shape as `GET /api/v2/sports/{sportID}/futures` (`meta.delta_last_id`, `events` with a single event carrying `event_id`, `sport_id`, `event_date`, `settle_by`, `event_status`, `settlement`, `schedule`, `markets`), plus up to three optional detail-only keys not served on the listing. **Early access: requires an Ultra plan or higher.**\n\n**`progress`**: the competition's live non-odds state (a golf leaderboard, a team-sport standings table), refreshed on its own cycle independent of the odds board. `entries[].participant_id` is the same participant ID space `markets[].participants[].id` uses, so a progress row joins directly to a price. Omitted entirely (never `null`) when no progress document exists yet for the competition: \"priced, no odds-board progress\" is the normal state for a fresh team-championship board, not a degraded response. See [Competition Stats (Progress)](/guides/futures#competition-stats-progress) for the full field-by-field breakdown of both kinds live today.\n\n**`leaders`** / **`player_leaders`**: optional curated season-stats leaderboards, team-grain and player-grain respectively, for a hand-verified set of sports. Both reuse the same `{stat, stat_id, season_year, entries[]}` shape and are omitted entirely (never an empty array) when the sport is not curated or no stat rows exist yet; see [Competition Stats (Progress)](/guides/futures#competition-stats-progress) for the curated sport list and the two distinct entry ID spaces.\n\n**Settled competitions are always served here.** Unlike the listing (which hides settled markets and terminal events unless `include_settled=true`), this is a deep link to a specific competition you already hold the ID for, and it keeps working after settlement, with the graded results visible in `settlement`. There is no `include_settled` parameter on this endpoint.\n\n\nAuthenticate server-side using X-TheRundown-Key, or the legacy key query parameter. Availability, bookmaker/period filters, history depth and data delay follow the API key’s plan. API futures odds require Ultra or higher; lower API tiers receive a 403 upgrade response. The current single-competition detail response uses a flat one-data-point charge; use X-Datapoints as the billed total."
+      description: "Returns **one** futures/outright competition event, the same envelope and event object shape as `GET /api/v2/sports/{sportID}/futures` (`meta.delta_last_id`, `events` with a single event carrying `event_id`, `sport_id`, `event_date`, `settle_by`, `event_status`, `settlement`, `schedule`, `markets`), plus up to three optional detail-only keys not served on the listing. **Early access: requires an Ultra plan or higher.**\n\n**`progress`**: the competition's live non-odds state (a golf leaderboard, a team-sport standings table, a Formula 1 points table), refreshed on its own cycle independent of the odds board. `entries[].participant_id` is the same participant ID space `markets[].participants[].id` uses, so a progress row joins directly to a price. Omitted entirely (never `null`) when no progress document exists yet for the competition: \"priced, no odds-board progress\" is the normal state for a fresh team-championship board, not a degraded response. See [Competition Stats (Progress)](/guides/futures#competition-stats-progress) for the full field-by-field breakdown of the three kinds live today.\n\n**`leaders`** / **`player_leaders`**: optional curated season-stats leaderboards, team-grain and player-grain respectively, for a hand-verified set of sports. Both reuse the same `{stat, stat_id, season_year, entries[]}` shape and are omitted entirely (never an empty array) when the sport is not curated or no stat rows exist yet; see [Competition Stats (Progress)](/guides/futures#competition-stats-progress) for the curated sport list and the two distinct entry ID spaces.\n\n**Settled competitions are always served here.** Unlike the listing (which hides settled markets and terminal events unless `include_settled=true`), this is a deep link to a specific competition you already hold the ID for, and it keeps working after settlement, with the graded results visible in `settlement`. There is no `include_settled` parameter on this endpoint.\n\n\nAuthenticate server-side using X-TheRundown-Key, or the legacy key query parameter. Availability, bookmaker/period filters, history depth and data delay follow the API key’s plan. API futures odds require Ultra or higher; lower API tiers receive a 403 upgrade response. The current single-competition detail response uses a flat one-data-point charge; use X-Datapoints as the billed total."
       parameters:
         - name: odds_format
           in: query
@@ -8211,7 +8226,7 @@ paths:
       tags:
         - V2 Events
       summary: Get event changes since a delta ID
-      description: "Returns the changes since `last_id`, one entry per change. Each entry is a raw delta producer envelope: an object with `meta` and `data`. `meta.type` names what changed, a line (`moneyline`, `spread` or `total`, with live and period variants such as `moneyline_live` or `spread_first_half`) or a `score`. `data` is structured JSON, not a JSON-encoded string, and holds that one change for one event: the current values, a `_delta` field for each value with its change since the previous update, and the identifiers to apply it (`event_id`, plus `line_id` for lines). The field names are V1-style, not V2 market objects. Apply each entry to the event you already hold, and fetch the full event when an entry names an event you do not hold. Send `affiliate_visibility_token` on every poll. After a `409`, take a new cursor and reload the events you hold.\n\nThe response is wrapped in a `meta` object containing the `delta_last_id` cursor for subsequent polling.\n\n\nAuthenticate server-side using X-TheRundown-Key, or the legacy key query parameter. Availability, bookmaker/period filters, history depth and data delay follow the API key’s plan. Returned changed odds data is metered; use the X-Datapoints response header rather than inferring charges from JSON size."
+      description: "Returns the changes since `last_id`, one entry per change. Each entry is an object with `meta` and `data`. `meta.type` names what changed: a line (`moneyline`, `spread` or `total`, with live and period variants such as `moneyline_live` or `spread_first_half`), a `score`, or an `event` (a game's start time or teams changed). `data` is structured JSON, not a JSON-encoded string, and holds the current values and the `event_id`. A line entry also has the `line_id` and, for each value, a `_delta` field with its change since the previous update. Line entries use V1 field names and values, not V2 market objects: a line that the sportsbook took down has `0.0001` and no `closed_at`. `affiliate_ids` filters the line entries only: `score` and `event` entries always come. Apply each entry to the event you already hold, and fetch the full event when an entry names an event you do not hold. Send `affiliate_visibility_token` on every poll. After a `409`, take a new cursor and reload the events you hold. One response holds at most 5,000 changes. If you get exactly 5,000, more are waiting: request the next page right away. A cursor older than 30 minutes returns HTTP 400.\n\nThe response is wrapped in a `meta` object containing the `delta_last_id` cursor for subsequent polling.\n\n\nAuthenticate server-side using X-TheRundown-Key, or the legacy key query parameter. Availability, bookmaker/period filters, history depth and data delay follow the API key’s plan. Returned changed odds data is metered; use the X-Datapoints response header rather than inferring charges from JSON size."
       parameters:
         - name: last_id
           in: query
@@ -8245,9 +8260,74 @@ paths:
               schema:
                 $ref: "#/components/schemas/DeltasResponse"
               example:
-                deltas: []
+                deltas:
+                - meta:
+                    type: event
+                  data:
+                    id: "8750863"
+                    event_uuid: "11f1-fdab-64f1d000-8de0-9709caca6ed1"
+                    event_id: "8e4b4ac8c23c64f90e0465ad41d6f620"
+                    sport_id: 5
+                    season_type: Regular Season
+                    season_year: 2027
+                    away_team_id: 283
+                    home_team_id: 349
+                    date_event: "2026-12-22T02:30:00Z"
+                    neutral_site: false
+                    conference_competition: false
+                    away_score: 0
+                    home_score: 0
+                    league_name: "NCAA Men's Basketball"
+                    headline: Sun Bowl Invitational - Championship
+                    event_name: "Sun Bowl Invitational - Championship - Kent State at UTEP - 2026-12-22T02:30:00Z"
+                    broadcast: YouTube
+                    event_location: Don Haskins Center
+                    attendance: 0
+                    created_at: "2026-10-28T14:46:54.555Z"
+                    updated_at: "2026-12-22T02:23:45.59306924Z"
+                - meta:
+                    type: moneyline
+                  data:
+                    moneyline_away: 150
+                    moneyline_away_delta: 0
+                    moneyline_home: -183
+                    moneyline_home_delta: -18
+                    moneyline_draw: 0.0001
+                    moneyline_draw_delta: 0
+                    line_id: 19722661
+                    event_id: "8e4b4ac8c23c64f90e0465ad41d6f620"
+                    sport_id: 5
+                    affiliate_id: 19
+                    rotation_number_away: 650
+                    rotation_number_home: 651
+                    date_updated: "2026-12-22T02:28:18.715156727Z"
+                    event_date: "2026-12-22T02:35:00Z"
+                    format: American
+                    period_id: 0
+                - meta:
+                    type: score
+                  data:
+                    sport_id: 5
+                    event_id: "8e4b4ac8c23c64f90e0465ad41d6f620"
+                    event_status: STATUS_IN_PROGRESS
+                    team_id_away: 283
+                    team_id_home: 349
+                    score_away: 9
+                    score_home: 9
+                    winner_away: 0
+                    winner_home: 0
+                    score_home_by_period: [9]
+                    score_away_by_period: [9]
+                    venue_name: Don Haskins Center
+                    venue_location: El Paso, TX
+                    game_clock: 772
+                    display_clock: "12:52"
+                    game_period: 1
+                    broadcast: YouTube
+                    event_status_detail: "12:52 - 1st Half"
+                    updated_at: "2026-12-22T02:59:47Z"
                 meta:
-                  delta_last_id: 11f1-f047-c6836fd5-8313-32d9e45258bc
+                  delta_last_id: "11f1-fdb3-bf52b679-87e6-4773027079e3"
                   affiliate_visibility_token: enabled-e58a0874d7c63bd8
         '401':
           description: Missing, invalid or expired API credentials.
@@ -8287,7 +8367,7 @@ paths:
               example:
                 error: Rate limit exceeded
         '400':
-          description: Invalid request parameters, unknown event, or an endpoint-specific read failure. Inspect error for the detail.
+          description: The cursor is older than 30 minutes or unknown, or a request parameter is invalid. Inspect error for the detail.
           content:
             application/json:
               schema:
@@ -12550,13 +12630,13 @@ paths:
               schema:
                 type: string
         '400':
-          description: Malformed query parameter, unsupported odds format, or invalid endpoint-specific input.
+          description: The cursor is older than 30 minutes or unknown, or a query parameter is malformed or unsupported.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/V1RESTError"
               example:
-                error: Invalid request parameter
+                error: 'Too many events since last_id: it is older than 30 minutes or unknown. Re-bootstrap and poll with a newer last_id.'
         '500':
           description: Internal database, serialization or server failure. A recovered panic may return an empty body.
           content:
@@ -12565,7 +12645,7 @@ paths:
                 $ref: "#/components/schemas/V1RESTError"
               example:
                 error: internal error
-      description: 'Returns current V1 event snapshots for events whose data changed after the supplied event-delta cursor. Use it to keep a retained V1 event view current. The cursor must be known and newer than 30 minutes; the all-zero bootstrap cursor is not accepted here. Bootstrap with `/api/v1/deltaV2`, then pass each response’s `meta.delta_last_id`. Over-cap results are paged (up to 75 events) with a forward cursor rather than requesting an unbounded backlog. Authenticate with `X-TheRundown-Key` (recommended) or the `key` query parameter. Available to API plans within their allowed sportsbooks, periods, live-odds access and data-delay settings. Returned odds and score data are metered according to the plan; `X-Datapoints` and, when present, `X-Datapoints-Breakdown` report the response count. '
+      description: 'Returns current V1 event snapshots for events whose data changed after the supplied event-delta cursor. Use it to keep a retained V1 event view current. The cursor must be known and newer than 30 minutes; the all-zero bootstrap cursor is not accepted here. Bootstrap with `/api/v1/deltaV2`, then pass each response’s `meta.delta_last_id`. One response covers at most 75 changed events. If more changed, `meta.delta_last_id` stops at the last change it covers and the next request continues from there; no field marks this. Send `sport_id` and poll every 3–5 seconds. A client that polls more slowly can fall behind until its cursor is older than 30 minutes, and then gets HTTP 400. Authenticate with `X-TheRundown-Key` (recommended) or the `key` query parameter. Available to API plans within their allowed sportsbooks, periods, live-odds access and data-delay settings. Returned odds and score data are metered according to the plan; `X-Datapoints` and, when present, `X-Datapoints-Breakdown` report the response count. '
       security:
         - ApiKeyHeader: []
         - ApiKeyQuery: []
@@ -12575,7 +12655,7 @@ paths:
       tags:
         - V1 Delta
       summary: Get event deltas (V2 format via V1 path)
-      description: 'Returns V2-shaped event/score deltas through the V1 compatibility path. This is an event-delta stream, not the integer-cursor market price delta feed. The all-zero cursor returns the current cursor with an empty `deltas` array; subsequently pass each response’s `meta.delta_last_id`. Non-bootstrap cursors must be known and newer than 30 minutes. Authenticate with `X-TheRundown-Key` (recommended) or the `key` query parameter. Available to API plans within their allowed sportsbooks, periods, live-odds access and data-delay settings. Returned odds and score data are metered according to the plan; `X-Datapoints` and, when present, `X-Datapoints-Breakdown` report the response count. Each returned delta row contributes one odds data point; the bootstrap and empty responses contribute zero. At most 5,000 delta rows are returned per page. '
+      description: 'Returns the same entries as `/api/v2/delta` through the V1 path, one per change. `meta.type` names what changed: a line (`moneyline`, `spread` or `total`, with live and period variants such as `moneyline_live` or `spread_first_half`), a `score`, or an `event` (a game''s start time or teams changed). This is an event-delta stream, not the integer-cursor market price delta feed. The all-zero cursor returns the current cursor with an empty `deltas` array; subsequently pass each response’s `meta.delta_last_id`. Non-bootstrap cursors must be known and newer than 30 minutes. Authenticate with `X-TheRundown-Key` (recommended) or the `key` query parameter. Available to API plans within their allowed sportsbooks, periods, live-odds access and data-delay settings. Returned odds and score data are metered according to the plan; `X-Datapoints` and, when present, `X-Datapoints-Breakdown` report the response count. Each returned delta row contributes one odds data point; the bootstrap and empty responses contribute zero. One response holds at most 5,000 changes. If you get exactly 5,000, more are waiting: request the next page right away. '
       parameters:
         - $ref: "#/components/parameters/OddsFormat"
         - name: last_id
@@ -12606,9 +12686,74 @@ paths:
               schema:
                 $ref: "#/components/schemas/DeltasResponse"
               example:
-                deltas: []
+                deltas:
+                - meta:
+                    type: event
+                  data:
+                    id: "8750863"
+                    event_uuid: "11f1-fdab-64f1d000-8de0-9709caca6ed1"
+                    event_id: "8e4b4ac8c23c64f90e0465ad41d6f620"
+                    sport_id: 5
+                    season_type: Regular Season
+                    season_year: 2027
+                    away_team_id: 283
+                    home_team_id: 349
+                    date_event: "2026-12-22T02:30:00Z"
+                    neutral_site: false
+                    conference_competition: false
+                    away_score: 0
+                    home_score: 0
+                    league_name: "NCAA Men's Basketball"
+                    headline: Sun Bowl Invitational - Championship
+                    event_name: "Sun Bowl Invitational - Championship - Kent State at UTEP - 2026-12-22T02:30:00Z"
+                    broadcast: YouTube
+                    event_location: Don Haskins Center
+                    attendance: 0
+                    created_at: "2026-10-28T14:46:54.555Z"
+                    updated_at: "2026-12-22T02:23:45.59306924Z"
+                - meta:
+                    type: moneyline
+                  data:
+                    moneyline_away: 150
+                    moneyline_away_delta: 0
+                    moneyline_home: -183
+                    moneyline_home_delta: -18
+                    moneyline_draw: 0.0001
+                    moneyline_draw_delta: 0
+                    line_id: 19722661
+                    event_id: "8e4b4ac8c23c64f90e0465ad41d6f620"
+                    sport_id: 5
+                    affiliate_id: 19
+                    rotation_number_away: 650
+                    rotation_number_home: 651
+                    date_updated: "2026-12-22T02:28:18.715156727Z"
+                    event_date: "2026-12-22T02:35:00Z"
+                    format: American
+                    period_id: 0
+                - meta:
+                    type: score
+                  data:
+                    sport_id: 5
+                    event_id: "8e4b4ac8c23c64f90e0465ad41d6f620"
+                    event_status: STATUS_IN_PROGRESS
+                    team_id_away: 283
+                    team_id_home: 349
+                    score_away: 9
+                    score_home: 9
+                    winner_away: 0
+                    winner_home: 0
+                    score_home_by_period: [9]
+                    score_away_by_period: [9]
+                    venue_name: Don Haskins Center
+                    venue_location: El Paso, TX
+                    game_clock: 772
+                    display_clock: "12:52"
+                    game_period: 1
+                    broadcast: YouTube
+                    event_status_detail: "12:52 - 1st Half"
+                    updated_at: "2026-12-22T02:59:47Z"
                 meta:
-                  delta_last_id: 11f1-f047-c6836fd5-8313-32d9e45258bc
+                  delta_last_id: "11f1-fdb3-bf52b679-87e6-4773027079e3"
                   affiliate_visibility_token: enabled-e58a0874d7c63bd8
           headers:
             X-Datapoints:
@@ -12657,13 +12802,13 @@ paths:
               schema:
                 type: string
         '400':
-          description: Malformed query parameter, unsupported odds format, or invalid endpoint-specific input.
+          description: The cursor is older than 30 minutes or unknown, or a query parameter is malformed or unsupported.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/V1RESTError"
               example:
-                error: Invalid request parameter
+                error: 'Too many events since last_id: it is older than 30 minutes or unknown. Re-bootstrap and poll with a newer last_id.'
         '500':
           description: Internal database, serialization or server failure. A recovered panic may return an empty body.
           content:
@@ -12976,12 +13121,12 @@ paths:
             default: 0
         - name: participant_id
           in: query
-          description: Participant to price.
+          description: "Participant to price. Without it, all participants are ranked together, and `best` can be either side. On a moneyline that is usually the underdog."
           schema:
             type: integer
         - name: participant_type
           in: query
-          description: Participant type identifier.
+          description: "Numeric participant type: `1` team, `2` player, `3` result. `0` or omission does not restrict the type."
           schema:
             type: integer
         - name: market_participant_id
@@ -13214,12 +13359,12 @@ paths:
             default: 0
         - name: participant_id
           in: query
-          description: Participant to price.
+          description: "Participant to price. Without it, all participants are ranked together, and `best` can be either side. On a moneyline that is usually the underdog."
           schema:
             type: integer
         - name: participant_type
           in: query
-          description: Participant type identifier.
+          description: "Numeric participant type: `1` team, `2` player, `3` result. `0` or omission does not restrict the type."
           schema:
             type: integer
         - name: market_participant_id
@@ -13463,7 +13608,7 @@ paths:
             type: integer
         - name: participant_type
           in: query
-          description: Participant type identifier.
+          description: "Numeric participant type: `1` team, `2` player, `3` result. `0` or omission does not restrict the type."
           schema:
             type: integer
         - name: market_participant_id
@@ -14009,7 +14154,7 @@ paths:
         - name: participant_type
           in: query
           required: false
-          description: Optional numeric participant type. 0 or omission does not restrict type. Applied only when market_id is supplied.
+          description: "Numeric participant type: `1` team, `2` player, `3` result. `0` or omission does not restrict the type. Applied only when market_id is supplied."
           schema:
             type: integer
         - name: market_participant_id
@@ -14216,7 +14361,7 @@ paths:
         - name: participant_type
           in: query
           required: false
-          description: Optional numeric participant type. 0 or omission does not restrict type. Applied only when market_id is supplied.
+          description: "Numeric participant type: `1` team, `2` player, `3` result. `0` or omission does not restrict the type. Applied only when market_id is supplied."
           schema:
             type: integer
         - name: market_participant_id
@@ -15260,6 +15405,40 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/RestNewDislocationsResponse"
+              example:
+                meta:
+                  source: memory
+                  as_of: "2026-12-22T18:03:28Z"
+                  count: 1
+                dislocations:
+                  - event_id: "6432d60d4acf36d10f0a5ed865b68d28"
+                    sport_id: 4
+                    market_id: 35
+                    period_id: 0
+                    line: Under 6.5
+                    side: under
+                    participant_id: 16509
+                    participant_type: 2
+                    market_participant_id: 45035537
+                    affiliate_id: 30
+                    affiliate_name: Novig
+                    venue_type: exchange
+                    posted_price: "117"
+                    posted_decimal: 2.17
+                    posted_implied_probability: 0.460829
+                    fair_probability: 0.491771
+                    fair_decimal: 2.0335
+                    fair_price: 103
+                    dislocation_bps: 309
+                    ev_pct: 6.7143
+                    kelly_fraction: 0.057387
+                    liquidity_usd: 3556.68
+                    executable_stake_usd: 3556.68
+                    estimated_executable_profit_usd: 238.81
+                    liquidity_depth_level: top_of_book
+                    independent_books_used: 11
+                    devig_method: power
+                    updated_at: "2026-12-22T18:01:57Z"
           headers:
             X-Datapoints:
               description: Billable result count for this response (minimum 1).
@@ -15446,6 +15625,40 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/RestNewDislocationsResponse"
+              example:
+                meta:
+                  source: memory
+                  as_of: "2026-12-22T18:03:28Z"
+                  count: 1
+                dislocations:
+                  - event_id: "6432d60d4acf36d10f0a5ed865b68d28"
+                    sport_id: 4
+                    market_id: 35
+                    period_id: 0
+                    line: Under 6.5
+                    side: under
+                    participant_id: 16509
+                    participant_type: 2
+                    market_participant_id: 45035537
+                    affiliate_id: 30
+                    affiliate_name: Novig
+                    venue_type: exchange
+                    posted_price: "117"
+                    posted_decimal: 2.17
+                    posted_implied_probability: 0.460829
+                    fair_probability: 0.491771
+                    fair_decimal: 2.0335
+                    fair_price: 103
+                    dislocation_bps: 309
+                    ev_pct: 6.7143
+                    kelly_fraction: 0.057387
+                    liquidity_usd: 3556.68
+                    executable_stake_usd: 3556.68
+                    estimated_executable_profit_usd: 238.81
+                    liquidity_depth_level: top_of_book
+                    independent_books_used: 11
+                    devig_method: power
+                    updated_at: "2026-12-22T18:01:57Z"
           headers:
             X-Datapoints:
               description: Billable result count for this response (minimum 1).
@@ -15621,12 +15834,10 @@ paths:
         - name: sample_limit
           in: query
           required: false
-          description: Raw candidate read cap. Missing/invalid/below 1 uses 10000; capped at 20000.
+          deprecated: true
+          description: Has no effect on this route. Use `limit` to cap the number of rows.
           schema:
             type: integer
-            default: 10000
-            minimum: 1
-            maximum: 20000
         - name: limit
           in: query
           required: false
@@ -15643,6 +15854,44 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/RestNewDislocationsResponse"
+              example:
+                meta:
+                  source: memory
+                  as_of: "2026-12-22T18:03:42.619Z"
+                  count: 1
+                  sport_id: 4
+                  date: "2026-12-22"
+                  date_from: "2026-12-22T05:00:00Z"
+                  date_to: "2026-12-23T04:59:59.999999999Z"
+                dislocations:
+                  - event_id: "74f5c9ffafdd778b4c7b6cb35622fb25"
+                    sport_id: 4
+                    market_id: 29
+                    period_id: 0
+                    line: Over 14.5
+                    side: over
+                    participant_id: 15870
+                    participant_type: 2
+                    market_participant_id: 45041754
+                    affiliate_id: 31
+                    affiliate_name: Polymarket US
+                    venue_type: exchange
+                    posted_price: "127"
+                    posted_decimal: 2.27
+                    posted_implied_probability: 0.440529
+                    fair_probability: 0.487644
+                    fair_decimal: 2.0507
+                    fair_price: 105
+                    dislocation_bps: 471
+                    ev_pct: 10.6952
+                    kelly_fraction: 0.084214
+                    liquidity_usd: 177.32
+                    executable_stake_usd: 177.32
+                    estimated_executable_profit_usd: 18.96
+                    liquidity_depth_level: top_of_book
+                    independent_books_used: 3
+                    devig_method: power
+                    updated_at: "2026-12-22T18:01:31Z"
           headers:
             X-Datapoints:
               description: Billable result count for this response (minimum 1).
@@ -16652,11 +16901,98 @@ paths:
               example:
                 meta:
                   source: mixed
-                  as_of: "2026-12-05T01:00:00Z"
-                  count: 0
+                  as_of: "2026-12-22T18:03:44.002687788Z"
+                  count: 2
                   warnings:
+                    - served from bounded filtered db fallback because redis index was empty, unrelated, or unsafe to truncate
                     - best_same_book_combined_price does not guarantee sportsbook betslip eligibility
-                books: []
+                books:
+                  - affiliate_id: 31
+                    affiliate_name: Polymarket US
+                    decimal_odds: 4.0015
+                    american_odds: 300
+                    best_same_book_combined_only: true
+                    legs:
+                      - id: 738983675
+                        event_id: "6432d60d4acf36d10f0a5ed865b68d28"
+                        sport_id: 4
+                        affiliate_id: 31
+                        affiliate_name: Polymarket US
+                        market_id: 1
+                        market_participant_id: 41621977
+                        participant_id: 15
+                        participant_type: 1
+                        period_id: 0
+                        line: Washington Wizards
+                        price: "-104.0000"
+                        previous_price: "-104.0000"
+                        implied_probability: 0.5098039215686274
+                        is_main_line: true
+                        updated_at: "2026-12-22T18:03:28Z"
+                        indexed_at: "2026-12-22T18:03:28Z"
+                        liquidity_usd: 16928.71
+                      - id: 752369589
+                        event_id: "6432d60d4acf36d10f0a5ed865b68d28"
+                        sport_id: 4
+                        affiliate_id: 31
+                        affiliate_name: Polymarket US
+                        market_id: 3
+                        market_participant_id: 44950205
+                        participant_id: 9
+                        participant_type: 3
+                        period_id: 0
+                        line: "221.5"
+                        price: "104.0000"
+                        previous_price: "104.0000"
+                        implied_probability: 0.49019607843137253
+                        is_main_line: true
+                        updated_at: "2026-12-22T17:55:22Z"
+                        indexed_at: "2026-12-22T17:55:22Z"
+                        liquidity_usd: 2593.64
+                  - affiliate_id: 30
+                    affiliate_name: Novig
+                    decimal_odds: 3.9231
+                    american_odds: 292
+                    best_same_book_combined_only: true
+                    legs:
+                      - id: 750148909
+                        event_id: "6432d60d4acf36d10f0a5ed865b68d28"
+                        sport_id: 4
+                        affiliate_id: 30
+                        affiliate_name: Novig
+                        market_id: 1
+                        market_participant_id: 44625629
+                        participant_id: 15
+                        participant_type: 1
+                        period_id: 0
+                        line: Washington Wizards
+                        price: "-104.0000"
+                        previous_price: "-106.0000"
+                        implied_probability: 0.5098039215686274
+                        move_bps: 48
+                        is_main_line: true
+                        updated_at: "2026-12-22T17:57:51Z"
+                        indexed_at: "2026-12-22T17:57:51Z"
+                        liquidity_usd: 89893.05
+                      - id: 753088122
+                        event_id: "6432d60d4acf36d10f0a5ed865b68d28"
+                        sport_id: 4
+                        affiliate_id: 30
+                        affiliate_name: Novig
+                        market_id: 3
+                        market_participant_id: 45031712
+                        participant_id: 9
+                        participant_type: 3
+                        period_id: 0
+                        line: "221.5"
+                        price: "-100.0000"
+                        previous_price: "-102.0000"
+                        implied_probability: 0.5
+                        move_bps: 50
+                        is_main_line: true
+                        updated_at: "2026-12-22T17:51:49Z"
+                        indexed_at: "2026-12-22T17:51:49Z"
+                        liquidity_usd: 31251.46
           headers:
             X-Datapoints:
               description: Billable result count for this response, as described above.
@@ -16723,10 +17059,16 @@ paths:
               $ref: "#/components/schemas/RestNewParlayBookRequest"
             example:
               legs:
-                - event_id: evt-0
+                - event_id: "6432d60d4acf36d10f0a5ed865b68d28"
                   market_id: 1
-                - event_id: evt-1
-                  market_id: 1
+                  period_id: 0
+                  participant_id: 15
+                - event_id: "6432d60d4acf36d10f0a5ed865b68d28"
+                  market_id: 3
+                  period_id: 0
+                  participant_id: 9
+                  line: "221.5"
+              limit: 2
   /api/v2/parlays/best-book:
     post:
       operationId: v2GetBestParlayBook
@@ -16754,11 +17096,98 @@ paths:
               example:
                 meta:
                   source: mixed
-                  as_of: "2026-12-05T01:00:00Z"
-                  count: 0
+                  as_of: "2026-12-22T18:03:44.002687788Z"
+                  count: 2
                   warnings:
+                    - served from bounded filtered db fallback because redis index was empty, unrelated, or unsafe to truncate
                     - best_same_book_combined_price does not guarantee sportsbook betslip eligibility
-                books: []
+                books:
+                  - affiliate_id: 31
+                    affiliate_name: Polymarket US
+                    decimal_odds: 4.0015
+                    american_odds: 300
+                    best_same_book_combined_only: true
+                    legs:
+                      - id: 738983675
+                        event_id: "6432d60d4acf36d10f0a5ed865b68d28"
+                        sport_id: 4
+                        affiliate_id: 31
+                        affiliate_name: Polymarket US
+                        market_id: 1
+                        market_participant_id: 41621977
+                        participant_id: 15
+                        participant_type: 1
+                        period_id: 0
+                        line: Washington Wizards
+                        price: "-104.0000"
+                        previous_price: "-104.0000"
+                        implied_probability: 0.5098039215686274
+                        is_main_line: true
+                        updated_at: "2026-12-22T18:03:28Z"
+                        indexed_at: "2026-12-22T18:03:28Z"
+                        liquidity_usd: 16928.71
+                      - id: 752369589
+                        event_id: "6432d60d4acf36d10f0a5ed865b68d28"
+                        sport_id: 4
+                        affiliate_id: 31
+                        affiliate_name: Polymarket US
+                        market_id: 3
+                        market_participant_id: 44950205
+                        participant_id: 9
+                        participant_type: 3
+                        period_id: 0
+                        line: "221.5"
+                        price: "104.0000"
+                        previous_price: "104.0000"
+                        implied_probability: 0.49019607843137253
+                        is_main_line: true
+                        updated_at: "2026-12-22T17:55:22Z"
+                        indexed_at: "2026-12-22T17:55:22Z"
+                        liquidity_usd: 2593.64
+                  - affiliate_id: 30
+                    affiliate_name: Novig
+                    decimal_odds: 3.9231
+                    american_odds: 292
+                    best_same_book_combined_only: true
+                    legs:
+                      - id: 750148909
+                        event_id: "6432d60d4acf36d10f0a5ed865b68d28"
+                        sport_id: 4
+                        affiliate_id: 30
+                        affiliate_name: Novig
+                        market_id: 1
+                        market_participant_id: 44625629
+                        participant_id: 15
+                        participant_type: 1
+                        period_id: 0
+                        line: Washington Wizards
+                        price: "-104.0000"
+                        previous_price: "-106.0000"
+                        implied_probability: 0.5098039215686274
+                        move_bps: 48
+                        is_main_line: true
+                        updated_at: "2026-12-22T17:57:51Z"
+                        indexed_at: "2026-12-22T17:57:51Z"
+                        liquidity_usd: 89893.05
+                      - id: 753088122
+                        event_id: "6432d60d4acf36d10f0a5ed865b68d28"
+                        sport_id: 4
+                        affiliate_id: 30
+                        affiliate_name: Novig
+                        market_id: 3
+                        market_participant_id: 45031712
+                        participant_id: 9
+                        participant_type: 3
+                        period_id: 0
+                        line: "221.5"
+                        price: "-100.0000"
+                        previous_price: "-102.0000"
+                        implied_probability: 0.5
+                        move_bps: 50
+                        is_main_line: true
+                        updated_at: "2026-12-22T17:51:49Z"
+                        indexed_at: "2026-12-22T17:51:49Z"
+                        liquidity_usd: 31251.46
           headers:
             X-Datapoints:
               description: Billable result count for this response, as described above.
@@ -16825,10 +17254,16 @@ paths:
               $ref: "#/components/schemas/RestNewParlayBookRequest"
             example:
               legs:
-                - event_id: evt-0
+                - event_id: "6432d60d4acf36d10f0a5ed865b68d28"
                   market_id: 1
-                - event_id: evt-1
-                  market_id: 1
+                  period_id: 0
+                  participant_id: 15
+                - event_id: "6432d60d4acf36d10f0a5ed865b68d28"
+                  market_id: 3
+                  period_id: 0
+                  participant_id: 9
+                  line: "221.5"
+              limit: 2
 
 components:
   securitySchemes:
@@ -18387,11 +18822,11 @@ components:
           example: "Round 3 of 4"
         unit:
           type: string
-          description: The unit `current`/`total` are counted in (e.g. `round` for golf).
+          description: "The unit `current`/`total` are counted in: `round` for golf, `race` for Formula 1, an empty string for league standings."
           example: round
         current:
           type: [integer, "null"]
-          description: Current position within `unit`. `null` when there is no meaningful "current", for example a standings table between games.
+          description: Current position within `unit`. `null` when there is no meaningful "current", for example in league standings.
           example: 3
         total:
           type: [integer, "null"]
@@ -18411,8 +18846,8 @@ components:
       properties:
         kind:
           type: string
-          description: "Which document shape `context`/`entries` follow. Live today: `stroke_play_leaderboard` (golf) and `league_standings` (team-sport championships)."
-          enum: [stroke_play_leaderboard, league_standings]
+          description: "Which document shape `context`/`entries` follow. Live today: `stroke_play_leaderboard` (golf), `league_standings` (team-sport championships) and `championship_points_table` (Formula 1). More kinds can be added."
+          enum: [stroke_play_leaderboard, league_standings, championship_points_table]
           example: league_standings
         as_of:
           type: string
@@ -18426,21 +18861,27 @@ components:
           description: >-
             Kind-specific competition-wide state. `stroke_play_leaderboard`:
             `cut_score`, `cut_count`, `purse`, `round`, `round_state`.
-            `league_standings`: an empty object today; standings context
-            lives on each entry, not the shared block.
+            `league_standings`: `games_played`, the most games any team has
+            played. `championship_points_table`: `races_run`, `races_total`,
+            `canceled_races`, `calendar_entries_total`,
+            `standings_races_total`, `calendar_all_races_final`.
           additionalProperties: true
         entries:
           type: array
           description: >-
             Kind-specific ranked rows. `stroke_play_leaderboard`:
             `participant_id`, `name`, `position`, `tied`, `score_to_par`,
-            `today`, `thru`, `movement`, `country`, `total_strokes`,
-            `round_state`. `league_standings`: `participant_id`, `name`,
-            `rank`, `wins`, `losses`, `ties`, `win_pct`, `points`, plus
-            sport-specific fields such as `conference`, `division`, `seed`,
-            `games_behind`, `streak`, and (soccer) `goal_difference`. Every
-            field beyond the core set is optional and omitted when the
-            source doesn't provide it.
+            `today`, `thru` (a string), `status`, `rounds`, `total_strokes`,
+            `movement` (negative means the golfer moved up), `country`.
+            `league_standings`: `participant_id`, `name`, `rank`, `wins`,
+            `losses`, `win_pct` and `group_rank`, plus fields that not every
+            league has, such as `ties`, `points`, `conference`, `division`,
+            `seed`, `games_behind`, `streak`, and (soccer)
+            `goal_difference`. `championship_points_table`:
+            `participant_id`, `name`, `rank`, `points`, `wins`,
+            `points_behind_leader`, plus `poles`, `starts`, `top5s` and
+            `nationality` where available. `participant_id` can be `null`
+            for an entrant we can't match.
           items:
             type: object
             additionalProperties: true
@@ -18890,19 +19331,19 @@ components:
           type: array
           items:
             type: object
-            description: Raw delta producer envelope. Its object members vary by `meta.type`.
+            description: One change. The members of `data` depend on `meta.type`.
             properties:
               meta:
                 type: object
                 properties:
                   type:
                     type: string
-                    description: Kind of change, for example `moneyline`, `spread`, `total` or `score`, with period and live variants such as `spread_live` or `moneyline_first_half`.
-                description: Response metadata, including continuation or snapshot information when available.
+                    description: "What changed: a line (`moneyline`, `spread` or `total`, with live and period variants such as `moneyline_live` or `spread_first_half`), a `score`, or an `event` (a game's start time or teams changed)."
+                description: Names the kind of change.
               data:
                 type: object
                 additionalProperties: true
-                description: The change payload as structured JSON, not a JSON-encoded string. Its members vary by `meta.type`.
+                description: The current values as structured JSON, not a JSON-encoded string. The members depend on `meta.type`. In a line entry, `0.0001` means that the sportsbook has no open line.
 
     # ─── LIVE GAME STATE & PLAY-BY-PLAY (Ultra plan or higher) ─────────
           description: Changed records included in this delta page.
@@ -19576,11 +20017,15 @@ components:
           type: integer
           description: Legacy line identifier used by the V1 line-history routes.
         moneyline:
-          $ref: "#/components/schemas/V1Moneyline"
-          description: Moneyline quotes for this period.
+          oneOf:
+            - $ref: "#/components/schemas/V1Moneyline"
+            - type: "null"
+          description: "Moneyline quotes for this period. `null` when the API can't confirm which team a price belongs to. This can happen in college basketball games at a neutral site."
         spread:
-          $ref: "#/components/schemas/V1Spread"
-          description: Spread quotes for this period.
+          oneOf:
+            - $ref: "#/components/schemas/V1Spread"
+            - type: "null"
+          description: "Spread quotes for this period. `null` when the API can't confirm which team a price belongs to. This can happen in college basketball games at a neutral site."
         total:
           $ref: "#/components/schemas/V1Total"
           description: Total quotes for this period.
@@ -20130,7 +20575,7 @@ components:
           description: Identifier of the team, player or other selection participant.
         participant_type:
           type: integer
-          description: Numeric participant-kind identifier, when supplied.
+          description: "Numeric participant type, when supplied: `1` team, `2` player, `3` result (such as Over or Under)."
         period_id:
           type: integer
           description: Market period identifier; 0 is full game.
@@ -20205,7 +20650,7 @@ components:
           description: Identifier of the team, player or other selection participant.
         participant_type:
           type: integer
-          description: Numeric participant-kind identifier, when supplied.
+          description: "Numeric participant type, when supplied: `1` team, `2` player, `3` result (such as Over or Under)."
         period_id:
           type: integer
           description: Market period identifier; 0 is full game.
@@ -20309,10 +20754,10 @@ components:
           description: Optional market period identifier; defaults to 0 (full game) when omitted.
         participant_id:
           type: integer
-          description: Identifier of the team, player or other selection participant.
+          description: "The team, the player, or the `Over` or `Under` participant of a total. Send it with every leg. Without it, the API picks the participant that ranks best, usually the underdog on a moneyline."
         participant_type:
           type: integer
-          description: Numeric participant-kind identifier, when supplied.
+          description: "Numeric participant type, when supplied: `1` team, `2` player, `3` result (such as Over or Under)."
         market_participant_id:
           type: integer
           format: int64
@@ -20489,7 +20934,7 @@ components:
           description: Identifier of the team, player or other selection participant.
         participant_type:
           type: integer
-          description: Numeric participant-kind identifier, when supplied.
+          description: "Numeric participant type, when supplied: `1` team, `2` player, `3` result (such as Over or Under)."
         market_participant_id:
           type: integer
           description: Identifier of the event-market participant row.
@@ -20725,7 +21170,7 @@ components:
           description: Participant identifier for the dislocated side.
         participant_type:
           type: integer
-          description: Participant type identifier when present.
+          description: "Numeric participant type, when present: `1` team, `2` player, `3` result (such as Over or Under)."
         market_participant_id:
           type: integer
           format: int64
@@ -21518,6 +21963,9 @@ components:
         code:
           type: string
           description: Optional machine-readable error classification.
+        scope:
+          type: string
+          description: Sent with history_concurrency_limit (account) and history_busy (fleet).
         upgrade_url:
           type: string
           description: Relative pricing URL supplied with an entitlement refusal.

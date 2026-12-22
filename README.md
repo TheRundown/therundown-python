@@ -6,7 +6,7 @@
 [![Typed](https://img.shields.io/badge/typing-typed-blue.svg)](https://peps.python.org/pep-0561/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-The official Python SDK for [TheRundown](https://therundown.io) sports data API: real-time odds from 25+ sportsbooks, scores, schedules, player props, futures and live WebSocket streams.
+The official Python SDK for [TheRundown](https://therundown.io) sports data API: real-time odds from 30+ books, scores, schedules, player props, futures and live WebSocket streams.
 
 - Every REST endpoint of the API, V2 and legacy V1, with typed parameters and typed responses
 - A sync client and an async client with the same methods

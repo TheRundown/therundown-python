@@ -1382,24 +1382,25 @@ class DeltaMeta(Model):
 
 
 class EventDeltaMeta(Model):
-    """Response metadata, including continuation or snapshot information when available."""
+    """Names the kind of change."""
 
     type: Optional[str] = None
-    """Kind of change, for example `moneyline`, `spread`, `total` or `score`, with period
-    and live variants such as `spread_live` or `moneyline_first_half`.
+    """What changed: a line (`moneyline`, `spread` or `total`, with live and period
+    variants such as `moneyline_live` or `spread_first_half`), a `score`, or an `event`
+    (a game's start time or teams changed).
     """
 
 
 class EventDelta(Model):
-    """Raw delta producer envelope. Its object members vary by `meta.type`."""
+    """One change. The members of `data` depend on `meta.type`."""
 
     meta: Optional[EventDeltaMeta] = None
-    """Response metadata, including continuation or snapshot information when available.
-    """
+    """Names the kind of change."""
 
     data: Optional[Dict[str, Any]] = None
-    """The change payload as structured JSON, not a JSON-encoded string. Its members vary
-    by `meta.type`.
+    """The current values as structured JSON, not a JSON-encoded string. The members depend
+    on `meta.type`. In a line entry, `0.0001` means that the sportsbook has no open
+    line.
     """
 
 
@@ -2018,7 +2019,9 @@ class OddsPrice(Model):
     """Identifier of the team, player or other selection participant."""
 
     participant_type: Optional[int] = None
-    """Numeric participant-kind identifier, when supplied."""
+    """Numeric participant type, when supplied: `1` team, `2` player, `3` result (such as
+    Over or Under).
+    """
 
     period_id: Optional[int] = None
     """Market period identifier; 0 is full game."""
@@ -2096,7 +2099,9 @@ class BestPricesRow(Model):
     """Identifier of the team, player or other selection participant."""
 
     participant_type: Optional[int] = None
-    """Numeric participant-kind identifier, when supplied."""
+    """Numeric participant type, when supplied: `1` team, `2` player, `3` result (such as
+    Over or Under).
+    """
 
     period_id: Optional[int] = None
     """Market period identifier; 0 is full game."""
@@ -2135,7 +2140,9 @@ class ConsensusSide(Model):
     """Identifier of the team, player or other selection participant."""
 
     participant_type: Optional[int] = None
-    """Numeric participant-kind identifier, when supplied."""
+    """Numeric participant type, when supplied: `1` team, `2` player, `3` result (such as
+    Over or Under).
+    """
 
     market_participant_id: Optional[int] = None
     """Identifier of the event-market participant row."""
@@ -2395,7 +2402,9 @@ class DislocationRow(Model):
     """Participant identifier for the dislocated side."""
 
     participant_type: Optional[int] = None
-    """Participant type identifier when present."""
+    """Numeric participant type, when present: `1` team, `2` player, `3` result (such as
+    Over or Under).
+    """
 
     market_participant_id: Optional[int] = None
     """Market participant identifier when present."""
@@ -2577,7 +2586,9 @@ class OutlierPrice(Model):
     """Identifier of the team, player or other selection participant."""
 
     participant_type: Optional[int] = None
-    """Numeric participant-kind identifier, when supplied."""
+    """Numeric participant type, when supplied: `1` team, `2` player, `3` result (such as
+    Over or Under).
+    """
 
     period_id: Optional[int] = None
     """Market period identifier; 0 is full game."""
@@ -2698,10 +2709,15 @@ class ParlayLegRequest(Model):
     """Optional market period identifier; defaults to 0 (full game) when omitted."""
 
     participant_id: Optional[int] = None
-    """Identifier of the team, player or other selection participant."""
+    """The team, the player, or the `Over` or `Under` participant of a total. Send it with
+    every leg. Without it, the API picks the participant that ranks best, usually the
+    underdog on a moneyline.
+    """
 
     participant_type: Optional[int] = None
-    """Numeric participant-kind identifier, when supplied."""
+    """Numeric participant type, when supplied: `1` team, `2` player, `3` result (such as
+    Over or Under).
+    """
 
     market_participant_id: Optional[int] = None
     """Identifier of the event-market participant row."""
@@ -2875,11 +2891,13 @@ class FuturesProgressPhase(Model):
     """Human-readable phase label, synthesized for display (never raw upstream text)."""
 
     unit: Optional[str] = None
-    """The unit `current`/`total` are counted in (e.g. `round` for golf)."""
+    """The unit `current`/`total` are counted in: `round` for golf, `race` for Formula 1,
+    an empty string for league standings.
+    """
 
     current: Optional[int] = None
     """Current position within `unit`. `null` when there is no meaningful "current", for
-    example a standings table between games.
+    example in league standings.
     """
 
     total: Optional[int] = None
@@ -2898,7 +2916,8 @@ class FuturesProgress(Model):
 
     kind: Optional[str] = None
     """Which document shape `context`/`entries` follow. Live today:
-    `stroke_play_leaderboard` (golf) and `league_standings` (team-sport championships).
+    `stroke_play_leaderboard` (golf), `league_standings` (team-sport championships) and
+    `championship_points_table` (Formula 1). More kinds can be added.
     """
 
     as_of: Optional[str] = None
@@ -2909,18 +2928,23 @@ class FuturesProgress(Model):
 
     context: Optional[Dict[str, Any]] = None
     """Kind-specific competition-wide state. `stroke_play_leaderboard`: `cut_score`,
-    `cut_count`, `purse`, `round`, `round_state`. `league_standings`: an empty object
-    today; standings context lives on each entry, not the shared block.
+    `cut_count`, `purse`, `round`, `round_state`. `league_standings`: `games_played`,
+    the most games any team has played. `championship_points_table`: `races_run`,
+    `races_total`, `canceled_races`, `calendar_entries_total`, `standings_races_total`,
+    `calendar_all_races_final`.
     """
 
     entries: Optional[List[Dict[str, Any]]] = None
     """Kind-specific ranked rows. `stroke_play_leaderboard`: `participant_id`, `name`,
-    `position`, `tied`, `score_to_par`, `today`, `thru`, `movement`, `country`,
-    `total_strokes`, `round_state`. `league_standings`: `participant_id`, `name`,
-    `rank`, `wins`, `losses`, `ties`, `win_pct`, `points`, plus sport-specific fields
-    such as `conference`, `division`, `seed`, `games_behind`, `streak`, and (soccer)
-    `goal_difference`. Every field beyond the core set is optional and omitted when the
-    source doesn't provide it.
+    `position`, `tied`, `score_to_par`, `today`, `thru` (a string), `status`, `rounds`,
+    `total_strokes`, `movement` (negative means the golfer moved up), `country`.
+    `league_standings`: `participant_id`, `name`, `rank`, `wins`, `losses`, `win_pct`
+    and `group_rank`, plus fields that not every league has, such as `ties`, `points`,
+    `conference`, `division`, `seed`, `games_behind`, `streak`, and (soccer)
+    `goal_difference`. `championship_points_table`: `participant_id`, `name`, `rank`,
+    `points`, `wins`, `points_behind_leader`, plus `poles`, `starts`, `top5s` and
+    `nationality` where available. `participant_id` can be `null` for an entrant we
+    can't match.
     """
 
 
@@ -4423,10 +4447,14 @@ class V1Line(Model):
     """Legacy line identifier used by the V1 line-history routes."""
 
     moneyline: Optional[V1Moneyline] = None
-    """Moneyline quotes for this period."""
+    """Moneyline quotes for this period. `null` when the API can't confirm which team a
+    price belongs to. This can happen in college basketball games at a neutral site.
+    """
 
     spread: Optional[V1Spread] = None
-    """Spread quotes for this period."""
+    """Spread quotes for this period. `null` when the API can't confirm which team a price
+    belongs to. This can happen in college basketball games at a neutral site.
+    """
 
     total: Optional[V1Total] = None
     """Total quotes for this period."""
