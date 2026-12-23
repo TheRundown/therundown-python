@@ -13,6 +13,7 @@ All notable changes to this package are recorded in this file. The format follow
 - `client.v1.lines.moneyline`, `spread` and `total` read a line's history page by page: they take `limit` and `cursor`, and the responses have `meta`. While `meta.has_more` is true, call again with `cursor` set to `meta.next_cursor`.
 - `AvailableMarket` has `book_count`: with `include_counts`, the number of sportsbooks that price the market, from `client.markets.available` and `available_by_date`.
 - `DeltaMeta` has `has_more`: while it is true on `client.events.delta`, `client.v1.events.delta` or `client.v1.events.delta_v2`, more changes are waiting. Send the next request right away.
+- `meta` of a stream message has `timestamp_ms`: when the server published it, in Unix milliseconds. Compare it with your clock to see whether your program keeps up. Before, only `model_extra` had it.
 
 ### Changed
 

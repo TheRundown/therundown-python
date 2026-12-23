@@ -54,6 +54,7 @@ DOCUMENTED = {
                 "type": "resync_hint",
                 "version": "v2",
                 "timestamp": 1797440000,
+                "timestamp_ms": 1797440000123,
             },
             "data": {
                 "code": "history_tail_gap",
