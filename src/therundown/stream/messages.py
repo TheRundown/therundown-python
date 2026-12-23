@@ -85,6 +85,10 @@ class StreamMeta(Model):
     timestamp: Optional[int] = None
     """When the server produced the message, in Unix seconds."""
 
+    timestamp_ms: Optional[int] = None
+    """The same in Unix milliseconds. Compare it with your clock to see whether your program
+    keeps up. Left out on heartbeat and usage messages."""
+
 
 class MarketPriceMessage(Model):
     """One price change."""
