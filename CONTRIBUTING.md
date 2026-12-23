@@ -75,4 +75,6 @@ When the API returns a field the OpenAPI description lacks, add it to `codegen/p
 
 ## Releases
 
+Between releases, `master` carries a development version such as `1.0.2.dev1`. It sorts above the last release and below the next one, whatever that will be called, so `pip install` from a commit replaces an older copy; with an equal version pip keeps the copy it has and reports no error. Raise the number after `dev` in every change whose commit is given to users, for example in the docs. The `Publish` workflow refuses a development version.
+
 Maintainers release by updating the version in `src/therundown/_version.py` and `CHANGELOG.md`, tagging `vX.Y.Z` and publishing a GitHub release. The `Publish` workflow builds and tests the package and publishes it to PyPI through trusted publishing, so no token is stored in the repository.
