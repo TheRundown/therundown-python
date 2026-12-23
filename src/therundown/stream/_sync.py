@@ -180,7 +180,8 @@ class MarketsStream(_SyncStream[MarketsStreamMessage, AsyncMarketsStream]):
     with client.stream.markets(sport_ids=[4], market_ids=[1, 2, 3], main_line=True) as stream:
         for message in stream:
             if isinstance(message, MarketPriceMessage):
-                print(message.data.event_id, message.data.line, message.data.price)
+                price = "closed" if message.data.closed_at else message.data.price
+                print(message.data.event_id, message.data.line, price)
     ```
     """
 
@@ -233,7 +234,8 @@ class MultiplexedStream(_SyncStream[MultiplexedStreamMessage, AsyncMultiplexedSt
             if isinstance(frame, EventsSnapshotFrame):
                 print(len(frame.data.events or []), "events")
             elif isinstance(frame, MarketPriceDelta):
-                print(frame.data.data.line, frame.data.data.price)
+                price = "closed" if frame.data.data.closed_at else frame.data.data.price
+                print(frame.data.data.line, price)
     ```
 
     After a reconnect the stream subscribes again by itself. A `plays` subscription resumes
