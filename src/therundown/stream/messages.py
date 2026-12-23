@@ -5,7 +5,8 @@ Tell them apart with `isinstance` or a `match` statement:
 ```python
 for message in stream:
     if isinstance(message, MarketPriceMessage):
-        print(message.data.event_id, message.data.line, message.data.price)
+        price = "closed" if message.data.closed_at else message.data.price
+        print(message.data.event_id, message.data.line, price)
 ```
 
 Each one also has a `type` string, which the SDK copies from the frame so that plain
