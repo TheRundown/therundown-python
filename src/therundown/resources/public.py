@@ -51,13 +51,10 @@ class Public(SyncResource):
         Args:
             sport_id: Sport ID, such as 2 for NFL, 4 for NBA or 6 for NHL. The sports
                 list returns every ID.
-            odds_format: Odds representation for REST prices. Absent or american
-                preserves the existing response. Fractional odds are reduced ratio
-                strings; decimal and probability retain each source field's
-                number/string type. Probability is a 0..1 fraction. Off-board
-                placeholders (including 0 and 0.0001), nulls and nonnumeric sentinel
-                strings stay unchanged. Numeric values with absolute value below 100 are
-                not converted. Default: american.
+            odds_format: The format of the odds: `american` (default), `decimal`,
+                `fractional` (for example `10/11`), or `probability` (from 0 to 1). An
+                empty, repeated, or unknown value returns `400`. See [which fields
+                change](https://docs.therundown.io/guides/odds-formats#what-changes).
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -101,13 +98,8 @@ class Public(SyncResource):
         Args:
             sport_id: Sport ID, such as 2 for NFL, 4 for NBA or 6 for NHL. The sports
                 list returns every ID.
-            odds_format: Odds representation for REST prices. Absent or american
-                preserves the existing response. Fractional odds are reduced ratio
-                strings; decimal and probability retain each source field's
-                number/string type. Probability is a 0..1 fraction. Off-board
-                placeholders (including 0 and 0.0001), nulls and nonnumeric sentinel
-                strings stay unchanged. Numeric values with absolute value below 100 are
-                not converted. Default: american.
+            odds_format: This route has no odds, so the format changes nothing. An
+                unknown value returns `400`. Default: american.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -152,15 +144,12 @@ class Public(SyncResource):
         Args:
             sport_id: Sport ID, such as 2 for NFL, 4 for NBA or 6 for NHL. The sports
                 list returns every ID.
-            event_id: Event ID present in the cached public schedule; letters, numbers,
-                underscore or hyphen,1 to 64 characters.
-            odds_format: Odds representation for REST prices. Absent or american
-                preserves the existing response. Fractional odds are reduced ratio
-                strings; decimal and probability retain each source field's
-                number/string type. Probability is a 0..1 fraction. Off-board
-                placeholders (including 0 and 0.0001), nulls and nonnumeric sentinel
-                strings stay unchanged. Numeric values with absolute value below 100 are
-                not converted. Default: american.
+            event_id: The `event_id` of a game in the public schedule. Letters, numbers,
+                `_`, and `-`, 64 characters at most.
+            odds_format: The format of the odds: `american` (default), `decimal`,
+                `fractional` (for example `10/11`), or `probability` (from 0 to 1). An
+                empty, repeated, or unknown value returns `400`. See [which fields
+                change](https://docs.therundown.io/guides/odds-formats#what-changes).
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -202,14 +191,9 @@ class Public(SyncResource):
         `GET /api/v2/public/tournament/{tournament}` This call needs no API key.
 
         Args:
-            tournament: Allowlisted tournament slug; currently only fifa.
-            odds_format: Odds representation for REST prices. Absent or american
-                preserves the existing response. Fractional odds are reduced ratio
-                strings; decimal and probability retain each source field's
-                number/string type. Probability is a 0..1 fraction. Off-board
-                placeholders (including 0 and 0.0001), nulls and nonnumeric sentinel
-                strings stay unchanged. Numeric values with absolute value below 100 are
-                not converted. Default: american.
+            tournament: The name of the tournament. Only `fifa` is available.
+            odds_format: This route has no odds, so the format changes nothing. An
+                unknown value returns `400`. Default: american.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -259,13 +243,10 @@ class AsyncPublic(AsyncResource):
         Args:
             sport_id: Sport ID, such as 2 for NFL, 4 for NBA or 6 for NHL. The sports
                 list returns every ID.
-            odds_format: Odds representation for REST prices. Absent or american
-                preserves the existing response. Fractional odds are reduced ratio
-                strings; decimal and probability retain each source field's
-                number/string type. Probability is a 0..1 fraction. Off-board
-                placeholders (including 0 and 0.0001), nulls and nonnumeric sentinel
-                strings stay unchanged. Numeric values with absolute value below 100 are
-                not converted. Default: american.
+            odds_format: The format of the odds: `american` (default), `decimal`,
+                `fractional` (for example `10/11`), or `probability` (from 0 to 1). An
+                empty, repeated, or unknown value returns `400`. See [which fields
+                change](https://docs.therundown.io/guides/odds-formats#what-changes).
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -309,13 +290,8 @@ class AsyncPublic(AsyncResource):
         Args:
             sport_id: Sport ID, such as 2 for NFL, 4 for NBA or 6 for NHL. The sports
                 list returns every ID.
-            odds_format: Odds representation for REST prices. Absent or american
-                preserves the existing response. Fractional odds are reduced ratio
-                strings; decimal and probability retain each source field's
-                number/string type. Probability is a 0..1 fraction. Off-board
-                placeholders (including 0 and 0.0001), nulls and nonnumeric sentinel
-                strings stay unchanged. Numeric values with absolute value below 100 are
-                not converted. Default: american.
+            odds_format: This route has no odds, so the format changes nothing. An
+                unknown value returns `400`. Default: american.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -360,15 +336,12 @@ class AsyncPublic(AsyncResource):
         Args:
             sport_id: Sport ID, such as 2 for NFL, 4 for NBA or 6 for NHL. The sports
                 list returns every ID.
-            event_id: Event ID present in the cached public schedule; letters, numbers,
-                underscore or hyphen,1 to 64 characters.
-            odds_format: Odds representation for REST prices. Absent or american
-                preserves the existing response. Fractional odds are reduced ratio
-                strings; decimal and probability retain each source field's
-                number/string type. Probability is a 0..1 fraction. Off-board
-                placeholders (including 0 and 0.0001), nulls and nonnumeric sentinel
-                strings stay unchanged. Numeric values with absolute value below 100 are
-                not converted. Default: american.
+            event_id: The `event_id` of a game in the public schedule. Letters, numbers,
+                `_`, and `-`, 64 characters at most.
+            odds_format: The format of the odds: `american` (default), `decimal`,
+                `fractional` (for example `10/11`), or `probability` (from 0 to 1). An
+                empty, repeated, or unknown value returns `400`. See [which fields
+                change](https://docs.therundown.io/guides/odds-formats#what-changes).
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -410,14 +383,9 @@ class AsyncPublic(AsyncResource):
         `GET /api/v2/public/tournament/{tournament}` This call needs no API key.
 
         Args:
-            tournament: Allowlisted tournament slug; currently only fifa.
-            odds_format: Odds representation for REST prices. Absent or american
-                preserves the existing response. Fractional odds are reduced ratio
-                strings; decimal and probability retain each source field's
-                number/string type. Probability is a 0..1 fraction. Off-board
-                placeholders (including 0 and 0.0001), nulls and nonnumeric sentinel
-                strings stay unchanged. Numeric values with absolute value below 100 are
-                not converted. Default: american.
+            tournament: The name of the tournament. Only `fifa` is available.
+            odds_format: This route has no odds, so the format changes nothing. An
+                unknown value returns `400`. Default: american.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.

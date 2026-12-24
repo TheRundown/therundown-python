@@ -48,13 +48,14 @@ class Reference(SyncResource):
         `GET /api/v2/affiliates` This call needs no API key.
 
         Args:
-            include: Optional affiliate expansions: regions and/or sports.
-                Comma-separated values or repeated include parameters are accepted.
-            sport_id: One positive sport ID. Scopes each affiliate status to that sport
-                and adds status_scope=sport. When a successful lookup has no stored row
-                for the requested sport, its scoped status defaults to healthy,
-                including for an unknown positive sport ID. This fallback does not prove
-                sport coverage. No sport row is synthesized.
+            include: `regions` adds the regions of each sportsbook, `sports` its status
+                in each sport. For both, send `include=regions,sports`.
+            sport_id: One sport ID. `status` then tells how each sportsbook is doing in
+                that sport, and each entry has `status_scope` set to `sport`. The list
+                always has all sportsbooks. `healthy` doesn't mean that a sportsbook
+                covers the sport: one without a status of its own there is `healthy`
+                too, even for a sport ID that doesn't exist. An empty value, `0`, text,
+                or more than one ID returns `400`.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -97,13 +98,14 @@ class Reference(SyncResource):
         `GET /api/v2/sportsbooks` This call needs no API key.
 
         Args:
-            include: Optional affiliate expansions: regions and/or sports.
-                Comma-separated values or repeated include parameters are accepted.
-            sport_id: One positive sport ID. Scopes each affiliate status to that sport
-                and adds status_scope=sport. When a successful lookup has no stored row
-                for the requested sport, its scoped status defaults to healthy,
-                including for an unknown positive sport ID. This fallback does not prove
-                sport coverage. No sport row is synthesized.
+            include: `regions` adds the regions of each sportsbook, `sports` its status
+                in each sport. For both, send `include=regions,sports`.
+            sport_id: One sport ID. `status` then tells how each sportsbook is doing in
+                that sport, and each entry has `status_scope` set to `sport`. The list
+                always has all sportsbooks. `healthy` doesn't mean that a sportsbook
+                covers the sport: one without a status of its own there is `healthy`
+                too, even for a sport ID that doesn't exist. An empty value, `0`, text,
+                or more than one ID returns `400`.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -184,13 +186,14 @@ class AsyncReference(AsyncResource):
         `GET /api/v2/affiliates` This call needs no API key.
 
         Args:
-            include: Optional affiliate expansions: regions and/or sports.
-                Comma-separated values or repeated include parameters are accepted.
-            sport_id: One positive sport ID. Scopes each affiliate status to that sport
-                and adds status_scope=sport. When a successful lookup has no stored row
-                for the requested sport, its scoped status defaults to healthy,
-                including for an unknown positive sport ID. This fallback does not prove
-                sport coverage. No sport row is synthesized.
+            include: `regions` adds the regions of each sportsbook, `sports` its status
+                in each sport. For both, send `include=regions,sports`.
+            sport_id: One sport ID. `status` then tells how each sportsbook is doing in
+                that sport, and each entry has `status_scope` set to `sport`. The list
+                always has all sportsbooks. `healthy` doesn't mean that a sportsbook
+                covers the sport: one without a status of its own there is `healthy`
+                too, even for a sport ID that doesn't exist. An empty value, `0`, text,
+                or more than one ID returns `400`.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -233,13 +236,14 @@ class AsyncReference(AsyncResource):
         `GET /api/v2/sportsbooks` This call needs no API key.
 
         Args:
-            include: Optional affiliate expansions: regions and/or sports.
-                Comma-separated values or repeated include parameters are accepted.
-            sport_id: One positive sport ID. Scopes each affiliate status to that sport
-                and adds status_scope=sport. When a successful lookup has no stored row
-                for the requested sport, its scoped status defaults to healthy,
-                including for an unknown positive sport ID. This fallback does not prove
-                sport coverage. No sport row is synthesized.
+            include: `regions` adds the regions of each sportsbook, `sports` its status
+                in each sport. For both, send `include=regions,sports`.
+            sport_id: One sport ID. `status` then tells how each sportsbook is doing in
+                that sport, and each entry has `status_scope` set to `sport`. The list
+                always has all sportsbooks. `healthy` doesn't mean that a sportsbook
+                covers the sport: one without a status of its own there is `healthy`
+                too, even for a sport ID that doesn't exist. An empty value, `0`, text,
+                or more than one ID returns `400`.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.

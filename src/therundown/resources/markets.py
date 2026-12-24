@@ -61,30 +61,23 @@ class Markets(SyncResource):
         `GET /api/v2/markets`
 
         Args:
-            class_: Optional comma-separated class filter. Accepted tokens: core, prop,
-                future, special. Tokens are trimmed, case-sensitive and deduplicated;
-                blank tokens are ignored. An empty or whitespace-only value is absent.
-                Values within this filter combine with OR; different filters combine
-                with AND. An unknown token returns 400.
-            family: Optional comma-separated family filter. Accepted tokens: moneyline,
-                spread, total, team_total, player_ou, winning_margin, outright_winner,
-                top_scorer, win_total, top_n_finish, make_cut, exact_result, other.
-                Tokens are trimmed, case-sensitive and deduplicated; blank tokens are
-                ignored. An empty or whitespace-only value is absent. Values combine
-                with OR, and filters combine with AND. An unknown token returns 400.
-            scope: Optional comma-separated scope filter. Accepted tokens: game, team,
-                player, competition. Tokens are trimmed, case-sensitive and
-                deduplicated; blank tokens are ignored. An empty or whitespace-only
-                value is absent. Values combine with OR, and filters combine with AND.
-                An unknown token returns 400. Definitions without a recorded scope are
-                excluded when this filter is active.
-            settlement: Optional comma-separated settlement filter. Accepted tokens:
-                event, tournament, season. Tokens are trimmed, case-sensitive and
-                deduplicated; blank tokens are ignored. An empty or whitespace-only
-                value is absent. Values combine with OR, and filters combine with AND.
-                An unknown token returns 400.
-            sport_id: One positive sport ID between 1 and 4294967295. Unknown valid IDs
-                return an empty list; invalid IDs return 400.
+            class_: Values, in lower case: `core`, `prop`, `future`, `special`. With
+                several, a market needs one of them. With a second filter, it has to
+                match both. An unknown value returns `400`.
+            family: Values, in lower case: `moneyline`, `spread`, `total`, `team_total`,
+                `player_ou`, `winning_margin`, `outright_winner`, `top_scorer`,
+                `win_total`, `top_n_finish`, `make_cut`, `exact_result`, `other`. With
+                several, a market needs one of them. With a second filter, it has to
+                match both. An unknown value returns `400`.
+            scope: Values, in lower case: `game`, `team`, `player`, `competition`. With
+                several, a market needs one of them. With a second filter, it has to
+                match both. An unknown value returns `400`. Markets without a scope are
+                left out.
+            settlement: Values, in lower case: `event`, `tournament`, `season`. With
+                several, a market needs one of them. With a second filter, it has to
+                match both. An unknown value returns `400`.
+            sport_id: One sport ID. A sport that doesn't exist returns an empty list.
+                `0`, a negative number, or text returns `400`.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -137,23 +130,20 @@ class Markets(SyncResource):
         Args:
             sport_id: Sport ID, such as 2 for NFL, 4 for NBA or 6 for NHL. The sports
                 list returns every ID.
-            date: Caller-local calendar date, formatted YYYY-MM-DD. The offset query
-                parameter sets the day boundary.
-            market_ids: Market IDs to filter. Omit or leave blank to return all
-                otherwise available market definitions. Limit 12 nonblank, trimmed
-                entries per request; duplicates count toward this limit. More than 12
-                returns HTTP 400.
-            affiliate_ids: Sportsbook/affiliate IDs to filter.
-            participant_ids: Canonical participant IDs. An absent value leaves the
-                participant filter unset; the listing parses at most 99 IDs.
-            participant_type: Participant kind filter: TYPE_TEAM, TYPE_PLAYER or
-                TYPE_RESULT. The short forms team, player and result work too. Other
-                values are treated as no type filter.
-            hide_closed_markets: Set to 1 or true to omit definitions without matching
-                open prices; omitted or other values include closed-market definitions.
-            include_counts: Set to 1 to add event_count, open_event_count and book_count
-                to each market definition. Omitted and all other values keep the legacy
-                response shape.
+            date: The day, as `YYYY-MM-DD`. `offset` sets when it begins. Without
+                `offset`, it begins at midnight UTC.
+            market_ids: Market IDs, at most 12, and a repeated ID counts each time. More
+                than 12 return `400`. Without it, you get all markets.
+            affiliate_ids: Sportsbook IDs. Lists only markets that one of them has.
+            participant_ids: Comma-separated `participant_id` values, for example of
+                players. Only the first 99 count.
+            participant_type: Only teams, players, or results: `TYPE_TEAM`,
+                `TYPE_PLAYER`, or `TYPE_RESULT`. The short forms `team`, `player`, and
+                `result` work too. Other values are ignored.
+            hide_closed_markets: Set to `true` or `1` to list only markets that have an
+                open price. Other values are ignored.
+            include_counts: Set to `1` to add `event_count`, `open_event_count`, and
+                `book_count` to each market. Other values are ignored, `true` too.
             offset: Minutes behind UTC for the date boundary. Positive in the United
                 States, negative for time zones ahead of UTC. US zone values change with
                 daylight saving time (daylight / standard), so use the value in effect
@@ -211,23 +201,20 @@ class Markets(SyncResource):
         `GET /api/v2/sports/markets/{date}`
 
         Args:
-            date: Caller-local calendar date, formatted YYYY-MM-DD. The offset query
-                parameter sets the day boundary.
-            market_ids: Market IDs to filter. Omit or leave blank to return all
-                otherwise available market definitions. Limit 12 nonblank, trimmed
-                entries per request; duplicates count toward this limit. More than 12
-                returns HTTP 400.
-            affiliate_ids: Sportsbook/affiliate IDs to filter.
-            participant_ids: Canonical participant IDs. An absent value leaves the
-                participant filter unset; the listing parses at most 99 IDs.
-            participant_type: Participant kind filter: TYPE_TEAM, TYPE_PLAYER or
-                TYPE_RESULT. The short forms team, player and result work too. Other
-                values are treated as no type filter.
-            hide_closed_markets: Set to 1 or true to omit definitions without matching
-                open prices; omitted or other values include closed-market definitions.
-            include_counts: Set to 1 to add event_count, open_event_count and book_count
-                to each market definition. Omitted and all other values keep the legacy
-                response shape.
+            date: The day, as `YYYY-MM-DD`. `offset` sets when it begins. Without
+                `offset`, it begins at midnight UTC.
+            market_ids: Market IDs, at most 12, and a repeated ID counts each time. More
+                than 12 return `400`. Without it, you get all markets.
+            affiliate_ids: Sportsbook IDs. Lists only markets that one of them has.
+            participant_ids: Comma-separated `participant_id` values, for example of
+                players. Only the first 99 count.
+            participant_type: Only teams, players, or results: `TYPE_TEAM`,
+                `TYPE_PLAYER`, or `TYPE_RESULT`. The short forms `team`, `player`, and
+                `result` work too. Other values are ignored.
+            hide_closed_markets: Set to `true` or `1` to list only markets that have an
+                open price. Other values are ignored.
+            include_counts: Set to `1` to add `event_count`, `open_event_count`, and
+                `book_count` to each market. Other values are ignored, `true` too.
             offset: Minutes behind UTC for the date boundary. Positive in the United
                 States, negative for time zones ahead of UTC. US zone values change with
                 daylight saving time (daylight / standard), so use the value in effect
@@ -287,48 +274,36 @@ class Markets(SyncResource):
         `GET /api/v2/events/{eventID}/markets`
 
         Args:
-            event_id: Canonical V2 event ID from the `event_id` field returned by event
-                endpoints.
-            odds_format: Odds representation for supported REST prices. Omit the
-                parameter or use `american` to preserve the existing American format.
-                Supported values are `american`, `decimal`, `fractional`, and
-                `probability` (a 0..1 fraction). Fractional odds are reduced ratio
-                strings. Decimal and probability values preserve the source number or
-                numeric-string type. Default: american.
-            market_ids: Optional comma-separated market IDs, trimmed with blank tokens
-                ignored. Omit or leave blank to return all market definitions available
-                for this event; this endpoint does not use the event-price endpoint's
-                default market IDs 1,2,3. At most 12 IDs are accepted; more returns HTTP
-                400.
-            participant_ids: Canonical participant IDs. An absent value leaves the
-                participant filter unset; the listing parses at most 99 IDs.
-            participant_type: Participant kind filter: TYPE_TEAM, TYPE_PLAYER or
-                TYPE_RESULT. The short forms team, player and result work too. Other
-                values are treated as no type filter.
-            affiliate_ids: Optional comma-separated affiliate IDs used to filter the
-                price rows that determine which market definitions are returned. On this
-                endpoint, 0 is an ordinary filter value, not the scores-only sentinel
-                used by selected event-odds endpoints.
-            hide_closed: Omitted, blank, or the case-insensitive exact value false
-                includes definitions with matching closed-price rows. Any other nonempty
-                value filters to currently open price rows. The value is not
-                whitespace-trimmed. This event endpoint uses hide_closed, not
-                hide_closed_markets.
-            class_: Optional comma-separated catalog class filter: core, prop, future,
-                special. Values are case-sensitive, trimmed, and blank tokens are
-                ignored. Valid values are OR-combined; class and family filters combine
-                with AND. Unknown tokens are ignored, and an all-unknown or blank filter
-                is absent. Uncatalogued markets use class=special for this filter.
-            family: Optional comma-separated catalog family filter: moneyline, spread,
-                total, team_total, player_ou, winning_margin, outright_winner,
-                top_scorer, win_total, top_n_finish, make_cut, exact_result, other.
-                Values are case-sensitive, trimmed, and blank tokens are ignored. Valid
-                values are OR-combined; class and family filters combine with AND.
-                Unknown tokens are ignored, and an all-unknown or blank filter is
-                absent.
-            include_counts: Set to 1 to add distinct matching enabled sportsbook
-                coverage in book_count. Omitted or other values keep the legacy
-                definition response.
+            event_id: The `event_id` of the game, from any list of events.
+            odds_format: The format of the odds: `american` (default), `decimal`,
+                `fractional` (for example `10/11`), or `probability` (from 0 to 1). An
+                empty, repeated, or unknown value returns `400`. See [which fields
+                change](https://docs.therundown.io/guides/odds-formats#what-changes).
+            market_ids: Market IDs, at most 12. More than 12 return `400`. Without it,
+                you get all markets of the game, not only `1,2,3`.
+            participant_ids: Comma-separated `participant_id` values, for example of
+                players. Only the first 99 count.
+            participant_type: Only teams, players, or results: `TYPE_TEAM`,
+                `TYPE_PLAYER`, or `TYPE_RESULT`. The short forms `team`, `player`, and
+                `result` work too. Other values are ignored.
+            affiliate_ids: Sportsbook IDs. Lists only markets that one of them has. `0`
+                matches no sportsbook here.
+            hide_closed: `true` lists only markets with an open price. `false` or no
+                value also lists markets whose prices are closed. Every other value,
+                such as `0` or `no`, works like `true`. On this route, the name is
+                `hide_closed`, not `hide_closed_markets`.
+            class_: Values, in lower case: `core`, `prop`, `future`, `special`. With
+                several, a market needs one of them. With a second filter, it has to
+                match both. Unknown values are ignored, and if none is left, the filter
+                has no effect. Markets that aren't classified count as `special`.
+            family: Values, in lower case: `moneyline`, `spread`, `total`, `team_total`,
+                `player_ou`, `winning_margin`, `outright_winner`, `top_scorer`,
+                `win_total`, `top_n_finish`, `make_cut`, `exact_result`, `other`. With
+                several, a market needs one of them. With a second filter, it has to
+                match both. Unknown values are ignored, and if none is left, the filter
+                has no effect.
+            include_counts: Set to `1` to add `book_count` to each market: how many
+                sportsbooks have it. Other values are ignored, `true` too.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -383,29 +358,26 @@ class Markets(SyncResource):
         `GET /api/v2/events/{eventID}/markets/history`
 
         Args:
-            event_id: Canonical V2 event ID from the `event_id` field returned by event
-                endpoints.
-            odds_format: Odds representation for supported REST prices. Omit the
-                parameter or use `american` to preserve the existing American format.
-                Supported values are `american`, `decimal`, `fractional`, and
-                `probability` (a 0..1 fraction). Fractional odds are reduced ratio
-                strings. Decimal and probability values preserve the source number or
-                numeric-string type. Default: american.
-            market_ids: Market IDs to filter. Defaults to `1,2,3`; maximum 12. Filtered
-                literally, so live IDs are not added automatically; pass `41,42,43,96`
-                for in-play history (for example `1,2,3,41,42,43,96`).
-            affiliate_ids: Optional comma-separated sportsbook ids, any number. Omitted
-                means every sportsbook your plan includes; ids your plan does not
-                include are left out. Repeated ids count once. Required with
-                `main_line=true`, where it takes 1 to 3 ids, for example `19`
-                (DraftKings), `19,23` (DraftKings and FanDuel), or `19,23,22`
-                (DraftKings, FanDuel, and BetMGM).
-            from_: Inclusive lower timestamp bound in RFC3339. Invalid timestamps are
-                ignored by the current handler; plan history/data-delay limits still
-                apply.
-            to: Inclusive upper timestamp bound in RFC3339. Invalid timestamps are
-                ignored by the current handler; plan history/data-delay limits still
-                apply.
+            event_id: The `event_id` of the game, from any list of events.
+            odds_format: The format of the odds: `american` (default), `decimal`,
+                `fractional` (for example `10/11`), or `probability` (from 0 to 1). An
+                empty, repeated, or unknown value returns `400`. See [which fields
+                change](https://docs.therundown.io/guides/odds-formats#what-changes).
+            market_ids: Market IDs, at most 12. The default is `1,2,3`. In-play IDs are
+                not added: for prices from during the game, send them too, for example
+                `1,2,3,41,42,43,96`.
+            affiliate_ids: Sportsbook IDs, any number of them. Without it, you get every
+                sportsbook in your plan. IDs outside your plan are left out, and a
+                repeated ID counts once. With `main_line=true`, it is required and takes
+                one to three IDs, for example `19,23`. If it is then missing, empty,
+                `0`, or not a number, the answer is `400` with `affiliate_ids is
+                required with main_line=true; pass 1 to 3 sportsbook ids`.
+            from_: Only rows from this time on, for example `2026-12-20T18:00:00Z`. A
+                value in another form, a plain date too, is ignored. The history window
+                and the delay of your plan still apply.
+            to: Only rows up to this time, for example `2026-12-20T23:00:00Z`. A value
+                in another form, a plain date too, is ignored. The history window and
+                the delay of your plan still apply.
             limit: Maximum rows on each page, default 1000. A value above 5000 returns
                 up to 5000 rows; zero, a negative number, or a non-numeric value uses
                 1000. Without `main_line`, the limit applies to each requested market,
@@ -413,9 +385,9 @@ class Markets(SyncResource):
                 applies to the whole response.
             cursor: Page token. Leave it out for the first page. While `meta.has_more`
                 is `true`, send the same request again with `cursor` set to
-                `meta.next_cursor` to read older rows. The token is opaque, so pass it
-                back unchanged. An invalid token, or one used with a different
-                `main_line` setting, returns HTTP 400.
+                `meta.next_cursor` to read older rows. Send the token back unchanged. A
+                wrong token, or one from a request with another `main_line` setting,
+                returns `400`.
             main_line: When `true`, return only history rows (or chart points) that were
                 the sportsbook's main line when written: `is_main_line` = true on
                 history rows, `m` = true on chart points. Sorted by time, each change of
@@ -471,29 +443,26 @@ class Markets(SyncResource):
         `GET /api/v2/events/{eventID}/markets/history`
 
         Args:
-            event_id: Canonical V2 event ID from the `event_id` field returned by event
-                endpoints.
-            odds_format: Odds representation for supported REST prices. Omit the
-                parameter or use `american` to preserve the existing American format.
-                Supported values are `american`, `decimal`, `fractional`, and
-                `probability` (a 0..1 fraction). Fractional odds are reduced ratio
-                strings. Decimal and probability values preserve the source number or
-                numeric-string type. Default: american.
-            market_ids: Market IDs to filter. Defaults to `1,2,3`; maximum 12. Filtered
-                literally, so live IDs are not added automatically; pass `41,42,43,96`
-                for in-play history (for example `1,2,3,41,42,43,96`).
-            affiliate_ids: Optional comma-separated sportsbook ids, any number. Omitted
-                means every sportsbook your plan includes; ids your plan does not
-                include are left out. Repeated ids count once. Required with
-                `main_line=true`, where it takes 1 to 3 ids, for example `19`
-                (DraftKings), `19,23` (DraftKings and FanDuel), or `19,23,22`
-                (DraftKings, FanDuel, and BetMGM).
-            from_: Inclusive lower timestamp bound in RFC3339. Invalid timestamps are
-                ignored by the current handler; plan history/data-delay limits still
-                apply.
-            to: Inclusive upper timestamp bound in RFC3339. Invalid timestamps are
-                ignored by the current handler; plan history/data-delay limits still
-                apply.
+            event_id: The `event_id` of the game, from any list of events.
+            odds_format: The format of the odds: `american` (default), `decimal`,
+                `fractional` (for example `10/11`), or `probability` (from 0 to 1). An
+                empty, repeated, or unknown value returns `400`. See [which fields
+                change](https://docs.therundown.io/guides/odds-formats#what-changes).
+            market_ids: Market IDs, at most 12. The default is `1,2,3`. In-play IDs are
+                not added: for prices from during the game, send them too, for example
+                `1,2,3,41,42,43,96`.
+            affiliate_ids: Sportsbook IDs, any number of them. Without it, you get every
+                sportsbook in your plan. IDs outside your plan are left out, and a
+                repeated ID counts once. With `main_line=true`, it is required and takes
+                one to three IDs, for example `19,23`. If it is then missing, empty,
+                `0`, or not a number, the answer is `400` with `affiliate_ids is
+                required with main_line=true; pass 1 to 3 sportsbook ids`.
+            from_: Only rows from this time on, for example `2026-12-20T18:00:00Z`. A
+                value in another form, a plain date too, is ignored. The history window
+                and the delay of your plan still apply.
+            to: Only rows up to this time, for example `2026-12-20T23:00:00Z`. A value
+                in another form, a plain date too, is ignored. The history window and
+                the delay of your plan still apply.
             limit: Maximum rows on each page, default 1000. A value above 5000 returns
                 up to 5000 rows; zero, a negative number, or a non-numeric value uses
                 1000. Without `main_line`, the limit applies to each requested market,
@@ -501,9 +470,9 @@ class Markets(SyncResource):
                 applies to the whole response.
             cursor: Page token. Leave it out for the first page. While `meta.has_more`
                 is `true`, send the same request again with `cursor` set to
-                `meta.next_cursor` to read older rows. The token is opaque, so pass it
-                back unchanged. An invalid token, or one used with a different
-                `main_line` setting, returns HTTP 400.
+                `meta.next_cursor` to read older rows. Send the token back unchanged. A
+                wrong token, or one from a request with another `main_line` setting,
+                returns `400`.
             main_line: When `true`, return only history rows (or chart points) that were
                 the sportsbook's main line when written: `is_main_line` = true on
                 history rows, `m` = true on chart points. Sorted by time, each change of
@@ -549,32 +518,29 @@ class Markets(SyncResource):
     ) -> APIResult[OpeningPricesResponse]:
         """Get opening prices for an event's markets.
 
-        Get opening prices for an event's markets Authenticate server-side using
-        X-TheRundown-Key, or the legacy key query parameter. Availability,
-        bookmaker/period filters, history depth and data delay follow the API key's
-        plan. Historical data requires Starter or higher and is constrained by the
-        plan's history window. Returned events, score/state objects and odds cells are
-        metered; use X-Datapoints and X-Datapoints-Breakdown for the actual response
-        total.
+        Returns the first recorded price of every line of an event, alternate lines
+        included, but not which one was the main line. The spread of one NBA game at one
+        sportsbook alone can have nearly 100 prices. For the moneyline, spread and total
+        that a sportsbook opened with, use [`GET
+        /api/v1/sports/{sportID}/openers/{date}`](https://docs.therundown.io/guides/historical-odds#the-opening-and-closing-spread-and-total).
+        Authenticate server-side using X-TheRundown-Key, or the legacy key query
+        parameter.
 
         `GET /api/v2/events/{eventID}/markets/opening`
 
         Args:
-            event_id: Canonical V2 event ID from the `event_id` field returned by event
-                endpoints.
-            odds_format: Odds representation for supported REST prices. Omit the
-                parameter or use `american` to preserve the existing American format.
-                Supported values are `american`, `decimal`, `fractional`, and
-                `probability` (a 0..1 fraction). Fractional odds are reduced ratio
-                strings. Decimal and probability values preserve the source number or
-                numeric-string type. Default: american.
-            market_ids: Market IDs, up to 12. Omit or leave blank for the default
-                `1,2,3`; this endpoint does not use the sport-aware `1,2,3,563` default
-                of the event price endpoints. More than 12 returns HTTP 400.
-            affiliate_ids: Sportsbook/affiliate IDs to filter. Common values include
-                DraftKings (19), FanDuel (23), BetMGM (22), BookMaker (7), BetCRIS (9),
-                Pinnacle (3), Polymarket US (31), Circa Sports (32), Bet105 (33), and
-                Heritage Sports (34). Availability varies by sport and market.
+            event_id: The `event_id` of the game, from any list of events.
+            odds_format: The format of the odds: `american` (default), `decimal`,
+                `fractional` (for example `10/11`), or `probability` (from 0 to 1). An
+                empty, repeated, or unknown value returns `400`. See [which fields
+                change](https://docs.therundown.io/guides/odds-formats#what-changes).
+            market_ids: Market IDs, at most 12. More than 12 return `400`. The default
+                is `1,2,3`, also for soccer and the NHL.
+            affiliate_ids: Comma-separated [sportsbook
+                IDs](https://docs.therundown.io/reference/sportsbooks), for example
+                `19,23` for DraftKings and FanDuel. In V2 lists of events, single
+                events, and their opening and closing lines, `0` returns games and
+                scores without prices.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -624,31 +590,29 @@ class Markets(SyncResource):
         `GET /api/v2/events/{eventID}/markets/{marketID}/history`
 
         Args:
-            event_id: Canonical V2 event ID from the `event_id` field returned by event
-                endpoints.
+            event_id: The `event_id` of the game, from any list of events.
             market_id: Market ID.
-            odds_format: Odds representation for supported REST prices. Omit the
-                parameter or use `american` to preserve the existing American format.
-                Supported values are `american`, `decimal`, `fractional`, and
-                `probability` (a 0..1 fraction). Fractional odds are reduced ratio
-                strings. Decimal and probability values preserve the source number or
-                numeric-string type. Default: american.
-            participant_id: Filter by the public canonical `participant_id` returned by
-                `GET /api/v2/markets/participants` for this event and market. For totals
-                (market `3`), use the discovered `TYPE_RESULT` Over or Under participant
-                ID; do not substitute the participant record `id`.
-            affiliate_ids: Sportsbook/affiliate IDs to filter. Common values include
-                DraftKings (19), FanDuel (23), BetMGM (22), BookMaker (7), BetCRIS (9),
-                Pinnacle (3), Polymarket US (31), Circa Sports (32), Bet105 (33), and
-                Heritage Sports (34). Availability varies by sport and market.
+            odds_format: The format of the odds: `american` (default), `decimal`,
+                `fractional` (for example `10/11`), or `probability` (from 0 to 1). An
+                empty, repeated, or unknown value returns `400`. See [which fields
+                change](https://docs.therundown.io/guides/odds-formats#what-changes).
+            participant_id: Only this participant, by its `participant_id` from `GET
+                /api/v2/markets/participants`, not by the `id` there. For a total
+                (market `3`), it is the ID of Over or of Under.
+            affiliate_ids: Comma-separated [sportsbook
+                IDs](https://docs.therundown.io/reference/sportsbooks), for example
+                `19,23` for DraftKings and FanDuel. In V2 lists of events, single
+                events, and their opening and closing lines, `0` returns games and
+                scores without prices.
             line: Exact line to match. Positive spreads need their plus sign, such as
-                `+3.5`. If you write the URL yourself, send that as `%2B3.5`.
-            from_: Inclusive lower timestamp bound in RFC3339. Invalid timestamps are
-                ignored by the current handler; plan history/data-delay limits still
-                apply.
-            to: Inclusive upper timestamp bound in RFC3339. Invalid timestamps are
-                ignored by the current handler; plan history/data-delay limits still
-                apply.
+                `+3.5`, and a pick'em is `+0`. If you write the URL yourself, send that
+                as `%2B3.5` or `%2B0`.
+            from_: Only rows from this time on, for example `2026-12-20T18:00:00Z`. A
+                value in another form, a plain date too, is ignored. The history window
+                and the delay of your plan still apply.
+            to: Only rows up to this time, for example `2026-12-20T23:00:00Z`. A value
+                in another form, a plain date too, is ignored. The history window and
+                the delay of your plan still apply.
             limit: Maximum points across all returned sportsbooks, default 1000. A value
                 above 5000 returns up to 5000 points; zero, a negative number, or a
                 non-numeric value uses 1000.
@@ -710,27 +674,26 @@ class Markets(SyncResource):
         Args:
             market_line_price_ids: Market line price IDs (max 50). A missing list, more
                 than 50 entries, or any non-numeric or empty entry returns HTTP 400.
-            odds_format: Odds representation for supported REST prices. Omit the
-                parameter or use `american` to preserve the existing American format.
-                Supported values are `american`, `decimal`, `fractional`, and
-                `probability` (a 0..1 fraction). Fractional odds are reduced ratio
-                strings. Decimal and probability values preserve the source number or
-                numeric-string type. Default: american.
-            from_: Inclusive lower timestamp bound in RFC3339. Invalid timestamps are
-                ignored by the current handler; plan history/data-delay limits still
-                apply.
-            to: Inclusive upper timestamp bound in RFC3339. Invalid timestamps are
-                ignored by the current handler; plan history/data-delay limits still
-                apply.
+            odds_format: The format of the odds: `american` (default), `decimal`,
+                `fractional` (for example `10/11`), or `probability` (from 0 to 1). An
+                empty, repeated, or unknown value returns `400`. See [which fields
+                change](https://docs.therundown.io/guides/odds-formats#what-changes).
+            from_: Only rows from this time on, for example `2026-12-20T18:00:00Z`. A
+                value in another form, a plain date too, is ignored. The history window
+                and the delay of your plan still apply.
+            to: Only rows up to this time, for example `2026-12-20T23:00:00Z`. A value
+                in another form, a plain date too, is ignored. The history window and
+                the delay of your plan still apply.
             limit: Maximum rows across all requested IDs, newest first, default 1000. A
                 value above 5000 returns up to 5000 rows; zero, a negative number, or a
                 non-numeric value uses 1000. This route has no paging and its
                 `meta.has_more` is always `false`: when `meta.count` equals your limit,
                 use `from` and `to` to read the older rows.
-            affiliate_ids: Sportsbook/affiliate IDs to filter. Common values include
-                DraftKings (19), FanDuel (23), BetMGM (22), BookMaker (7), BetCRIS (9),
-                Pinnacle (3), Polymarket US (31), Circa Sports (32), Bet105 (33), and
-                Heritage Sports (34). Availability varies by sport and market.
+            affiliate_ids: Comma-separated [sportsbook
+                IDs](https://docs.therundown.io/reference/sportsbooks), for example
+                `19,23` for DraftKings and FanDuel. In V2 lists of events, single
+                events, and their opening and closing lines, `0` returns games and
+                scores without prices.
             main_line: When `true`, return only history rows (or chart points) that were
                 the sportsbook's main line when written: `is_main_line` = true on
                 history rows, `m` = true on chart points. Sorted by time, each change of
@@ -783,13 +746,13 @@ class Markets(SyncResource):
         `GET /api/v2/markets/participants`
 
         Args:
-            event_id: Canonical V2 event ID that scopes participant discovery.
+            event_id: The `event_id` of the game, from any list of events. Required.
             market_ids: Market IDs. Defaults to `1,2,3` when omitted.
-            participant_ids: Canonical participant IDs. An absent value leaves the
-                participant filter unset; the listing parses at most 99 IDs.
-            participant_type: Participant kind filter: TYPE_TEAM, TYPE_PLAYER or
-                TYPE_RESULT. The short forms team, player and result work too. Other
-                values are treated as no type filter.
+            participant_ids: Comma-separated `participant_id` values, for example of
+                players. Only the first 99 count.
+            participant_type: Only teams, players, or results: `TYPE_TEAM`,
+                `TYPE_PLAYER`, or `TYPE_RESULT`. The short forms `team`, `player`, and
+                `result` work too. Other values are ignored.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -840,33 +803,33 @@ class Markets(SyncResource):
         `GET /api/v2/markets/delta`
 
         Args:
-            last_id: Return changes with ID greater than this value. On known zero-delay
-                access, obtain a positive whole-integer initial cursor from
-                `meta.delta_last_id` in a scoped v2 events snapshot that explicitly
-                reports `X-Data-Delay-Seconds: 0`. Older cursors are not rejected for
-                age; keep polling while `meta.has_more` is `true`. Do not use `0` as a
-                fallback.
-            odds_format: Odds representation for supported REST prices. Omit the
-                parameter or use `american` to preserve the existing American format.
-                Supported values are `american`, `decimal`, `fractional`, and
-                `probability` (a 0..1 fraction). Fractional odds are reduced ratio
-                strings. Decimal and probability values preserve the source number or
-                numeric-string type. Default: american.
-            sport_id: Filter by sport ID. A non-integer value returns HTTP 400. With
-                `market_ids` omitted, the sport also selects the default market set.
-            affiliate_ids: Sportsbook/affiliate IDs to filter. Common values include
-                DraftKings (19), FanDuel (23), BetMGM (22), BookMaker (7), BetCRIS (9),
-                Pinnacle (3), Polymarket US (31), Circa Sports (32), Bet105 (33), and
-                Heritage Sports (34). Availability varies by sport and market.
-            market_ids: Literal comma-separated market-ID filter, up to 12 IDs; more
-                returns HTTP 400. Omit it for the default `1,2,3`, or `1,2,3,563` for
-                soccer leagues and NHL when `sport_id` is set; the default does not add
-                in-play IDs. To poll full-game core updates before and during play,
-                include `1,2,3,41,42,43`; event snapshots expand `1,2,3` to include the
-                in-play IDs.
-            event_id: Filter by event ID.
-            limit: Maximum returned delta rows. Default 1000; invalid or nonpositive
-                values use 1000 and values above 5000 are capped.
+            last_id: Required. You get the changes after this ID. To begin, take
+                `meta.delta_last_id` from a V2 list of events whose response has the
+                header `X-Data-Delay-Seconds: 0`. After that, always send the one from
+                the last answer. While `meta.has_more` is `true`, there is more to read,
+                even after an empty answer. An ID never gets too old. Do not begin with
+                `0`.
+            odds_format: The format of the odds: `american` (default), `decimal`,
+                `fractional` (for example `10/11`), or `probability` (from 0 to 1). An
+                empty, repeated, or unknown value returns `400`. See [which fields
+                change](https://docs.therundown.io/guides/odds-formats#what-changes).
+            sport_id: One sport ID. Without it, you get the changes of all sports. Text,
+                or a list such as `2,4`, returns `400`, and `sport_ids` has no effect
+                here. Without `market_ids`, the sport also decides which markets you
+                get.
+            affiliate_ids: Comma-separated [sportsbook
+                IDs](https://docs.therundown.io/reference/sportsbooks), for example
+                `19,23` for DraftKings and FanDuel. In V2 lists of events, single
+                events, and their opening and closing lines, `0` returns games and
+                scores without prices.
+            market_ids: Market IDs, at most 12. More than 12 return `400`. The default
+                is `1,2,3`, and with the `sport_id` of a soccer league or the NHL
+                `1,2,3,563`. Unlike lists of events, this route adds no in-play IDs. For
+                the full game before and during play, send `1,2,3,41,42,43`.
+            event_id: Only changes of this game, by its `event_id`.
+            limit: How many changes to return, 1000 by default. A value above 5000
+                counts as 5000. A value below 1, or one that isn't a whole number,
+                counts as 1000.
             affiliate_visibility_token: The `meta.affiliate_visibility_token` from the
                 response that gave you your starting cursor. Send it on every poll. It
                 identifies the set of sportsbooks that were available at that time.
@@ -930,30 +893,23 @@ class AsyncMarkets(AsyncResource):
         `GET /api/v2/markets`
 
         Args:
-            class_: Optional comma-separated class filter. Accepted tokens: core, prop,
-                future, special. Tokens are trimmed, case-sensitive and deduplicated;
-                blank tokens are ignored. An empty or whitespace-only value is absent.
-                Values within this filter combine with OR; different filters combine
-                with AND. An unknown token returns 400.
-            family: Optional comma-separated family filter. Accepted tokens: moneyline,
-                spread, total, team_total, player_ou, winning_margin, outright_winner,
-                top_scorer, win_total, top_n_finish, make_cut, exact_result, other.
-                Tokens are trimmed, case-sensitive and deduplicated; blank tokens are
-                ignored. An empty or whitespace-only value is absent. Values combine
-                with OR, and filters combine with AND. An unknown token returns 400.
-            scope: Optional comma-separated scope filter. Accepted tokens: game, team,
-                player, competition. Tokens are trimmed, case-sensitive and
-                deduplicated; blank tokens are ignored. An empty or whitespace-only
-                value is absent. Values combine with OR, and filters combine with AND.
-                An unknown token returns 400. Definitions without a recorded scope are
-                excluded when this filter is active.
-            settlement: Optional comma-separated settlement filter. Accepted tokens:
-                event, tournament, season. Tokens are trimmed, case-sensitive and
-                deduplicated; blank tokens are ignored. An empty or whitespace-only
-                value is absent. Values combine with OR, and filters combine with AND.
-                An unknown token returns 400.
-            sport_id: One positive sport ID between 1 and 4294967295. Unknown valid IDs
-                return an empty list; invalid IDs return 400.
+            class_: Values, in lower case: `core`, `prop`, `future`, `special`. With
+                several, a market needs one of them. With a second filter, it has to
+                match both. An unknown value returns `400`.
+            family: Values, in lower case: `moneyline`, `spread`, `total`, `team_total`,
+                `player_ou`, `winning_margin`, `outright_winner`, `top_scorer`,
+                `win_total`, `top_n_finish`, `make_cut`, `exact_result`, `other`. With
+                several, a market needs one of them. With a second filter, it has to
+                match both. An unknown value returns `400`.
+            scope: Values, in lower case: `game`, `team`, `player`, `competition`. With
+                several, a market needs one of them. With a second filter, it has to
+                match both. An unknown value returns `400`. Markets without a scope are
+                left out.
+            settlement: Values, in lower case: `event`, `tournament`, `season`. With
+                several, a market needs one of them. With a second filter, it has to
+                match both. An unknown value returns `400`.
+            sport_id: One sport ID. A sport that doesn't exist returns an empty list.
+                `0`, a negative number, or text returns `400`.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -1006,23 +962,20 @@ class AsyncMarkets(AsyncResource):
         Args:
             sport_id: Sport ID, such as 2 for NFL, 4 for NBA or 6 for NHL. The sports
                 list returns every ID.
-            date: Caller-local calendar date, formatted YYYY-MM-DD. The offset query
-                parameter sets the day boundary.
-            market_ids: Market IDs to filter. Omit or leave blank to return all
-                otherwise available market definitions. Limit 12 nonblank, trimmed
-                entries per request; duplicates count toward this limit. More than 12
-                returns HTTP 400.
-            affiliate_ids: Sportsbook/affiliate IDs to filter.
-            participant_ids: Canonical participant IDs. An absent value leaves the
-                participant filter unset; the listing parses at most 99 IDs.
-            participant_type: Participant kind filter: TYPE_TEAM, TYPE_PLAYER or
-                TYPE_RESULT. The short forms team, player and result work too. Other
-                values are treated as no type filter.
-            hide_closed_markets: Set to 1 or true to omit definitions without matching
-                open prices; omitted or other values include closed-market definitions.
-            include_counts: Set to 1 to add event_count, open_event_count and book_count
-                to each market definition. Omitted and all other values keep the legacy
-                response shape.
+            date: The day, as `YYYY-MM-DD`. `offset` sets when it begins. Without
+                `offset`, it begins at midnight UTC.
+            market_ids: Market IDs, at most 12, and a repeated ID counts each time. More
+                than 12 return `400`. Without it, you get all markets.
+            affiliate_ids: Sportsbook IDs. Lists only markets that one of them has.
+            participant_ids: Comma-separated `participant_id` values, for example of
+                players. Only the first 99 count.
+            participant_type: Only teams, players, or results: `TYPE_TEAM`,
+                `TYPE_PLAYER`, or `TYPE_RESULT`. The short forms `team`, `player`, and
+                `result` work too. Other values are ignored.
+            hide_closed_markets: Set to `true` or `1` to list only markets that have an
+                open price. Other values are ignored.
+            include_counts: Set to `1` to add `event_count`, `open_event_count`, and
+                `book_count` to each market. Other values are ignored, `true` too.
             offset: Minutes behind UTC for the date boundary. Positive in the United
                 States, negative for time zones ahead of UTC. US zone values change with
                 daylight saving time (daylight / standard), so use the value in effect
@@ -1080,23 +1033,20 @@ class AsyncMarkets(AsyncResource):
         `GET /api/v2/sports/markets/{date}`
 
         Args:
-            date: Caller-local calendar date, formatted YYYY-MM-DD. The offset query
-                parameter sets the day boundary.
-            market_ids: Market IDs to filter. Omit or leave blank to return all
-                otherwise available market definitions. Limit 12 nonblank, trimmed
-                entries per request; duplicates count toward this limit. More than 12
-                returns HTTP 400.
-            affiliate_ids: Sportsbook/affiliate IDs to filter.
-            participant_ids: Canonical participant IDs. An absent value leaves the
-                participant filter unset; the listing parses at most 99 IDs.
-            participant_type: Participant kind filter: TYPE_TEAM, TYPE_PLAYER or
-                TYPE_RESULT. The short forms team, player and result work too. Other
-                values are treated as no type filter.
-            hide_closed_markets: Set to 1 or true to omit definitions without matching
-                open prices; omitted or other values include closed-market definitions.
-            include_counts: Set to 1 to add event_count, open_event_count and book_count
-                to each market definition. Omitted and all other values keep the legacy
-                response shape.
+            date: The day, as `YYYY-MM-DD`. `offset` sets when it begins. Without
+                `offset`, it begins at midnight UTC.
+            market_ids: Market IDs, at most 12, and a repeated ID counts each time. More
+                than 12 return `400`. Without it, you get all markets.
+            affiliate_ids: Sportsbook IDs. Lists only markets that one of them has.
+            participant_ids: Comma-separated `participant_id` values, for example of
+                players. Only the first 99 count.
+            participant_type: Only teams, players, or results: `TYPE_TEAM`,
+                `TYPE_PLAYER`, or `TYPE_RESULT`. The short forms `team`, `player`, and
+                `result` work too. Other values are ignored.
+            hide_closed_markets: Set to `true` or `1` to list only markets that have an
+                open price. Other values are ignored.
+            include_counts: Set to `1` to add `event_count`, `open_event_count`, and
+                `book_count` to each market. Other values are ignored, `true` too.
             offset: Minutes behind UTC for the date boundary. Positive in the United
                 States, negative for time zones ahead of UTC. US zone values change with
                 daylight saving time (daylight / standard), so use the value in effect
@@ -1156,48 +1106,36 @@ class AsyncMarkets(AsyncResource):
         `GET /api/v2/events/{eventID}/markets`
 
         Args:
-            event_id: Canonical V2 event ID from the `event_id` field returned by event
-                endpoints.
-            odds_format: Odds representation for supported REST prices. Omit the
-                parameter or use `american` to preserve the existing American format.
-                Supported values are `american`, `decimal`, `fractional`, and
-                `probability` (a 0..1 fraction). Fractional odds are reduced ratio
-                strings. Decimal and probability values preserve the source number or
-                numeric-string type. Default: american.
-            market_ids: Optional comma-separated market IDs, trimmed with blank tokens
-                ignored. Omit or leave blank to return all market definitions available
-                for this event; this endpoint does not use the event-price endpoint's
-                default market IDs 1,2,3. At most 12 IDs are accepted; more returns HTTP
-                400.
-            participant_ids: Canonical participant IDs. An absent value leaves the
-                participant filter unset; the listing parses at most 99 IDs.
-            participant_type: Participant kind filter: TYPE_TEAM, TYPE_PLAYER or
-                TYPE_RESULT. The short forms team, player and result work too. Other
-                values are treated as no type filter.
-            affiliate_ids: Optional comma-separated affiliate IDs used to filter the
-                price rows that determine which market definitions are returned. On this
-                endpoint, 0 is an ordinary filter value, not the scores-only sentinel
-                used by selected event-odds endpoints.
-            hide_closed: Omitted, blank, or the case-insensitive exact value false
-                includes definitions with matching closed-price rows. Any other nonempty
-                value filters to currently open price rows. The value is not
-                whitespace-trimmed. This event endpoint uses hide_closed, not
-                hide_closed_markets.
-            class_: Optional comma-separated catalog class filter: core, prop, future,
-                special. Values are case-sensitive, trimmed, and blank tokens are
-                ignored. Valid values are OR-combined; class and family filters combine
-                with AND. Unknown tokens are ignored, and an all-unknown or blank filter
-                is absent. Uncatalogued markets use class=special for this filter.
-            family: Optional comma-separated catalog family filter: moneyline, spread,
-                total, team_total, player_ou, winning_margin, outright_winner,
-                top_scorer, win_total, top_n_finish, make_cut, exact_result, other.
-                Values are case-sensitive, trimmed, and blank tokens are ignored. Valid
-                values are OR-combined; class and family filters combine with AND.
-                Unknown tokens are ignored, and an all-unknown or blank filter is
-                absent.
-            include_counts: Set to 1 to add distinct matching enabled sportsbook
-                coverage in book_count. Omitted or other values keep the legacy
-                definition response.
+            event_id: The `event_id` of the game, from any list of events.
+            odds_format: The format of the odds: `american` (default), `decimal`,
+                `fractional` (for example `10/11`), or `probability` (from 0 to 1). An
+                empty, repeated, or unknown value returns `400`. See [which fields
+                change](https://docs.therundown.io/guides/odds-formats#what-changes).
+            market_ids: Market IDs, at most 12. More than 12 return `400`. Without it,
+                you get all markets of the game, not only `1,2,3`.
+            participant_ids: Comma-separated `participant_id` values, for example of
+                players. Only the first 99 count.
+            participant_type: Only teams, players, or results: `TYPE_TEAM`,
+                `TYPE_PLAYER`, or `TYPE_RESULT`. The short forms `team`, `player`, and
+                `result` work too. Other values are ignored.
+            affiliate_ids: Sportsbook IDs. Lists only markets that one of them has. `0`
+                matches no sportsbook here.
+            hide_closed: `true` lists only markets with an open price. `false` or no
+                value also lists markets whose prices are closed. Every other value,
+                such as `0` or `no`, works like `true`. On this route, the name is
+                `hide_closed`, not `hide_closed_markets`.
+            class_: Values, in lower case: `core`, `prop`, `future`, `special`. With
+                several, a market needs one of them. With a second filter, it has to
+                match both. Unknown values are ignored, and if none is left, the filter
+                has no effect. Markets that aren't classified count as `special`.
+            family: Values, in lower case: `moneyline`, `spread`, `total`, `team_total`,
+                `player_ou`, `winning_margin`, `outright_winner`, `top_scorer`,
+                `win_total`, `top_n_finish`, `make_cut`, `exact_result`, `other`. With
+                several, a market needs one of them. With a second filter, it has to
+                match both. Unknown values are ignored, and if none is left, the filter
+                has no effect.
+            include_counts: Set to `1` to add `book_count` to each market: how many
+                sportsbooks have it. Other values are ignored, `true` too.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -1252,29 +1190,26 @@ class AsyncMarkets(AsyncResource):
         `GET /api/v2/events/{eventID}/markets/history`
 
         Args:
-            event_id: Canonical V2 event ID from the `event_id` field returned by event
-                endpoints.
-            odds_format: Odds representation for supported REST prices. Omit the
-                parameter or use `american` to preserve the existing American format.
-                Supported values are `american`, `decimal`, `fractional`, and
-                `probability` (a 0..1 fraction). Fractional odds are reduced ratio
-                strings. Decimal and probability values preserve the source number or
-                numeric-string type. Default: american.
-            market_ids: Market IDs to filter. Defaults to `1,2,3`; maximum 12. Filtered
-                literally, so live IDs are not added automatically; pass `41,42,43,96`
-                for in-play history (for example `1,2,3,41,42,43,96`).
-            affiliate_ids: Optional comma-separated sportsbook ids, any number. Omitted
-                means every sportsbook your plan includes; ids your plan does not
-                include are left out. Repeated ids count once. Required with
-                `main_line=true`, where it takes 1 to 3 ids, for example `19`
-                (DraftKings), `19,23` (DraftKings and FanDuel), or `19,23,22`
-                (DraftKings, FanDuel, and BetMGM).
-            from_: Inclusive lower timestamp bound in RFC3339. Invalid timestamps are
-                ignored by the current handler; plan history/data-delay limits still
-                apply.
-            to: Inclusive upper timestamp bound in RFC3339. Invalid timestamps are
-                ignored by the current handler; plan history/data-delay limits still
-                apply.
+            event_id: The `event_id` of the game, from any list of events.
+            odds_format: The format of the odds: `american` (default), `decimal`,
+                `fractional` (for example `10/11`), or `probability` (from 0 to 1). An
+                empty, repeated, or unknown value returns `400`. See [which fields
+                change](https://docs.therundown.io/guides/odds-formats#what-changes).
+            market_ids: Market IDs, at most 12. The default is `1,2,3`. In-play IDs are
+                not added: for prices from during the game, send them too, for example
+                `1,2,3,41,42,43,96`.
+            affiliate_ids: Sportsbook IDs, any number of them. Without it, you get every
+                sportsbook in your plan. IDs outside your plan are left out, and a
+                repeated ID counts once. With `main_line=true`, it is required and takes
+                one to three IDs, for example `19,23`. If it is then missing, empty,
+                `0`, or not a number, the answer is `400` with `affiliate_ids is
+                required with main_line=true; pass 1 to 3 sportsbook ids`.
+            from_: Only rows from this time on, for example `2026-12-20T18:00:00Z`. A
+                value in another form, a plain date too, is ignored. The history window
+                and the delay of your plan still apply.
+            to: Only rows up to this time, for example `2026-12-20T23:00:00Z`. A value
+                in another form, a plain date too, is ignored. The history window and
+                the delay of your plan still apply.
             limit: Maximum rows on each page, default 1000. A value above 5000 returns
                 up to 5000 rows; zero, a negative number, or a non-numeric value uses
                 1000. Without `main_line`, the limit applies to each requested market,
@@ -1282,9 +1217,9 @@ class AsyncMarkets(AsyncResource):
                 applies to the whole response.
             cursor: Page token. Leave it out for the first page. While `meta.has_more`
                 is `true`, send the same request again with `cursor` set to
-                `meta.next_cursor` to read older rows. The token is opaque, so pass it
-                back unchanged. An invalid token, or one used with a different
-                `main_line` setting, returns HTTP 400.
+                `meta.next_cursor` to read older rows. Send the token back unchanged. A
+                wrong token, or one from a request with another `main_line` setting,
+                returns `400`.
             main_line: When `true`, return only history rows (or chart points) that were
                 the sportsbook's main line when written: `is_main_line` = true on
                 history rows, `m` = true on chart points. Sorted by time, each change of
@@ -1340,29 +1275,26 @@ class AsyncMarkets(AsyncResource):
         `GET /api/v2/events/{eventID}/markets/history`
 
         Args:
-            event_id: Canonical V2 event ID from the `event_id` field returned by event
-                endpoints.
-            odds_format: Odds representation for supported REST prices. Omit the
-                parameter or use `american` to preserve the existing American format.
-                Supported values are `american`, `decimal`, `fractional`, and
-                `probability` (a 0..1 fraction). Fractional odds are reduced ratio
-                strings. Decimal and probability values preserve the source number or
-                numeric-string type. Default: american.
-            market_ids: Market IDs to filter. Defaults to `1,2,3`; maximum 12. Filtered
-                literally, so live IDs are not added automatically; pass `41,42,43,96`
-                for in-play history (for example `1,2,3,41,42,43,96`).
-            affiliate_ids: Optional comma-separated sportsbook ids, any number. Omitted
-                means every sportsbook your plan includes; ids your plan does not
-                include are left out. Repeated ids count once. Required with
-                `main_line=true`, where it takes 1 to 3 ids, for example `19`
-                (DraftKings), `19,23` (DraftKings and FanDuel), or `19,23,22`
-                (DraftKings, FanDuel, and BetMGM).
-            from_: Inclusive lower timestamp bound in RFC3339. Invalid timestamps are
-                ignored by the current handler; plan history/data-delay limits still
-                apply.
-            to: Inclusive upper timestamp bound in RFC3339. Invalid timestamps are
-                ignored by the current handler; plan history/data-delay limits still
-                apply.
+            event_id: The `event_id` of the game, from any list of events.
+            odds_format: The format of the odds: `american` (default), `decimal`,
+                `fractional` (for example `10/11`), or `probability` (from 0 to 1). An
+                empty, repeated, or unknown value returns `400`. See [which fields
+                change](https://docs.therundown.io/guides/odds-formats#what-changes).
+            market_ids: Market IDs, at most 12. The default is `1,2,3`. In-play IDs are
+                not added: for prices from during the game, send them too, for example
+                `1,2,3,41,42,43,96`.
+            affiliate_ids: Sportsbook IDs, any number of them. Without it, you get every
+                sportsbook in your plan. IDs outside your plan are left out, and a
+                repeated ID counts once. With `main_line=true`, it is required and takes
+                one to three IDs, for example `19,23`. If it is then missing, empty,
+                `0`, or not a number, the answer is `400` with `affiliate_ids is
+                required with main_line=true; pass 1 to 3 sportsbook ids`.
+            from_: Only rows from this time on, for example `2026-12-20T18:00:00Z`. A
+                value in another form, a plain date too, is ignored. The history window
+                and the delay of your plan still apply.
+            to: Only rows up to this time, for example `2026-12-20T23:00:00Z`. A value
+                in another form, a plain date too, is ignored. The history window and
+                the delay of your plan still apply.
             limit: Maximum rows on each page, default 1000. A value above 5000 returns
                 up to 5000 rows; zero, a negative number, or a non-numeric value uses
                 1000. Without `main_line`, the limit applies to each requested market,
@@ -1370,9 +1302,9 @@ class AsyncMarkets(AsyncResource):
                 applies to the whole response.
             cursor: Page token. Leave it out for the first page. While `meta.has_more`
                 is `true`, send the same request again with `cursor` set to
-                `meta.next_cursor` to read older rows. The token is opaque, so pass it
-                back unchanged. An invalid token, or one used with a different
-                `main_line` setting, returns HTTP 400.
+                `meta.next_cursor` to read older rows. Send the token back unchanged. A
+                wrong token, or one from a request with another `main_line` setting,
+                returns `400`.
             main_line: When `true`, return only history rows (or chart points) that were
                 the sportsbook's main line when written: `is_main_line` = true on
                 history rows, `m` = true on chart points. Sorted by time, each change of
@@ -1418,32 +1350,29 @@ class AsyncMarkets(AsyncResource):
     ) -> APIResult[OpeningPricesResponse]:
         """Get opening prices for an event's markets.
 
-        Get opening prices for an event's markets Authenticate server-side using
-        X-TheRundown-Key, or the legacy key query parameter. Availability,
-        bookmaker/period filters, history depth and data delay follow the API key's
-        plan. Historical data requires Starter or higher and is constrained by the
-        plan's history window. Returned events, score/state objects and odds cells are
-        metered; use X-Datapoints and X-Datapoints-Breakdown for the actual response
-        total.
+        Returns the first recorded price of every line of an event, alternate lines
+        included, but not which one was the main line. The spread of one NBA game at one
+        sportsbook alone can have nearly 100 prices. For the moneyline, spread and total
+        that a sportsbook opened with, use [`GET
+        /api/v1/sports/{sportID}/openers/{date}`](https://docs.therundown.io/guides/historical-odds#the-opening-and-closing-spread-and-total).
+        Authenticate server-side using X-TheRundown-Key, or the legacy key query
+        parameter.
 
         `GET /api/v2/events/{eventID}/markets/opening`
 
         Args:
-            event_id: Canonical V2 event ID from the `event_id` field returned by event
-                endpoints.
-            odds_format: Odds representation for supported REST prices. Omit the
-                parameter or use `american` to preserve the existing American format.
-                Supported values are `american`, `decimal`, `fractional`, and
-                `probability` (a 0..1 fraction). Fractional odds are reduced ratio
-                strings. Decimal and probability values preserve the source number or
-                numeric-string type. Default: american.
-            market_ids: Market IDs, up to 12. Omit or leave blank for the default
-                `1,2,3`; this endpoint does not use the sport-aware `1,2,3,563` default
-                of the event price endpoints. More than 12 returns HTTP 400.
-            affiliate_ids: Sportsbook/affiliate IDs to filter. Common values include
-                DraftKings (19), FanDuel (23), BetMGM (22), BookMaker (7), BetCRIS (9),
-                Pinnacle (3), Polymarket US (31), Circa Sports (32), Bet105 (33), and
-                Heritage Sports (34). Availability varies by sport and market.
+            event_id: The `event_id` of the game, from any list of events.
+            odds_format: The format of the odds: `american` (default), `decimal`,
+                `fractional` (for example `10/11`), or `probability` (from 0 to 1). An
+                empty, repeated, or unknown value returns `400`. See [which fields
+                change](https://docs.therundown.io/guides/odds-formats#what-changes).
+            market_ids: Market IDs, at most 12. More than 12 return `400`. The default
+                is `1,2,3`, also for soccer and the NHL.
+            affiliate_ids: Comma-separated [sportsbook
+                IDs](https://docs.therundown.io/reference/sportsbooks), for example
+                `19,23` for DraftKings and FanDuel. In V2 lists of events, single
+                events, and their opening and closing lines, `0` returns games and
+                scores without prices.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -1493,31 +1422,29 @@ class AsyncMarkets(AsyncResource):
         `GET /api/v2/events/{eventID}/markets/{marketID}/history`
 
         Args:
-            event_id: Canonical V2 event ID from the `event_id` field returned by event
-                endpoints.
+            event_id: The `event_id` of the game, from any list of events.
             market_id: Market ID.
-            odds_format: Odds representation for supported REST prices. Omit the
-                parameter or use `american` to preserve the existing American format.
-                Supported values are `american`, `decimal`, `fractional`, and
-                `probability` (a 0..1 fraction). Fractional odds are reduced ratio
-                strings. Decimal and probability values preserve the source number or
-                numeric-string type. Default: american.
-            participant_id: Filter by the public canonical `participant_id` returned by
-                `GET /api/v2/markets/participants` for this event and market. For totals
-                (market `3`), use the discovered `TYPE_RESULT` Over or Under participant
-                ID; do not substitute the participant record `id`.
-            affiliate_ids: Sportsbook/affiliate IDs to filter. Common values include
-                DraftKings (19), FanDuel (23), BetMGM (22), BookMaker (7), BetCRIS (9),
-                Pinnacle (3), Polymarket US (31), Circa Sports (32), Bet105 (33), and
-                Heritage Sports (34). Availability varies by sport and market.
+            odds_format: The format of the odds: `american` (default), `decimal`,
+                `fractional` (for example `10/11`), or `probability` (from 0 to 1). An
+                empty, repeated, or unknown value returns `400`. See [which fields
+                change](https://docs.therundown.io/guides/odds-formats#what-changes).
+            participant_id: Only this participant, by its `participant_id` from `GET
+                /api/v2/markets/participants`, not by the `id` there. For a total
+                (market `3`), it is the ID of Over or of Under.
+            affiliate_ids: Comma-separated [sportsbook
+                IDs](https://docs.therundown.io/reference/sportsbooks), for example
+                `19,23` for DraftKings and FanDuel. In V2 lists of events, single
+                events, and their opening and closing lines, `0` returns games and
+                scores without prices.
             line: Exact line to match. Positive spreads need their plus sign, such as
-                `+3.5`. If you write the URL yourself, send that as `%2B3.5`.
-            from_: Inclusive lower timestamp bound in RFC3339. Invalid timestamps are
-                ignored by the current handler; plan history/data-delay limits still
-                apply.
-            to: Inclusive upper timestamp bound in RFC3339. Invalid timestamps are
-                ignored by the current handler; plan history/data-delay limits still
-                apply.
+                `+3.5`, and a pick'em is `+0`. If you write the URL yourself, send that
+                as `%2B3.5` or `%2B0`.
+            from_: Only rows from this time on, for example `2026-12-20T18:00:00Z`. A
+                value in another form, a plain date too, is ignored. The history window
+                and the delay of your plan still apply.
+            to: Only rows up to this time, for example `2026-12-20T23:00:00Z`. A value
+                in another form, a plain date too, is ignored. The history window and
+                the delay of your plan still apply.
             limit: Maximum points across all returned sportsbooks, default 1000. A value
                 above 5000 returns up to 5000 points; zero, a negative number, or a
                 non-numeric value uses 1000.
@@ -1579,27 +1506,26 @@ class AsyncMarkets(AsyncResource):
         Args:
             market_line_price_ids: Market line price IDs (max 50). A missing list, more
                 than 50 entries, or any non-numeric or empty entry returns HTTP 400.
-            odds_format: Odds representation for supported REST prices. Omit the
-                parameter or use `american` to preserve the existing American format.
-                Supported values are `american`, `decimal`, `fractional`, and
-                `probability` (a 0..1 fraction). Fractional odds are reduced ratio
-                strings. Decimal and probability values preserve the source number or
-                numeric-string type. Default: american.
-            from_: Inclusive lower timestamp bound in RFC3339. Invalid timestamps are
-                ignored by the current handler; plan history/data-delay limits still
-                apply.
-            to: Inclusive upper timestamp bound in RFC3339. Invalid timestamps are
-                ignored by the current handler; plan history/data-delay limits still
-                apply.
+            odds_format: The format of the odds: `american` (default), `decimal`,
+                `fractional` (for example `10/11`), or `probability` (from 0 to 1). An
+                empty, repeated, or unknown value returns `400`. See [which fields
+                change](https://docs.therundown.io/guides/odds-formats#what-changes).
+            from_: Only rows from this time on, for example `2026-12-20T18:00:00Z`. A
+                value in another form, a plain date too, is ignored. The history window
+                and the delay of your plan still apply.
+            to: Only rows up to this time, for example `2026-12-20T23:00:00Z`. A value
+                in another form, a plain date too, is ignored. The history window and
+                the delay of your plan still apply.
             limit: Maximum rows across all requested IDs, newest first, default 1000. A
                 value above 5000 returns up to 5000 rows; zero, a negative number, or a
                 non-numeric value uses 1000. This route has no paging and its
                 `meta.has_more` is always `false`: when `meta.count` equals your limit,
                 use `from` and `to` to read the older rows.
-            affiliate_ids: Sportsbook/affiliate IDs to filter. Common values include
-                DraftKings (19), FanDuel (23), BetMGM (22), BookMaker (7), BetCRIS (9),
-                Pinnacle (3), Polymarket US (31), Circa Sports (32), Bet105 (33), and
-                Heritage Sports (34). Availability varies by sport and market.
+            affiliate_ids: Comma-separated [sportsbook
+                IDs](https://docs.therundown.io/reference/sportsbooks), for example
+                `19,23` for DraftKings and FanDuel. In V2 lists of events, single
+                events, and their opening and closing lines, `0` returns games and
+                scores without prices.
             main_line: When `true`, return only history rows (or chart points) that were
                 the sportsbook's main line when written: `is_main_line` = true on
                 history rows, `m` = true on chart points. Sorted by time, each change of
@@ -1652,13 +1578,13 @@ class AsyncMarkets(AsyncResource):
         `GET /api/v2/markets/participants`
 
         Args:
-            event_id: Canonical V2 event ID that scopes participant discovery.
+            event_id: The `event_id` of the game, from any list of events. Required.
             market_ids: Market IDs. Defaults to `1,2,3` when omitted.
-            participant_ids: Canonical participant IDs. An absent value leaves the
-                participant filter unset; the listing parses at most 99 IDs.
-            participant_type: Participant kind filter: TYPE_TEAM, TYPE_PLAYER or
-                TYPE_RESULT. The short forms team, player and result work too. Other
-                values are treated as no type filter.
+            participant_ids: Comma-separated `participant_id` values, for example of
+                players. Only the first 99 count.
+            participant_type: Only teams, players, or results: `TYPE_TEAM`,
+                `TYPE_PLAYER`, or `TYPE_RESULT`. The short forms `team`, `player`, and
+                `result` work too. Other values are ignored.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -1709,33 +1635,33 @@ class AsyncMarkets(AsyncResource):
         `GET /api/v2/markets/delta`
 
         Args:
-            last_id: Return changes with ID greater than this value. On known zero-delay
-                access, obtain a positive whole-integer initial cursor from
-                `meta.delta_last_id` in a scoped v2 events snapshot that explicitly
-                reports `X-Data-Delay-Seconds: 0`. Older cursors are not rejected for
-                age; keep polling while `meta.has_more` is `true`. Do not use `0` as a
-                fallback.
-            odds_format: Odds representation for supported REST prices. Omit the
-                parameter or use `american` to preserve the existing American format.
-                Supported values are `american`, `decimal`, `fractional`, and
-                `probability` (a 0..1 fraction). Fractional odds are reduced ratio
-                strings. Decimal and probability values preserve the source number or
-                numeric-string type. Default: american.
-            sport_id: Filter by sport ID. A non-integer value returns HTTP 400. With
-                `market_ids` omitted, the sport also selects the default market set.
-            affiliate_ids: Sportsbook/affiliate IDs to filter. Common values include
-                DraftKings (19), FanDuel (23), BetMGM (22), BookMaker (7), BetCRIS (9),
-                Pinnacle (3), Polymarket US (31), Circa Sports (32), Bet105 (33), and
-                Heritage Sports (34). Availability varies by sport and market.
-            market_ids: Literal comma-separated market-ID filter, up to 12 IDs; more
-                returns HTTP 400. Omit it for the default `1,2,3`, or `1,2,3,563` for
-                soccer leagues and NHL when `sport_id` is set; the default does not add
-                in-play IDs. To poll full-game core updates before and during play,
-                include `1,2,3,41,42,43`; event snapshots expand `1,2,3` to include the
-                in-play IDs.
-            event_id: Filter by event ID.
-            limit: Maximum returned delta rows. Default 1000; invalid or nonpositive
-                values use 1000 and values above 5000 are capped.
+            last_id: Required. You get the changes after this ID. To begin, take
+                `meta.delta_last_id` from a V2 list of events whose response has the
+                header `X-Data-Delay-Seconds: 0`. After that, always send the one from
+                the last answer. While `meta.has_more` is `true`, there is more to read,
+                even after an empty answer. An ID never gets too old. Do not begin with
+                `0`.
+            odds_format: The format of the odds: `american` (default), `decimal`,
+                `fractional` (for example `10/11`), or `probability` (from 0 to 1). An
+                empty, repeated, or unknown value returns `400`. See [which fields
+                change](https://docs.therundown.io/guides/odds-formats#what-changes).
+            sport_id: One sport ID. Without it, you get the changes of all sports. Text,
+                or a list such as `2,4`, returns `400`, and `sport_ids` has no effect
+                here. Without `market_ids`, the sport also decides which markets you
+                get.
+            affiliate_ids: Comma-separated [sportsbook
+                IDs](https://docs.therundown.io/reference/sportsbooks), for example
+                `19,23` for DraftKings and FanDuel. In V2 lists of events, single
+                events, and their opening and closing lines, `0` returns games and
+                scores without prices.
+            market_ids: Market IDs, at most 12. More than 12 return `400`. The default
+                is `1,2,3`, and with the `sport_id` of a soccer league or the NHL
+                `1,2,3,563`. Unlike lists of events, this route adds no in-play IDs. For
+                the full game before and during play, send `1,2,3,41,42,43`.
+            event_id: Only changes of this game, by its `event_id`.
+            limit: How many changes to return, 1000 by default. A value above 5000
+                counts as 5000. A value below 1, or one that isn't a whole number,
+                counts as 1000.
             affiliate_visibility_token: The `meta.affiliate_visibility_token` from the
                 response that gave you your starting cursor. Send it on every poll. It
                 identifies the set of sportsbooks that were available at that time.

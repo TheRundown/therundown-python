@@ -47,28 +47,29 @@ class V1Lines(SyncResource):
 
         Compares the eligible sportsbooks and returns the best moneyline, spread and
         total for each requested event and period. Results are keyed by event ID; events
-        without any qualifying priced market are omitted. Requires Starter or higher for
-        best-lines access; a refusal returns `{"error":"Best lines require Starter plan
-        or higher","upgrade_url":"/pricing/api"}`. Authenticate with `X-TheRundown-Key`
-        (recommended) or the `key` query parameter.
+        without any qualifying priced market are omitted. Once a game has started, its
+        pre-match lines are closed; while the game is in play, send a live period such
+        as `period_live_full_game`. Requires Starter or higher for best-lines access; a
+        refusal returns `{"error":"Best lines require Starter plan or
+        higher","upgrade_url":"/pricing/api"}`.
 
         `GET /api/v1/lines/best`
 
         Args:
-            event_ids: Required comma-separated event IDs. At most 50 entries per
-                request; omission or an empty value returns 400.
-            odds_format: Odds representation for supported REST prices. Omit the
-                parameter or use `american` to preserve the existing American format.
-                Supported values are `american`, `decimal`, `fractional`, and
-                `probability` (a 0..1 fraction). Fractional odds are reduced ratio
-                strings. Decimal and probability values preserve the source number or
-                numeric-string type. Default: american.
-            period: V1 period to compare. Unknown values fall back to period_full_game.
-                Default: period_full_game.
-            affiliate_ids: Sportsbook/affiliate IDs to filter. Common values include
-                DraftKings (19), FanDuel (23), BetMGM (22), BookMaker (7), BetCRIS (9),
-                Pinnacle (3), Polymarket US (31), Circa Sports (32), Bet105 (33), and
-                Heritage Sports (34). Availability varies by sport and market.
+            event_ids: Comma-separated `event_id` values, at most 50. Required: without
+                it, the answer is `400`.
+            odds_format: The format of the odds: `american` (default), `decimal`,
+                `fractional` (for example `10/11`), or `probability` (from 0 to 1). An
+                empty, repeated, or unknown value returns `400`. See [which fields
+                change](https://docs.therundown.io/guides/odds-formats#what-changes).
+            period: The period to compare, for example `period_first_half`. An unknown
+                name counts as `period_full_game`. For a game in progress, send a live
+                period such as `period_live_full_game`. Default: period_full_game.
+            affiliate_ids: Comma-separated [sportsbook
+                IDs](https://docs.therundown.io/reference/sportsbooks), for example
+                `19,23` for DraftKings and FanDuel. In V2 lists of events, single
+                events, and their opening and closing lines, `0` returns games and
+                scores without prices.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -118,12 +119,10 @@ class V1Lines(SyncResource):
         Args:
             line_id: Line ID (`line_id`) from a V1 event response. Each line ID belongs
                 to one sportsbook.
-            odds_format: Odds representation for supported REST prices. Omit the
-                parameter or use `american` to preserve the existing American format.
-                Supported values are `american`, `decimal`, `fractional`, and
-                `probability` (a 0..1 fraction). Fractional odds are reduced ratio
-                strings. Decimal and probability values preserve the source number or
-                numeric-string type. Default: american.
+            odds_format: The format of the odds: `american` (default), `decimal`,
+                `fractional` (for example `10/11`), or `probability` (from 0 to 1). An
+                empty, repeated, or unknown value returns `400`. See [which fields
+                change](https://docs.therundown.io/guides/odds-formats#what-changes).
             include: Without `include`, only the pregame full-game price history is
                 returned. With `include=all_periods`, rows are grouped by period
                 (`period_full_game`, halves, quarters/periods) and in-play rows are
@@ -138,10 +137,9 @@ class V1Lines(SyncResource):
                 is `true`, send the same request again with `cursor` set to
                 `meta.next_cursor`. A token works only on the same endpoint and with the
                 same `include` setting; any other token returns HTTP 400.
-            affiliate_ids: Optional comma-separated sportsbook IDs, intersected with the
-                plan's allowed books. Since a line belongs to one sportsbook, excluding
-                that book yields no eligible prices. Omit for the plan's eligible
-                sportsbooks.
+            affiliate_ids: Sportsbook IDs. A line belongs to one sportsbook, so you
+                rarely need this. If you leave that sportsbook out, the answer has no
+                prices.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -191,12 +189,10 @@ class V1Lines(SyncResource):
         Args:
             line_id: Line ID (`line_id`) from a V1 event response. Each line ID belongs
                 to one sportsbook.
-            odds_format: Odds representation for supported REST prices. Omit the
-                parameter or use `american` to preserve the existing American format.
-                Supported values are `american`, `decimal`, `fractional`, and
-                `probability` (a 0..1 fraction). Fractional odds are reduced ratio
-                strings. Decimal and probability values preserve the source number or
-                numeric-string type. Default: american.
+            odds_format: The format of the odds: `american` (default), `decimal`,
+                `fractional` (for example `10/11`), or `probability` (from 0 to 1). An
+                empty, repeated, or unknown value returns `400`. See [which fields
+                change](https://docs.therundown.io/guides/odds-formats#what-changes).
             include: Without `include`, only the pregame full-game price history is
                 returned. With `include=all_periods`, rows are grouped by period
                 (`period_full_game`, halves, quarters/periods) and in-play rows are
@@ -211,10 +207,9 @@ class V1Lines(SyncResource):
                 is `true`, send the same request again with `cursor` set to
                 `meta.next_cursor`. A token works only on the same endpoint and with the
                 same `include` setting; any other token returns HTTP 400.
-            affiliate_ids: Optional comma-separated sportsbook IDs, intersected with the
-                plan's allowed books. Since a line belongs to one sportsbook, excluding
-                that book yields no eligible prices. Omit for the plan's eligible
-                sportsbooks.
+            affiliate_ids: Sportsbook IDs. A line belongs to one sportsbook, so you
+                rarely need this. If you leave that sportsbook out, the answer has no
+                prices.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -264,12 +259,10 @@ class V1Lines(SyncResource):
         Args:
             line_id: Line ID (`line_id`) from a V1 event response. Each line ID belongs
                 to one sportsbook.
-            odds_format: Odds representation for supported REST prices. Omit the
-                parameter or use `american` to preserve the existing American format.
-                Supported values are `american`, `decimal`, `fractional`, and
-                `probability` (a 0..1 fraction). Fractional odds are reduced ratio
-                strings. Decimal and probability values preserve the source number or
-                numeric-string type. Default: american.
+            odds_format: The format of the odds: `american` (default), `decimal`,
+                `fractional` (for example `10/11`), or `probability` (from 0 to 1). An
+                empty, repeated, or unknown value returns `400`. See [which fields
+                change](https://docs.therundown.io/guides/odds-formats#what-changes).
             include: Without `include`, only the pregame full-game price history is
                 returned. With `include=all_periods`, rows are grouped by period
                 (`period_full_game`, halves, quarters/periods) and in-play rows are
@@ -284,10 +277,9 @@ class V1Lines(SyncResource):
                 is `true`, send the same request again with `cursor` set to
                 `meta.next_cursor`. A token works only on the same endpoint and with the
                 same `include` setting; any other token returns HTTP 400.
-            affiliate_ids: Optional comma-separated sportsbook IDs, intersected with the
-                plan's allowed books. Since a line belongs to one sportsbook, excluding
-                that book yields no eligible prices. Omit for the plan's eligible
-                sportsbooks.
+            affiliate_ids: Sportsbook IDs. A line belongs to one sportsbook, so you
+                rarely need this. If you leave that sportsbook out, the answer has no
+                prices.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -335,20 +327,17 @@ class V1Lines(SyncResource):
         Args:
             line_id: Line ID (`line_id`) from a V1 event response. Each line ID belongs
                 to one sportsbook.
-            odds_format: Odds representation for supported REST prices. Omit the
-                parameter or use `american` to preserve the existing American format.
-                Supported values are `american`, `decimal`, `fractional`, and
-                `probability` (a 0..1 fraction). Fractional odds are reduced ratio
-                strings. Decimal and probability values preserve the source number or
-                numeric-string type. Default: american.
+            odds_format: The format of the odds: `american` (default), `decimal`,
+                `fractional` (for example `10/11`), or `probability` (from 0 to 1). An
+                empty, repeated, or unknown value returns `400`. See [which fields
+                change](https://docs.therundown.io/guides/odds-formats#what-changes).
             include: Set to `all_periods` to include period team totals and, with live
                 odds access, in-play team totals (returned under
                 `period_live_full_game`). For full in-play team-total history use `GET
                 /api/v2/events/{eventID}/markets/history?market_ids=96`.
-            affiliate_ids: Optional comma-separated sportsbook IDs, intersected with the
-                plan's allowed books. Since a line belongs to one sportsbook, excluding
-                that book yields no eligible prices. Omit for the plan's eligible
-                sportsbooks.
+            affiliate_ids: Sportsbook IDs. A line belongs to one sportsbook, so you
+                rarely need this. If you leave that sportsbook out, the answer has no
+                prices.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -391,28 +380,29 @@ class AsyncV1Lines(AsyncResource):
 
         Compares the eligible sportsbooks and returns the best moneyline, spread and
         total for each requested event and period. Results are keyed by event ID; events
-        without any qualifying priced market are omitted. Requires Starter or higher for
-        best-lines access; a refusal returns `{"error":"Best lines require Starter plan
-        or higher","upgrade_url":"/pricing/api"}`. Authenticate with `X-TheRundown-Key`
-        (recommended) or the `key` query parameter.
+        without any qualifying priced market are omitted. Once a game has started, its
+        pre-match lines are closed; while the game is in play, send a live period such
+        as `period_live_full_game`. Requires Starter or higher for best-lines access; a
+        refusal returns `{"error":"Best lines require Starter plan or
+        higher","upgrade_url":"/pricing/api"}`.
 
         `GET /api/v1/lines/best`
 
         Args:
-            event_ids: Required comma-separated event IDs. At most 50 entries per
-                request; omission or an empty value returns 400.
-            odds_format: Odds representation for supported REST prices. Omit the
-                parameter or use `american` to preserve the existing American format.
-                Supported values are `american`, `decimal`, `fractional`, and
-                `probability` (a 0..1 fraction). Fractional odds are reduced ratio
-                strings. Decimal and probability values preserve the source number or
-                numeric-string type. Default: american.
-            period: V1 period to compare. Unknown values fall back to period_full_game.
-                Default: period_full_game.
-            affiliate_ids: Sportsbook/affiliate IDs to filter. Common values include
-                DraftKings (19), FanDuel (23), BetMGM (22), BookMaker (7), BetCRIS (9),
-                Pinnacle (3), Polymarket US (31), Circa Sports (32), Bet105 (33), and
-                Heritage Sports (34). Availability varies by sport and market.
+            event_ids: Comma-separated `event_id` values, at most 50. Required: without
+                it, the answer is `400`.
+            odds_format: The format of the odds: `american` (default), `decimal`,
+                `fractional` (for example `10/11`), or `probability` (from 0 to 1). An
+                empty, repeated, or unknown value returns `400`. See [which fields
+                change](https://docs.therundown.io/guides/odds-formats#what-changes).
+            period: The period to compare, for example `period_first_half`. An unknown
+                name counts as `period_full_game`. For a game in progress, send a live
+                period such as `period_live_full_game`. Default: period_full_game.
+            affiliate_ids: Comma-separated [sportsbook
+                IDs](https://docs.therundown.io/reference/sportsbooks), for example
+                `19,23` for DraftKings and FanDuel. In V2 lists of events, single
+                events, and their opening and closing lines, `0` returns games and
+                scores without prices.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -462,12 +452,10 @@ class AsyncV1Lines(AsyncResource):
         Args:
             line_id: Line ID (`line_id`) from a V1 event response. Each line ID belongs
                 to one sportsbook.
-            odds_format: Odds representation for supported REST prices. Omit the
-                parameter or use `american` to preserve the existing American format.
-                Supported values are `american`, `decimal`, `fractional`, and
-                `probability` (a 0..1 fraction). Fractional odds are reduced ratio
-                strings. Decimal and probability values preserve the source number or
-                numeric-string type. Default: american.
+            odds_format: The format of the odds: `american` (default), `decimal`,
+                `fractional` (for example `10/11`), or `probability` (from 0 to 1). An
+                empty, repeated, or unknown value returns `400`. See [which fields
+                change](https://docs.therundown.io/guides/odds-formats#what-changes).
             include: Without `include`, only the pregame full-game price history is
                 returned. With `include=all_periods`, rows are grouped by period
                 (`period_full_game`, halves, quarters/periods) and in-play rows are
@@ -482,10 +470,9 @@ class AsyncV1Lines(AsyncResource):
                 is `true`, send the same request again with `cursor` set to
                 `meta.next_cursor`. A token works only on the same endpoint and with the
                 same `include` setting; any other token returns HTTP 400.
-            affiliate_ids: Optional comma-separated sportsbook IDs, intersected with the
-                plan's allowed books. Since a line belongs to one sportsbook, excluding
-                that book yields no eligible prices. Omit for the plan's eligible
-                sportsbooks.
+            affiliate_ids: Sportsbook IDs. A line belongs to one sportsbook, so you
+                rarely need this. If you leave that sportsbook out, the answer has no
+                prices.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -535,12 +522,10 @@ class AsyncV1Lines(AsyncResource):
         Args:
             line_id: Line ID (`line_id`) from a V1 event response. Each line ID belongs
                 to one sportsbook.
-            odds_format: Odds representation for supported REST prices. Omit the
-                parameter or use `american` to preserve the existing American format.
-                Supported values are `american`, `decimal`, `fractional`, and
-                `probability` (a 0..1 fraction). Fractional odds are reduced ratio
-                strings. Decimal and probability values preserve the source number or
-                numeric-string type. Default: american.
+            odds_format: The format of the odds: `american` (default), `decimal`,
+                `fractional` (for example `10/11`), or `probability` (from 0 to 1). An
+                empty, repeated, or unknown value returns `400`. See [which fields
+                change](https://docs.therundown.io/guides/odds-formats#what-changes).
             include: Without `include`, only the pregame full-game price history is
                 returned. With `include=all_periods`, rows are grouped by period
                 (`period_full_game`, halves, quarters/periods) and in-play rows are
@@ -555,10 +540,9 @@ class AsyncV1Lines(AsyncResource):
                 is `true`, send the same request again with `cursor` set to
                 `meta.next_cursor`. A token works only on the same endpoint and with the
                 same `include` setting; any other token returns HTTP 400.
-            affiliate_ids: Optional comma-separated sportsbook IDs, intersected with the
-                plan's allowed books. Since a line belongs to one sportsbook, excluding
-                that book yields no eligible prices. Omit for the plan's eligible
-                sportsbooks.
+            affiliate_ids: Sportsbook IDs. A line belongs to one sportsbook, so you
+                rarely need this. If you leave that sportsbook out, the answer has no
+                prices.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -608,12 +592,10 @@ class AsyncV1Lines(AsyncResource):
         Args:
             line_id: Line ID (`line_id`) from a V1 event response. Each line ID belongs
                 to one sportsbook.
-            odds_format: Odds representation for supported REST prices. Omit the
-                parameter or use `american` to preserve the existing American format.
-                Supported values are `american`, `decimal`, `fractional`, and
-                `probability` (a 0..1 fraction). Fractional odds are reduced ratio
-                strings. Decimal and probability values preserve the source number or
-                numeric-string type. Default: american.
+            odds_format: The format of the odds: `american` (default), `decimal`,
+                `fractional` (for example `10/11`), or `probability` (from 0 to 1). An
+                empty, repeated, or unknown value returns `400`. See [which fields
+                change](https://docs.therundown.io/guides/odds-formats#what-changes).
             include: Without `include`, only the pregame full-game price history is
                 returned. With `include=all_periods`, rows are grouped by period
                 (`period_full_game`, halves, quarters/periods) and in-play rows are
@@ -628,10 +610,9 @@ class AsyncV1Lines(AsyncResource):
                 is `true`, send the same request again with `cursor` set to
                 `meta.next_cursor`. A token works only on the same endpoint and with the
                 same `include` setting; any other token returns HTTP 400.
-            affiliate_ids: Optional comma-separated sportsbook IDs, intersected with the
-                plan's allowed books. Since a line belongs to one sportsbook, excluding
-                that book yields no eligible prices. Omit for the plan's eligible
-                sportsbooks.
+            affiliate_ids: Sportsbook IDs. A line belongs to one sportsbook, so you
+                rarely need this. If you leave that sportsbook out, the answer has no
+                prices.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -679,20 +660,17 @@ class AsyncV1Lines(AsyncResource):
         Args:
             line_id: Line ID (`line_id`) from a V1 event response. Each line ID belongs
                 to one sportsbook.
-            odds_format: Odds representation for supported REST prices. Omit the
-                parameter or use `american` to preserve the existing American format.
-                Supported values are `american`, `decimal`, `fractional`, and
-                `probability` (a 0..1 fraction). Fractional odds are reduced ratio
-                strings. Decimal and probability values preserve the source number or
-                numeric-string type. Default: american.
+            odds_format: The format of the odds: `american` (default), `decimal`,
+                `fractional` (for example `10/11`), or `probability` (from 0 to 1). An
+                empty, repeated, or unknown value returns `400`. See [which fields
+                change](https://docs.therundown.io/guides/odds-formats#what-changes).
             include: Set to `all_periods` to include period team totals and, with live
                 odds access, in-play team totals (returned under
                 `period_live_full_game`). For full in-play team-total history use `GET
                 /api/v2/events/{eventID}/markets/history?market_ids=96`.
-            affiliate_ids: Optional comma-separated sportsbook IDs, intersected with the
-                plan's allowed books. Since a line belongs to one sportsbook, excluding
-                that book yields no eligible prices. Omit for the plan's eligible
-                sportsbooks.
+            affiliate_ids: Sportsbook IDs. A line belongs to one sportsbook, so you
+                rarely need this. If you leave that sportsbook out, the answer has no
+                prices.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.

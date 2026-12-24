@@ -41,7 +41,7 @@ class Players(SyncResource):
         `GET /api/v2/players/{playerID}`
 
         Args:
-            player_id: Canonical normalized player ID from a players response.
+            player_id: The player's ID, from a list of players.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -84,7 +84,7 @@ class AsyncPlayers(AsyncResource):
         `GET /api/v2/players/{playerID}`
 
         Args:
-            player_id: Canonical normalized player ID from a players response.
+            player_id: The player's ID, from a list of players.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
