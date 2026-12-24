@@ -19,6 +19,8 @@ The number is 2 because some model classes are gone. Methods and parameters of 1
   | `PublicOddsDivision`, `PublicScheduleDivision`, `PublicScheduleEventDivision` | `Division` |
 
 - `meta` of `client.markets.history` has no `market_id`. The API never sent it.
+- A `resync_hint` from a stream is a `ResyncHintFrame` or a `ResyncHintMessage`, no longer an `UnknownFrame`. If your code looks for it among the unknown frames, check for the new types. Otherwise it misses the hint without an error.
+- Fields that the models know now are no longer in `model_extra`: `timestamp_ms` in the `meta` of a stream message, `has_more` of `DeltaMeta`, `has_more` and `next_cursor` in the `meta` of a price history, `meta` of the V1 line histories, and `book_count` of `AvailableMarket`. Read them as attributes, such as `message.meta.timestamp_ms`. That works in both versions.
 
 ### Added
 
