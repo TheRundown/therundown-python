@@ -45,7 +45,7 @@ class Teams(SyncResource):
         `GET /api/v2/teams/{teamID}/`
 
         Args:
-            team_id: Normalized team ID.
+            team_id: The team's ID, from a list of teams.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -82,7 +82,7 @@ class Teams(SyncResource):
         `GET /api/v2/teams/{teamID}/players`
 
         Args:
-            team_id: Normalized team ID.
+            team_id: The team's ID, from a list of teams.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -122,9 +122,9 @@ class Teams(SyncResource):
         `GET /api/v2/teams/{teamID}/stats`
 
         Args:
-            team_id: Canonical normalized team ID from a teams response.
-            stats_ids: Statistic definition IDs, in requested order; only the first 12
-                nonempty IDs are used. Takes precedence over the legacy stat_ids alias.
+            team_id: The team's ID, from a list of teams.
+            stats_ids: Stat IDs. Only the first 12 count. `GET /api/v2/stats` lists the
+                IDs.
             year: Season year, such as `2027` for the 2026-27 NBA season. Send it with
                 every request. Without it, accounts created before September 7, 2026 get
                 the current calendar year, and newer accounts get the current season of
@@ -132,8 +132,8 @@ class Teams(SyncResource):
                 parameter.
             season_type: Season type ID. Default `2`, the regular season in most sports;
                 `3` is the postseason. Send `1` for the career record of a UFC fighter.
-            stat_ids: Legacy alias of stats_ids. Used only when stats_ids is absent; at
-                most 12 nonempty IDs.
+            stat_ids: Older name of `stats_ids`. Used only when `stats_ids` is missing.
+                Only the first 12 IDs count.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -181,11 +181,11 @@ class Teams(SyncResource):
         `GET /api/v2/teams/{teamID}/players/stats`
 
         Args:
-            team_id: Canonical normalized team ID from a teams response.
-            stats_ids: Statistic definition IDs, in requested order; only the first 12
-                nonempty IDs are used. Takes precedence over the legacy stat_ids alias.
-            player_ids: Player IDs. Only the first six nonempty IDs are used; omit to
-                include all matching players.
+            team_id: The team's ID, from a list of teams.
+            stats_ids: Stat IDs. Only the first 12 count. `GET /api/v2/stats` lists the
+                IDs.
+            player_ids: Player IDs. Only the first 6 count. Without it, you get all
+                players.
             year: Season year, such as `2027` for the 2026-27 NBA season. Send it with
                 every request. Without it, accounts created before September 7, 2026 get
                 the current calendar year, and newer accounts get the current season of
@@ -194,8 +194,8 @@ class Teams(SyncResource):
             season_type: Season type ID. Default `2`, the regular season in most sports
                 and the season so far in soccer; `3` is the postseason. For one stage of
                 a soccer competition, send its ID from `GET /api/v2/season_types`.
-            stat_ids: Legacy alias of stats_ids. Used only when stats_ids is absent; at
-                most 12 nonempty IDs.
+            stat_ids: Older name of `stats_ids`. Used only when `stats_ids` is missing.
+                Only the first 12 IDs count.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -244,7 +244,7 @@ class AsyncTeams(AsyncResource):
         `GET /api/v2/teams/{teamID}/`
 
         Args:
-            team_id: Normalized team ID.
+            team_id: The team's ID, from a list of teams.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -281,7 +281,7 @@ class AsyncTeams(AsyncResource):
         `GET /api/v2/teams/{teamID}/players`
 
         Args:
-            team_id: Normalized team ID.
+            team_id: The team's ID, from a list of teams.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -321,9 +321,9 @@ class AsyncTeams(AsyncResource):
         `GET /api/v2/teams/{teamID}/stats`
 
         Args:
-            team_id: Canonical normalized team ID from a teams response.
-            stats_ids: Statistic definition IDs, in requested order; only the first 12
-                nonempty IDs are used. Takes precedence over the legacy stat_ids alias.
+            team_id: The team's ID, from a list of teams.
+            stats_ids: Stat IDs. Only the first 12 count. `GET /api/v2/stats` lists the
+                IDs.
             year: Season year, such as `2027` for the 2026-27 NBA season. Send it with
                 every request. Without it, accounts created before September 7, 2026 get
                 the current calendar year, and newer accounts get the current season of
@@ -331,8 +331,8 @@ class AsyncTeams(AsyncResource):
                 parameter.
             season_type: Season type ID. Default `2`, the regular season in most sports;
                 `3` is the postseason. Send `1` for the career record of a UFC fighter.
-            stat_ids: Legacy alias of stats_ids. Used only when stats_ids is absent; at
-                most 12 nonempty IDs.
+            stat_ids: Older name of `stats_ids`. Used only when `stats_ids` is missing.
+                Only the first 12 IDs count.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -380,11 +380,11 @@ class AsyncTeams(AsyncResource):
         `GET /api/v2/teams/{teamID}/players/stats`
 
         Args:
-            team_id: Canonical normalized team ID from a teams response.
-            stats_ids: Statistic definition IDs, in requested order; only the first 12
-                nonempty IDs are used. Takes precedence over the legacy stat_ids alias.
-            player_ids: Player IDs. Only the first six nonempty IDs are used; omit to
-                include all matching players.
+            team_id: The team's ID, from a list of teams.
+            stats_ids: Stat IDs. Only the first 12 count. `GET /api/v2/stats` lists the
+                IDs.
+            player_ids: Player IDs. Only the first 6 count. Without it, you get all
+                players.
             year: Season year, such as `2027` for the 2026-27 NBA season. Send it with
                 every request. Without it, accounts created before September 7, 2026 get
                 the current calendar year, and newer accounts get the current season of
@@ -393,8 +393,8 @@ class AsyncTeams(AsyncResource):
             season_type: Season type ID. Default `2`, the regular season in most sports
                 and the season so far in soccer; `3` is the postseason. For one stage of
                 a soccer competition, send its ID from `GET /api/v2/season_types`.
-            stat_ids: Legacy alias of stats_ids. Used only when stats_ids is absent; at
-                most 12 nonempty IDs.
+            stat_ids: Older name of `stats_ids`. Used only when `stats_ids` is missing.
+                Only the first 12 IDs count.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.

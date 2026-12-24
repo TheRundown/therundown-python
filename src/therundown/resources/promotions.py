@@ -59,13 +59,10 @@ class Promotions(SyncResource):
         `GET /api/v2/promotions`
 
         Args:
-            odds_format: Odds representation for REST prices. Absent or american
-                preserves the existing response. Fractional odds are reduced ratio
-                strings; decimal and probability retain each source field's
-                number/string type. Probability is a 0..1 fraction. Off-board
-                placeholders (including 0 and 0.0001), nulls and nonnumeric sentinel
-                strings stay unchanged. Numeric values with absolute value below 100 are
-                not converted. Default: american.
+            odds_format: The format of the odds: `american` (default), `decimal`,
+                `fractional` (for example `10/11`), or `probability` (from 0 to 1). An
+                empty, repeated, or unknown value returns `400`. See [which fields
+                change](https://docs.therundown.io/guides/odds-formats#what-changes).
             affiliate_ids: Positive affiliate IDs, at most 100 entries. Duplicate IDs
                 are deduplicated.
             sport_id: Positive sport ID.
@@ -129,13 +126,10 @@ class Promotions(SyncResource):
         `GET /api/v2/promotions`
 
         Args:
-            odds_format: Odds representation for REST prices. Absent or american
-                preserves the existing response. Fractional odds are reduced ratio
-                strings; decimal and probability retain each source field's
-                number/string type. Probability is a 0..1 fraction. Off-board
-                placeholders (including 0 and 0.0001), nulls and nonnumeric sentinel
-                strings stay unchanged. Numeric values with absolute value below 100 are
-                not converted. Default: american.
+            odds_format: The format of the odds: `american` (default), `decimal`,
+                `fractional` (for example `10/11`), or `probability` (from 0 to 1). An
+                empty, repeated, or unknown value returns `400`. See [which fields
+                change](https://docs.therundown.io/guides/odds-formats#what-changes).
             affiliate_ids: Positive affiliate IDs, at most 100 entries. Duplicate IDs
                 are deduplicated.
             sport_id: Positive sport ID.
@@ -211,13 +205,10 @@ class AsyncPromotions(AsyncResource):
         `GET /api/v2/promotions`
 
         Args:
-            odds_format: Odds representation for REST prices. Absent or american
-                preserves the existing response. Fractional odds are reduced ratio
-                strings; decimal and probability retain each source field's
-                number/string type. Probability is a 0..1 fraction. Off-board
-                placeholders (including 0 and 0.0001), nulls and nonnumeric sentinel
-                strings stay unchanged. Numeric values with absolute value below 100 are
-                not converted. Default: american.
+            odds_format: The format of the odds: `american` (default), `decimal`,
+                `fractional` (for example `10/11`), or `probability` (from 0 to 1). An
+                empty, repeated, or unknown value returns `400`. See [which fields
+                change](https://docs.therundown.io/guides/odds-formats#what-changes).
             affiliate_ids: Positive affiliate IDs, at most 100 entries. Duplicate IDs
                 are deduplicated.
             sport_id: Positive sport ID.
@@ -281,13 +272,10 @@ class AsyncPromotions(AsyncResource):
         `GET /api/v2/promotions`
 
         Args:
-            odds_format: Odds representation for REST prices. Absent or american
-                preserves the existing response. Fractional odds are reduced ratio
-                strings; decimal and probability retain each source field's
-                number/string type. Probability is a 0..1 fraction. Off-board
-                placeholders (including 0 and 0.0001), nulls and nonnumeric sentinel
-                strings stay unchanged. Numeric values with absolute value below 100 are
-                not converted. Default: american.
+            odds_format: The format of the odds: `american` (default), `decimal`,
+                `fractional` (for example `10/11`), or `probability` (from 0 to 1). An
+                empty, repeated, or unknown value returns `400`. See [which fields
+                change](https://docs.therundown.io/guides/odds-formats#what-changes).
             affiliate_ids: Positive affiliate IDs, at most 100 entries. Duplicate IDs
                 are deduplicated.
             sport_id: Positive sport ID.

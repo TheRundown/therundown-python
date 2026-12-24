@@ -70,14 +70,12 @@ class Events(SyncResource):
         Args:
             sport_id: Sport ID, such as 2 for NFL, 4 for NBA or 6 for NHL. The sports
                 list returns every ID.
-            date: Caller-local calendar date, formatted YYYY-MM-DD. The offset query
-                parameter sets the day boundary.
-            odds_format: Odds representation for supported REST prices. Omit the
-                parameter or use `american` to preserve the existing American format.
-                Supported values are `american`, `decimal`, `fractional`, and
-                `probability` (a 0..1 fraction). Fractional odds are reduced ratio
-                strings. Decimal and probability values preserve the source number or
-                numeric-string type. Default: american.
+            date: The day, as `YYYY-MM-DD`. `offset` sets when it begins. Without
+                `offset`, it begins at midnight UTC.
+            odds_format: The format of the odds: `american` (default), `decimal`,
+                `fractional` (for example `10/11`), or `probability` (from 0 to 1). An
+                empty, repeated, or unknown value returns `400`. See [which fields
+                change](https://docs.therundown.io/guides/odds-formats#what-changes).
             offset: Minutes behind UTC for the date boundary. Positive in the United
                 States, negative for time zones ahead of UTC. US zone values change with
                 daylight saving time (daylight / standard), so use the value in effect
@@ -89,27 +87,30 @@ class Events(SyncResource):
                 moneyline (home/draw/away) is served on market 1 as three participants;
                 market 563 carries the NHL 60-minute regulation-time line. Limit: 12
                 market IDs per request.
-            participant_ids: Canonical participant IDs. An absent value leaves the
-                participant filter unset; the listing parses at most 99 IDs.
-            participant_type: Participant kind filter: TYPE_TEAM, TYPE_PLAYER or
-                TYPE_RESULT. The short forms team, player and result work too. Other
-                values are treated as no type filter.
-            affiliate_ids: Sportsbook/affiliate IDs to filter. Common values include
-                DraftKings (19), FanDuel (23), BetMGM (22), BookMaker (7), BetCRIS (9),
-                Pinnacle (3), Polymarket US (31), Circa Sports (32), Bet105 (33), and
-                Heritage Sports (34). Availability varies by sport and market.
-            main_line: Only return main lines (primary odds, not alternates). On opening
-                and closing endpoints, this selects main lines in the snapshot. Use
-                history to follow which line was main at each timestamp. A live
-                moneyline with only one side on offer is not a main line. Default:
-                false.
-            hide_closed: Exclude currently closed lines when `true`. Omit or set `false`
-                to retrieve completed historical snapshots; an event can remain when no
-                prices match. Default: false.
-            hide_no_markets: Hide events with no market data. Default: false.
+            participant_ids: Comma-separated `participant_id` values, for example of
+                players. Only the first 99 count.
+            participant_type: Only teams, players, or results: `TYPE_TEAM`,
+                `TYPE_PLAYER`, or `TYPE_RESULT`. The short forms `team`, `player`, and
+                `result` work too. Other values are ignored.
+            affiliate_ids: Comma-separated [sportsbook
+                IDs](https://docs.therundown.io/reference/sportsbooks), for example
+                `19,23` for DraftKings and FanDuel. In V2 lists of events, single
+                events, and their opening and closing lines, `0` returns games and
+                scores without prices.
+            main_line: Only return open main lines (primary odds, not alternates). Use
+                the price history to see which line was the main line at an earlier
+                time. A live moneyline with only one side on offer is not a main line.
+                Default: false.
+            hide_closed: `true` leaves closed prices out. `false` or no value keeps
+                them. Every other value, such as `0` or `no`, leaves them out too. A
+                game stays in the answer even when none of its prices is left, for
+                example after it has finished. Default: false.
+            hide_no_markets: Set to `true`, in lower case, to leave out games for which
+                the answer has no market. Other values are ignored. Default: false.
             event_status: Event status strings to include (e.g.
                 `STATUS_IN_PROGRESS,STATUS_HALFTIME`). Applied before `exclude_status`.
-            exclude_status: Event status strings to exclude.
+            exclude_status: Statuses to leave out, for example `STATUS_CANCELED`.
+                Applied after `event_status`.
             line_scope: all returns every line. main returns main lines, including
                 closed main lines. main_line=true takes precedence and returns only open
                 main lines. Spreads and totals of games before September 8, 2026, and
@@ -117,10 +118,11 @@ class Events(SyncResource):
                 so main leaves them out. Default: all.
             include_live: The API adds the in-play IDs of [some
                 markets](https://docs.therundown.io/reference/markets#which-in-play-ids-are-added-for-you)
-                to market_ids, for example 41,42,43 for 1,2,3. It does not add them for
-                quarters and most player props: request those yourself. Only the literal
-                value false turns this off. In-play IDs that you send are kept, and plan
-                live-odds access still applies. Default: true.
+                to `market_ids`, for example `41,42,43` for `1,2,3`. It does not add
+                them for quarters and most player props: request those yourself. Send
+                `false`, in lower case, to turn this off. In-play IDs that you send
+                yourself are kept. In-play prices need a plan with live odds. Default:
+                true.
             include: Accepted for compatibility, but has no effect here. V2 always
                 returns the teams. For other periods, send their market IDs in
                 `market_ids`, for example `4,5,6` for the first half (Starter and
@@ -192,52 +194,50 @@ class Events(SyncResource):
         `GET /api/v2/sports/events/{date}`
 
         Args:
-            date: Caller-local calendar date, formatted YYYY-MM-DD. The offset query
-                parameter sets the day boundary.
-            odds_format: Odds representation for supported REST prices. Omit the
-                parameter or use `american` to preserve the existing American format.
-                Supported values are `american`, `decimal`, `fractional`, and
-                `probability` (a 0..1 fraction). Fractional odds are reduced ratio
-                strings. Decimal and probability values preserve the source number or
-                numeric-string type. Default: american.
-            sport_ids: Optional comma-separated positive 32-bit sport IDs. Omit or leave
-                blank to request all game sports for this date. Whitespace is trimmed
-                and duplicates removed; malformed, zero, negative, empty CSV entries or
-                out-of-range IDs return HTTP 400. Competition/futures events remain
-                excluded; use the futures endpoints for those.
+            date: The day, as `YYYY-MM-DD`. `offset` sets when it begins. Without
+                `offset`, it begins at midnight UTC.
+            odds_format: The format of the odds: `american` (default), `decimal`,
+                `fractional` (for example `10/11`), or `probability` (from 0 to 1). An
+                empty, repeated, or unknown value returns `400`. See [which fields
+                change](https://docs.therundown.io/guides/odds-formats#what-changes).
+            sport_ids: Sport IDs. Without it, you get every sport. `0`, a negative
+                number, text, or an empty entry returns `400`. Futures are not in this
+                list. For them, use the futures routes.
             offset: Minutes behind UTC for the date boundary. Positive in the United
                 States, negative for time zones ahead of UTC. US zone values change with
                 daylight saving time (daylight / standard), so use the value in effect
                 on the date you request. Eastern `240` / `300`, Central `300` / `360`,
                 Mountain `360` / `420`, Pacific `420` / `480`. Without this, the API day
                 boundary is midnight UTC. Default: 0.
-            market_ids: Market IDs, at most 12. If omitted, use the union of the
-                requested sports' full-game defaults: 1,2,3, plus 563 when the selection
-                includes soccer/NHL or sport_ids is omitted. Explicit market filters
-                remain restricted by plan entitlements. Auto-added live twins are
-                controlled by include_live. A market absent from a sport does not create
-                synthetic prices.
-            participant_ids: Canonical participant IDs. An absent value leaves the
-                participant filter unset; the listing parses at most 99 IDs.
-            participant_type: Participant kind filter: TYPE_TEAM, TYPE_PLAYER or
-                TYPE_RESULT. The short forms team, player and result work too. Other
-                values are treated as no type filter.
-            affiliate_ids: Sportsbook/affiliate IDs to filter. Common values include
-                DraftKings (19), FanDuel (23), BetMGM (22), BookMaker (7), BetCRIS (9),
-                Pinnacle (3), Polymarket US (31), Circa Sports (32), Bet105 (33), and
-                Heritage Sports (34). Availability varies by sport and market.
-            main_line: Only literal true enables main-line-only prices. Uses the same
-                event snapshot logic as the single-sport route; main_line=true takes
-                precedence over line_scope and returns open main lines. A live moneyline
-                with only one side on offer is not a main line. Default: false.
-            hide_closed: Exclude currently closed lines when `true`. Omit or set `false`
-                to retrieve completed historical snapshots; an event can remain when no
-                prices match. Default: false.
-            hide_no_markets: Only literal true omits events with no matching returned
-                markets after the requested filters. Defaults false.
+            market_ids: Market IDs, at most 12. Without it, you get `1,2,3`, and also
+                `563` if the request includes a soccer league or the NHL. Markets
+                outside your plan are left out. `include_live` decides whether in-play
+                IDs are added.
+            participant_ids: Comma-separated `participant_id` values, for example of
+                players. Only the first 99 count.
+            participant_type: Only teams, players, or results: `TYPE_TEAM`,
+                `TYPE_PLAYER`, or `TYPE_RESULT`. The short forms `team`, `player`, and
+                `result` work too. Other values are ignored.
+            affiliate_ids: Comma-separated [sportsbook
+                IDs](https://docs.therundown.io/reference/sportsbooks), for example
+                `19,23` for DraftKings and FanDuel. In V2 lists of events, single
+                events, and their opening and closing lines, `0` returns games and
+                scores without prices.
+            main_line: Set to `true`, in lower case, to get only open main lines
+                (primary odds, not alternates). `line_scope` then has no effect. Use the
+                price history to see which line was the main line at an earlier time. A
+                live moneyline with only one side on offer is not a main line. Default:
+                false.
+            hide_closed: `true` leaves closed prices out. `false` or no value keeps
+                them. Every other value, such as `0` or `no`, leaves them out too. A
+                game stays in the answer even when none of its prices is left, for
+                example after it has finished. Default: false.
+            hide_no_markets: Set to `true`, in lower case, to leave out games for which
+                the answer has no market. Other values are ignored. Default: false.
             event_status: Event status strings to include (e.g.
                 `STATUS_IN_PROGRESS,STATUS_HALFTIME`). Applied before `exclude_status`.
-            exclude_status: Event status strings to exclude.
+            exclude_status: Statuses to leave out, for example `STATUS_CANCELED`.
+                Applied after `event_status`.
             line_scope: all returns every line. main returns main lines, including
                 closed main lines. main_line=true takes precedence and returns only open
                 main lines. Spreads and totals of games before September 8, 2026, and
@@ -245,10 +245,11 @@ class Events(SyncResource):
                 so main leaves them out. Default: all.
             include_live: The API adds the in-play IDs of [some
                 markets](https://docs.therundown.io/reference/markets#which-in-play-ids-are-added-for-you)
-                to market_ids, for example 41,42,43 for 1,2,3. It does not add them for
-                quarters and most player props: request those yourself. Only the literal
-                value false turns this off. In-play IDs that you send are kept, and plan
-                live-odds access still applies. Default: true.
+                to `market_ids`, for example `41,42,43` for `1,2,3`. It does not add
+                them for quarters and most player props: request those yourself. Send
+                `false`, in lower case, to turn this off. In-play IDs that you send
+                yourself are kept. In-play prices need a plan with live odds. Default:
+                true.
             include: Accepted for compatibility, but has no effect here. V2 always
                 returns the teams. For other periods, send their market IDs in
                 `market_ids`, for example `4,5,6` for the first half (Starter and
@@ -314,36 +315,34 @@ class Events(SyncResource):
         `GET /api/v2/events/{eventID}`
 
         Args:
-            event_id: Canonical V2 event ID from the `event_id` field returned by event
-                endpoints.
-            odds_format: Odds representation for supported REST prices. Omit the
-                parameter or use `american` to preserve the existing American format.
-                Supported values are `american`, `decimal`, `fractional`, and
-                `probability` (a 0..1 fraction). Fractional odds are reduced ratio
-                strings. Decimal and probability values preserve the source number or
-                numeric-string type. Default: american.
+            event_id: The `event_id` of the game, from any list of events.
+            odds_format: The format of the odds: `american` (default), `decimal`,
+                `fractional` (for example `10/11`), or `probability` (from 0 to 1). An
+                empty, repeated, or unknown value returns `400`. See [which fields
+                change](https://docs.therundown.io/guides/odds-formats#what-changes).
             market_ids: Market IDs. Defaults to `1,2,3` (Moneyline, Spread, Total); for
                 soccer leagues and NHL the default is `1,2,3,563`. The soccer 3-way
                 moneyline (home/draw/away) is served on market 1 as three participants;
                 market 563 carries the NHL 60-minute regulation-time line. Limit: 12
                 market IDs per request.
-            participant_ids: Canonical participant IDs. An absent value leaves the
-                participant filter unset; the listing parses at most 99 IDs.
-            participant_type: Participant kind filter: TYPE_TEAM, TYPE_PLAYER or
-                TYPE_RESULT. The short forms team, player and result work too. Other
-                values are treated as no type filter.
-            affiliate_ids: Sportsbook/affiliate IDs to filter. Common values include
-                DraftKings (19), FanDuel (23), BetMGM (22), BookMaker (7), BetCRIS (9),
-                Pinnacle (3), Polymarket US (31), Circa Sports (32), Bet105 (33), and
-                Heritage Sports (34). Availability varies by sport and market.
-            main_line: Only return main lines (primary odds, not alternates). On opening
-                and closing endpoints, this selects main lines in the snapshot. Use
-                history to follow which line was main at each timestamp. A live
-                moneyline with only one side on offer is not a main line. Default:
-                false.
-            hide_closed: Exclude currently closed lines when `true`. Omit or set `false`
-                to retrieve completed historical snapshots; an event can remain when no
-                prices match. Default: false.
+            participant_ids: Comma-separated `participant_id` values, for example of
+                players. Only the first 99 count.
+            participant_type: Only teams, players, or results: `TYPE_TEAM`,
+                `TYPE_PLAYER`, or `TYPE_RESULT`. The short forms `team`, `player`, and
+                `result` work too. Other values are ignored.
+            affiliate_ids: Comma-separated [sportsbook
+                IDs](https://docs.therundown.io/reference/sportsbooks), for example
+                `19,23` for DraftKings and FanDuel. In V2 lists of events, single
+                events, and their opening and closing lines, `0` returns games and
+                scores without prices.
+            main_line: Only return open main lines (primary odds, not alternates). Use
+                the price history to see which line was the main line at an earlier
+                time. A live moneyline with only one side on offer is not a main line.
+                Default: false.
+            hide_closed: `true` leaves closed prices out. `false` or no value keeps
+                them. Every other value, such as `0` or `no`, leaves them out too. A
+                game stays in the answer even when none of its prices is left, for
+                example after it has finished. Default: false.
             line_scope: all returns every line. main returns main lines, including
                 closed main lines. main_line=true takes precedence and returns only open
                 main lines. Spreads and totals of games before September 8, 2026, and
@@ -351,10 +350,11 @@ class Events(SyncResource):
                 so main leaves them out. Default: all.
             include_live: The API adds the in-play IDs of [some
                 markets](https://docs.therundown.io/reference/markets#which-in-play-ids-are-added-for-you)
-                to market_ids, for example 41,42,43 for 1,2,3. It does not add them for
-                quarters and most player props: request those yourself. Only the literal
-                value false turns this off. In-play IDs that you send are kept, and plan
-                live-odds access still applies. Default: true.
+                to `market_ids`, for example `41,42,43` for `1,2,3`. It does not add
+                them for quarters and most player props: request those yourself. Send
+                `false`, in lower case, to turn this off. In-play IDs that you send
+                yourself are kept. In-play prices need a plan with live odds. Default:
+                true.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -413,14 +413,12 @@ class Events(SyncResource):
         Args:
             sport_id: Sport ID, such as 2 for NFL, 4 for NBA or 6 for NHL. The sports
                 list returns every ID.
-            date: Caller-local calendar date, formatted YYYY-MM-DD. The offset query
-                parameter sets the day boundary.
-            odds_format: Odds representation for supported REST prices. Omit the
-                parameter or use `american` to preserve the existing American format.
-                Supported values are `american`, `decimal`, `fractional`, and
-                `probability` (a 0..1 fraction). Fractional odds are reduced ratio
-                strings. Decimal and probability values preserve the source number or
-                numeric-string type. Default: american.
+            date: The day, as `YYYY-MM-DD`. `offset` sets when it begins. Without
+                `offset`, it begins at midnight UTC.
+            odds_format: The format of the odds: `american` (default), `decimal`,
+                `fractional` (for example `10/11`), or `probability` (from 0 to 1). An
+                empty, repeated, or unknown value returns `400`. See [which fields
+                change](https://docs.therundown.io/guides/odds-formats#what-changes).
             offset: Minutes behind UTC for the date boundary. Positive in the United
                 States, negative for time zones ahead of UTC. US zone values change with
                 daylight saving time (daylight / standard), so use the value in effect
@@ -432,20 +430,26 @@ class Events(SyncResource):
                 moneyline (home/draw/away) is served on market 1 as three participants;
                 market 563 carries the NHL 60-minute regulation-time line. Limit: 12
                 market IDs per request.
-            affiliate_ids: Sportsbook/affiliate IDs to filter. Common values include
-                DraftKings (19), FanDuel (23), BetMGM (22), BookMaker (7), BetCRIS (9),
-                Pinnacle (3), Polymarket US (31), Circa Sports (32), Bet105 (33), and
-                Heritage Sports (34). Availability varies by sport and market.
-            main_line: Only return main lines (primary odds, not alternates). On opening
-                and closing endpoints, this selects main lines in the snapshot. Use
-                history to follow which line was main at each timestamp. Default: false.
+            affiliate_ids: Comma-separated [sportsbook
+                IDs](https://docs.therundown.io/reference/sportsbooks), for example
+                `19,23` for DraftKings and FanDuel. In V2 lists of events, single
+                events, and their opening and closing lines, `0` returns games and
+                scores without prices.
+            main_line: Select main lines (primary odds, not alternates). On this route,
+                they are the lines that are main lines now or were last, not the ones
+                that a sportsbook opened with. If a spread opened at `-3.5` and moved to
+                `-1.5`, you get the first price recorded for `-1.5`. For the opening
+                spread and total, see [the
+                guide](https://docs.therundown.io/guides/historical-odds#the-opening-and-closing-spread-and-total).
+                Default: false.
             event_status: Event status strings to include (e.g.
                 `STATUS_IN_PROGRESS,STATUS_HALFTIME`). Applied before `exclude_status`.
-            exclude_status: Event status strings to exclude. Applied after
-                `event_status`.
-            hide_closed: Exclude currently closed lines when `true`. Omit or set `false`
-                to retrieve completed historical snapshots; an event can remain when no
-                prices match. Default: false.
+            exclude_status: Statuses to leave out, for example `STATUS_CANCELED`.
+                Applied after `event_status`.
+            hide_closed: `true` leaves closed prices out. `false` or no value keeps
+                them. Every other value, such as `0` or `no`, leaves them out too. A
+                game stays in the answer even when none of its prices is left, for
+                example after it has finished. Default: false.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -503,14 +507,12 @@ class Events(SyncResource):
         Args:
             sport_id: Sport ID, such as 2 for NFL, 4 for NBA or 6 for NHL. The sports
                 list returns every ID.
-            date: Caller-local calendar date, formatted YYYY-MM-DD. The offset query
-                parameter sets the day boundary.
-            odds_format: Odds representation for supported REST prices. Omit the
-                parameter or use `american` to preserve the existing American format.
-                Supported values are `american`, `decimal`, `fractional`, and
-                `probability` (a 0..1 fraction). Fractional odds are reduced ratio
-                strings. Decimal and probability values preserve the source number or
-                numeric-string type. Default: american.
+            date: The day, as `YYYY-MM-DD`. `offset` sets when it begins. Without
+                `offset`, it begins at midnight UTC.
+            odds_format: The format of the odds: `american` (default), `decimal`,
+                `fractional` (for example `10/11`), or `probability` (from 0 to 1). An
+                empty, repeated, or unknown value returns `400`. See [which fields
+                change](https://docs.therundown.io/guides/odds-formats#what-changes).
             offset: Minutes behind UTC for the date boundary. Positive in the United
                 States, negative for time zones ahead of UTC. US zone values change with
                 daylight saving time (daylight / standard), so use the value in effect
@@ -522,20 +524,24 @@ class Events(SyncResource):
                 moneyline (home/draw/away) is served on market 1 as three participants;
                 market 563 carries the NHL 60-minute regulation-time line. Limit: 12
                 market IDs per request.
-            affiliate_ids: Sportsbook/affiliate IDs to filter. Common values include
-                DraftKings (19), FanDuel (23), BetMGM (22), BookMaker (7), BetCRIS (9),
-                Pinnacle (3), Polymarket US (31), Circa Sports (32), Bet105 (33), and
-                Heritage Sports (34). Availability varies by sport and market.
-            main_line: Only return main lines (primary odds, not alternates). On opening
-                and closing endpoints, this selects main lines in the snapshot. Use
-                history to follow which line was main at each timestamp. Default: false.
+            affiliate_ids: Comma-separated [sportsbook
+                IDs](https://docs.therundown.io/reference/sportsbooks), for example
+                `19,23` for DraftKings and FanDuel. In V2 lists of events, single
+                events, and their opening and closing lines, `0` returns games and
+                scores without prices.
+            main_line: Select main lines (primary odds, not alternates). On this route,
+                they are the last main lines before the sportsbook closed the market,
+                with their prices at the scheduled start. Spreads, totals and team
+                totals of games before September 8, 2026 have no saved main line.
+                Default: false.
             event_status: Event status strings to include (e.g.
                 `STATUS_IN_PROGRESS,STATUS_HALFTIME`). Applied before `exclude_status`.
-            exclude_status: Event status strings to exclude. Applied after
-                `event_status`.
-            hide_closed: Exclude currently closed lines when `true`. Omit or set `false`
-                to retrieve completed historical snapshots; an event can remain when no
-                prices match. Default: false.
+            exclude_status: Statuses to leave out, for example `STATUS_CANCELED`.
+                Applied after `event_status`.
+            hide_closed: `true` leaves closed prices out. `false` or no value keeps
+                them. Every other value, such as `0` or `no`, leaves them out too. A
+                game stays in the answer even when none of its prices is left, for
+                example after it has finished. Default: false.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -586,29 +592,32 @@ class Events(SyncResource):
         `GET /api/v2/events/{eventID}/openers`
 
         Args:
-            event_id: Canonical V2 event ID from the `event_id` field returned by event
-                endpoints.
-            odds_format: Odds representation for supported REST prices. Omit the
-                parameter or use `american` to preserve the existing American format.
-                Supported values are `american`, `decimal`, `fractional`, and
-                `probability` (a 0..1 fraction). Fractional odds are reduced ratio
-                strings. Decimal and probability values preserve the source number or
-                numeric-string type. Default: american.
+            event_id: The `event_id` of the game, from any list of events.
+            odds_format: The format of the odds: `american` (default), `decimal`,
+                `fractional` (for example `10/11`), or `probability` (from 0 to 1). An
+                empty, repeated, or unknown value returns `400`. See [which fields
+                change](https://docs.therundown.io/guides/odds-formats#what-changes).
             market_ids: Market IDs. Defaults to `1,2,3` (Moneyline, Spread, Total); for
                 soccer leagues and NHL the default is `1,2,3,563`. The soccer 3-way
                 moneyline (home/draw/away) is served on market 1 as three participants;
                 market 563 carries the NHL 60-minute regulation-time line. Limit: 12
                 market IDs per request.
-            affiliate_ids: Sportsbook/affiliate IDs to filter. Common values include
-                DraftKings (19), FanDuel (23), BetMGM (22), BookMaker (7), BetCRIS (9),
-                Pinnacle (3), Polymarket US (31), Circa Sports (32), Bet105 (33), and
-                Heritage Sports (34). Availability varies by sport and market.
-            main_line: Only return main lines (primary odds, not alternates). On opening
-                and closing endpoints, this selects main lines in the snapshot. Use
-                history to follow which line was main at each timestamp. Default: false.
-            hide_closed: Exclude currently closed lines when `true`. Omit or set `false`
-                to retrieve completed historical snapshots; an event can remain when no
-                prices match. Default: false.
+            affiliate_ids: Comma-separated [sportsbook
+                IDs](https://docs.therundown.io/reference/sportsbooks), for example
+                `19,23` for DraftKings and FanDuel. In V2 lists of events, single
+                events, and their opening and closing lines, `0` returns games and
+                scores without prices.
+            main_line: Select main lines (primary odds, not alternates). On this route,
+                they are the lines that are main lines now or were last, not the ones
+                that a sportsbook opened with. If a spread opened at `-3.5` and moved to
+                `-1.5`, you get the first price recorded for `-1.5`. For the opening
+                spread and total, see [the
+                guide](https://docs.therundown.io/guides/historical-odds#the-opening-and-closing-spread-and-total).
+                Default: false.
+            hide_closed: `true` leaves closed prices out. `false` or no value keeps
+                them. Every other value, such as `0` or `no`, leaves them out too. A
+                game stays in the answer even when none of its prices is left, for
+                example after it has finished. Default: false.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -657,29 +666,30 @@ class Events(SyncResource):
         `GET /api/v2/events/{eventID}/closing`
 
         Args:
-            event_id: Canonical V2 event ID from the `event_id` field returned by event
-                endpoints.
-            odds_format: Odds representation for supported REST prices. Omit the
-                parameter or use `american` to preserve the existing American format.
-                Supported values are `american`, `decimal`, `fractional`, and
-                `probability` (a 0..1 fraction). Fractional odds are reduced ratio
-                strings. Decimal and probability values preserve the source number or
-                numeric-string type. Default: american.
+            event_id: The `event_id` of the game, from any list of events.
+            odds_format: The format of the odds: `american` (default), `decimal`,
+                `fractional` (for example `10/11`), or `probability` (from 0 to 1). An
+                empty, repeated, or unknown value returns `400`. See [which fields
+                change](https://docs.therundown.io/guides/odds-formats#what-changes).
             market_ids: Market IDs. Defaults to `1,2,3` (Moneyline, Spread, Total); for
                 soccer leagues and NHL the default is `1,2,3,563`. The soccer 3-way
                 moneyline (home/draw/away) is served on market 1 as three participants;
                 market 563 carries the NHL 60-minute regulation-time line. Limit: 12
                 market IDs per request.
-            affiliate_ids: Sportsbook/affiliate IDs to filter. Common values include
-                DraftKings (19), FanDuel (23), BetMGM (22), BookMaker (7), BetCRIS (9),
-                Pinnacle (3), Polymarket US (31), Circa Sports (32), Bet105 (33), and
-                Heritage Sports (34). Availability varies by sport and market.
-            main_line: Only return main lines (primary odds, not alternates). On opening
-                and closing endpoints, this selects main lines in the snapshot. Use
-                history to follow which line was main at each timestamp. Default: false.
-            hide_closed: Exclude currently closed lines when `true`. Omit or set `false`
-                to retrieve completed historical snapshots; an event can remain when no
-                prices match. Default: false.
+            affiliate_ids: Comma-separated [sportsbook
+                IDs](https://docs.therundown.io/reference/sportsbooks), for example
+                `19,23` for DraftKings and FanDuel. In V2 lists of events, single
+                events, and their opening and closing lines, `0` returns games and
+                scores without prices.
+            main_line: Select main lines (primary odds, not alternates). On this route,
+                they are the last main lines before the sportsbook closed the market,
+                with their prices at the scheduled start. Spreads, totals and team
+                totals of games before September 8, 2026 have no saved main line.
+                Default: false.
+            hide_closed: `true` leaves closed prices out. `false` or no value keeps
+                them. Every other value, such as `0` or `no`, leaves them out too. A
+                game stays in the answer even when none of its prices is left, for
+                example after it has finished. Default: false.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -717,28 +727,28 @@ class Events(SyncResource):
 
         Returns the best available legacy moneyline, spread and total prices for one
         event across the selected enabled sportsbooks and period. Use this one-event
-        comparison when you do not need the broader odds-analysis filters. Authenticate
-        server-side using X-TheRundown-Key, or the legacy key query parameter.
-        Availability, bookmaker/period filters, history depth and data delay follow the
-        API key's plan. Best-line access requires Starter or higher.
+        comparison when you do not need the broader odds-analysis filters. A market is
+        left out when no selected sportsbook has an open line for it. Once a game has
+        started, its pre-match lines are closed and the default period usually returns
+        only `event_id`; while the game is in play, send a live period such as
+        `period_live_full_game`.
 
         `GET /api/v2/events/{eventID}/best-line`
 
         Args:
-            event_id: Canonical V2 event ID from the `event_id` field returned by event
-                endpoints.
-            odds_format: Odds representation for supported REST prices. Omit the
-                parameter or use `american` to preserve the existing American format.
-                Supported values are `american`, `decimal`, `fractional`, and
-                `probability` (a 0..1 fraction). Fractional odds are reduced ratio
-                strings. Decimal and probability values preserve the source number or
-                numeric-string type. Default: american.
-            period: Period name to compare. Unknown names fall back to period_full_game.
-                Default: period_full_game.
-            affiliate_ids: Sportsbook/affiliate IDs to filter. Common values include
-                DraftKings (19), FanDuel (23), BetMGM (22), BookMaker (7), BetCRIS (9),
-                Pinnacle (3), Polymarket US (31), Circa Sports (32), Bet105 (33), and
-                Heritage Sports (34). Availability varies by sport and market.
+            event_id: The `event_id` of the game, from any list of events.
+            odds_format: The format of the odds: `american` (default), `decimal`,
+                `fractional` (for example `10/11`), or `probability` (from 0 to 1). An
+                empty, repeated, or unknown value returns `400`. See [which fields
+                change](https://docs.therundown.io/guides/odds-formats#what-changes).
+            period: The period to compare, for example `period_first_half`. An unknown
+                name counts as `period_full_game`. For a game in progress, send a live
+                period such as `period_live_full_game`. Default: period_full_game.
+            affiliate_ids: Comma-separated [sportsbook
+                IDs](https://docs.therundown.io/reference/sportsbooks), for example
+                `19,23` for DraftKings and FanDuel. In V2 lists of events, single
+                events, and their opening and closing lines, `0` returns games and
+                scores without prices.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -782,11 +792,10 @@ class Events(SyncResource):
         `GET /api/v2/events/{eventID}/plays`
 
         Args:
-            event_id: Canonical V2 event ID from the `event_id` field returned by event
-                endpoints.
-            limit: Number of plays to return. The most recent plays are selected (with
-                `after_sequence`, the oldest plays after the cursor), then returned in
-                ascending `sequence` order. Values above 500 are capped. Default: 50.
+            event_id: The `event_id` of the game, from any list of events.
+            limit: How many plays to return, 50 by default. You get the newest plays, or
+                with `after_sequence` the first ones after that play, always in
+                ascending order of `sequence`. A value above 500 counts as 500.
             before_sequence: Pagination cursor: returns plays with `sequence` lower than
                 this value. Use the lowest `sequence` from the previous page to walk
                 backwards through long games. Cannot be combined with `after_sequence`.
@@ -844,10 +853,11 @@ class Events(SyncResource):
                 `00000000-0000-0000-0000-000000000000` for initial fetch, then pass the
                 `delta_last_id` from the previous response.
             sport_id: Filter by sport ID.
-            affiliate_ids: Sportsbook/affiliate IDs to filter. Common values include
-                DraftKings (19), FanDuel (23), BetMGM (22), BookMaker (7), BetCRIS (9),
-                Pinnacle (3), Polymarket US (31), Circa Sports (32), Bet105 (33), and
-                Heritage Sports (34). Availability varies by sport and market.
+            affiliate_ids: Comma-separated [sportsbook
+                IDs](https://docs.therundown.io/reference/sportsbooks), for example
+                `19,23` for DraftKings and FanDuel. In V2 lists of events, single
+                events, and their opening and closing lines, `0` returns games and
+                scores without prices.
             affiliate_visibility_token: The `meta.affiliate_visibility_token` from the
                 response that gave you your starting cursor. Send it on every poll. It
                 identifies the set of sportsbooks that were available at that time.
@@ -919,14 +929,12 @@ class AsyncEvents(AsyncResource):
         Args:
             sport_id: Sport ID, such as 2 for NFL, 4 for NBA or 6 for NHL. The sports
                 list returns every ID.
-            date: Caller-local calendar date, formatted YYYY-MM-DD. The offset query
-                parameter sets the day boundary.
-            odds_format: Odds representation for supported REST prices. Omit the
-                parameter or use `american` to preserve the existing American format.
-                Supported values are `american`, `decimal`, `fractional`, and
-                `probability` (a 0..1 fraction). Fractional odds are reduced ratio
-                strings. Decimal and probability values preserve the source number or
-                numeric-string type. Default: american.
+            date: The day, as `YYYY-MM-DD`. `offset` sets when it begins. Without
+                `offset`, it begins at midnight UTC.
+            odds_format: The format of the odds: `american` (default), `decimal`,
+                `fractional` (for example `10/11`), or `probability` (from 0 to 1). An
+                empty, repeated, or unknown value returns `400`. See [which fields
+                change](https://docs.therundown.io/guides/odds-formats#what-changes).
             offset: Minutes behind UTC for the date boundary. Positive in the United
                 States, negative for time zones ahead of UTC. US zone values change with
                 daylight saving time (daylight / standard), so use the value in effect
@@ -938,27 +946,30 @@ class AsyncEvents(AsyncResource):
                 moneyline (home/draw/away) is served on market 1 as three participants;
                 market 563 carries the NHL 60-minute regulation-time line. Limit: 12
                 market IDs per request.
-            participant_ids: Canonical participant IDs. An absent value leaves the
-                participant filter unset; the listing parses at most 99 IDs.
-            participant_type: Participant kind filter: TYPE_TEAM, TYPE_PLAYER or
-                TYPE_RESULT. The short forms team, player and result work too. Other
-                values are treated as no type filter.
-            affiliate_ids: Sportsbook/affiliate IDs to filter. Common values include
-                DraftKings (19), FanDuel (23), BetMGM (22), BookMaker (7), BetCRIS (9),
-                Pinnacle (3), Polymarket US (31), Circa Sports (32), Bet105 (33), and
-                Heritage Sports (34). Availability varies by sport and market.
-            main_line: Only return main lines (primary odds, not alternates). On opening
-                and closing endpoints, this selects main lines in the snapshot. Use
-                history to follow which line was main at each timestamp. A live
-                moneyline with only one side on offer is not a main line. Default:
-                false.
-            hide_closed: Exclude currently closed lines when `true`. Omit or set `false`
-                to retrieve completed historical snapshots; an event can remain when no
-                prices match. Default: false.
-            hide_no_markets: Hide events with no market data. Default: false.
+            participant_ids: Comma-separated `participant_id` values, for example of
+                players. Only the first 99 count.
+            participant_type: Only teams, players, or results: `TYPE_TEAM`,
+                `TYPE_PLAYER`, or `TYPE_RESULT`. The short forms `team`, `player`, and
+                `result` work too. Other values are ignored.
+            affiliate_ids: Comma-separated [sportsbook
+                IDs](https://docs.therundown.io/reference/sportsbooks), for example
+                `19,23` for DraftKings and FanDuel. In V2 lists of events, single
+                events, and their opening and closing lines, `0` returns games and
+                scores without prices.
+            main_line: Only return open main lines (primary odds, not alternates). Use
+                the price history to see which line was the main line at an earlier
+                time. A live moneyline with only one side on offer is not a main line.
+                Default: false.
+            hide_closed: `true` leaves closed prices out. `false` or no value keeps
+                them. Every other value, such as `0` or `no`, leaves them out too. A
+                game stays in the answer even when none of its prices is left, for
+                example after it has finished. Default: false.
+            hide_no_markets: Set to `true`, in lower case, to leave out games for which
+                the answer has no market. Other values are ignored. Default: false.
             event_status: Event status strings to include (e.g.
                 `STATUS_IN_PROGRESS,STATUS_HALFTIME`). Applied before `exclude_status`.
-            exclude_status: Event status strings to exclude.
+            exclude_status: Statuses to leave out, for example `STATUS_CANCELED`.
+                Applied after `event_status`.
             line_scope: all returns every line. main returns main lines, including
                 closed main lines. main_line=true takes precedence and returns only open
                 main lines. Spreads and totals of games before September 8, 2026, and
@@ -966,10 +977,11 @@ class AsyncEvents(AsyncResource):
                 so main leaves them out. Default: all.
             include_live: The API adds the in-play IDs of [some
                 markets](https://docs.therundown.io/reference/markets#which-in-play-ids-are-added-for-you)
-                to market_ids, for example 41,42,43 for 1,2,3. It does not add them for
-                quarters and most player props: request those yourself. Only the literal
-                value false turns this off. In-play IDs that you send are kept, and plan
-                live-odds access still applies. Default: true.
+                to `market_ids`, for example `41,42,43` for `1,2,3`. It does not add
+                them for quarters and most player props: request those yourself. Send
+                `false`, in lower case, to turn this off. In-play IDs that you send
+                yourself are kept. In-play prices need a plan with live odds. Default:
+                true.
             include: Accepted for compatibility, but has no effect here. V2 always
                 returns the teams. For other periods, send their market IDs in
                 `market_ids`, for example `4,5,6` for the first half (Starter and
@@ -1041,52 +1053,50 @@ class AsyncEvents(AsyncResource):
         `GET /api/v2/sports/events/{date}`
 
         Args:
-            date: Caller-local calendar date, formatted YYYY-MM-DD. The offset query
-                parameter sets the day boundary.
-            odds_format: Odds representation for supported REST prices. Omit the
-                parameter or use `american` to preserve the existing American format.
-                Supported values are `american`, `decimal`, `fractional`, and
-                `probability` (a 0..1 fraction). Fractional odds are reduced ratio
-                strings. Decimal and probability values preserve the source number or
-                numeric-string type. Default: american.
-            sport_ids: Optional comma-separated positive 32-bit sport IDs. Omit or leave
-                blank to request all game sports for this date. Whitespace is trimmed
-                and duplicates removed; malformed, zero, negative, empty CSV entries or
-                out-of-range IDs return HTTP 400. Competition/futures events remain
-                excluded; use the futures endpoints for those.
+            date: The day, as `YYYY-MM-DD`. `offset` sets when it begins. Without
+                `offset`, it begins at midnight UTC.
+            odds_format: The format of the odds: `american` (default), `decimal`,
+                `fractional` (for example `10/11`), or `probability` (from 0 to 1). An
+                empty, repeated, or unknown value returns `400`. See [which fields
+                change](https://docs.therundown.io/guides/odds-formats#what-changes).
+            sport_ids: Sport IDs. Without it, you get every sport. `0`, a negative
+                number, text, or an empty entry returns `400`. Futures are not in this
+                list. For them, use the futures routes.
             offset: Minutes behind UTC for the date boundary. Positive in the United
                 States, negative for time zones ahead of UTC. US zone values change with
                 daylight saving time (daylight / standard), so use the value in effect
                 on the date you request. Eastern `240` / `300`, Central `300` / `360`,
                 Mountain `360` / `420`, Pacific `420` / `480`. Without this, the API day
                 boundary is midnight UTC. Default: 0.
-            market_ids: Market IDs, at most 12. If omitted, use the union of the
-                requested sports' full-game defaults: 1,2,3, plus 563 when the selection
-                includes soccer/NHL or sport_ids is omitted. Explicit market filters
-                remain restricted by plan entitlements. Auto-added live twins are
-                controlled by include_live. A market absent from a sport does not create
-                synthetic prices.
-            participant_ids: Canonical participant IDs. An absent value leaves the
-                participant filter unset; the listing parses at most 99 IDs.
-            participant_type: Participant kind filter: TYPE_TEAM, TYPE_PLAYER or
-                TYPE_RESULT. The short forms team, player and result work too. Other
-                values are treated as no type filter.
-            affiliate_ids: Sportsbook/affiliate IDs to filter. Common values include
-                DraftKings (19), FanDuel (23), BetMGM (22), BookMaker (7), BetCRIS (9),
-                Pinnacle (3), Polymarket US (31), Circa Sports (32), Bet105 (33), and
-                Heritage Sports (34). Availability varies by sport and market.
-            main_line: Only literal true enables main-line-only prices. Uses the same
-                event snapshot logic as the single-sport route; main_line=true takes
-                precedence over line_scope and returns open main lines. A live moneyline
-                with only one side on offer is not a main line. Default: false.
-            hide_closed: Exclude currently closed lines when `true`. Omit or set `false`
-                to retrieve completed historical snapshots; an event can remain when no
-                prices match. Default: false.
-            hide_no_markets: Only literal true omits events with no matching returned
-                markets after the requested filters. Defaults false.
+            market_ids: Market IDs, at most 12. Without it, you get `1,2,3`, and also
+                `563` if the request includes a soccer league or the NHL. Markets
+                outside your plan are left out. `include_live` decides whether in-play
+                IDs are added.
+            participant_ids: Comma-separated `participant_id` values, for example of
+                players. Only the first 99 count.
+            participant_type: Only teams, players, or results: `TYPE_TEAM`,
+                `TYPE_PLAYER`, or `TYPE_RESULT`. The short forms `team`, `player`, and
+                `result` work too. Other values are ignored.
+            affiliate_ids: Comma-separated [sportsbook
+                IDs](https://docs.therundown.io/reference/sportsbooks), for example
+                `19,23` for DraftKings and FanDuel. In V2 lists of events, single
+                events, and their opening and closing lines, `0` returns games and
+                scores without prices.
+            main_line: Set to `true`, in lower case, to get only open main lines
+                (primary odds, not alternates). `line_scope` then has no effect. Use the
+                price history to see which line was the main line at an earlier time. A
+                live moneyline with only one side on offer is not a main line. Default:
+                false.
+            hide_closed: `true` leaves closed prices out. `false` or no value keeps
+                them. Every other value, such as `0` or `no`, leaves them out too. A
+                game stays in the answer even when none of its prices is left, for
+                example after it has finished. Default: false.
+            hide_no_markets: Set to `true`, in lower case, to leave out games for which
+                the answer has no market. Other values are ignored. Default: false.
             event_status: Event status strings to include (e.g.
                 `STATUS_IN_PROGRESS,STATUS_HALFTIME`). Applied before `exclude_status`.
-            exclude_status: Event status strings to exclude.
+            exclude_status: Statuses to leave out, for example `STATUS_CANCELED`.
+                Applied after `event_status`.
             line_scope: all returns every line. main returns main lines, including
                 closed main lines. main_line=true takes precedence and returns only open
                 main lines. Spreads and totals of games before September 8, 2026, and
@@ -1094,10 +1104,11 @@ class AsyncEvents(AsyncResource):
                 so main leaves them out. Default: all.
             include_live: The API adds the in-play IDs of [some
                 markets](https://docs.therundown.io/reference/markets#which-in-play-ids-are-added-for-you)
-                to market_ids, for example 41,42,43 for 1,2,3. It does not add them for
-                quarters and most player props: request those yourself. Only the literal
-                value false turns this off. In-play IDs that you send are kept, and plan
-                live-odds access still applies. Default: true.
+                to `market_ids`, for example `41,42,43` for `1,2,3`. It does not add
+                them for quarters and most player props: request those yourself. Send
+                `false`, in lower case, to turn this off. In-play IDs that you send
+                yourself are kept. In-play prices need a plan with live odds. Default:
+                true.
             include: Accepted for compatibility, but has no effect here. V2 always
                 returns the teams. For other periods, send their market IDs in
                 `market_ids`, for example `4,5,6` for the first half (Starter and
@@ -1163,36 +1174,34 @@ class AsyncEvents(AsyncResource):
         `GET /api/v2/events/{eventID}`
 
         Args:
-            event_id: Canonical V2 event ID from the `event_id` field returned by event
-                endpoints.
-            odds_format: Odds representation for supported REST prices. Omit the
-                parameter or use `american` to preserve the existing American format.
-                Supported values are `american`, `decimal`, `fractional`, and
-                `probability` (a 0..1 fraction). Fractional odds are reduced ratio
-                strings. Decimal and probability values preserve the source number or
-                numeric-string type. Default: american.
+            event_id: The `event_id` of the game, from any list of events.
+            odds_format: The format of the odds: `american` (default), `decimal`,
+                `fractional` (for example `10/11`), or `probability` (from 0 to 1). An
+                empty, repeated, or unknown value returns `400`. See [which fields
+                change](https://docs.therundown.io/guides/odds-formats#what-changes).
             market_ids: Market IDs. Defaults to `1,2,3` (Moneyline, Spread, Total); for
                 soccer leagues and NHL the default is `1,2,3,563`. The soccer 3-way
                 moneyline (home/draw/away) is served on market 1 as three participants;
                 market 563 carries the NHL 60-minute regulation-time line. Limit: 12
                 market IDs per request.
-            participant_ids: Canonical participant IDs. An absent value leaves the
-                participant filter unset; the listing parses at most 99 IDs.
-            participant_type: Participant kind filter: TYPE_TEAM, TYPE_PLAYER or
-                TYPE_RESULT. The short forms team, player and result work too. Other
-                values are treated as no type filter.
-            affiliate_ids: Sportsbook/affiliate IDs to filter. Common values include
-                DraftKings (19), FanDuel (23), BetMGM (22), BookMaker (7), BetCRIS (9),
-                Pinnacle (3), Polymarket US (31), Circa Sports (32), Bet105 (33), and
-                Heritage Sports (34). Availability varies by sport and market.
-            main_line: Only return main lines (primary odds, not alternates). On opening
-                and closing endpoints, this selects main lines in the snapshot. Use
-                history to follow which line was main at each timestamp. A live
-                moneyline with only one side on offer is not a main line. Default:
-                false.
-            hide_closed: Exclude currently closed lines when `true`. Omit or set `false`
-                to retrieve completed historical snapshots; an event can remain when no
-                prices match. Default: false.
+            participant_ids: Comma-separated `participant_id` values, for example of
+                players. Only the first 99 count.
+            participant_type: Only teams, players, or results: `TYPE_TEAM`,
+                `TYPE_PLAYER`, or `TYPE_RESULT`. The short forms `team`, `player`, and
+                `result` work too. Other values are ignored.
+            affiliate_ids: Comma-separated [sportsbook
+                IDs](https://docs.therundown.io/reference/sportsbooks), for example
+                `19,23` for DraftKings and FanDuel. In V2 lists of events, single
+                events, and their opening and closing lines, `0` returns games and
+                scores without prices.
+            main_line: Only return open main lines (primary odds, not alternates). Use
+                the price history to see which line was the main line at an earlier
+                time. A live moneyline with only one side on offer is not a main line.
+                Default: false.
+            hide_closed: `true` leaves closed prices out. `false` or no value keeps
+                them. Every other value, such as `0` or `no`, leaves them out too. A
+                game stays in the answer even when none of its prices is left, for
+                example after it has finished. Default: false.
             line_scope: all returns every line. main returns main lines, including
                 closed main lines. main_line=true takes precedence and returns only open
                 main lines. Spreads and totals of games before September 8, 2026, and
@@ -1200,10 +1209,11 @@ class AsyncEvents(AsyncResource):
                 so main leaves them out. Default: all.
             include_live: The API adds the in-play IDs of [some
                 markets](https://docs.therundown.io/reference/markets#which-in-play-ids-are-added-for-you)
-                to market_ids, for example 41,42,43 for 1,2,3. It does not add them for
-                quarters and most player props: request those yourself. Only the literal
-                value false turns this off. In-play IDs that you send are kept, and plan
-                live-odds access still applies. Default: true.
+                to `market_ids`, for example `41,42,43` for `1,2,3`. It does not add
+                them for quarters and most player props: request those yourself. Send
+                `false`, in lower case, to turn this off. In-play IDs that you send
+                yourself are kept. In-play prices need a plan with live odds. Default:
+                true.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -1262,14 +1272,12 @@ class AsyncEvents(AsyncResource):
         Args:
             sport_id: Sport ID, such as 2 for NFL, 4 for NBA or 6 for NHL. The sports
                 list returns every ID.
-            date: Caller-local calendar date, formatted YYYY-MM-DD. The offset query
-                parameter sets the day boundary.
-            odds_format: Odds representation for supported REST prices. Omit the
-                parameter or use `american` to preserve the existing American format.
-                Supported values are `american`, `decimal`, `fractional`, and
-                `probability` (a 0..1 fraction). Fractional odds are reduced ratio
-                strings. Decimal and probability values preserve the source number or
-                numeric-string type. Default: american.
+            date: The day, as `YYYY-MM-DD`. `offset` sets when it begins. Without
+                `offset`, it begins at midnight UTC.
+            odds_format: The format of the odds: `american` (default), `decimal`,
+                `fractional` (for example `10/11`), or `probability` (from 0 to 1). An
+                empty, repeated, or unknown value returns `400`. See [which fields
+                change](https://docs.therundown.io/guides/odds-formats#what-changes).
             offset: Minutes behind UTC for the date boundary. Positive in the United
                 States, negative for time zones ahead of UTC. US zone values change with
                 daylight saving time (daylight / standard), so use the value in effect
@@ -1281,20 +1289,26 @@ class AsyncEvents(AsyncResource):
                 moneyline (home/draw/away) is served on market 1 as three participants;
                 market 563 carries the NHL 60-minute regulation-time line. Limit: 12
                 market IDs per request.
-            affiliate_ids: Sportsbook/affiliate IDs to filter. Common values include
-                DraftKings (19), FanDuel (23), BetMGM (22), BookMaker (7), BetCRIS (9),
-                Pinnacle (3), Polymarket US (31), Circa Sports (32), Bet105 (33), and
-                Heritage Sports (34). Availability varies by sport and market.
-            main_line: Only return main lines (primary odds, not alternates). On opening
-                and closing endpoints, this selects main lines in the snapshot. Use
-                history to follow which line was main at each timestamp. Default: false.
+            affiliate_ids: Comma-separated [sportsbook
+                IDs](https://docs.therundown.io/reference/sportsbooks), for example
+                `19,23` for DraftKings and FanDuel. In V2 lists of events, single
+                events, and their opening and closing lines, `0` returns games and
+                scores without prices.
+            main_line: Select main lines (primary odds, not alternates). On this route,
+                they are the lines that are main lines now or were last, not the ones
+                that a sportsbook opened with. If a spread opened at `-3.5` and moved to
+                `-1.5`, you get the first price recorded for `-1.5`. For the opening
+                spread and total, see [the
+                guide](https://docs.therundown.io/guides/historical-odds#the-opening-and-closing-spread-and-total).
+                Default: false.
             event_status: Event status strings to include (e.g.
                 `STATUS_IN_PROGRESS,STATUS_HALFTIME`). Applied before `exclude_status`.
-            exclude_status: Event status strings to exclude. Applied after
-                `event_status`.
-            hide_closed: Exclude currently closed lines when `true`. Omit or set `false`
-                to retrieve completed historical snapshots; an event can remain when no
-                prices match. Default: false.
+            exclude_status: Statuses to leave out, for example `STATUS_CANCELED`.
+                Applied after `event_status`.
+            hide_closed: `true` leaves closed prices out. `false` or no value keeps
+                them. Every other value, such as `0` or `no`, leaves them out too. A
+                game stays in the answer even when none of its prices is left, for
+                example after it has finished. Default: false.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -1352,14 +1366,12 @@ class AsyncEvents(AsyncResource):
         Args:
             sport_id: Sport ID, such as 2 for NFL, 4 for NBA or 6 for NHL. The sports
                 list returns every ID.
-            date: Caller-local calendar date, formatted YYYY-MM-DD. The offset query
-                parameter sets the day boundary.
-            odds_format: Odds representation for supported REST prices. Omit the
-                parameter or use `american` to preserve the existing American format.
-                Supported values are `american`, `decimal`, `fractional`, and
-                `probability` (a 0..1 fraction). Fractional odds are reduced ratio
-                strings. Decimal and probability values preserve the source number or
-                numeric-string type. Default: american.
+            date: The day, as `YYYY-MM-DD`. `offset` sets when it begins. Without
+                `offset`, it begins at midnight UTC.
+            odds_format: The format of the odds: `american` (default), `decimal`,
+                `fractional` (for example `10/11`), or `probability` (from 0 to 1). An
+                empty, repeated, or unknown value returns `400`. See [which fields
+                change](https://docs.therundown.io/guides/odds-formats#what-changes).
             offset: Minutes behind UTC for the date boundary. Positive in the United
                 States, negative for time zones ahead of UTC. US zone values change with
                 daylight saving time (daylight / standard), so use the value in effect
@@ -1371,20 +1383,24 @@ class AsyncEvents(AsyncResource):
                 moneyline (home/draw/away) is served on market 1 as three participants;
                 market 563 carries the NHL 60-minute regulation-time line. Limit: 12
                 market IDs per request.
-            affiliate_ids: Sportsbook/affiliate IDs to filter. Common values include
-                DraftKings (19), FanDuel (23), BetMGM (22), BookMaker (7), BetCRIS (9),
-                Pinnacle (3), Polymarket US (31), Circa Sports (32), Bet105 (33), and
-                Heritage Sports (34). Availability varies by sport and market.
-            main_line: Only return main lines (primary odds, not alternates). On opening
-                and closing endpoints, this selects main lines in the snapshot. Use
-                history to follow which line was main at each timestamp. Default: false.
+            affiliate_ids: Comma-separated [sportsbook
+                IDs](https://docs.therundown.io/reference/sportsbooks), for example
+                `19,23` for DraftKings and FanDuel. In V2 lists of events, single
+                events, and their opening and closing lines, `0` returns games and
+                scores without prices.
+            main_line: Select main lines (primary odds, not alternates). On this route,
+                they are the last main lines before the sportsbook closed the market,
+                with their prices at the scheduled start. Spreads, totals and team
+                totals of games before September 8, 2026 have no saved main line.
+                Default: false.
             event_status: Event status strings to include (e.g.
                 `STATUS_IN_PROGRESS,STATUS_HALFTIME`). Applied before `exclude_status`.
-            exclude_status: Event status strings to exclude. Applied after
-                `event_status`.
-            hide_closed: Exclude currently closed lines when `true`. Omit or set `false`
-                to retrieve completed historical snapshots; an event can remain when no
-                prices match. Default: false.
+            exclude_status: Statuses to leave out, for example `STATUS_CANCELED`.
+                Applied after `event_status`.
+            hide_closed: `true` leaves closed prices out. `false` or no value keeps
+                them. Every other value, such as `0` or `no`, leaves them out too. A
+                game stays in the answer even when none of its prices is left, for
+                example after it has finished. Default: false.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -1435,29 +1451,32 @@ class AsyncEvents(AsyncResource):
         `GET /api/v2/events/{eventID}/openers`
 
         Args:
-            event_id: Canonical V2 event ID from the `event_id` field returned by event
-                endpoints.
-            odds_format: Odds representation for supported REST prices. Omit the
-                parameter or use `american` to preserve the existing American format.
-                Supported values are `american`, `decimal`, `fractional`, and
-                `probability` (a 0..1 fraction). Fractional odds are reduced ratio
-                strings. Decimal and probability values preserve the source number or
-                numeric-string type. Default: american.
+            event_id: The `event_id` of the game, from any list of events.
+            odds_format: The format of the odds: `american` (default), `decimal`,
+                `fractional` (for example `10/11`), or `probability` (from 0 to 1). An
+                empty, repeated, or unknown value returns `400`. See [which fields
+                change](https://docs.therundown.io/guides/odds-formats#what-changes).
             market_ids: Market IDs. Defaults to `1,2,3` (Moneyline, Spread, Total); for
                 soccer leagues and NHL the default is `1,2,3,563`. The soccer 3-way
                 moneyline (home/draw/away) is served on market 1 as three participants;
                 market 563 carries the NHL 60-minute regulation-time line. Limit: 12
                 market IDs per request.
-            affiliate_ids: Sportsbook/affiliate IDs to filter. Common values include
-                DraftKings (19), FanDuel (23), BetMGM (22), BookMaker (7), BetCRIS (9),
-                Pinnacle (3), Polymarket US (31), Circa Sports (32), Bet105 (33), and
-                Heritage Sports (34). Availability varies by sport and market.
-            main_line: Only return main lines (primary odds, not alternates). On opening
-                and closing endpoints, this selects main lines in the snapshot. Use
-                history to follow which line was main at each timestamp. Default: false.
-            hide_closed: Exclude currently closed lines when `true`. Omit or set `false`
-                to retrieve completed historical snapshots; an event can remain when no
-                prices match. Default: false.
+            affiliate_ids: Comma-separated [sportsbook
+                IDs](https://docs.therundown.io/reference/sportsbooks), for example
+                `19,23` for DraftKings and FanDuel. In V2 lists of events, single
+                events, and their opening and closing lines, `0` returns games and
+                scores without prices.
+            main_line: Select main lines (primary odds, not alternates). On this route,
+                they are the lines that are main lines now or were last, not the ones
+                that a sportsbook opened with. If a spread opened at `-3.5` and moved to
+                `-1.5`, you get the first price recorded for `-1.5`. For the opening
+                spread and total, see [the
+                guide](https://docs.therundown.io/guides/historical-odds#the-opening-and-closing-spread-and-total).
+                Default: false.
+            hide_closed: `true` leaves closed prices out. `false` or no value keeps
+                them. Every other value, such as `0` or `no`, leaves them out too. A
+                game stays in the answer even when none of its prices is left, for
+                example after it has finished. Default: false.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -1506,29 +1525,30 @@ class AsyncEvents(AsyncResource):
         `GET /api/v2/events/{eventID}/closing`
 
         Args:
-            event_id: Canonical V2 event ID from the `event_id` field returned by event
-                endpoints.
-            odds_format: Odds representation for supported REST prices. Omit the
-                parameter or use `american` to preserve the existing American format.
-                Supported values are `american`, `decimal`, `fractional`, and
-                `probability` (a 0..1 fraction). Fractional odds are reduced ratio
-                strings. Decimal and probability values preserve the source number or
-                numeric-string type. Default: american.
+            event_id: The `event_id` of the game, from any list of events.
+            odds_format: The format of the odds: `american` (default), `decimal`,
+                `fractional` (for example `10/11`), or `probability` (from 0 to 1). An
+                empty, repeated, or unknown value returns `400`. See [which fields
+                change](https://docs.therundown.io/guides/odds-formats#what-changes).
             market_ids: Market IDs. Defaults to `1,2,3` (Moneyline, Spread, Total); for
                 soccer leagues and NHL the default is `1,2,3,563`. The soccer 3-way
                 moneyline (home/draw/away) is served on market 1 as three participants;
                 market 563 carries the NHL 60-minute regulation-time line. Limit: 12
                 market IDs per request.
-            affiliate_ids: Sportsbook/affiliate IDs to filter. Common values include
-                DraftKings (19), FanDuel (23), BetMGM (22), BookMaker (7), BetCRIS (9),
-                Pinnacle (3), Polymarket US (31), Circa Sports (32), Bet105 (33), and
-                Heritage Sports (34). Availability varies by sport and market.
-            main_line: Only return main lines (primary odds, not alternates). On opening
-                and closing endpoints, this selects main lines in the snapshot. Use
-                history to follow which line was main at each timestamp. Default: false.
-            hide_closed: Exclude currently closed lines when `true`. Omit or set `false`
-                to retrieve completed historical snapshots; an event can remain when no
-                prices match. Default: false.
+            affiliate_ids: Comma-separated [sportsbook
+                IDs](https://docs.therundown.io/reference/sportsbooks), for example
+                `19,23` for DraftKings and FanDuel. In V2 lists of events, single
+                events, and their opening and closing lines, `0` returns games and
+                scores without prices.
+            main_line: Select main lines (primary odds, not alternates). On this route,
+                they are the last main lines before the sportsbook closed the market,
+                with their prices at the scheduled start. Spreads, totals and team
+                totals of games before September 8, 2026 have no saved main line.
+                Default: false.
+            hide_closed: `true` leaves closed prices out. `false` or no value keeps
+                them. Every other value, such as `0` or `no`, leaves them out too. A
+                game stays in the answer even when none of its prices is left, for
+                example after it has finished. Default: false.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -1566,28 +1586,28 @@ class AsyncEvents(AsyncResource):
 
         Returns the best available legacy moneyline, spread and total prices for one
         event across the selected enabled sportsbooks and period. Use this one-event
-        comparison when you do not need the broader odds-analysis filters. Authenticate
-        server-side using X-TheRundown-Key, or the legacy key query parameter.
-        Availability, bookmaker/period filters, history depth and data delay follow the
-        API key's plan. Best-line access requires Starter or higher.
+        comparison when you do not need the broader odds-analysis filters. A market is
+        left out when no selected sportsbook has an open line for it. Once a game has
+        started, its pre-match lines are closed and the default period usually returns
+        only `event_id`; while the game is in play, send a live period such as
+        `period_live_full_game`.
 
         `GET /api/v2/events/{eventID}/best-line`
 
         Args:
-            event_id: Canonical V2 event ID from the `event_id` field returned by event
-                endpoints.
-            odds_format: Odds representation for supported REST prices. Omit the
-                parameter or use `american` to preserve the existing American format.
-                Supported values are `american`, `decimal`, `fractional`, and
-                `probability` (a 0..1 fraction). Fractional odds are reduced ratio
-                strings. Decimal and probability values preserve the source number or
-                numeric-string type. Default: american.
-            period: Period name to compare. Unknown names fall back to period_full_game.
-                Default: period_full_game.
-            affiliate_ids: Sportsbook/affiliate IDs to filter. Common values include
-                DraftKings (19), FanDuel (23), BetMGM (22), BookMaker (7), BetCRIS (9),
-                Pinnacle (3), Polymarket US (31), Circa Sports (32), Bet105 (33), and
-                Heritage Sports (34). Availability varies by sport and market.
+            event_id: The `event_id` of the game, from any list of events.
+            odds_format: The format of the odds: `american` (default), `decimal`,
+                `fractional` (for example `10/11`), or `probability` (from 0 to 1). An
+                empty, repeated, or unknown value returns `400`. See [which fields
+                change](https://docs.therundown.io/guides/odds-formats#what-changes).
+            period: The period to compare, for example `period_first_half`. An unknown
+                name counts as `period_full_game`. For a game in progress, send a live
+                period such as `period_live_full_game`. Default: period_full_game.
+            affiliate_ids: Comma-separated [sportsbook
+                IDs](https://docs.therundown.io/reference/sportsbooks), for example
+                `19,23` for DraftKings and FanDuel. In V2 lists of events, single
+                events, and their opening and closing lines, `0` returns games and
+                scores without prices.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -1631,11 +1651,10 @@ class AsyncEvents(AsyncResource):
         `GET /api/v2/events/{eventID}/plays`
 
         Args:
-            event_id: Canonical V2 event ID from the `event_id` field returned by event
-                endpoints.
-            limit: Number of plays to return. The most recent plays are selected (with
-                `after_sequence`, the oldest plays after the cursor), then returned in
-                ascending `sequence` order. Values above 500 are capped. Default: 50.
+            event_id: The `event_id` of the game, from any list of events.
+            limit: How many plays to return, 50 by default. You get the newest plays, or
+                with `after_sequence` the first ones after that play, always in
+                ascending order of `sequence`. A value above 500 counts as 500.
             before_sequence: Pagination cursor: returns plays with `sequence` lower than
                 this value. Use the lowest `sequence` from the previous page to walk
                 backwards through long games. Cannot be combined with `after_sequence`.
@@ -1693,10 +1712,11 @@ class AsyncEvents(AsyncResource):
                 `00000000-0000-0000-0000-000000000000` for initial fetch, then pass the
                 `delta_last_id` from the previous response.
             sport_id: Filter by sport ID.
-            affiliate_ids: Sportsbook/affiliate IDs to filter. Common values include
-                DraftKings (19), FanDuel (23), BetMGM (22), BookMaker (7), BetCRIS (9),
-                Pinnacle (3), Polymarket US (31), Circa Sports (32), Bet105 (33), and
-                Heritage Sports (34). Availability varies by sport and market.
+            affiliate_ids: Comma-separated [sportsbook
+                IDs](https://docs.therundown.io/reference/sportsbooks), for example
+                `19,23` for DraftKings and FanDuel. In V2 lists of events, single
+                events, and their opening and closing lines, `0` returns games and
+                scores without prices.
             affiliate_visibility_token: The `meta.affiliate_visibility_token` from the
                 response that gave you your starting cursor. Send it on every poll. It
                 identifies the set of sportsbooks that were available at that time.

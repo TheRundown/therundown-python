@@ -125,13 +125,12 @@ class Stats(SyncResource):
         `GET /api/v2/events/{eventID}/stats`
 
         Args:
-            event_id: Canonical V2 event ID from the `event_id` field returned by event
-                endpoints.
-            stats_ids: Statistic definition IDs, in requested order; only the first 12
-                nonempty IDs are used. Takes precedence over the legacy stat_ids alias.
+            event_id: The `event_id` of the game, from any list of events.
+            stats_ids: Stat IDs. Only the first 12 count. `GET /api/v2/stats` lists the
+                IDs.
             team_id: Filter by team ID.
-            stat_ids: Legacy alias of stats_ids. Used only when stats_ids is absent; at
-                most 12 nonempty IDs.
+            stat_ids: Older name of `stats_ids`. Used only when `stats_ids` is missing.
+                Only the first 12 IDs count.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -167,23 +166,22 @@ class Stats(SyncResource):
 
         Returns player game statistics grouped by player for one event. Each group
         carries the player identity once and event-specific completion metadata; use
-        this for an event box score. Authenticate server-side using X-TheRundown-Key, or
-        the legacy key query parameter. Availability, bookmaker/period filters, history
-        depth and data delay follow the API key's plan. Production statistics use the
-        key's game, season, history and live-stat capabilities; see [Stats
-        Access](https://docs.therundown.io/guides/stats-access).
+        this for an event box score. Only players who have stats in the game are listed:
+        see [Players missing from the box
+        score](https://docs.therundown.io/guides/scores-and-results#players-missing-from-the-box-score).
+        Authenticate server-side using X-TheRundown-Key, or the legacy key query
+        parameter.
 
         `GET /api/v2/events/{eventID}/players/stats`
 
         Args:
-            event_id: Canonical V2 event ID from the `event_id` field returned by event
-                endpoints.
-            stats_ids: Statistic definition IDs, in requested order; only the first 12
-                nonempty IDs are used. Takes precedence over the legacy stat_ids alias.
-            player_ids: Player IDs. Only the first six nonempty IDs are used; omit to
-                include all matching players.
-            stat_ids: Legacy alias of stats_ids. Used only when stats_ids is absent; at
-                most 12 nonempty IDs.
+            event_id: The `event_id` of the game, from any list of events.
+            stats_ids: Stat IDs. Only the first 12 count. `GET /api/v2/stats` lists the
+                IDs.
+            player_ids: Player IDs. Only the first 6 count. Without it, you get all
+                players.
+            stat_ids: Older name of `stats_ids`. Used only when `stats_ids` is missing.
+                Only the first 12 IDs count.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -310,13 +308,12 @@ class AsyncStats(AsyncResource):
         `GET /api/v2/events/{eventID}/stats`
 
         Args:
-            event_id: Canonical V2 event ID from the `event_id` field returned by event
-                endpoints.
-            stats_ids: Statistic definition IDs, in requested order; only the first 12
-                nonempty IDs are used. Takes precedence over the legacy stat_ids alias.
+            event_id: The `event_id` of the game, from any list of events.
+            stats_ids: Stat IDs. Only the first 12 count. `GET /api/v2/stats` lists the
+                IDs.
             team_id: Filter by team ID.
-            stat_ids: Legacy alias of stats_ids. Used only when stats_ids is absent; at
-                most 12 nonempty IDs.
+            stat_ids: Older name of `stats_ids`. Used only when `stats_ids` is missing.
+                Only the first 12 IDs count.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -352,23 +349,22 @@ class AsyncStats(AsyncResource):
 
         Returns player game statistics grouped by player for one event. Each group
         carries the player identity once and event-specific completion metadata; use
-        this for an event box score. Authenticate server-side using X-TheRundown-Key, or
-        the legacy key query parameter. Availability, bookmaker/period filters, history
-        depth and data delay follow the API key's plan. Production statistics use the
-        key's game, season, history and live-stat capabilities; see [Stats
-        Access](https://docs.therundown.io/guides/stats-access).
+        this for an event box score. Only players who have stats in the game are listed:
+        see [Players missing from the box
+        score](https://docs.therundown.io/guides/scores-and-results#players-missing-from-the-box-score).
+        Authenticate server-side using X-TheRundown-Key, or the legacy key query
+        parameter.
 
         `GET /api/v2/events/{eventID}/players/stats`
 
         Args:
-            event_id: Canonical V2 event ID from the `event_id` field returned by event
-                endpoints.
-            stats_ids: Statistic definition IDs, in requested order; only the first 12
-                nonempty IDs are used. Takes precedence over the legacy stat_ids alias.
-            player_ids: Player IDs. Only the first six nonempty IDs are used; omit to
-                include all matching players.
-            stat_ids: Legacy alias of stats_ids. Used only when stats_ids is absent; at
-                most 12 nonempty IDs.
+            event_id: The `event_id` of the game, from any list of events.
+            stats_ids: Stat IDs. Only the first 12 count. `GET /api/v2/stats` lists the
+                IDs.
+            player_ids: Player IDs. Only the first 6 count. Without it, you get all
+                players.
+            stat_ids: Older name of `stats_ids`. Used only when `stats_ids` is missing.
+                Only the first 12 IDs count.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.

@@ -272,30 +272,23 @@ class V1Sports(SyncResource):
         Args:
             sport_id: Sport ID, such as 2 for NFL, 4 for NBA or 6 for NHL. The sports
                 list returns every ID.
-            limit: Maximum schedule entries per page; defaults to 50. Values above 500
-                are clamped to 500; non-numeric or less-than-one values fall back to 50.
-            season_year: Optional season year stored on the event (which can differ from
-                calendar year). Omit for all season years.
-            season_type_id: Optional season type ID from /api/v1/season_types. Omit for
-                all season types.
-            from_: Inclusive event-start bound in YYYY-MM-DD form when no cursor is
-                supplied; defaults to current time. An invalid value falls back to
-                current time. Ignored when last_event_uuid is supplied.
-            team_id: Optional normalized team ID; keeps events where this is either the
-                away or home team.
-            last_event_uuid: Exclusive UUID cursor from the last schedule row of the
-                previous page. Use the same sort and filters on subsequent pages.
-            sort: Schedule order in event-UUID order. Use asc for later events or desc
-                for earlier events. Omitted defaults to asc; only desc selects
-                descending order.
-            conference_id: Filter events where either normalized team belongs to this
-                conference ID. Omit for all conferences.
-            division_id: Filter events where either normalized team belongs to this
-                division ID. Omit for all divisions.
-            include: Optional expansions. Repeat `include` for combinations (for example
-                `include=teams&include=all_periods`); comma-separated combinations are
-                not parsed by this legacy handler. Adds away_team_detail and
-                home_team_detail for normalized teams.
+            limit: How many games to return on one page, 50 by default. A value above
+                500 counts as 500. A value below 1, or one that isn't a whole number,
+                counts as 50.
+            season_year: Only games of this season, by its year. The season's year can
+                differ from the calendar year.
+            season_type_id: Only games of this season type. `GET /api/v1/season_types`
+                lists the IDs.
+            from_: The first day, as `YYYY-MM-DD`. Without it, or with a wrong value,
+                the list begins now. Has no effect together with `last_event_uuid`.
+            team_id: Only games of this team, at home or away.
+            last_event_uuid: For the next page, send the `event_uuid` of the last game
+                on this page. Keep `sort` and the filters the same.
+            sort: `asc`, the default, goes forward in time, `desc` goes back. Any other
+                value counts as `asc`.
+            conference_id: Only games with at least one team from this conference.
+            division_id: Only games with at least one team from this division.
+            include: `teams` adds `away_team_detail` and `home_team_detail`.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -352,30 +345,23 @@ class V1Sports(SyncResource):
         Args:
             sport_id: Sport ID, such as 2 for NFL, 4 for NBA or 6 for NHL. The sports
                 list returns every ID.
-            limit: Maximum schedule entries per page; defaults to 50. Values above 500
-                are clamped to 500; non-numeric or less-than-one values fall back to 50.
-            season_year: Optional season year stored on the event (which can differ from
-                calendar year). Omit for all season years.
-            season_type_id: Optional season type ID from /api/v1/season_types. Omit for
-                all season types.
-            from_: Inclusive event-start bound in YYYY-MM-DD form when no cursor is
-                supplied; defaults to current time. An invalid value falls back to
-                current time. Ignored when last_event_uuid is supplied.
-            team_id: Optional normalized team ID; keeps events where this is either the
-                away or home team.
-            last_event_uuid: Exclusive UUID cursor from the last schedule row of the
-                previous page. Use the same sort and filters on subsequent pages.
-            sort: Schedule order in event-UUID order. Use asc for later events or desc
-                for earlier events. Omitted defaults to asc; only desc selects
-                descending order.
-            conference_id: Filter events where either normalized team belongs to this
-                conference ID. Omit for all conferences.
-            division_id: Filter events where either normalized team belongs to this
-                division ID. Omit for all divisions.
-            include: Optional expansions. Repeat `include` for combinations (for example
-                `include=teams&include=all_periods`); comma-separated combinations are
-                not parsed by this legacy handler. Adds away_team_detail and
-                home_team_detail for normalized teams.
+            limit: How many games to return on one page, 50 by default. A value above
+                500 counts as 500. A value below 1, or one that isn't a whole number,
+                counts as 50.
+            season_year: Only games of this season, by its year. The season's year can
+                differ from the calendar year.
+            season_type_id: Only games of this season type. `GET /api/v1/season_types`
+                lists the IDs.
+            from_: The first day, as `YYYY-MM-DD`. Without it, or with a wrong value,
+                the list begins now. Has no effect together with `last_event_uuid`.
+            team_id: Only games of this team, at home or away.
+            last_event_uuid: For the next page, send the `event_uuid` of the last game
+                on this page. Keep `sort` and the filters the same.
+            sort: `asc`, the default, goes forward in time, `desc` goes back. Any other
+                value counts as `asc`.
+            conference_id: Only games with at least one team from this conference.
+            division_id: Only games with at least one team from this division.
+            include: `teams` adds `away_team_detail` and `home_team_detail`.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -649,30 +635,23 @@ class AsyncV1Sports(AsyncResource):
         Args:
             sport_id: Sport ID, such as 2 for NFL, 4 for NBA or 6 for NHL. The sports
                 list returns every ID.
-            limit: Maximum schedule entries per page; defaults to 50. Values above 500
-                are clamped to 500; non-numeric or less-than-one values fall back to 50.
-            season_year: Optional season year stored on the event (which can differ from
-                calendar year). Omit for all season years.
-            season_type_id: Optional season type ID from /api/v1/season_types. Omit for
-                all season types.
-            from_: Inclusive event-start bound in YYYY-MM-DD form when no cursor is
-                supplied; defaults to current time. An invalid value falls back to
-                current time. Ignored when last_event_uuid is supplied.
-            team_id: Optional normalized team ID; keeps events where this is either the
-                away or home team.
-            last_event_uuid: Exclusive UUID cursor from the last schedule row of the
-                previous page. Use the same sort and filters on subsequent pages.
-            sort: Schedule order in event-UUID order. Use asc for later events or desc
-                for earlier events. Omitted defaults to asc; only desc selects
-                descending order.
-            conference_id: Filter events where either normalized team belongs to this
-                conference ID. Omit for all conferences.
-            division_id: Filter events where either normalized team belongs to this
-                division ID. Omit for all divisions.
-            include: Optional expansions. Repeat `include` for combinations (for example
-                `include=teams&include=all_periods`); comma-separated combinations are
-                not parsed by this legacy handler. Adds away_team_detail and
-                home_team_detail for normalized teams.
+            limit: How many games to return on one page, 50 by default. A value above
+                500 counts as 500. A value below 1, or one that isn't a whole number,
+                counts as 50.
+            season_year: Only games of this season, by its year. The season's year can
+                differ from the calendar year.
+            season_type_id: Only games of this season type. `GET /api/v1/season_types`
+                lists the IDs.
+            from_: The first day, as `YYYY-MM-DD`. Without it, or with a wrong value,
+                the list begins now. Has no effect together with `last_event_uuid`.
+            team_id: Only games of this team, at home or away.
+            last_event_uuid: For the next page, send the `event_uuid` of the last game
+                on this page. Keep `sort` and the filters the same.
+            sort: `asc`, the default, goes forward in time, `desc` goes back. Any other
+                value counts as `asc`.
+            conference_id: Only games with at least one team from this conference.
+            division_id: Only games with at least one team from this division.
+            include: `teams` adds `away_team_detail` and `home_team_detail`.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -729,30 +708,23 @@ class AsyncV1Sports(AsyncResource):
         Args:
             sport_id: Sport ID, such as 2 for NFL, 4 for NBA or 6 for NHL. The sports
                 list returns every ID.
-            limit: Maximum schedule entries per page; defaults to 50. Values above 500
-                are clamped to 500; non-numeric or less-than-one values fall back to 50.
-            season_year: Optional season year stored on the event (which can differ from
-                calendar year). Omit for all season years.
-            season_type_id: Optional season type ID from /api/v1/season_types. Omit for
-                all season types.
-            from_: Inclusive event-start bound in YYYY-MM-DD form when no cursor is
-                supplied; defaults to current time. An invalid value falls back to
-                current time. Ignored when last_event_uuid is supplied.
-            team_id: Optional normalized team ID; keeps events where this is either the
-                away or home team.
-            last_event_uuid: Exclusive UUID cursor from the last schedule row of the
-                previous page. Use the same sort and filters on subsequent pages.
-            sort: Schedule order in event-UUID order. Use asc for later events or desc
-                for earlier events. Omitted defaults to asc; only desc selects
-                descending order.
-            conference_id: Filter events where either normalized team belongs to this
-                conference ID. Omit for all conferences.
-            division_id: Filter events where either normalized team belongs to this
-                division ID. Omit for all divisions.
-            include: Optional expansions. Repeat `include` for combinations (for example
-                `include=teams&include=all_periods`); comma-separated combinations are
-                not parsed by this legacy handler. Adds away_team_detail and
-                home_team_detail for normalized teams.
+            limit: How many games to return on one page, 50 by default. A value above
+                500 counts as 500. A value below 1, or one that isn't a whole number,
+                counts as 50.
+            season_year: Only games of this season, by its year. The season's year can
+                differ from the calendar year.
+            season_type_id: Only games of this season type. `GET /api/v1/season_types`
+                lists the IDs.
+            from_: The first day, as `YYYY-MM-DD`. Without it, or with a wrong value,
+                the list begins now. Has no effect together with `last_event_uuid`.
+            team_id: Only games of this team, at home or away.
+            last_event_uuid: For the next page, send the `event_uuid` of the last game
+                on this page. Keep `sort` and the filters the same.
+            sort: `asc`, the default, goes forward in time, `desc` goes back. Any other
+                value counts as `asc`.
+            conference_id: Only games with at least one team from this conference.
+            division_id: Only games with at least one team from this division.
+            include: `teams` adds `away_team_detail` and `home_team_detail`.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.

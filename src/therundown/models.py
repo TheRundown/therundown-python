@@ -558,7 +558,10 @@ class MarketLinePriceResponse(Model):
     """
 
     price_delta: Optional[float] = None
-    """Change from previous price."""
+    """The last change of the price: the new American number minus the old one. A move from
+    `+100` to `-110` is `-210`. Left out when the price has never changed, and sometimes
+    after the line was closed or opened again.
+    """
 
     is_main_line: Optional[bool] = None
     """Whether this is the primary/main line."""
@@ -606,10 +609,12 @@ class MarketLinesResponse(Model):
     """
 
     selection: Optional[str] = None
-    """Display label identifying the selected outcome on this line."""
+    """Not sent today. The side is in the participant's `name`, or in `value`, for example
+    `Over 14.5`.
+    """
 
     handicap: Optional[str] = None
-    """Handicap or threshold attached to the selection."""
+    """Not sent today. The number is in `value`."""
 
     prices: Optional[Dict[str, MarketLinePriceResponse]] = None
     """Prices keyed by affiliate ID."""
@@ -656,7 +661,9 @@ class MarketResponse(Model):
     """Market definition identifier returned by the markets directory."""
 
     period_id: Optional[int] = None
-    """Id sportsbook lines; omitted when that segment has no data."""
+    """The part of the game that this market is for: `0` is the full game, `7` the full
+    game in play. See all [period IDs](https://docs.therundown.io/reference/periods).
+    """
 
     name: Optional[str] = None
     """Market display name."""
@@ -819,16 +826,20 @@ class LiveGameStateBasketball(Model):
     """Team identifier currently recorded in possession."""
 
     home_timeouts: Optional[int] = None
-    """Remaining home-team timeouts. Not sent yet."""
+    """Remaining home-team timeouts. Sent for some college games."""
 
     away_timeouts: Optional[int] = None
-    """Remaining away-team timeouts. Not sent yet."""
+    """Remaining away-team timeouts. Sent for some college games."""
 
     home_in_bonus: Optional[bool] = None
-    """Whether the home team is currently in the bonus. Not sent yet."""
+    """Whether the home team is currently in the bonus. Sent for the NBA and for some
+    college games. In college games, use it only if `home_timeouts` is there too.
+    """
 
     away_in_bonus: Optional[bool] = None
-    """Whether the away team is currently in the bonus. Not sent yet."""
+    """Whether the away team is currently in the bonus. Sent for the NBA and for some
+    college games. In college games, use it only if `home_timeouts` is there too.
+    """
 
 
 class LiveGameStateHockey(Model):
@@ -838,10 +849,13 @@ class LiveGameStateHockey(Model):
     """Team identifier currently recorded in possession."""
 
     strength: Optional[str] = None
-    """Skater strength situation (e.g. even strength, power play). Not sent yet."""
+    """Skaters of both teams, larger number first: `5v5`, `5v4`, `5v3`, `4v4`, `4v3` or
+    `3v3`. Sent while the game is in play. Right after a penalty, while the clock is
+    stopped, it can briefly say `5v3` instead of `5v4`.
+    """
 
     power_play_team_id: Optional[int] = None
-    """Team identifier currently on a power play, when applicable. Not sent yet."""
+    """Identifier of the team on the power play. Omitted when neither team has one."""
 
     home_shots_on_goal: Optional[int] = None
     """Recorded home shots on goal."""
@@ -959,15 +973,20 @@ class LiveGameState(Model):
     """
 
     display_clock: Optional[str] = None
-    """Clock display string. Omitted when inapplicable or not yet known."""
+    """Clock display string, for example `12:00`. The last minute of an NBA quarter shows
+    tenths instead, for example `5.3`. Omitted when inapplicable or not yet known.
+    """
 
     clock_seconds: Optional[int] = None
-    """The same clock in seconds. Omitted when inapplicable or not yet known."""
+    """The same clock in whole seconds, rounded down. Omitted when inapplicable or not yet
+    known.
+    """
 
     clock_running: Optional[bool] = None
-    """Whether the clock has been observed running. Sent for football and soccer.
-    Basketball and hockey games usually omit it until the game is over, when it is
-    `false`.
+    """Whether the clock has been observed running. Sent for football, soccer, the NBA, and
+    many college basketball games. In the NBA it is `false` during a stoppage. In
+    college games it can still be `true` then. Hockey games omit it until the game is
+    over, when it is `false`.
     """
 
     clock_as_of: Optional[str] = None
@@ -1189,7 +1208,7 @@ class BestLineResponse(Model):
     """Total quotes for this period."""
 
     periods: Optional[Dict[str, BestLinePeriod]] = None
-    """Period-specific best lines keyed by period name."""
+    """Not returned today. To compare another period, send `period`."""
 
 
 class PlayMlb(Model):
@@ -1381,9 +1400,9 @@ class DeltaMeta(Model):
     """
 
     has_more: Optional[bool] = None
-    """Sent only by the event delta endpoints. `true` when the response reached its limit
-    and more changes are waiting after `delta_last_id`: send the next request right
-    away. `false` when you are caught up.
+    """`true` when the response reached its limit and more changes are waiting after
+    `delta_last_id`: send the next request right away. `false` when you are caught up.
+    Event lists do not send this field.
     """
 
 
@@ -1749,7 +1768,11 @@ class OpeningPricesMarket(Model):
     """Display name of the market."""
 
     lines: Optional[Dict[str, OpeningPricesLine]] = None
-    """Keyed by participant_id:line composite key."""
+    """The opening prices of each side and line. The key has two parts, such as
+    `26999903:+1.5` or `45046225:Over 14.5`. The second part is the line, and only the
+    key has it. On a moneyline, it is the name. The first part is the market participant
+    ID, not the `participant_id`: that one is in the entry.
+    """
 
 
 class OpeningPricesResponse(Model):
@@ -1867,8 +1890,10 @@ class MarketDeltaMeta(Model):
     """Number of records reported for this response."""
 
     has_more: Optional[bool] = None
-    """If true, there are more results: poll again immediately with the returned
-    delta_last_id.
+    """`true` when there is more to read after `delta_last_id`: send the next request right
+    away. Go by this, not by the number of changes. One request looks through at most
+    1,000,000 IDs of the feed, so with narrow filters a response can be empty and still
+    say `true`.
     """
 
     affiliate_visibility_token: Optional[str] = None
@@ -1985,13 +2010,13 @@ class OddsDiscoveryMeta(Model):
     """Lookback window used for steamer detection."""
 
     stale: Optional[bool] = None
-    """True when the newest included price update is more than 15 minutes old; quiet books
-    can still have valid unchanged prices.
+    """`true` when the newest price change in the answer is more than 15 minutes old. Left
+    out otherwise. A sportsbook that rarely changes its prices can still be right.
     """
 
     warnings: Optional[List[str]] = None
-    """Diagnostic notices about fallback reads, unavailable data or the age of the returned
-    prices. Empty results may be accompanied by a warning.
+    """Notes on the answer, for example that its prices are old. Left out when there are
+    none.
     """
 
 
@@ -2051,7 +2076,9 @@ class OddsPrice(Model):
     """
 
     move_bps: Optional[int] = None
-    """Absolute implied-probability movement in basis points."""
+    """How far the last change moved the implied probability, in basis points (100 is 1
+    percentage point). Never below zero. Left out when it is `0`.
+    """
 
     is_main_line: Optional[bool] = None
     """Whether this is the source book's current main line for the selection."""
@@ -2183,32 +2210,40 @@ class ConsensusContribution(Model):
     """Display name of the sportsbook or exchange."""
 
     cluster: Optional[str] = None
-    """Independent-pricing cluster key; sister books sharing a pricing feed count as one
-    independent vote.
+    """The group in which this sportsbook counts. Sportsbooks that share a price feed are
+    in one group, such as `bovada_bodog`, and only one of them counts. A sportsbook with
+    its own feed is a group by itself, such as `affiliate_19`.
     """
 
     side_a_price: Optional[str] = None
-    """Source American-odds string for the first opposing side. This diagnostic field is
-    not converted by odds_format.
+    """The price for the first entry of `sides`, always in American odds, whatever you send
+    as `odds_format`.
     """
 
     side_b_price: Optional[str] = None
-    """Source American-odds string for the second opposing side. This diagnostic field is
-    not converted by odds_format.
+    """The price for the second entry of `sides`, always in American odds, whatever you
+    send as `odds_format`.
     """
 
     side_a_fair_probability: Optional[float] = None
-    """De-vigged probability assigned by this book to the first side."""
+    """This sportsbook's probability for the first entry of `sides`, without its margin,
+    from 0 to 1.
+    """
 
     side_b_fair_probability: Optional[float] = None
-    """De-vigged probability assigned by this book to the second side."""
+    """This sportsbook's probability for the second entry of `sides`, without its margin,
+    from 0 to 1.
+    """
 
     hold_bps: Optional[int] = None
-    """This book's two-way margin in basis points."""
+    """This sportsbook's margin in basis points: 1 minus 1 divided by the sum of both
+    implied probabilities. With `-110` on both sides, it is `455`, or 4.55%.
+    """
 
     deviation_bps: Optional[int] = None
-    """Signed difference between this book's first-side fair probability and the peer mean,
-    in probability basis points (100 bps = 1 percentage point).
+    """`side_a_fair_probability` minus the `fair_probability` of the first entry of
+    `sides`, in basis points (100 is 1 percentage point). Below zero when this
+    sportsbook thinks the first side less likely than the consensus does.
     """
 
     updated_at: Optional[str] = None
@@ -2225,14 +2260,22 @@ class ConsensusExcludedBook(Model):
     """Display name of the sportsbook or exchange."""
 
     reason: Optional[str] = None
-    """Machine-readable reason the book was excluded."""
+    """Why it doesn't count: `exchange` (exchanges never do), `sister_book` (another
+    sportsbook with the same price feed counts), `incomplete_pair` (one side has no
+    price), `invalid_price`, `invalid_overround` (the prices have no margin),
+    `excessive_hold` (the margin is too high), `devig_failed` (the margin can't be taken
+    out), or `outlier` (too far from the others).
+    """
 
     detail: Optional[str] = None
-    """Optional human-readable detail about the exclusion."""
+    """The numbers or the group behind the reason, as text. Sent with `sister_book`,
+    `excessive_hold`, and `outlier`.
+    """
 
     deviation_bps: Optional[int] = None
-    """Absolute difference from peer consensus, in probability basis points (100 bps = 1
-    percentage point).
+    """Sent with `outlier` only: this sportsbook's fair probability for the first entry of
+    `sides` minus the median of the sportsbooks, in basis points (100 is 1 percentage
+    point). Below zero when it is lower.
     """
 
 
@@ -2246,39 +2289,47 @@ class ConsensusExchange(Model):
     """Display name of the sportsbook or exchange."""
 
     side_a_price: Optional[str] = None
-    """Source American-odds string for the first opposing side. This diagnostic field is
-    not converted by odds_format.
+    """The price for the first entry of `sides`, always in American odds, whatever you send
+    as `odds_format`.
     """
 
     side_b_price: Optional[str] = None
-    """Source American-odds string for the second opposing side. This diagnostic field is
-    not converted by odds_format.
+    """The price for the second entry of `sides`, always in American odds, whatever you
+    send as `odds_format`.
     """
 
     side_a_implied_probability: Optional[float] = None
-    """Raw implied probability of the exchange's first-side quote."""
+    """The win probability that `side_a_price` implies, from 0 to 1."""
 
     side_b_implied_probability: Optional[float] = None
-    """Raw implied probability of the exchange's second-side quote."""
+    """The win probability that `side_b_price` implies, from 0 to 1."""
 
     side_a_liquidity_usd: Optional[float] = None
-    """Approximate USD resting-order depth reported for the first exchange side, when
-    available.
+    """USD size that the exchange reports for `side_a_price`. What it measures depends on
+    the exchange, as listed in [Liquidity and max
+    stake](https://docs.therundown.io/api-reference/v2/websocket#liquidity-and-max-stake).
+    Left out when there is no reading.
     """
 
     side_b_liquidity_usd: Optional[float] = None
-    """Approximate USD resting-order depth reported for the second exchange side, when
-    available.
+    """USD size that the exchange reports for `side_b_price`. What it measures depends on
+    the exchange, as listed in [Liquidity and max
+    stake](https://docs.therundown.io/api-reference/v2/websocket#liquidity-and-max-stake).
+    Left out when there is no reading.
     """
 
     side_a_dislocation_bps: Optional[int] = None
-    """Exchange first-side implied probability minus fair sportsbook probability, in basis
-    points.
+    """The `fair_probability` of the first entry of `sides` minus
+    `side_a_implied_probability`, in basis points (100 is 1 percentage point). Above
+    zero, the exchange pays more than the fair price. Below zero, it pays less. Left out
+    when there is no fair price.
     """
 
     side_b_dislocation_bps: Optional[int] = None
-    """Exchange second-side implied probability minus fair sportsbook probability, in basis
-    points.
+    """The `fair_probability` of the second entry of `sides` minus
+    `side_b_implied_probability`, in basis points (100 is 1 percentage point). Above
+    zero, the exchange pays more than the fair price. Below zero, it pays less. Left out
+    when there is no fair price.
     """
 
     updated_at: Optional[str] = None
@@ -2309,51 +2360,60 @@ class ConsensusMarket(Model):
     """Method used to remove sportsbook margin: power, multiplicative, shin or curve."""
 
     book_count: Optional[int] = None
-    """Number of distinct contributing sportsbook affiliates for this row."""
+    """How many sportsbooks count. Of those that share a price feed, only one does."""
 
     independent_book_count: Optional[int] = None
-    """Number of independent pricing clusters contributing after related books sharing a
-    feed are collapsed.
+    """The same number as `book_count`, because only one sportsbook of each price feed
+    counts.
     """
 
     total_books_evaluated: Optional[int] = None
-    """Number of sportsbook quotes evaluated before exclusions."""
-
-    median_hold_bps: Optional[int] = None
-    """Median two-way sportsbook margin among accepted contributions, in basis points.
+    """How many sportsbooks and exchanges have a price for this bet, whether they count or
+    not.
     """
 
+    median_hold_bps: Optional[int] = None
+    """The median margin (`hold_bps`) of the sportsbooks that count, in basis points."""
+
     spread_bps: Optional[int] = None
-    """Range of accepted fair probabilities, in basis points."""
+    """The distance between the highest and the lowest fair probability of the sportsbooks
+    that count, in basis points.
+    """
 
     std_dev_bps: Optional[int] = None
-    """Standard deviation of accepted fair probabilities, in basis points."""
+    """The standard deviation of the fair probabilities of the sportsbooks that count, in
+    basis points.
+    """
 
     updated_at: Optional[str] = None
     """UTC timestamp of the source price update."""
 
     status: Optional[str] = None
-    """Consensus availability: ok, insufficient independent books, beyond the post-start
-    cutoff, or a non-two-way market. Known values: `ok`, `insufficient_books`,
-    `past_prematch_cutoff`, `non_two_way`.
+    """`ok`: there is a fair price. `insufficient_books`: not enough sportsbooks count.
+    `past_prematch_cutoff`: the scheduled start was more than 10 minutes ago.
+    `non_two_way`: the market doesn't have exactly two sides.
     """
 
     sides: Optional[List[ConsensusSide]] = None
-    """Opposing selections in this prematch two-way market; fair values are present when
-    status is ok.
+    """The two sides of the bet. Fields that begin with `side_a` belong to the first entry,
+    those with `side_b` to the second. The order doesn't tell you who plays at home. The
+    fair values are there only when `status` is `ok`.
     """
 
     contributing_books: Optional[List[ConsensusContribution]] = None
-    """Accepted book contributions, included when include_books=true."""
+    """The sportsbooks that count. For one game, they are left out with
+    `include_books=false`. For a whole day, they are sent only with
+    `include_books=true`.
+    """
 
     excluded_books: Optional[List[ConsensusExcludedBook]] = None
-    """Books rejected from the consensus and their rejection reasons, included when
-    include_books=true.
+    """The sportsbooks and exchanges that don't count, and why. Sent when
+    `contributing_books` is.
     """
 
     exchanges: Optional[List[ConsensusExchange]] = None
-    """Exchange prices compared with the fair sportsbook consensus; exchanges do not vote
-    in the sportsbook consensus core.
+    """The prices of exchanges next to the fair price. They have no influence on it. Left
+    out with `include_exchanges=false`.
     """
 
 
@@ -2405,7 +2465,11 @@ class DislocationRow(Model):
     """Stored line value or selection label when present."""
 
     side: Optional[str] = None
-    """Matched side within the two-way proposition (side_a or side_b)."""
+    """Which side of the bet the price is for: `over` or `under`, `yes` or `no`, or a
+    letter (`a`, `b`, and `c` in a three-way market). On game totals such as market `3`,
+    `a` is Over and `b` is Under. On moneylines and spreads, the letter doesn't tell you
+    the team. Read `participant_id` for that.
+    """
 
     participant_id: Optional[int] = None
     """Participant identifier for the dislocated side."""
@@ -2428,7 +2492,10 @@ class DislocationRow(Model):
     """Venue classification (exchange or sportsbook)."""
 
     posted_price: Optional[str] = None
-    """Quoted price at the venue."""
+    """The price at this sportsbook or exchange, always in American odds, whatever you send
+    as `odds_format`. `posted_decimal` and `posted_implied_probability` give the same
+    price in the other two forms.
+    """
 
     posted_decimal: Optional[float] = None
     """Decimal payout multiplier of the quoted price."""
@@ -2443,7 +2510,9 @@ class DislocationRow(Model):
     """Fair decimal odds (1 / fair_probability)."""
 
     fair_price: Optional[float] = None
-    """Fair American price corresponding to fair_probability."""
+    """The fair price that belongs to `fair_probability`, in American odds or in the format
+    you send as `odds_format`.
+    """
 
     dislocation_bps: Optional[int] = None
     """Positive probability edge in basis points."""
@@ -2621,7 +2690,9 @@ class OutlierPrice(Model):
     """
 
     move_bps: Optional[int] = None
-    """Absolute implied-probability movement in basis points."""
+    """How far the last change moved the implied probability, in basis points (100 is 1
+    percentage point). Never below zero. Left out when it is `0`.
+    """
 
     is_main_line: Optional[bool] = None
     """Whether this is the source book's current main line for the selection."""
@@ -2648,8 +2719,9 @@ class OutlierPrice(Model):
     """
 
     deviation_bps: Optional[int] = None
-    """Absolute difference from peer consensus, in probability basis points (100 bps = 1
-    percentage point).
+    """How far this price is from the others: the difference between `implied_probability`
+    and `consensus_probability`, in basis points (100 is 1 percentage point). Never
+    below zero.
     """
 
     peer_count: Optional[int] = None
@@ -3490,13 +3562,11 @@ class AffiliateSportStatus(Model):
     """Sport identifier."""
 
     status: Optional[str] = None
-    """Sport health / rollout status; treat unrecognized values as unknown."""
+    """`healthy`, `unhealthy`, or `beta` in this sport. Treat any other value as unknown.
+    """
 
     since: Optional[str] = None
-    """UTC timestamp of the effective status change; null when unavailable. During an
-    explicit unhealthy whole-book restriction on BetMGM (22), this is the whole-book
-    status-change time.
-    """
+    """When the status last changed, in UTC. `null` when that isn't known."""
 
 
 class Region(Model):
@@ -3524,18 +3594,17 @@ class Affiliate(Model):
     """Public website URL for the sportsbook or exchange."""
 
     status: Optional[str] = None
-    """Overall book health unless status_scope is sport. Current values are healthy,
-    unhealthy and beta; treat unknown values as unknown.
+    """`healthy`, `unhealthy`, or `beta`, for the sportsbook as a whole. With `sport_id`,
+    it is the status in that sport. Treat any other value as unknown.
     """
 
     status_scope: Optional[str] = None
     """Present only when sport_id scopes status to one sport."""
 
     sports: Optional[List[AffiliateSportStatus]] = None
-    """Stored per-sport health rows, present only with include=sports. An empty array means
-    no stored sport proof, not healthy coverage. Held books (19, 22, 23) remain healthy
-    except when an explicit unhealthy whole-book restriction applies to BetMGM (22).
-    Beta integrations remain beta.
+    """The status of this sportsbook in each sport. Sent with `include=sports`. An empty
+    list means that no status is stored, not that everything works. See [how to read the
+    status](https://docs.therundown.io/reference/sportsbooks#current-integration-status).
     """
 
     regions: Optional[List[Region]] = None
@@ -3773,7 +3842,7 @@ class PublicOddsEvent(Model):
     """
 
     in_play: Optional[bool] = None
-    """Whether this event belongs to the limited delayed in-play selection."""
+    """`true` for a game in `meta.in_play_event_ids`. Left out otherwise."""
 
     event_id: Optional[str] = None
     """TheRundown event identifier."""
@@ -3800,7 +3869,11 @@ class PublicOddsEvent(Model):
     """Season and fixture metadata."""
 
     markets: Optional[List[PublicOddsMarket]] = None
-    """Matching consensus market rows; an event response may have more than one line."""
+    """The main lines of the sportsbooks in `meta.books`, at least 10 minutes old: pregame
+    markets for games that haven't started, and in-play markets for games in
+    `meta.in_play_event_ids`. The list is empty for all other games, and while none of
+    these sportsbooks has a price.
+    """
 
 
 class PublicOddsResponse(Model):
@@ -4478,10 +4551,15 @@ class V1Line(Model):
     """Teams or individual competitors associated with the event or line."""
 
     period_id: Optional[int] = None
-    """Id sportsbook lines; omitted when that segment has no data."""
+    """The part of the game, as a [period
+    ID](https://docs.therundown.io/reference/periods). Sent with `include=all_periods`,
+    but not for the full game (`0`).
+    """
 
     period_description: Optional[str] = None
-    """Description sportsbook lines; omitted when that segment has no data."""
+    """The name of the period, such as `PERIOD_FIRST_HALF`. Sent with
+    `include=all_periods`.
+    """
 
 
 class V1LinePeriods(Model):

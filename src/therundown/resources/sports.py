@@ -143,9 +143,7 @@ class Sports(SyncResource):
         `GET /api/v2/sports/dates`
 
         Args:
-            sport_ids: Sport IDs. Whitespace is trimmed, blank entries are ignored and
-                duplicates are removed. Omitting the parameter or leaving it empty
-                returns HTTP 400.
+            sport_ids: Sport IDs. Required: without it, the answer is `400`.
             offset: Minutes behind UTC for the date boundary. Positive in the United
                 States, negative for time zones ahead of UTC. US zone values change with
                 daylight saving time (daylight / standard), so use the value in effect
@@ -407,9 +405,7 @@ class AsyncSports(AsyncResource):
         `GET /api/v2/sports/dates`
 
         Args:
-            sport_ids: Sport IDs. Whitespace is trimmed, blank entries are ignored and
-                duplicates are removed. Omitting the parameter or leaving it empty
-                returns HTTP 400.
+            sport_ids: Sport IDs. Required: without it, the answer is `400`.
             offset: Minutes behind UTC for the date boundary. Positive in the United
                 States, negative for time zones ahead of UTC. US zone values change with
                 daylight saving time (daylight / standard), so use the value in effect
