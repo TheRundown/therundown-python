@@ -16,17 +16,18 @@ def paginate(
 ) -> Iterator[Item]:
     """Yields every item of a cursor-paged endpoint.
 
-    It stops when a page has no next cursor, has no items, or repeats a cursor it already
-    used.
+    It stops when a page has no next cursor, or gives a cursor it already used: the one it
+    started from counts. A page without items does not stop it, because the API can leave a
+    page empty while more items follow.
     """
-    seen = set()
+    seen: set[str] = {start} if start else set()
     cursor = start
     while True:
         page = fetch_page(cursor)
         batch = items(page)
         yield from batch
         following = next_cursor(page)
-        if not following or not batch or following in seen:
+        if not following or following in seen:
             return
         seen.add(following)
         cursor = following
@@ -39,7 +40,7 @@ async def paginate_async(
     start: Optional[str] = None,
 ) -> AsyncIterator[Item]:
     """The async form of `paginate`."""
-    seen = set()
+    seen: set[str] = {start} if start else set()
     cursor = start
     while True:
         page = await fetch_page(cursor)
@@ -47,7 +48,7 @@ async def paginate_async(
         for item in batch:
             yield item
         following = next_cursor(page)
-        if not following or not batch or following in seen:
+        if not following or following in seen:
             return
         seen.add(following)
         cursor = following

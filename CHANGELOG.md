@@ -32,6 +32,7 @@ All notable changes to this package are recorded in this file. The format follow
 - A stream keeps reconnecting however long an outage lasts. Before, it stopped with an internal error after 1,024 attempts in a row: about eight and a half hours with the default waits, or about 17 minutes with a `max_delay` of one second.
 - A subscribe that the server answers with `unsubscribed` fails at once. Before, it failed after 30 seconds.
 - The stream samples and the polling sample in the README and in the docstrings print `closed` for a line with `closed_at`. A closed line keeps its last price, and the samples printed it as if the line were open. If you copied one, check `closed_at` before you use `price`.
+- `client.markets.history_all`, `client.futures.list_all` and `client.promotions.list_all` read on after an empty page that gives a next cursor. The API can leave a page of an event's price history empty while older rows follow, when your key may see none of that page's rows. The loop ended there and left the older rows out, without an error. It now ends when a page gives no next cursor, or a cursor it already used. The cursor you start from counts as used: before, a page that gave it back was read a second time.
 
 ## 1.0.1 - 2026-12-06
 

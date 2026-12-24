@@ -32,6 +32,17 @@ def page(event_ids, cursor=None):
             "events/e1/markets/history?limit=2&cursor={}",
         ),
         (
+            # A page is empty when the plan may see none of its rows. Older rows still follow.
+            "markets.history_all",
+            ["e1"],
+            {"limit": 2},
+            [
+                {"meta": {"has_more": True, "next_cursor": "c2"}, "history": []},
+                {"meta": {"has_more": False}, "history": [{"id": 1}]},
+            ],
+            "events/e1/markets/history?limit=2&cursor={}",
+        ),
+        (
             "promotions.list_all",
             [],
             {"sport_id": 4, "status": "all", "affiliate_ids": [19]},
@@ -75,10 +86,12 @@ async def test_every_page(make, name, args, options, pages, url):
         ([page("ab", "c2"), page("c", "c3"), page("d")], "abcd", [None, "c2", "c3"]),
         ([page("a", ""), page("x")], "a", [None]),
         ([{"events": [{"event_id": "a"}]}, page("x")], "a", [None]),
-        ([{"meta": {"next_cursor": "c2"}}, page("x")], "", [None]),
-        ([page("a", "c2"), page("", "c3"), page("x")], "a", [None, "c2"]),
+        # A page without items, or without its list, does not end the walk.
+        ([page("a", "c2"), page("", "c3"), page("x")], "ax", [None, "c2", "c3"]),
+        ([{"meta": {"next_cursor": "c2"}}, page("x")], "x", [None, "c2"]),
         # A cursor that comes back would go round for ever.
         ([page("a", "c2"), page("b", "c2"), page("x")], "ab", [None, "c2"]),
+        ([page("a", "c2"), page("", "c2"), page("x")], "a", [None, "c2"]),
         ([page("a", "c2"), page("b", "c3"), page("c", "c2"), page("x")], "abc", [None, "c2", "c3"]),
     ],
 )
@@ -88,9 +101,17 @@ async def test_where_the_pages_end(make, pages, items, cursors):
     assert [request.url.params.get("cursor") for request in api.requests] == cursors
 
 
+async def test_the_cursor_it_started_from_ends_the_walk(make):
+    api = make(page("a", "c1"), page("x"))
+    assert [item.event_id for item in await api.call("futures.list_all", 4, cursor="c1")] == ["a"]
+    assert len(api.requests) == 1
+
+
 async def test_a_schedule_without_games(make):
     for answer in ({}, {"schedules": []}):
-        assert await make(answer).call("v1.sports.schedule_all", 4) == []
+        api = make(answer)
+        assert await api.call("v1.sports.schedule_all", 4) == []
+        assert len(api.requests) == 1
 
 
 async def test_a_page_is_read_when_the_loop_gets_there(make):
