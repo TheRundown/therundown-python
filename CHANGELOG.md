@@ -2,7 +2,23 @@
 
 All notable changes to this package are recorded in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## 2.0.0 - 2026-12-24
+
+The number is 2 because some model classes are gone. Methods and parameters of 1.0 work as before. If you use a `plays` subscription on the multiplexed stream, please upgrade: 1.0 can ask for a failed replay again and again, without end (see Fixed).
+
+### Upgrade from 1.0
+
+- Public odds, schedule and tournament events use the shared models. Every field is still there with the same name and type. If your code names one of the old classes, for example in a type hint, use the new one:
+
+  | 1.0 | 2.0 |
+  |---|---|
+  | `PublicOddsScore`, `PublicTournamentScore`, `PublicScheduleEventScore`, `PublicScheduleFinalEventScore`, `PublicScheduleUpcomingEventScore` | `Score` |
+  | `PublicOddsSchedule`, `PublicTournamentSchedule`, `PublicScheduleEventSchedule`, `PublicScheduleFinalEventSchedule`, `PublicScheduleUpcomingEventSchedule` | `Schedule` |
+  | `PublicOddsTeam`, `PublicOddsNormalizedTeam`, `PublicTournamentTeam`, `PublicTournamentNormalizedTeam`, `PublicScheduleNormalizedTeam`, `PublicScheduleEventNormalizedTeam` | `TeamNormalized` |
+  | `PublicOddsConference`, `PublicScheduleConference`, `PublicScheduleEventConference` | `Conference` |
+  | `PublicOddsDivision`, `PublicScheduleDivision`, `PublicScheduleEventDivision` | `Division` |
+
+- `meta` of `client.markets.history` has no `market_id`. The API never sent it.
 
 ### Added
 
@@ -19,9 +35,7 @@ All notable changes to this package are recorded in this file. The format follow
 
 - The docs of `last_delta_id` and of `delta_last_id` on deltas and snapshots no longer suggest resuming `markets.delta()` from a socket cursor. Keep your own checkpoint, as in [Catch up on every change](https://docs.therundown.io/api-reference/v2/websocket#catch-up-on-every-change).
 - The descriptions of `offset` say which way it counts: minutes behind UTC, so 300 for US Eastern standard time.
-- Public odds, schedule and tournament events use the shared `Score`, `Schedule` and `TeamNormalized` models. Their shorter copies, such as `PublicOddsScore` and `PublicScheduleEventSchedule`, are gone.
-- `meta` of `client.markets.history` has no `market_id`. The API never sent it.
-- The API description is the published one at docs `b64f1aa`. About 210 descriptions changed up to docs `ff7be73`, and about 240 more since. Among them: `line_scope=main` has spreads and totals only for games from September 8, 2026 on, responses that use no data points have no `X-Datapoints` header, a V1 line history page can hold fewer rows than the limit and still have more, and `moneyline` and `spread` of a V1 line can be `None` in college basketball games at a neutral site. The texts of `side_a_dislocation_bps` and `side_b_dislocation_bps` on a consensus exchange were the wrong way round: the fields are the fair probability minus the probability of the exchange's price, so above zero the exchange pays more than the fair price. The text of `client.markets.delta` now says to read on while `meta.has_more` is true, even after an empty answer.
+- About 450 descriptions of fields and parameters changed. They are the published ones at docs `b64f1aa`. Among them: `line_scope=main` has spreads and totals only for games from September 8, 2026 on, responses that use no data points have no `X-Datapoints` header, a V1 line history page can hold fewer rows than the limit and still have more, and `moneyline` and `spread` of a V1 line can be `None` in college basketball games at a neutral site. The texts of `side_a_dislocation_bps` and `side_b_dislocation_bps` on a consensus exchange were the wrong way round: the fields are the fair probability minus the probability of the exchange's price, so above zero the exchange pays more than the fair price. The text of `client.markets.delta` now says to read on while `meta.has_more` is true, even after an empty answer.
 
 ### Fixed
 

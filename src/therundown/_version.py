@@ -1,3 +1,3 @@
 """The version of this package."""
 
-__version__ = "1.0.2.dev3"
+__version__ = "2.0.0"
