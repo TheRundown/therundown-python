@@ -390,7 +390,7 @@ The [WebSocket guide](https://docs.therundown.io/guides/websocket-streaming) and
 
 ## More examples
 
-Best available moneyline price for an upcoming game, across sportsbooks:
+Best available moneyline price on the home team of an upcoming game, across sportsbooks:
 
 ```python
 from datetime import datetime, timedelta, timezone
@@ -406,10 +406,14 @@ schedule = client.events.list(
     4, today, offset=OFFSET, market_ids=[1], main_line=True, event_status="STATUS_SCHEDULED"
 )
 events = schedule.data.events or []
-if events and events[0].event_id:
-    best = client.odds.best_line_for_event(events[0].event_id, market_id=1).data
+home = next((team for team in events[0].teams or [] if team.is_home), None) if events else None
+if events and events[0].event_id and home:
+    # Without participant_id both teams are ranked together.
+    best = client.odds.best_line_for_event(
+        events[0].event_id, market_id=1, participant_id=home.team_id
+    ).data
     if best.best:
-        print("best:", best.best.price, "at", best.best.affiliate_name)
+        print("best on", home.name, best.best.price, "at", best.best.affiliate_name)
     for price in best.all or []:
         print(price.affiliate_name, price.price, price.updated_at)
 ```
