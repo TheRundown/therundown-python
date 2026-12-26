@@ -52,12 +52,12 @@ class Futures(SyncResource):
     ) -> APIResult[FuturesEventsResponse]:
         """Get futures for a sport.
 
-        Returns futures/outright competition events (e.g. tournament winner) for a
-        sport, with future-class markets in the standard V2 market > participants >
-        lines > prices shape and per-market settlement state. Competition events are
-        excluded from the dated game endpoints and served only here. Early access:
-        requires an Ultra plan or higher. A competition is an interval, not an instant:
-        `event_date` is when it starts and `settle_by` is when it must have graded.
+        Returns the futures of a sport, for example who wins a tournament or the season.
+        Each event in the answer is a competition with its futures markets, prices, and
+        results. The lists of games by date don't contain competitions. Futures are in
+        early access, and you need the Ultra plan or higher. A competition has a start,
+        `event_date`, and a day by which it must be decided, `settle_by`. It has no
+        `teams` and no score. Its name is in `schedule.event_name`.
 
         `GET /api/v2/sports/{sportID}/futures`
 
@@ -264,12 +264,12 @@ class Futures(SyncResource):
     ) -> APIResult[FuturesEventDetailResponse]:
         """Get one futures competition, with progress and leaders.
 
-        Returns one futures/outright competition event, the same envelope and event
-        object shape as `GET /api/v2/sports/{sportID}/futures` (`meta.delta_last_id`,
-        `events` with a single event carrying `event_id`, `sport_id`, `event_date`,
-        `settle_by`, `event_status`, `settlement`, `schedule`, `markets`), plus up to
-        three optional detail-only keys not served on the listing. Early access:
-        requires an Ultra plan or higher.
+        Returns one competition with its futures markets, in the same form as `GET
+        /api/v2/sports/{sportID}/futures`. It can have three more fields: `progress`,
+        `leaders`, and `player_leaders`. Futures are in early access, and you need the
+        Ultra plan or higher. `progress` is the current state of the competition: a golf
+        leaderboard, the standings of a league, or the points table in Formula 1. It's
+        updated separately from the prices.
 
         `GET /api/v2/sports/{sportID}/futures/{eventID}`
 
@@ -349,12 +349,12 @@ class AsyncFutures(AsyncResource):
     ) -> APIResult[FuturesEventsResponse]:
         """Get futures for a sport.
 
-        Returns futures/outright competition events (e.g. tournament winner) for a
-        sport, with future-class markets in the standard V2 market > participants >
-        lines > prices shape and per-market settlement state. Competition events are
-        excluded from the dated game endpoints and served only here. Early access:
-        requires an Ultra plan or higher. A competition is an interval, not an instant:
-        `event_date` is when it starts and `settle_by` is when it must have graded.
+        Returns the futures of a sport, for example who wins a tournament or the season.
+        Each event in the answer is a competition with its futures markets, prices, and
+        results. The lists of games by date don't contain competitions. Futures are in
+        early access, and you need the Ultra plan or higher. A competition has a start,
+        `event_date`, and a day by which it must be decided, `settle_by`. It has no
+        `teams` and no score. Its name is in `schedule.event_name`.
 
         `GET /api/v2/sports/{sportID}/futures`
 
@@ -561,12 +561,12 @@ class AsyncFutures(AsyncResource):
     ) -> APIResult[FuturesEventDetailResponse]:
         """Get one futures competition, with progress and leaders.
 
-        Returns one futures/outright competition event, the same envelope and event
-        object shape as `GET /api/v2/sports/{sportID}/futures` (`meta.delta_last_id`,
-        `events` with a single event carrying `event_id`, `sport_id`, `event_date`,
-        `settle_by`, `event_status`, `settlement`, `schedule`, `markets`), plus up to
-        three optional detail-only keys not served on the listing. Early access:
-        requires an Ultra plan or higher.
+        Returns one competition with its futures markets, in the same form as `GET
+        /api/v2/sports/{sportID}/futures`. It can have three more fields: `progress`,
+        `leaders`, and `player_leaders`. Futures are in early access, and you need the
+        Ultra plan or higher. `progress` is the current state of the competition: a golf
+        leaderboard, the standings of a league, or the points table in Formula 1. It's
+        updated separately from the prices.
 
         `GET /api/v2/sports/{sportID}/futures/{eventID}`
 

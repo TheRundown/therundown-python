@@ -49,12 +49,12 @@ class Promotions(SyncResource):
         """Get sportsbook promotions.
 
         Read source-reported odds boosts and promotion records, optionally scoped by
-        book, event, sport, type or UTC start date. Authenticate with X-TheRundown-Key
-        (recommended) or key=. Requires a provisioned Pro, Ultra, Super, Mega, Max or
-        Enterprise API subscription; Free, Starter and absent/unknown subscriptions are
-        denied. Each returned promotion costs one data point. Filters may each be
-        specified once; duplicate parameters are rejected. Results are ordered by
-        affiliate_id then promo_id.
+        book, event, sport, type or UTC start date. Send your key in the
+        `X-TheRundown-Key` header (recommended) or as the `key` query parameter.
+        Requires a provisioned Pro, Ultra, Super, Mega, Max or Enterprise API
+        subscription; Free, Starter and absent/unknown subscriptions are denied. Each
+        returned promotion costs one data point. Filters may each be specified once;
+        duplicate parameters are rejected.
 
         `GET /api/v2/promotions`
 
@@ -74,7 +74,7 @@ class Promotions(SyncResource):
                 midnight exclusive. Excludes records with null starts_at.
             limit: Page size; 1 to 500, default 100. Values outside the range return
                 400.
-            cursor: Opaque next_cursor from the previous page.
+            cursor: The `next_cursor` from the previous page.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -141,7 +141,7 @@ class Promotions(SyncResource):
                 midnight exclusive. Excludes records with null starts_at.
             limit: Page size; 1 to 500, default 100. Values outside the range return
                 400.
-            cursor: Opaque next_cursor from the previous page.
+            cursor: The `next_cursor` from the previous page.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -195,12 +195,12 @@ class AsyncPromotions(AsyncResource):
         """Get sportsbook promotions.
 
         Read source-reported odds boosts and promotion records, optionally scoped by
-        book, event, sport, type or UTC start date. Authenticate with X-TheRundown-Key
-        (recommended) or key=. Requires a provisioned Pro, Ultra, Super, Mega, Max or
-        Enterprise API subscription; Free, Starter and absent/unknown subscriptions are
-        denied. Each returned promotion costs one data point. Filters may each be
-        specified once; duplicate parameters are rejected. Results are ordered by
-        affiliate_id then promo_id.
+        book, event, sport, type or UTC start date. Send your key in the
+        `X-TheRundown-Key` header (recommended) or as the `key` query parameter.
+        Requires a provisioned Pro, Ultra, Super, Mega, Max or Enterprise API
+        subscription; Free, Starter and absent/unknown subscriptions are denied. Each
+        returned promotion costs one data point. Filters may each be specified once;
+        duplicate parameters are rejected.
 
         `GET /api/v2/promotions`
 
@@ -220,7 +220,7 @@ class AsyncPromotions(AsyncResource):
                 midnight exclusive. Excludes records with null starts_at.
             limit: Page size; 1 to 500, default 100. Values outside the range return
                 400.
-            cursor: Opaque next_cursor from the previous page.
+            cursor: The `next_cursor` from the previous page.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.
@@ -287,7 +287,7 @@ class AsyncPromotions(AsyncResource):
                 midnight exclusive. Excludes records with null starts_at.
             limit: Page size; 1 to 500, default 100. Values outside the range return
                 400.
-            cursor: Opaque next_cursor from the previous page.
+            cursor: The `next_cursor` from the previous page.
             timeout: Seconds allowed for each attempt of this call.
             max_retries: How many times this call is tried again after a failure.
             extra_headers: Extra request headers for this call.

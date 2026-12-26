@@ -98,3 +98,14 @@ def test_everything_listed_exists():
         assert len(set(module.__all__)) == len(module.__all__) > count
         assert all(hasattr(module, name) for name in module.__all__)
     assert all(issubclass(getattr(models, name), Model) for name in models.__all__)
+
+
+def test_player_game_stat_response_reads_did_not_play():
+    dnp = models.PlayerGameStatResponse.model_validate(
+        {"did_not_play": True, "dnp_reason": "COACH'S DECISION", "stats": []}
+    )
+    assert dnp.did_not_play is True
+    assert dnp.dnp_reason == "COACH'S DECISION"
+    played = models.PlayerGameStatResponse.model_validate({"stats": []})
+    assert played.did_not_play is None
+    assert played.dnp_reason is None
