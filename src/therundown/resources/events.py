@@ -183,13 +183,13 @@ class Events(SyncResource):
     ) -> APIResult[EventsResponse]:
         """Get event snapshots across sports for a date.
 
-        Returns event snapshots across the requested sports for one date, including
-        scores, teams and matching market prices. Name the sports, markets and books you
-        need with sport_ids, market_ids and affiliate_ids: without these filters a busy
-        day can return several megabytes and take more than 10 seconds. Set
-        main_line=true unless you need alternate lines, which can be most of the data
-        points. For a finished day, set line_scope=main and include_live=false instead,
-        because main_line=true leaves out closed prices.
+        Returns the events of several sports for one date, with teams, scores, and
+        prices. Name the sports, markets and books you need with sport_ids, market_ids
+        and affiliate_ids: without these filters a busy day can return several megabytes
+        and take more than 10 seconds. Set main_line=true unless you need alternate
+        lines, which can be most of the data points. For a finished day, set
+        line_scope=main and include_live=false instead, because main_line=true leaves
+        out closed prices.
 
         `GET /api/v2/sports/events/{date}`
 
@@ -305,12 +305,13 @@ class Events(SyncResource):
     ) -> APIResult[EventsResponse]:
         """Get a single event with markets.
 
-        `main_line=true` also excludes closed prices while selecting main lines.
-        Authenticate server-side using X-TheRundown-Key, or the legacy key query
-        parameter. Availability, bookmaker/period filters, history depth and data delay
-        follow the API key's plan. Returned events, score/state objects and odds cells
-        are metered; use X-Datapoints and X-Datapoints-Breakdown for the actual response
-        total.
+        Returns one event with teams, score, and prices. `main_line=true` returns only
+        main lines and leaves out closed prices. Call the API from your server, with
+        your key in the `X-TheRundown-Key` header. The older `key` query parameter works
+        too. Your plan decides which sportsbooks, markets, and periods you get, and how
+        much the data is delayed. Each event costs two data points (three with
+        `live_game_state`) and each price one. The `X-Datapoints` header has the total,
+        `X-Datapoints-Breakdown` the parts.
 
         `GET /api/v2/events/{eventID}`
 
@@ -402,11 +403,11 @@ class Events(SyncResource):
 
         Returns events with the earliest recorded price for each available line at each
         sportsbook. Opening snapshots are available whenever a price has been recorded,
-        including before, during, or after an event. Authenticate server-side using
-        X-TheRundown-Key, or the legacy key query parameter. Availability,
-        bookmaker/period filters, history depth and data delay follow the API key's
-        plan. Historical data requires Starter or higher and is constrained by the
-        plan's history window.
+        including before, during, or after an event. Call the API from your server, with
+        your key in the `X-TheRundown-Key` header. The older `key` query parameter works
+        too. You need the Starter plan or higher, and your plan decides how far back you
+        can go. Each event costs two data points (three with `live_game_state`) and each
+        price one.
 
         `GET /api/v2/sports/{sportID}/openers/{date}`
 
@@ -496,11 +497,10 @@ class Events(SyncResource):
 
         Returns events with the latest recorded price for each available line and
         sportsbook at or before each event's scheduled start time. Before an event
-        starts, the snapshot is provisional. Period markets use the event start time as
-        their closing cutoff. Historical-data access and the event-date lookback depend
-        on your plan. Omit `hide_closed` or use `false` to include currently closed
-        prices in completed-event snapshots. Events can be returned without prices when
-        no recorded lines match the filters.
+        starts, the prices can still change. Period markets use the event start time as
+        their closing cutoff. Omit `hide_closed` or use `false` to include currently
+        closed prices in completed-event snapshots. Events can be returned without
+        prices when no recorded lines match the filters.
 
         `GET /api/v2/sports/{sportID}/closing/{date}`
 
@@ -585,9 +585,9 @@ class Events(SyncResource):
         Returns the earliest recorded price for each available line at each sportsbook.
         Opening snapshots are available whenever a price has been recorded, including
         before, during, or after an event. The response always uses an `events` array,
-        even for one event ID. Authenticate server-side using X-TheRundown-Key, or the
-        legacy key query parameter. Availability, bookmaker/period filters, history
-        depth and data delay follow the API key's plan.
+        even for one event ID. Call the API from your server, with your key in the
+        `X-TheRundown-Key` header. The older `key` query parameter works too. You need
+        the Starter plan or higher, and your plan decides how far back you can go.
 
         `GET /api/v2/events/{eventID}/openers`
 
@@ -656,12 +656,12 @@ class Events(SyncResource):
         """Get closing prices for an event.
 
         Returns the latest recorded price for each available line and sportsbook at or
-        before the event's scheduled start time. Before the event starts, the snapshot
-        is provisional. Period markets use the event start time as their closing cutoff.
-        The response always uses an `events` array, even for one event ID.
-        Historical-data access and the event-date lookback depend on your plan. Omit
+        before the event's scheduled start time. Before the event starts, the prices can
+        still change. Period markets use the event start time as their closing cutoff.
+        The response always uses an `events` array, even for one event ID. Omit
         `hide_closed` or use `false` to include currently closed prices in
-        completed-event snapshots.
+        completed-event snapshots. The event can be returned without prices when no
+        recorded lines match the filters.
 
         `GET /api/v2/events/{eventID}/closing`
 
@@ -725,13 +725,13 @@ class Events(SyncResource):
     ) -> APIResult[BestLineResponse]:
         """Get best available line for an event.
 
-        Returns the best available legacy moneyline, spread and total prices for one
-        event across the selected enabled sportsbooks and period. Use this one-event
-        comparison when you do not need the broader odds-analysis filters. A market is
-        left out when no selected sportsbook has an open line for it. Once a game has
-        started, its pre-match lines are closed and the default period usually returns
-        only `event_id`; while the game is in play, send a live period such as
-        `period_live_full_game`.
+        Returns the best moneyline, spread, and total of one event among the sportsbooks
+        and the period that you choose. The lines come in V1 format. For the spread and
+        the total, it compares each sportsbook's main line, the number before the price;
+        an alternate line counts only when its sportsbook has no open main line. During
+        a game, that can happen for a few seconds, and the answer can then name a line
+        far from the others. A market is left out when no selected sportsbook has an
+        open line for it.
 
         `GET /api/v2/events/{eventID}/best-line`
 
@@ -743,7 +743,8 @@ class Events(SyncResource):
                 change](https://docs.therundown.io/guides/odds-formats#what-changes).
             period: The period to compare, for example `period_first_half`. An unknown
                 name counts as `period_full_game`. For a game in progress, send a live
-                period such as `period_live_full_game`. Default: period_full_game.
+                period such as `period_live_full_game`. Don't send one for a game that
+                has ended. Default: period_full_game.
             affiliate_ids: Comma-separated [sportsbook
                 IDs](https://docs.therundown.io/reference/sportsbooks), for example
                 `19,23` for DraftKings and FanDuel. In V2 lists of events, single
@@ -839,19 +840,21 @@ class Events(SyncResource):
     ) -> APIResult[DeltasResponse]:
         """Get event changes since a delta ID.
 
-        Returns the changes since `last_id`, one entry per change. Each entry is an
-        object with `meta` and `data`. `meta.type` names what changed: a line
-        (`moneyline`, `spread` or `total`, with live and period variants such as
+        Returns the changes since `last_id`, one entry per change. For odds, use it only
+        without a data delay, as on Ultra and above. With a delay, [load lists
+        instead](https://docs.therundown.io/guides/efficient-polling#1-fetch-the-full-snapshot).
+        Each entry is an object with `meta` and `data`. `meta.type` names what changed:
+        a line (`moneyline`, `spread` or `total`, with live and period variants such as
         `moneyline_live` or `spread_first_half`), a `score`, or an `event` (a game's
-        start time or teams changed). `data` is structured JSON, not a JSON-encoded
-        string, and holds the current values and the `event_id`.
+        start time or teams changed).
 
         `GET /api/v2/delta`
 
         Args:
-            last_id: Delta cursor (36-character UUID). Use
-                `00000000-0000-0000-0000-000000000000` for initial fetch, then pass the
-                `delta_last_id` from the previous response.
+            last_id: Your cursor, 36 characters long. With
+                `00000000-0000-0000-0000-000000000000`, you get the current cursor and
+                no changes. After that, always send the `meta.delta_last_id` of the last
+                response.
             sport_id: Filter by sport ID.
             affiliate_ids: Comma-separated [sportsbook
                 IDs](https://docs.therundown.io/reference/sportsbooks), for example
@@ -1042,13 +1045,13 @@ class AsyncEvents(AsyncResource):
     ) -> APIResult[EventsResponse]:
         """Get event snapshots across sports for a date.
 
-        Returns event snapshots across the requested sports for one date, including
-        scores, teams and matching market prices. Name the sports, markets and books you
-        need with sport_ids, market_ids and affiliate_ids: without these filters a busy
-        day can return several megabytes and take more than 10 seconds. Set
-        main_line=true unless you need alternate lines, which can be most of the data
-        points. For a finished day, set line_scope=main and include_live=false instead,
-        because main_line=true leaves out closed prices.
+        Returns the events of several sports for one date, with teams, scores, and
+        prices. Name the sports, markets and books you need with sport_ids, market_ids
+        and affiliate_ids: without these filters a busy day can return several megabytes
+        and take more than 10 seconds. Set main_line=true unless you need alternate
+        lines, which can be most of the data points. For a finished day, set
+        line_scope=main and include_live=false instead, because main_line=true leaves
+        out closed prices.
 
         `GET /api/v2/sports/events/{date}`
 
@@ -1164,12 +1167,13 @@ class AsyncEvents(AsyncResource):
     ) -> APIResult[EventsResponse]:
         """Get a single event with markets.
 
-        `main_line=true` also excludes closed prices while selecting main lines.
-        Authenticate server-side using X-TheRundown-Key, or the legacy key query
-        parameter. Availability, bookmaker/period filters, history depth and data delay
-        follow the API key's plan. Returned events, score/state objects and odds cells
-        are metered; use X-Datapoints and X-Datapoints-Breakdown for the actual response
-        total.
+        Returns one event with teams, score, and prices. `main_line=true` returns only
+        main lines and leaves out closed prices. Call the API from your server, with
+        your key in the `X-TheRundown-Key` header. The older `key` query parameter works
+        too. Your plan decides which sportsbooks, markets, and periods you get, and how
+        much the data is delayed. Each event costs two data points (three with
+        `live_game_state`) and each price one. The `X-Datapoints` header has the total,
+        `X-Datapoints-Breakdown` the parts.
 
         `GET /api/v2/events/{eventID}`
 
@@ -1261,11 +1265,11 @@ class AsyncEvents(AsyncResource):
 
         Returns events with the earliest recorded price for each available line at each
         sportsbook. Opening snapshots are available whenever a price has been recorded,
-        including before, during, or after an event. Authenticate server-side using
-        X-TheRundown-Key, or the legacy key query parameter. Availability,
-        bookmaker/period filters, history depth and data delay follow the API key's
-        plan. Historical data requires Starter or higher and is constrained by the
-        plan's history window.
+        including before, during, or after an event. Call the API from your server, with
+        your key in the `X-TheRundown-Key` header. The older `key` query parameter works
+        too. You need the Starter plan or higher, and your plan decides how far back you
+        can go. Each event costs two data points (three with `live_game_state`) and each
+        price one.
 
         `GET /api/v2/sports/{sportID}/openers/{date}`
 
@@ -1355,11 +1359,10 @@ class AsyncEvents(AsyncResource):
 
         Returns events with the latest recorded price for each available line and
         sportsbook at or before each event's scheduled start time. Before an event
-        starts, the snapshot is provisional. Period markets use the event start time as
-        their closing cutoff. Historical-data access and the event-date lookback depend
-        on your plan. Omit `hide_closed` or use `false` to include currently closed
-        prices in completed-event snapshots. Events can be returned without prices when
-        no recorded lines match the filters.
+        starts, the prices can still change. Period markets use the event start time as
+        their closing cutoff. Omit `hide_closed` or use `false` to include currently
+        closed prices in completed-event snapshots. Events can be returned without
+        prices when no recorded lines match the filters.
 
         `GET /api/v2/sports/{sportID}/closing/{date}`
 
@@ -1444,9 +1447,9 @@ class AsyncEvents(AsyncResource):
         Returns the earliest recorded price for each available line at each sportsbook.
         Opening snapshots are available whenever a price has been recorded, including
         before, during, or after an event. The response always uses an `events` array,
-        even for one event ID. Authenticate server-side using X-TheRundown-Key, or the
-        legacy key query parameter. Availability, bookmaker/period filters, history
-        depth and data delay follow the API key's plan.
+        even for one event ID. Call the API from your server, with your key in the
+        `X-TheRundown-Key` header. The older `key` query parameter works too. You need
+        the Starter plan or higher, and your plan decides how far back you can go.
 
         `GET /api/v2/events/{eventID}/openers`
 
@@ -1515,12 +1518,12 @@ class AsyncEvents(AsyncResource):
         """Get closing prices for an event.
 
         Returns the latest recorded price for each available line and sportsbook at or
-        before the event's scheduled start time. Before the event starts, the snapshot
-        is provisional. Period markets use the event start time as their closing cutoff.
-        The response always uses an `events` array, even for one event ID.
-        Historical-data access and the event-date lookback depend on your plan. Omit
+        before the event's scheduled start time. Before the event starts, the prices can
+        still change. Period markets use the event start time as their closing cutoff.
+        The response always uses an `events` array, even for one event ID. Omit
         `hide_closed` or use `false` to include currently closed prices in
-        completed-event snapshots.
+        completed-event snapshots. The event can be returned without prices when no
+        recorded lines match the filters.
 
         `GET /api/v2/events/{eventID}/closing`
 
@@ -1584,13 +1587,13 @@ class AsyncEvents(AsyncResource):
     ) -> APIResult[BestLineResponse]:
         """Get best available line for an event.
 
-        Returns the best available legacy moneyline, spread and total prices for one
-        event across the selected enabled sportsbooks and period. Use this one-event
-        comparison when you do not need the broader odds-analysis filters. A market is
-        left out when no selected sportsbook has an open line for it. Once a game has
-        started, its pre-match lines are closed and the default period usually returns
-        only `event_id`; while the game is in play, send a live period such as
-        `period_live_full_game`.
+        Returns the best moneyline, spread, and total of one event among the sportsbooks
+        and the period that you choose. The lines come in V1 format. For the spread and
+        the total, it compares each sportsbook's main line, the number before the price;
+        an alternate line counts only when its sportsbook has no open main line. During
+        a game, that can happen for a few seconds, and the answer can then name a line
+        far from the others. A market is left out when no selected sportsbook has an
+        open line for it.
 
         `GET /api/v2/events/{eventID}/best-line`
 
@@ -1602,7 +1605,8 @@ class AsyncEvents(AsyncResource):
                 change](https://docs.therundown.io/guides/odds-formats#what-changes).
             period: The period to compare, for example `period_first_half`. An unknown
                 name counts as `period_full_game`. For a game in progress, send a live
-                period such as `period_live_full_game`. Default: period_full_game.
+                period such as `period_live_full_game`. Don't send one for a game that
+                has ended. Default: period_full_game.
             affiliate_ids: Comma-separated [sportsbook
                 IDs](https://docs.therundown.io/reference/sportsbooks), for example
                 `19,23` for DraftKings and FanDuel. In V2 lists of events, single
@@ -1698,19 +1702,21 @@ class AsyncEvents(AsyncResource):
     ) -> APIResult[DeltasResponse]:
         """Get event changes since a delta ID.
 
-        Returns the changes since `last_id`, one entry per change. Each entry is an
-        object with `meta` and `data`. `meta.type` names what changed: a line
-        (`moneyline`, `spread` or `total`, with live and period variants such as
+        Returns the changes since `last_id`, one entry per change. For odds, use it only
+        without a data delay, as on Ultra and above. With a delay, [load lists
+        instead](https://docs.therundown.io/guides/efficient-polling#1-fetch-the-full-snapshot).
+        Each entry is an object with `meta` and `data`. `meta.type` names what changed:
+        a line (`moneyline`, `spread` or `total`, with live and period variants such as
         `moneyline_live` or `spread_first_half`), a `score`, or an `event` (a game's
-        start time or teams changed). `data` is structured JSON, not a JSON-encoded
-        string, and holds the current values and the `event_id`.
+        start time or teams changed).
 
         `GET /api/v2/delta`
 
         Args:
-            last_id: Delta cursor (36-character UUID). Use
-                `00000000-0000-0000-0000-000000000000` for initial fetch, then pass the
-                `delta_last_id` from the previous response.
+            last_id: Your cursor, 36 characters long. With
+                `00000000-0000-0000-0000-000000000000`, you get the current cursor and
+                no changes. After that, always send the `meta.delta_last_id` of the last
+                response.
             sport_id: Filter by sport ID.
             affiliate_ids: Comma-separated [sportsbook
                 IDs](https://docs.therundown.io/reference/sportsbooks), for example

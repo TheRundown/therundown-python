@@ -36,11 +36,10 @@ class Teams(SyncResource):
     ) -> APIResult[TeamsResponse]:
         """Get a team by ID.
 
-        Returns normalized team records for a canonical team ID, including conference,
-        division and ranking metadata when available. Unknown IDs return an empty teams
-        array. Authenticate server-side using X-TheRundown-Key, or the legacy key query
-        parameter. Availability, bookmaker/period filters, history depth and data delay
-        follow the API key's plan. This endpoint consumes zero data points.
+        Returns one team, with conference, division, and ranking where we have them. An
+        unknown ID gives an empty `teams` array. Call the API from your server, with
+        your key in the `X-TheRundown-Key` header. The older `key` query parameter works
+        too. This request uses no data points.
 
         `GET /api/v2/teams/{teamID}/`
 
@@ -71,13 +70,12 @@ class Teams(SyncResource):
     ) -> APIResult[PlayersResponse]:
         """Get players for a team.
 
-        Returns every player saved under a canonical team ID, including former players.
-        For the current roster, keep the players whose `active` is `true`. Use the
-        player IDs for participant filters and player statistics; unknown team IDs
-        return an empty players array. Authenticate server-side using X-TheRundown-Key,
-        or the legacy key query parameter. Availability, bookmaker/period filters,
-        history depth and data delay follow the API key's plan. This endpoint consumes
-        zero data points.
+        Returns every player we have saved for a team, including former players. For the
+        current roster, keep the players whose `active` is `true`. Use the player IDs to
+        filter participants and player statistics. An unknown team ID gives an empty
+        `players` array. Call the API from your server, with your key in the
+        `X-TheRundown-Key` header. The older `key` query parameter works too. This
+        request uses no data points.
 
         `GET /api/v2/teams/{teamID}/players`
 
@@ -112,12 +110,12 @@ class Teams(SyncResource):
     ) -> APIResult[List[TeamStats]]:
         """Get season stats for a team.
 
-        Returns team season aggregates for a canonical team. Send `year` with every
-        request, such as `2027` for the 2026-27 NBA season: without it, accounts created
-        before September 7, 2026 get the current calendar year, and newer accounts get
-        the current season of the sport. `season_type` defaults to `2`, the regular
-        season in most sports. For UFC fighters, send `1`. Authenticate server-side
-        using X-TheRundown-Key, or the legacy key query parameter.
+        Returns the season statistics of a team. Send `year` with every request, such as
+        `2027` for the 2026-27 NBA season: without it, accounts created before September
+        7, 2026 get the current calendar year, and newer accounts get the current season
+        of the sport. `season_type` defaults to `2`, the regular season in most sports.
+        For UFC fighters, send `1`. Call the API from your server, with your key in the
+        `X-TheRundown-Key` header. The older `key` query parameter works too.
 
         `GET /api/v2/teams/{teamID}/stats`
 
@@ -170,13 +168,13 @@ class Teams(SyncResource):
     ) -> APIResult[List[PlayerStatResponse]]:
         """Get player season stats for a team.
 
-        Returns season aggregates for players on a canonical team, optionally filtered
-        by player and stat IDs. Send `year` with every request, such as `2027` for the
-        2026-27 NBA season: without it, accounts created before September 7, 2026 get
-        the current calendar year, and newer accounts get the current season of the
-        sport. `season_type` defaults to `2`, the regular season in most sports and the
-        season so far in soccer. Authenticate server-side using X-TheRundown-Key, or the
-        legacy key query parameter.
+        Returns the season statistics of a team's players. You can filter by player and
+        by statistic. Send `year` with every request, such as `2027` for the 2026-27 NBA
+        season: without it, accounts created before September 7, 2026 get the current
+        calendar year, and newer accounts get the current season of the sport.
+        `season_type` defaults to `2`, the regular season in most sports and the season
+        so far in soccer. Call the API from your server, with your key in the
+        `X-TheRundown-Key` header.
 
         `GET /api/v2/teams/{teamID}/players/stats`
 
@@ -235,11 +233,10 @@ class AsyncTeams(AsyncResource):
     ) -> APIResult[TeamsResponse]:
         """Get a team by ID.
 
-        Returns normalized team records for a canonical team ID, including conference,
-        division and ranking metadata when available. Unknown IDs return an empty teams
-        array. Authenticate server-side using X-TheRundown-Key, or the legacy key query
-        parameter. Availability, bookmaker/period filters, history depth and data delay
-        follow the API key's plan. This endpoint consumes zero data points.
+        Returns one team, with conference, division, and ranking where we have them. An
+        unknown ID gives an empty `teams` array. Call the API from your server, with
+        your key in the `X-TheRundown-Key` header. The older `key` query parameter works
+        too. This request uses no data points.
 
         `GET /api/v2/teams/{teamID}/`
 
@@ -270,13 +267,12 @@ class AsyncTeams(AsyncResource):
     ) -> APIResult[PlayersResponse]:
         """Get players for a team.
 
-        Returns every player saved under a canonical team ID, including former players.
-        For the current roster, keep the players whose `active` is `true`. Use the
-        player IDs for participant filters and player statistics; unknown team IDs
-        return an empty players array. Authenticate server-side using X-TheRundown-Key,
-        or the legacy key query parameter. Availability, bookmaker/period filters,
-        history depth and data delay follow the API key's plan. This endpoint consumes
-        zero data points.
+        Returns every player we have saved for a team, including former players. For the
+        current roster, keep the players whose `active` is `true`. Use the player IDs to
+        filter participants and player statistics. An unknown team ID gives an empty
+        `players` array. Call the API from your server, with your key in the
+        `X-TheRundown-Key` header. The older `key` query parameter works too. This
+        request uses no data points.
 
         `GET /api/v2/teams/{teamID}/players`
 
@@ -311,12 +307,12 @@ class AsyncTeams(AsyncResource):
     ) -> APIResult[List[TeamStats]]:
         """Get season stats for a team.
 
-        Returns team season aggregates for a canonical team. Send `year` with every
-        request, such as `2027` for the 2026-27 NBA season: without it, accounts created
-        before September 7, 2026 get the current calendar year, and newer accounts get
-        the current season of the sport. `season_type` defaults to `2`, the regular
-        season in most sports. For UFC fighters, send `1`. Authenticate server-side
-        using X-TheRundown-Key, or the legacy key query parameter.
+        Returns the season statistics of a team. Send `year` with every request, such as
+        `2027` for the 2026-27 NBA season: without it, accounts created before September
+        7, 2026 get the current calendar year, and newer accounts get the current season
+        of the sport. `season_type` defaults to `2`, the regular season in most sports.
+        For UFC fighters, send `1`. Call the API from your server, with your key in the
+        `X-TheRundown-Key` header. The older `key` query parameter works too.
 
         `GET /api/v2/teams/{teamID}/stats`
 
@@ -369,13 +365,13 @@ class AsyncTeams(AsyncResource):
     ) -> APIResult[List[PlayerStatResponse]]:
         """Get player season stats for a team.
 
-        Returns season aggregates for players on a canonical team, optionally filtered
-        by player and stat IDs. Send `year` with every request, such as `2027` for the
-        2026-27 NBA season: without it, accounts created before September 7, 2026 get
-        the current calendar year, and newer accounts get the current season of the
-        sport. `season_type` defaults to `2`, the regular season in most sports and the
-        season so far in soccer. Authenticate server-side using X-TheRundown-Key, or the
-        legacy key query parameter.
+        Returns the season statistics of a team's players. You can filter by player and
+        by statistic. Send `year` with every request, such as `2027` for the 2026-27 NBA
+        season: without it, accounts created before September 7, 2026 get the current
+        calendar year, and newer accounts get the current season of the sport.
+        `season_type` defaults to `2`, the regular season in most sports and the season
+        so far in soccer. Call the API from your server, with your key in the
+        `X-TheRundown-Key` header.
 
         `GET /api/v2/teams/{teamID}/players/stats`
 

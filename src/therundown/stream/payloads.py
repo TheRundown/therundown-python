@@ -124,7 +124,7 @@ class ScoreUpdate(Model):
     """
 
     event_id: Optional[str] = None
-    """Canonical event identifier; preserve the exact string in subsequent requests."""
+    """The event's ID. Send it unchanged in other requests."""
 
     event_status: Optional[str] = None
     """Event status. Common values: STATUS_SCHEDULED, STATUS_IN_PROGRESS, STATUS_FINAL,
@@ -191,10 +191,14 @@ class ScoreUpdate(Model):
     """Timestamp of the most recent update to this record, in UTC."""
 
     cricket_score_home_by_period: Optional[List[CricketInningsScore]] = None
-    """Home side's score for each innings. Cricket only."""
+    """Home side's score for each innings. Cricket only; `null` until the home side has
+    batted.
+    """
 
     cricket_score_away_by_period: Optional[List[CricketInningsScore]] = None
-    """Away side's score for each innings. Cricket only."""
+    """Away side's score for each innings. Cricket only; `null` until the away side has
+    batted.
+    """
 
     cricket_runs_home: Optional[int] = None
     """Runs scored by the home side. Cricket only; omitted when zero."""
@@ -417,7 +421,7 @@ class V1LineUpdate(Model):
     """Line identifier, as used by the V1 line routes."""
 
     event_id: Optional[str] = None
-    """Canonical event identifier; preserve the exact string in subsequent requests."""
+    """The event's ID. Send it unchanged in other requests."""
 
     sport_id: Optional[int] = None
     """Sport identifier returned by the sports directory."""
@@ -426,13 +430,13 @@ class V1LineUpdate(Model):
     """Sportsbook or exchange identifier returned by the affiliates directory."""
 
     moneyline_away: Optional[Union[int, float, str]] = None
-    """Away team moneyline. 0.0001 = off the board."""
+    """The away team's price. `0.0001` means that it is closed."""
 
     moneyline_away_delta: Optional[float] = None
     """Signed change in away-side moneyline odds from the preceding stored update."""
 
     moneyline_home: Optional[Union[int, float, str]] = None
-    """Home-side moneyline odds; 0.0001 indicates off board."""
+    """The home team's price. `0.0001` means that it is closed."""
 
     moneyline_home_delta: Optional[float] = None
     """Signed change in home-side moneyline odds from the preceding stored update."""
@@ -473,7 +477,9 @@ class V1LineUpdate(Model):
     """Signed change in home-side spread handicap from the preceding stored update."""
 
     point_spread_away_money: Optional[Union[int, float, str]] = None
-    """Odds offered on the away-side spread."""
+    """The price of the away team's spread. `0.0001` means that it is closed, even if the
+    spread still shows a number.
+    """
 
     point_spread_away_money_delta: Optional[float] = None
     """Signed change in odds offered on the away-side spread from the preceding stored
@@ -481,7 +487,9 @@ class V1LineUpdate(Model):
     """
 
     point_spread_home_money: Optional[Union[int, float, str]] = None
-    """Odds offered on the home-side spread."""
+    """The price of the home team's spread. `0.0001` means that it is closed, even if the
+    spread still shows a number.
+    """
 
     point_spread_home_money_delta: Optional[float] = None
     """Signed change in odds offered on the home-side spread from the preceding stored
@@ -509,14 +517,18 @@ class V1LineUpdate(Model):
     """Signed change in under-side total threshold from the preceding stored update."""
 
     total_over_money: Optional[Union[int, float, str]] = None
-    """Odds offered on the over side."""
+    """The price of the over. `0.0001` means that it is closed, even if the total still
+    shows a number.
+    """
 
     total_over_money_delta: Optional[float] = None
     """Signed change in odds offered on the over side from the preceding stored update.
     """
 
     total_under_money: Optional[Union[int, float, str]] = None
-    """Odds offered on the under side."""
+    """The price of the under. `0.0001` means that it is closed, even if the total still
+    shows a number.
+    """
 
     total_under_money_delta: Optional[float] = None
     """Signed change in odds offered on the under side from the preceding stored update.

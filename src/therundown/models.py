@@ -207,8 +207,9 @@ class SportDates(Model):
     """The dates on which one sport has events."""
 
     dates: Optional[List[Union[int, str]]] = None
-    """One entry per caller-local day with events, in ascending order. Lists today and
-    later days, plus the previous day while one of its events is still unfinished.
+    """One entry per day with events, the earliest first. `offset` sets your time zone. The
+    list has today and later days, and the day before while one of its events isn't
+    finished.
     """
 
 
@@ -310,9 +311,9 @@ class EventsSnapshotMeta(Model):
     """
 
     affiliate_visibility_token: Optional[str] = None
-    """Opaque enabled-sportsbook visibility token. Retain it with the snapshot and pass it
-    to polling requests as affiliate_visibility_token; a changed token requires
-    replacing retained state.
+    """Stands for the set of sportsbooks that were available when this response was built.
+    Send it as `affiliate_visibility_token` with every request for changes. When it is
+    out of date, you get `409`: load your data again.
     """
 
 
@@ -320,7 +321,9 @@ class CricketInningsScore(Model):
     """One side's score in one innings of a cricket match."""
 
     inning: Optional[int] = None
-    """Innings number, starting at 1."""
+    """Innings of the match, starting at 1: the side that batted first has `1`, the other
+    side `2`.
+    """
 
     runs: Optional[int] = None
     """Runs scored in the innings."""
@@ -336,7 +339,7 @@ class Score(Model):
     """Event score, status and clock information."""
 
     event_id: Optional[str] = None
-    """Canonical event identifier; preserve the exact string in subsequent requests."""
+    """The event's ID. Send it unchanged in other requests."""
 
     event_status: Optional[str] = None
     """Event status. Common values: STATUS_SCHEDULED, STATUS_IN_PROGRESS, STATUS_FINAL,
@@ -403,10 +406,14 @@ class Score(Model):
     """Timestamp of the most recent update to this record, in UTC."""
 
     cricket_score_home_by_period: Optional[List[CricketInningsScore]] = None
-    """Home side's score for each innings. Cricket only."""
+    """Home side's score for each innings. Cricket only; `null` until the home side has
+    batted.
+    """
 
     cricket_score_away_by_period: Optional[List[CricketInningsScore]] = None
-    """Away side's score for each innings. Cricket only."""
+    """Away side's score for each innings. Cricket only; `null` until the away side has
+    batted.
+    """
 
     cricket_runs_home: Optional[int] = None
     """Runs scored by the home side. Cricket only; omitted when zero."""
@@ -432,7 +439,7 @@ class Score(Model):
 
 
 class TeamNormalized(Model):
-    """Normalized team or competitor profile used across sportsbooks."""
+    """A team or competitor. Its ID is the same for every sportsbook."""
 
     conference_id: Optional[int] = None
     """Conference ID for the team, when it belongs to one. Omitted otherwise."""
@@ -679,7 +686,7 @@ class PlayParticipant(Model):
     """Player or team that took part in the play."""
 
     player_id: Optional[int] = None
-    """Normalized player ID: joins to the players endpoints."""
+    """The player's ID, as on the player routes."""
 
     name: Optional[str] = None
     """Display name of the play participant."""
@@ -742,7 +749,7 @@ class PlayPlayerSummary(Model):
     """Compact player profile attached to a play."""
 
     player_id: Optional[int] = None
-    """Normalized player identifier returned by roster or player endpoints."""
+    """The player's ID, as on the team and player routes."""
 
     name: Optional[str] = None
     """Player display name."""
@@ -833,12 +840,12 @@ class LiveGameStateBasketball(Model):
 
     home_in_bonus: Optional[bool] = None
     """Whether the home team is currently in the bonus. Sent for the NBA and for some
-    college games. In college games, use it only if `home_timeouts` is there too.
+    college games.
     """
 
     away_in_bonus: Optional[bool] = None
     """Whether the away team is currently in the bonus. Sent for the NBA and for some
-    college games. In college games, use it only if `home_timeouts` is there too.
+    college games.
     """
 
 
@@ -955,7 +962,7 @@ class LiveGameState(Model):
     """
 
     event_id: Optional[str] = None
-    """Canonical event identifier; preserve the exact string in subsequent requests."""
+    """The event's ID. Send it unchanged in other requests."""
 
     sport_id: Optional[int] = None
     """Sport identifier returned by the sports directory."""
@@ -1018,16 +1025,15 @@ class LiveGameState(Model):
 
 
 class Event(Model):
-    """Canonical event with teams, score and market-based odds."""
+    """An event with teams, score, and markets."""
 
     event_id: Optional[str] = None
-    """Canonical event identifier string used by V2 endpoints, filters, and delta feeds.
+    """The event's ID. Send it unchanged in requests and filters, and use it to match
+    updates to the event.
     """
 
     event_uuid: Optional[str] = None
-    """Compatibility identifier retained for older integrations. Do not assume it matches
-    `event_id`.
-    """
+    """An older ID of the event. Don't use it in requests: send `event_id`."""
 
     sport_id: Optional[int] = None
     """Sport identifier returned by the sports directory."""
@@ -1196,7 +1202,7 @@ class BestLineResponse(Model):
     """Best available main-market prices for one event."""
 
     event_id: Optional[str] = None
-    """Canonical event identifier; preserve the exact string in subsequent requests."""
+    """The event's ID. Send it unchanged in other requests."""
 
     moneyline: Optional[BestMoneyline] = None
     """Moneyline quotes for this period."""
@@ -1357,7 +1363,7 @@ class PlaysResponse(Model):
     """Event play-by-play response."""
 
     event_id: Optional[str] = None
-    """Canonical event identifier; preserve the exact string in subsequent requests."""
+    """The event's ID. Send it unchanged in other requests."""
 
     sport_id: Optional[int] = None
     """Sport identifier returned by the sports directory."""
@@ -1379,7 +1385,7 @@ class PlaysResponse(Model):
 
 
 class DeltaMeta(Model):
-    """Legacy delta continuation metadata."""
+    """The cursor for your next request for changes, and what goes with it."""
 
     delta_last_id: Optional[str] = None
     """Continuation cursor identifying the last delta included; persist it for the next
@@ -1387,9 +1393,9 @@ class DeltaMeta(Model):
     """
 
     affiliate_visibility_token: Optional[str] = None
-    """Opaque enabled-sportsbook visibility token. Retain it with the snapshot and pass it
-    to polling requests as affiliate_visibility_token; a changed token requires
-    replacing retained state.
+    """Stands for the set of sportsbooks that were available when this response was built.
+    Send it as `affiliate_visibility_token` with every request for changes. When it is
+    out of date, you get `409`: load your data again.
     """
 
     reset_required: Optional[bool] = None
@@ -1621,7 +1627,7 @@ class MarketHistoryMeta(Model):
     """Response metadata, including continuation or snapshot information when available."""
 
     event_id: Optional[str] = None
-    """Canonical event identifier. Sent on event history only."""
+    """The event's ID. Sent on event history only."""
 
     count: Optional[int] = None
     """Number of records reported for this response."""
@@ -1632,8 +1638,8 @@ class MarketHistoryMeta(Model):
     """
 
     next_cursor: Optional[str] = None
-    """Opaque token for the next page of event history. Present only when `has_more` is
-    `true`. Pass it back unchanged as `cursor`.
+    """The token for the next page of event history. Sent only when `has_more` is `true`.
+    Send it back unchanged as `cursor`.
     """
 
 
@@ -1654,7 +1660,7 @@ class MarketLinePriceHistory(Model):
     """Identifier of the current book price whose stored history is returned."""
 
     event_id: Optional[str] = None
-    """Canonical event identifier; preserve the exact string in subsequent requests."""
+    """The event's ID. Send it unchanged in other requests."""
 
     sport_id: Optional[int] = None
     """Sport identifier returned by the sports directory."""
@@ -1663,7 +1669,9 @@ class MarketLinePriceHistory(Model):
     """Sportsbook or exchange identifier returned by the affiliates directory."""
 
     market_participant_id: Optional[int] = None
-    """Identifier of the participant association within the event market."""
+    """The participant in this market at this sportsbook. Every sportsbook has its own
+    number.
+    """
 
     market_id: Optional[int] = None
     """Market definition identifier returned by the markets directory."""
@@ -1697,8 +1705,8 @@ class MarketLinePriceHistory(Model):
     is_main_line: Optional[bool] = None
     """Whether this line was the sportsbook's main line when the row was written. Always
     present. To reconstruct main-line moves, keep rows with `is_main_line` = true (or
-    pass `main_line=true`), sort by `updated_at`, and each change of `line` for a
-    participant is a main-line move at that timestamp.
+    pass `main_line=true`), sort by `id`, and each change of `line` for a participant is
+    a main-line move at that timestamp.
     """
 
     updated_at: Optional[str] = None
@@ -1720,7 +1728,7 @@ class OpeningPricesMeta(Model):
     """Response metadata, including continuation or snapshot information when available."""
 
     event_id: Optional[str] = None
-    """Canonical event identifier; preserve the exact string in subsequent requests."""
+    """The event's ID. Send it unchanged in other requests."""
 
     count: Optional[int] = None
     """Number of records reported for this response."""
@@ -1790,7 +1798,7 @@ class ChartMeta(Model):
     """Response metadata, including continuation or snapshot information when available."""
 
     event_id: Optional[str] = None
-    """Canonical event identifier; preserve the exact string in subsequent requests."""
+    """The event's ID. Send it unchanged in other requests."""
 
     market_id: Optional[int] = None
     """Market definition identifier returned by the markets directory."""
@@ -1897,9 +1905,9 @@ class MarketDeltaMeta(Model):
     """
 
     affiliate_visibility_token: Optional[str] = None
-    """Opaque enabled-sportsbook visibility token. Retain it with the snapshot and pass it
-    to polling requests as affiliate_visibility_token; a changed token requires
-    replacing retained state.
+    """Stands for the set of sportsbooks that were available when this response was built.
+    Send it as `affiliate_visibility_token` with every request for changes. When it is
+    out of date, you get `409`: load your data again.
     """
 
     reset_required: Optional[bool] = None
@@ -1917,7 +1925,7 @@ class MarketDeltaEntry(Model):
     """Identifier of this market delta entry record."""
 
     event_id: Optional[str] = None
-    """Canonical event identifier; preserve the exact string in subsequent requests."""
+    """The event's ID. Send it unchanged in other requests."""
 
     sport_id: Optional[int] = None
     """Sport identifier returned by the sports directory."""
@@ -1932,7 +1940,7 @@ class MarketDeltaEntry(Model):
     """Display name of the market."""
 
     participant_id: Optional[int] = None
-    """Normalized participant ID (team_id, player_id, or result_id)."""
+    """The participant's ID: the ID of a team, a player, or a result."""
 
     participant_type: Optional[str] = None
     """Participant category used to interpret participant_id, such as team or player. Known
@@ -2007,7 +2015,7 @@ class OddsDiscoveryMeta(Model):
     """UTC upper bound used for the event date scope."""
 
     window_minutes: Optional[int] = None
-    """Lookback window used for steamer detection."""
+    """How many minutes back we looked for moves (steamers only)."""
 
     stale: Optional[bool] = None
     """`true` when the newest price change in the answer is more than 15 minutes old. Left
@@ -2044,7 +2052,9 @@ class OddsPrice(Model):
     """TheRundown market-definition identifier."""
 
     market_participant_id: Optional[int] = None
-    """Identifier of the event-market participant row."""
+    """The participant in this market at this sportsbook. Every sportsbook has its own
+    number.
+    """
 
     participant_id: Optional[int] = None
     """Identifier of the team, player or other selection participant."""
@@ -2058,8 +2068,9 @@ class OddsPrice(Model):
     """Market period identifier; 0 is full game."""
 
     line: Optional[str] = None
-    """Stored line value or selection label. Exact-line filters compare this string after
-    trimming surrounding whitespace.
+    """The selection. On a spread or a total, the number: `+3.5` or `224.5`. On a player
+    prop or a team total, the number with its side: `Over 25.5`. On a moneyline, the
+    team's name.
     """
 
     price: Optional[str] = None
@@ -2129,7 +2140,9 @@ class BestPricesRow(Model):
     """TheRundown market-definition identifier."""
 
     market_participant_id: Optional[int] = None
-    """Identifier of the event-market participant row."""
+    """The participant in this market at this sportsbook. Every sportsbook has its own
+    number.
+    """
 
     participant_id: Optional[int] = None
     """Identifier of the team, player or other selection participant."""
@@ -2143,7 +2156,10 @@ class BestPricesRow(Model):
     """Market period identifier; 0 is full game."""
 
     line: Optional[str] = None
-    """Best selected line for this event/market/participant selection."""
+    """The line of the best price. On a spread or a total, the number: `+3.5` or `224.5`.
+    On a player prop or a team total, the number with its side: `Over 25.5`. On a
+    moneyline, the team's name.
+    """
 
     best: Optional[OddsPrice] = None
     """Highest-ranked matching open price; omitted when no eligible price is available.
@@ -2181,11 +2197,14 @@ class ConsensusSide(Model):
     """
 
     market_participant_id: Optional[int] = None
-    """Identifier of the event-market participant row."""
+    """The participant in this market at this sportsbook. Every sportsbook has its own
+    number.
+    """
 
     line: Optional[str] = None
-    """Stored line value or selection label. Exact-line filters compare this string after
-    trimming surrounding whitespace.
+    """The selection. On a spread or a total, the number: `+3.5` or `224.5`. On a player
+    prop or a team total, the number with its side: `Over 25.5`. On a moneyline, the
+    team's name.
     """
 
     fair_probability: Optional[float] = None
@@ -2352,8 +2371,8 @@ class ConsensusMarket(Model):
     """Market period identifier; 0 is full game."""
 
     line: Optional[str] = None
-    """Stored line value or selection label. Exact-line filters compare this string after
-    trimming surrounding whitespace.
+    """The number of the first entry in `sides`, without a plus sign: `4.5` means that the
+    first side has `+4.5`. Missing on a moneyline.
     """
 
     devig_method: Optional[str] = None
@@ -2462,7 +2481,10 @@ class DislocationRow(Model):
     """Market period identifier; 0 is full game."""
 
     line: Optional[str] = None
-    """Stored line value or selection label when present."""
+    """The selection. On a spread or a total, the number: `+3.5` or `224.5`. On a player
+    prop or a team total, the number with its side: `Over 25.5`. On a moneyline, the
+    team's name.
+    """
 
     side: Optional[str] = None
     """Which side of the bet the price is for: `over` or `under`, `yes` or `no`, or a
@@ -2480,7 +2502,9 @@ class DislocationRow(Model):
     """
 
     market_participant_id: Optional[int] = None
-    """Market participant identifier when present."""
+    """The participant in this market at this sportsbook. Every sportsbook has its own
+    number.
+    """
 
     affiliate_id: Optional[int] = None
     """Venue affiliate identifier."""
@@ -2658,7 +2682,9 @@ class OutlierPrice(Model):
     """TheRundown market-definition identifier."""
 
     market_participant_id: Optional[int] = None
-    """Identifier of the event-market participant row."""
+    """The participant in this market at this sportsbook. Every sportsbook has its own
+    number.
+    """
 
     participant_id: Optional[int] = None
     """Identifier of the team, player or other selection participant."""
@@ -2672,8 +2698,9 @@ class OutlierPrice(Model):
     """Market period identifier; 0 is full game."""
 
     line: Optional[str] = None
-    """Stored line value or selection label. Exact-line filters compare this string after
-    trimming surrounding whitespace.
+    """The selection. On a spread or a total, the number: `+3.5` or `224.5`. On a player
+    prop or a team total, the number with its side: `Over 25.5`. On a moneyline, the
+    team's name.
     """
 
     price: Optional[str] = None
@@ -2802,7 +2829,9 @@ class ParlayLegRequest(Model):
     """
 
     market_participant_id: Optional[int] = None
-    """Identifier of the event-market participant row."""
+    """The participant in this market at one sportsbook. Every sportsbook has its own
+    number, so use `participant_id` to compare sportsbooks.
+    """
 
     side: Optional[str] = None
     """Ranking hint for total-style markets (over ranks the lowest line first, under ranks
@@ -2811,8 +2840,8 @@ class ParlayLegRequest(Model):
     """
 
     line: Optional[str] = None
-    """Stored line value or selection label. Exact-line filters compare this string after
-    trimming surrounding whitespace.
+    """The line of the selection, exactly as the event list has it. On a player prop or a
+    team total, with its side: `Over 25.5`.
     """
 
     include_alternates: Optional[bool] = None
@@ -2847,8 +2876,8 @@ class FuturesMeta(Model):
     """
 
     next_cursor: Optional[str] = None
-    """Opaque keyset token for the next page. Present only while more rows exist; absent on
-    the last page. Pass back verbatim as `cursor`.
+    """The token for the next page. Missing on the last page. Send it back unchanged as
+    `cursor`.
     """
 
     count: Optional[int] = None
@@ -2860,15 +2889,14 @@ class FuturesMeta(Model):
     """
 
     total: Optional[int] = None
-    """Number of events matching your filters across ALL pages, so you can size a listing
-    without walking every page. Counts events, not markets; the keyset cursor does not
-    affect it. Always present.
+    """Number of events that match your filters, on all pages together. It counts events,
+    not markets, and is the same on every page.
     """
 
     affiliate_visibility_token: Optional[str] = None
-    """Opaque enabled-sportsbook visibility token. Retain it with the snapshot and pass it
-    to polling requests as affiliate_visibility_token; a changed token requires
-    replacing retained state.
+    """Stands for the set of sportsbooks that were available when this response was built.
+    Send it as `affiliate_visibility_token` with every request for changes. When it is
+    out of date, you get `409`: load your data again.
     """
 
 
@@ -2884,9 +2912,8 @@ class FuturesSettlement(Model):
     """
 
     winning_line: Optional[str] = None
-    """Canonical name of the winning participant. Present once settled, for winner-shaped
-    markets only: entry markets (Top 10, Make The Cut) grade per participant and settle
-    without a single winner.
+    """Name of the winning participant, once the market is settled. Only markets with one
+    winner have it: markets such as Top 10 or Make The Cut are graded per participant.
     """
 
     winning_participant_id: Optional[int] = None
@@ -2918,8 +2945,8 @@ class FuturesEvent(Model):
     """
 
     event_id: Optional[str] = None
-    """Opaque hash identifying the competition. Stable for the life of the competition: the
-    public handle across snapshots and the delta feed.
+    """The competition's ID. It stays the same until the competition is over, in lists and
+    in updates.
     """
 
     sport_id: Optional[int] = None
@@ -3035,9 +3062,9 @@ class FuturesLeaderEntry(Model):
     """One ranked participant within a curated stat."""
 
     participant_id: Optional[int] = None
-    """In `leaders`, the same team participant ID space `markets[].participants[].id` and
-    `progress.entries[]` use. In `player_leaders`, the normalized player ID space
-    player-prop market participants use, a different space from the team IDs.
+    """In `leaders`, a team ID, as in `markets[].participants[].id` and
+    `progress.entries[]`. In `player_leaders`, a player ID, as in the participants of
+    player prop markets. A team and a player can have the same number.
     """
 
     name: Optional[str] = None
@@ -3074,8 +3101,8 @@ class FuturesEventDetail(Model):
     """Detailed futures event including progress and leaders."""
 
     event_id: Optional[str] = None
-    """Opaque hash identifying the competition. Stable for the life of the competition: the
-    public handle across snapshots and the delta feed.
+    """The competition's ID. It stays the same until the competition is over, in lists and
+    in updates.
     """
 
     sport_id: Optional[int] = None
@@ -3194,14 +3221,14 @@ class PromotionsResponse(Model):
     """Returned promotions; an empty result is an empty array."""
 
     next_cursor: Optional[str] = None
-    """Opaque continuation cursor; null when no further page exists."""
+    """The token for the next page. `null` on the last page."""
 
 
 class PlayerNormalized(Model):
-    """Normalized player profile and roster metadata."""
+    """A player with team, position, and personal data."""
 
     id: Optional[int] = None
-    """Normalized player identifier."""
+    """The player's ID."""
 
     sport_id: Optional[int] = None
     """Sport identifier returned by the sports directory."""
@@ -3363,7 +3390,7 @@ class PlayerStats(Model):
     """One player statistic for the requested season and phase."""
 
     player_id: Optional[int] = None
-    """Normalized player identifier returned by roster or player endpoints."""
+    """The player's ID, as on the team and player routes."""
 
     player: Optional[PlayerNormalized] = None
     """Player profile associated with these statistics."""
@@ -3422,7 +3449,7 @@ class StatsSampleEvent(Model):
     """Historical event represented by this sample."""
 
     event_id: Optional[str] = None
-    """Canonical V2 event identifier."""
+    """The event's ID."""
 
     sport_id: Optional[int] = None
     """Sport identifier; the supplied fixed sample is MLB (3)."""
@@ -3444,7 +3471,7 @@ class StatsMeta(Model):
     """Whether the available event statistics are marked complete."""
 
     event_id: Optional[str] = None
-    """Canonical event identifier; preserve the exact string in subsequent requests."""
+    """The event's ID. Send it unchanged in other requests."""
 
 
 class TeamGameStats(Model):
@@ -3463,7 +3490,7 @@ class TeamGameStats(Model):
     """Definition and display metadata for this statistical value."""
 
     event_id: Optional[str] = None
-    """Canonical event identifier; preserve the exact string in subsequent requests."""
+    """The event's ID. Send it unchanged in other requests."""
 
     value: Optional[str] = None
     """Recorded value for the statistic identified by stat/stat_id; interpret its unit
@@ -3530,6 +3557,15 @@ class PlayerGameStatResponse(Model):
 
     stats: Optional[List[PlayerGameStats]] = None
     """Statistical values for the requested team, player or event."""
+
+    did_not_play: Optional[bool] = None
+    """true if the player dressed but didn't enter the game. Without this field, the API
+    doesn't say whether the player took part. false may be added later, so check for
+    true.
+    """
+
+    dnp_reason: Optional[str] = None
+    """The reason, if it's known. Only present together with did_not_play."""
 
 
 class StatsSampleResponse(Model):
@@ -3700,7 +3736,7 @@ class PublicOddsOpeningMarketLine(Model):
     """One item of `lines` in `PublicOddsOpeningMarketParticipant`."""
 
     id: Optional[str] = None
-    """Canonical market-line identifier for this participant's quoted line."""
+    """The line's ID."""
 
     prices: Optional[Dict[str, PublicOddsOpeningMarketPrice]] = None
     """Prices keyed by sportsbook affiliate ID."""
@@ -3715,7 +3751,7 @@ class PublicOddsOpeningMarketParticipant(Model):
     """One item of `participants` in `PublicOddsOpeningMarket`."""
 
     id: Optional[int] = None
-    """Normalized participant identifier, interpreted together with type."""
+    """The participant's ID: the ID of a team, a player, or a result, as `type` says."""
 
     type: Optional[str] = None
     """Participant-kind label, such as TYPE_TEAM or TYPE_PLAYER."""
@@ -3725,7 +3761,7 @@ class PublicOddsOpeningMarketParticipant(Model):
     """
 
     lines: Optional[List[PublicOddsOpeningMarketLine]] = None
-    """Canonical lines offered for this participant."""
+    """The participant's lines."""
 
 
 class PublicOddsOpeningMarket(Model):
@@ -3780,7 +3816,7 @@ class PublicOddsMarketLine(Model):
     """One item of `lines` in `PublicOddsMarketParticipant`."""
 
     id: Optional[str] = None
-    """Canonical market-line identifier for this participant's quoted line."""
+    """The line's ID."""
 
     prices: Optional[Dict[str, PublicOddsMarketPrice]] = None
     """Prices keyed by sportsbook affiliate ID."""
@@ -3795,7 +3831,7 @@ class PublicOddsMarketParticipant(Model):
     """One item of `participants` in `PublicOddsMarket`."""
 
     id: Optional[int] = None
-    """Normalized participant identifier, interpreted together with type."""
+    """The participant's ID: the ID of a team, a player, or a result, as `type` says."""
 
     type: Optional[str] = None
     """Participant-kind label, such as TYPE_TEAM or TYPE_PLAYER."""
@@ -3805,7 +3841,7 @@ class PublicOddsMarketParticipant(Model):
     """
 
     lines: Optional[List[PublicOddsMarketLine]] = None
-    """Canonical lines offered for this participant."""
+    """The participant's lines."""
 
 
 class PublicOddsMarket(Model):
@@ -3848,7 +3884,7 @@ class PublicOddsEvent(Model):
     """TheRundown event identifier."""
 
     event_uuid: Optional[str] = None
-    """Legacy compatibility identifier. Do not derive it by reformatting event_id."""
+    """An older ID of the event. Don't use it in requests: send `event_id`."""
 
     sport_id: Optional[int] = None
     """TheRundown sport or league identifier; see the Sports reference."""
@@ -3863,7 +3899,7 @@ class PublicOddsEvent(Model):
     """Teams or individual competitors associated with the event."""
 
     teams_normalized: Optional[List[TeamNormalized]] = None
-    """Normalized teams or competitors for the event."""
+    """The event's teams or competitors. Their IDs are the same for every sportsbook."""
 
     schedule: Optional[Schedule] = None
     """Season and fixture metadata."""
@@ -3931,7 +3967,7 @@ class PublicScheduleUpcomingEvent(Model):
     """Event status, scores and venue/broadcast metadata available for this snapshot."""
 
     teams_normalized: Optional[List[TeamNormalized]] = None
-    """Normalized teams or competitors for the event."""
+    """The event's teams or competitors. Their IDs are the same for every sportsbook."""
 
     schedule: Optional[Schedule] = None
     """Season and fixture metadata."""
@@ -3956,7 +3992,7 @@ class PublicScheduleFinalEvent(Model):
     """Event status, scores and venue/broadcast metadata available for this snapshot."""
 
     teams_normalized: Optional[List[TeamNormalized]] = None
-    """Normalized teams or competitors for the event."""
+    """The event's teams or competitors. Their IDs are the same for every sportsbook."""
 
     schedule: Optional[Schedule] = None
     """Season and fixture metadata."""
@@ -3974,7 +4010,7 @@ class PublicScheduleResponse(Model):
     """
 
     finals: Optional[List[PublicScheduleFinalEvent]] = None
-    """Completed events from the public schedule's lookback window."""
+    """Finished events of the past seven days."""
 
 
 class PublicScheduleEventMeta(Model):
@@ -4023,7 +4059,7 @@ class PublicScheduleEventLine(Model):
     """One item of `lines` in `PublicScheduleEventParticipant`."""
 
     id: Optional[str] = None
-    """Canonical market-line identifier for this participant's quoted line."""
+    """The line's ID."""
 
     prices: Optional[Dict[str, PublicScheduleEventPrice]] = None
     """Prices keyed by sportsbook affiliate ID."""
@@ -4038,7 +4074,7 @@ class PublicScheduleEventParticipant(Model):
     """One item of `participants` in `PublicScheduleEventClosingMarket`."""
 
     id: Optional[int] = None
-    """Normalized participant identifier, interpreted together with type."""
+    """The participant's ID: the ID of a team, a player, or a result, as `type` says."""
 
     type: Optional[str] = None
     """Participant-kind label, such as TYPE_TEAM or TYPE_PLAYER."""
@@ -4048,7 +4084,7 @@ class PublicScheduleEventParticipant(Model):
     """
 
     lines: Optional[List[PublicScheduleEventLine]] = None
-    """Canonical lines offered for this participant."""
+    """The participant's lines."""
 
 
 class PublicScheduleEventClosingMarket(Model):
@@ -4130,7 +4166,7 @@ class PublicScheduleEventDetail(Model):
     """Event status, scores and venue/broadcast metadata available for this snapshot."""
 
     teams_normalized: Optional[List[TeamNormalized]] = None
-    """Normalized teams or competitors for the event."""
+    """The event's teams or competitors. Their IDs are the same for every sportsbook."""
 
     schedule: Optional[Schedule] = None
     """Season and fixture metadata."""
@@ -4156,7 +4192,7 @@ class PublicTournamentEvent(Model):
     """TheRundown event identifier."""
 
     event_uuid: Optional[str] = None
-    """Legacy compatibility identifier. Do not derive it by reformatting event_id."""
+    """An older ID of the event. Don't use it in requests: send `event_id`."""
 
     sport_id: Optional[int] = None
     """TheRundown sport or league identifier; see the Sports reference."""
@@ -4171,38 +4207,37 @@ class PublicTournamentEvent(Model):
     """Teams or individual competitors associated with the event."""
 
     teams_normalized: Optional[List[TeamNormalized]] = None
-    """Normalized teams or competitors for the event."""
+    """The event's teams or competitors. Their IDs are the same for every sportsbook."""
 
     schedule: Optional[Schedule] = None
     """Season and fixture metadata."""
 
     markets: Optional[List[Dict[str, Any]]] = None
-    """Always empty on this keyless tournament route; no odds or market data are exposed.
-    """
+    """Always empty: this route has no odds."""
 
 
 class PublicTournamentResponse(Model):
     """PublicTournament response."""
 
     meta: Optional[Dict[str, Any]] = None
-    """Reserved response metadata; currently an empty object on this keyless route."""
+    """Always an empty object on this route."""
 
     events: Optional[List[PublicTournamentEvent]] = None
     """Tournament fixtures and score state included in the cached public schedule."""
 
 
 class ScheduledEvent(Model):
-    """Legacy scheduled-event summary."""
+    """A scheduled event, without prices."""
 
     id: Optional[str] = None
     """Schedule row identifier."""
 
     event_id: Optional[str] = None
-    """Canonical event identifier; preserve the exact string in subsequent requests."""
+    """The event's ID. Send it unchanged in other requests."""
 
     event_uuid: Optional[str] = None
-    """Legacy event UUID used for ordering and cursor-based requests; distinct from the
-    canonical event_id.
+    """An older ID of the event. Only the V1 schedule uses it, for paging
+    (`last_event_uuid`). In all other requests, send `event_id`.
     """
 
     sport_id: Optional[int] = None
@@ -4215,10 +4250,10 @@ class ScheduledEvent(Model):
     """Year identifying the season, which can span two calendar years."""
 
     away_team_id: Optional[int] = None
-    """Normalized team ID of the away team."""
+    """The away team's ID."""
 
     home_team_id: Optional[int] = None
-    """Normalized team ID of the home team."""
+    """The home team's ID."""
 
     away_team: Optional[str] = None
     """Display name of the away team."""
@@ -4291,14 +4326,14 @@ class ScheduledEvent(Model):
     """Human-readable status detail. Omitted when empty."""
 
     away_team_detail: Optional[TeamNormalized] = None
-    """Normalized profile of the away team."""
+    """The away team."""
 
     home_team_detail: Optional[TeamNormalized] = None
-    """Normalized profile of the home team."""
+    """The home team."""
 
 
 class ScheduleResponse(Model):
-    """Legacy schedule listing response."""
+    """A list of scheduled events."""
 
     schedules: Optional[List[ScheduledEvent]] = None
     """Scheduled events matching the requested sport and window."""
@@ -4311,7 +4346,7 @@ class V1EventTeam(Model):
     """Team identifier returned by the team and roster endpoints."""
 
     team_normalized_id: Optional[int] = None
-    """Normalized team identifier used to join team metadata across sportsbooks."""
+    """The team's ID in `teams_normalized`. It is the same for every sportsbook."""
 
     name: Optional[str] = None
     """Team or competitor display name in this event."""
@@ -4324,13 +4359,13 @@ class V1EventTeam(Model):
 
 
 class V1Moneyline(Model):
-    """Legacy moneyline odds update."""
+    """A moneyline in V1 format."""
 
     line_id: Optional[int] = None
     """Line identifier, as used by the V1 line routes."""
 
     event_id: Optional[str] = None
-    """Canonical event identifier; preserve the exact string in subsequent requests."""
+    """The event's ID. Send it unchanged in other requests."""
 
     sport_id: Optional[int] = None
     """Sport identifier returned by the sports directory."""
@@ -4339,13 +4374,13 @@ class V1Moneyline(Model):
     """Sportsbook or exchange identifier returned by the affiliates directory."""
 
     moneyline_away: Optional[Union[int, float, str]] = None
-    """Away team moneyline. 0.0001 = off the board."""
+    """The away team's price. `0.0001` means that it is closed."""
 
     moneyline_away_delta: Optional[float] = None
     """Signed change in away-side moneyline odds from the preceding stored update."""
 
     moneyline_home: Optional[Union[int, float, str]] = None
-    """Home-side moneyline odds; 0.0001 indicates off board."""
+    """The home team's price. `0.0001` means that it is closed."""
 
     moneyline_home_delta: Optional[float] = None
     """Signed change in home-side moneyline odds from the preceding stored update."""
@@ -4375,13 +4410,13 @@ class V1Moneyline(Model):
 
 
 class V1Spread(Model):
-    """Legacy spread odds update, including alternate spreads when present."""
+    """A spread in V1 format, with alternate spreads when there are any."""
 
     line_id: Optional[int] = None
     """Line identifier, as used by the V1 line routes."""
 
     event_id: Optional[str] = None
-    """Canonical event identifier; preserve the exact string in subsequent requests."""
+    """The event's ID. Send it unchanged in other requests."""
 
     sport_id: Optional[int] = None
     """Sport identifier returned by the sports directory."""
@@ -4402,7 +4437,9 @@ class V1Spread(Model):
     """Signed change in home-side spread handicap from the preceding stored update."""
 
     point_spread_away_money: Optional[Union[int, float, str]] = None
-    """Odds offered on the away-side spread."""
+    """The price of the away team's spread. `0.0001` means that it is closed, even if the
+    spread still shows a number.
+    """
 
     point_spread_away_money_delta: Optional[float] = None
     """Signed change in odds offered on the away-side spread from the preceding stored
@@ -4410,7 +4447,9 @@ class V1Spread(Model):
     """
 
     point_spread_home_money: Optional[Union[int, float, str]] = None
-    """Odds offered on the home-side spread."""
+    """The price of the home team's spread. `0.0001` means that it is closed, even if the
+    spread still shows a number.
+    """
 
     point_spread_home_money_delta: Optional[float] = None
     """Signed change in odds offered on the home-side spread from the preceding stored
@@ -4442,13 +4481,13 @@ class V1Spread(Model):
 
 
 class V1Total(Model):
-    """Legacy total odds update, including alternate totals when present."""
+    """A total in V1 format, with alternate totals when there are any."""
 
     line_id: Optional[int] = None
     """Line identifier, as used by the V1 line routes."""
 
     event_id: Optional[str] = None
-    """Canonical event identifier; preserve the exact string in subsequent requests."""
+    """The event's ID. Send it unchanged in other requests."""
 
     sport_id: Optional[int] = None
     """Sport identifier returned by the sports directory."""
@@ -4469,14 +4508,18 @@ class V1Total(Model):
     """Signed change in under-side total threshold from the preceding stored update."""
 
     total_over_money: Optional[Union[int, float, str]] = None
-    """Odds offered on the over side."""
+    """The price of the over. `0.0001` means that it is closed, even if the total still
+    shows a number.
+    """
 
     total_over_money_delta: Optional[float] = None
     """Signed change in odds offered on the over side from the preceding stored update.
     """
 
     total_under_money: Optional[Union[int, float, str]] = None
-    """Odds offered on the under side."""
+    """The price of the under. `0.0001` means that it is closed, even if the total still
+    shows a number.
+    """
 
     total_under_money_delta: Optional[float] = None
     """Signed change in odds offered on the under side from the preceding stored update.
@@ -4513,7 +4556,7 @@ class V1LineTeam(Model):
     """Team identifier returned by the team and roster endpoints."""
 
     team_normalized_id: Optional[int] = None
-    """Normalized team identifier used to join team metadata across sportsbooks."""
+    """The team's ID in `teams_normalized`. It is the same for every sportsbook."""
 
     name: Optional[str] = None
     """Team or competitor display name."""
@@ -4526,10 +4569,10 @@ class V1LineTeam(Model):
 
 
 class V1Line(Model):
-    """Legacy sportsbook line with period-specific prices."""
+    """One sportsbook's line in V1 format."""
 
     line_id: Optional[int] = None
-    """Legacy line identifier used by the V1 line-history routes."""
+    """The line's ID in V1, for the V1 line history routes."""
 
     moneyline: Optional[V1Moneyline] = None
     """Moneyline quotes for this period. `null` when the API can't confirm which team a
@@ -4563,7 +4606,7 @@ class V1Line(Model):
 
 
 class V1LinePeriods(Model):
-    """Legacy lines grouped into full-game, period and live-period segments."""
+    """V1 lines by period: the full game, its parts, and in play."""
 
     period_full_game: Optional[V1Line] = None
     """Full game sportsbook lines; omitted when that segment has no data."""
@@ -4609,7 +4652,7 @@ class V1LinePeriods(Model):
 
 
 class V1Event(Model):
-    """Legacy event representation with teams, score and line-based odds."""
+    """An event in V1 format, with teams, score, and lines."""
 
     affiliate_deep_links: Optional[Dict[str, str]] = None
     """Navigation URLs keyed by affiliate ID (as a string). Each URL is the event's page on
@@ -4624,11 +4667,11 @@ class V1Event(Model):
     """
 
     event_id: Optional[str] = None
-    """Canonical event identifier; preserve the exact string in subsequent requests."""
+    """The event's ID. Send it unchanged in other requests."""
 
     event_uuid: Optional[str] = None
-    """Legacy event UUID used for ordering and cursor-based requests; distinct from the
-    canonical event_id.
+    """An older ID of the event. Only the V1 schedule uses it, for paging
+    (`last_event_uuid`). In all other requests, send `event_id`.
     """
 
     sport_id: Optional[int] = None
@@ -4650,7 +4693,7 @@ class V1Event(Model):
     """Teams or individual competitors associated with the event or line."""
 
     teams_normalized: Optional[List[TeamNormalized]] = None
-    """Normalized team or competitor metadata for joining across sportsbooks."""
+    """The event's teams or competitors. Their IDs are the same for every sportsbook."""
 
     schedule: Optional[Schedule] = None
     """Season, competition and scheduled-event metadata."""
@@ -4669,7 +4712,7 @@ class V1Event(Model):
 
 
 class V1EventsResponse(Model):
-    """Legacy event listing or delta response."""
+    """Events in V1 format, from a list or a request for changes."""
 
     meta: Optional[DeltaMeta] = None
     """Response metadata, including continuation or snapshot information when available.
@@ -4825,7 +4868,7 @@ class V1TeamTotal(Model):
     """Line identifier, as used by the V1 line routes."""
 
     event_id: Optional[str] = None
-    """Canonical event identifier; preserve the exact string in subsequent requests."""
+    """The event's ID. Send it unchanged in other requests."""
 
     sport_id: Optional[int] = None
     """Sport identifier returned by the sports directory."""
@@ -4846,14 +4889,18 @@ class V1TeamTotal(Model):
     """Signed change in under-side total threshold from the preceding stored update."""
 
     total_over_money: Optional[Union[int, float, str]] = None
-    """Odds offered on the over side."""
+    """The price of the over. `0.0001` means that it is closed, even if the total still
+    shows a number.
+    """
 
     total_over_money_delta: Optional[float] = None
     """Signed change in odds offered on the over side from the preceding stored update.
     """
 
     total_under_money: Optional[Union[int, float, str]] = None
-    """Odds offered on the under side."""
+    """The price of the under. `0.0001` means that it is closed, even if the total still
+    shows a number.
+    """
 
     total_under_money_delta: Optional[float] = None
     """Signed change in odds offered on the under side from the preceding stored update.
