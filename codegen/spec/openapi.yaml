@@ -8709,7 +8709,7 @@ paths:
     get:
       operationId: v2WebSocketMultiplexed
       tags: [V2 WebSocket]
-      summary: "Multiplexed WebSocket: subscribe to markets, scores, plays, stats, live, futures, and dislocations channels"
+      summary: "Multiplexed WebSocket: subscribe to markets, scores, plays, stats, live, futures, and +EV channels"
       description: |
         Establishes a single WebSocket connection carrying multiple logical channels.
         Instead of query-parameter filters, send JSON subscribe messages after connecting.
@@ -8737,7 +8737,7 @@ paths:
           and game-stat deltas, on one subscription. **Requires an Ultra plan or higher**;
           `live_game_state` and `game_state` are accepted aliases.
         - `futures`: futures/outright `market_price` updates for competition boards.
-        - `dislocations`: real-time ranked cross-venue and retail sportsbook dislocations
+        - `dislocations`: ranked +EV prices from exchanges and sportsbooks
           against de-vigged fair consensus across all prematch markets (moneyline, spread,
           total, halves/quarters, team totals, player props, and 3-way). Sends an initial
           ranked `snapshot` + `snapshot_complete` (default `snapshot: true`) followed by
@@ -15493,7 +15493,7 @@ paths:
       summary: Get a fixed V2 odds showcase sample
       tags:
         - V2 Odds
-      description: "Returns a fixed sample: the odds of one game in the V2 format, so you can see what the API has. You need a valid key (`X-TheRundown-Key` header, or the older `key` query parameter). The request uses no data points, so the response has no `X-Datapoints` header. A Free key can load it even after it has used up its data points for the day or the month.\n\nIt has odds from sportsbooks, Pinnacle included, and from exchanges (Kalshi, Polymarket, Polymarket US, Novig, and ProphetX), player props, opening and closing lines, a fair-value consensus, and dislocations. It never changes, so load it once and don't poll it. It doesn't mean that your plan includes this data."
+      description: "Returns a fixed sample: the odds of one game in the V2 format, so you can see what the API has. You need a valid key (`X-TheRundown-Key` header, or the older `key` query parameter). The request uses no data points, so the response has no `X-Datapoints` header. A Free key can load it even after it has used up its data points for the day or the month.\n\nIt has odds from sportsbooks, Pinnacle included, and from exchanges (Kalshi, Polymarket, Polymarket US, Novig, and ProphetX), player props, opening and closing lines, a fair-value consensus, and +EV prices. It never changes, so load it once and don't poll it. It doesn't mean that your plan includes this data."
       security:
         - ApiKeyHeader: []
         - ApiKeyQuery: []
@@ -15530,10 +15530,10 @@ paths:
   /api/v2/odds/dislocations:
     get:
       operationId: v2GetDislocations
-      summary: Get cross-venue dislocations
+      summary: "Get +EV (positive expected value) prices by event ID"
       tags:
         - V2 Odds
-      description: "Finds prices of one game that pay more than the fair value, before the start. It looks at exchanges such as Kalshi, Polymarket, Polymarket US, Novig, ProphetX, Gemini, Fanatics Markets, Matchbook, and Onyx Odds, or at sportsbooks if you set `venue_type`. The [fair value](/guides/fair-value-consensus) is the average of several sportsbooks without their margin. The largest difference comes first. Without `market_id` and `period_id`, the route looks at all pre-match markets: moneyline, spread, total, halves, quarters, team totals, player props, and three-way markets.\n\nSend your key in the `X-TheRundown-Key` header (recommended) or as the `key` query parameter. You need the Ultra plan or higher. On our website, you need Pro or higher, or a HedgeMaker pass or add-on. Each row costs one data point, and an empty answer costs one too.\n\nA price at an exchange is left out if less than `min_liquidity_usd` stands behind it (100 dollars by default), or if it comes without a size. Matchbook and Onyx Odds send no size, so send `min_liquidity_usd=0` to get their rows. More than 10 minutes after the scheduled start, the `dislocations` list is empty, and a warning says why."
+      description: "Pass `event_id` in the query to compare the prices for one game. A price has [+EV](/guides/plus-ev) when it pays more than the [fair odds](/guides/fair-value-consensus). The API ranks prices by probability edge unless you set `sort=ev` for expected return or `sort=profit` for estimated profit in dollars. Set `venue_type=sportsbook` for sportsbooks or `venue_type=all` to include them alongside exchanges. Omit `market_id` and `period_id` to check all prematch markets.\n\nSend your API key in the `X-TheRundown-Key` header. The `key` query parameter also works. API access requires Ultra or higher. Web access requires Pro or higher, a HedgeMaker pass or an add-on. Each row costs one data point. An empty result costs one data point.\n\nBy default, you get exchange prices with at least 50 basis points of edge and $100 in reported size. Set `min_liquidity_usd=0` to include venues that omit size, such as Matchbook and Onyx Odds. More than 10 minutes after the scheduled start, the `dislocations` list is empty and a warning explains why."
       security:
         - ApiKeyHeader: []
         - ApiKeyQuery: []
@@ -15659,7 +15659,7 @@ paths:
             maximum: 1000
       responses:
         '200':
-          description: Successful response. Array may be empty when no positive-edge dislocations match.
+          description: The array is empty if no +EV prices match.
           content:
             application/json:
               schema:
@@ -15750,10 +15750,10 @@ paths:
   /api/v2/events/{eventID}/odds/dislocations:
     get:
       operationId: v2GetEventDislocations
-      summary: Get event cross-venue dislocations
+      summary: "Get +EV (positive expected value) prices for one event"
       tags:
         - V2 Odds
-      description: "Finds prices of one game that pay more than the fair value, before the start. It looks at exchanges such as Kalshi, Polymarket, Polymarket US, Novig, ProphetX, Gemini, Fanatics Markets, Matchbook, and Onyx Odds, or at sportsbooks if you set `venue_type`. The [fair value](/guides/fair-value-consensus) is the average of several sportsbooks without their margin. The largest difference comes first. Without `market_id` and `period_id`, the route looks at all pre-match markets: moneyline, spread, total, halves, quarters, team totals, player props, and three-way markets. `GET /api/v2/odds/dislocations?event_id={eventID}` does the same.\n\nSend your key in the `X-TheRundown-Key` header (recommended) or as the `key` query parameter. You need the Ultra plan or higher. On our website, you need Pro or higher, or a HedgeMaker pass or add-on. Each row costs one data point, and an empty answer costs one too."
+      description: "Pass `eventID` in the path. You get the same +EV prices as a [request with `event_id` in the query](/api-reference/generated/v2-odds/get-ev). A price has [+EV](/guides/plus-ev) when it pays more than the [fair odds](/guides/fair-value-consensus). The API ranks prices by probability edge unless you set `sort=ev` for expected return or `sort=profit` for estimated profit in dollars. Set `venue_type=sportsbook` for sportsbooks or `venue_type=all` to include them alongside exchanges. Omit `market_id` and `period_id` to check all prematch markets.\n\nSend your API key in the `X-TheRundown-Key` header. The `key` query parameter also works. API access requires Ultra or higher. Web access requires Pro or higher, a HedgeMaker pass or an add-on. Each row costs one data point. An empty result costs one data point."
       security:
         - ApiKeyHeader: []
         - ApiKeyQuery: []
@@ -15879,7 +15879,7 @@ paths:
             maximum: 1000
       responses:
         '200':
-          description: Successful response. Array may be empty when no positive-edge dislocations match.
+          description: The array is empty if no +EV prices match.
           content:
             application/json:
               schema:
@@ -15965,10 +15965,10 @@ paths:
   /api/v2/sports/{sportID}/odds/dislocations/{date}:
     get:
       operationId: v2GetDislocationsBySportAndDate
-      summary: Get cross-venue dislocations by sport and date
+      summary: "Get +EV (positive expected value) prices by sport and date"
       tags:
         - V2 Odds
-      description: "Finds prices that pay more than the fair value, in all games of a sport on one day, before their start. It looks at exchanges such as Kalshi, Polymarket, Polymarket US, Novig, ProphetX, Gemini, Fanatics Markets, Matchbook, and Onyx Odds, or at sportsbooks if you set `venue_type`. The [fair value](/guides/fair-value-consensus) is the average of several sportsbooks without their margin. Without `market_id` and `period_id`, the route looks at all pre-match markets: moneyline, spread, total, halves, quarters, team totals, player props, and three-way markets.\n\nSend your key in the `X-TheRundown-Key` header (recommended) or as the `key` query parameter. You need the Ultra plan or higher. On our website, you need Pro or higher, or a HedgeMaker pass or add-on. Each row costs one data point, and an empty answer costs one too.\n\nBy default, you get prices at exchanges (`venue_type=exchange`) that are at least half a percentage point better (`min_edge_bps=50`) and have at least 100 dollars behind them (`min_liquidity_usd=100`). The largest difference comes first (`sort=edge`). Matchbook and Onyx Odds send no size, so send `min_liquidity_usd=0` to get their rows. Games that began more than 10 minutes ago, or that aren't scheduled any more, are left out. To get new rows as they come up, subscribe to the [`dislocations` WebSocket channel](/api-reference/v2/websocket#dislocations-channel) on `wss://therundown.io/api/v2/ws`."
+      description: "Compare prematch prices for all games on one date. Set `offset` to choose when the day starts. A price has [+EV](/guides/plus-ev) when it pays more than the [fair odds](/guides/fair-value-consensus). The API ranks prices by probability edge unless you set `sort=ev` for expected return or `sort=profit` for estimated profit in dollars. Set `venue_type=sportsbook` for sportsbooks or `venue_type=all` to include them alongside exchanges. Omit `market_id` and `period_id` to check all prematch markets.\n\nSend your API key in the `X-TheRundown-Key` header. The `key` query parameter also works. API access requires Ultra or higher. Web access requires Pro or higher, a HedgeMaker pass or an add-on. Each row costs one data point. An empty result costs one data point.\n\nBy default, you get prices at exchanges (`venue_type=exchange`) that are at least half a percentage point better (`min_edge_bps=50`) and have at least 100 dollars behind them (`min_liquidity_usd=100`). The largest difference comes first (`sort=edge`). Matchbook and Onyx Odds send no size, so send `min_liquidity_usd=0` to get their rows. Games that began more than 10 minutes ago, or that aren't scheduled any more, are left out. To get new rows as they come up, subscribe to the [`dislocations` WebSocket channel](/api-reference/v2/websocket#stream-+ev-prices) on `wss://therundown.io/api/v2/ws`."
       security:
         - ApiKeyHeader: []
         - ApiKeyQuery: []
@@ -16110,7 +16110,7 @@ paths:
             maximum: 1000
       responses:
         '200':
-          description: Successful response. Array may be empty when no positive-edge dislocations match.
+          description: The array is empty if no +EV prices match.
           content:
             application/json:
               schema:
@@ -21424,7 +21424,7 @@ components:
           description: 'Which side of the bet the price is for: `over` or `under`, `yes` or `no`, or a letter (`a`, `b`, and `c` in a three-way market). On game totals such as market `3`, `a` is Over and `b` is Under. On moneylines and spreads, the letter doesn''t tell you the team. Read `participant_id` for that.'
         participant_id:
           type: integer
-          description: Participant identifier for the dislocated side.
+          description: Participant identifier for the selected side.
         participant_type:
           type: integer
           description: "Numeric participant type, when present: `1` team, `2` player, `3` result (such as Over or Under)."
@@ -21470,7 +21470,7 @@ components:
           description: Expected value percentage relative to fair_probability.
         kelly_fraction:
           type: number
-          description: Full Kelly staking fraction for the dislocation.
+          description: Full Kelly fraction for this price.
         liquidity_usd:
           type: number
           description: "USD size the exchange reports for this price. What it measures depends on the venue, as listed in [Liquidity and max stake](/api-reference/v2/websocket#liquidity-and-max-stake). For Kalshi, Polymarket and Novig it is resting depth across the order book, not the stake available at the posted price. It is the newest stored size when the row is sent, and the field is left out when that size is missing or zero. Kalshi and Novig store a size change at unchanged odds without sending an update, so a WebSocket row keeps its size until the row's next update."
@@ -21493,7 +21493,7 @@ components:
           type: string
           format: date-time
           description: UTC timestamp of the venue quote.
-      description: Ranked positive-edge price dislocation compared against fair-value sportsbook consensus.
+      description: A +EV price compared with the fair odds from independent sportsbooks.
     RestNewDislocationsResponse:
       type: object
       properties:
@@ -21502,10 +21502,10 @@ components:
           $ref: "#/components/schemas/RestNewOddsDiscoveryMeta"
         dislocations:
           type: array
-          description: Ranked positive-edge dislocation rows.
+          description: Ranked +EV prices.
           items:
             $ref: "#/components/schemas/RestNewDislocationRow"
-      description: Cross-venue dislocations response.
+      description: +EV prices and result metadata.
     RestNewOddsSampleUpgradeOption:
       type: object
       properties:
@@ -21556,7 +21556,7 @@ components:
           description: Sample fair-value sportsbook consensus with exchange cross-checks (Ultra+).
         dislocations:
           type: array
-          description: Sample ranked positive-edge cross-venue dislocation rows (Ultra+).
+          description: Fixed example of +EV prices. The sample is free with any valid API key.
           items:
             $ref: "#/components/schemas/RestNewDislocationRow"
       description: Fixed single-event V2 odds showcase response (0 data points).

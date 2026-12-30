@@ -27,7 +27,7 @@ The number is 2 because some model classes are gone. Methods and parameters of 1
 - `on_resume_failed` and `ResumeFailure`: the multiplexed stream tells you when it gave up on replaying the plays a `plays` subscription missed, with the subscription's id and the positions the replay started from. It is called once the subscription is live again, so a catch-up from REST can start then.
 - `resync_hint` is now typed: `ResyncHintFrame` on the multiplexed stream and `ResyncHintMessage` on the markets stream. Before, it arrived as `UnknownFrame`.
 - `client.markets.history_all` reads an event's whole price history page by page, and `client.markets.history` takes a `cursor`.
-- `client.odds.dislocations`, `client.odds.dislocations_for_event` and `client.odds.dislocations_by_date` for price differences between sportsbooks and exchanges, and `client.odds.sample` for the free sample.
+- `client.odds.dislocations`, `client.odds.dislocations_for_event` and `client.odds.dislocations_by_date` for +EV (positive expected value) prices, and `client.odds.sample` for the free sample.
 - `client.v1.lines.moneyline`, `spread` and `total` read a line's history page by page: they take `limit` and `cursor`, and the responses have `meta`. While `meta.has_more` is true, call again with `cursor` set to `meta.next_cursor`.
 - `AvailableMarket` has `book_count`: with `include_counts`, the number of sportsbooks that price the market, from `client.markets.available` and `available_by_date`.
 - `DeltaMeta` has `has_more`: while it is true on `client.events.delta`, `client.v1.events.delta` or `client.v1.events.delta_v2`, more changes are waiting. Send the next request right away.
