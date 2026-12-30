@@ -2464,9 +2464,7 @@ class BulkConsensusResponse(Model):
 
 
 class DislocationRow(Model):
-    """Ranked positive-edge price dislocation compared against fair-value sportsbook
-    consensus.
-    """
+    """A +EV price compared with the fair odds from independent sportsbooks."""
 
     event_id: Optional[str] = None
     """TheRundown event identifier."""
@@ -2494,7 +2492,7 @@ class DislocationRow(Model):
     """
 
     participant_id: Optional[int] = None
-    """Participant identifier for the dislocated side."""
+    """Participant identifier for the selected side."""
 
     participant_type: Optional[int] = None
     """Numeric participant type, when present: `1` team, `2` player, `3` result (such as
@@ -2545,7 +2543,7 @@ class DislocationRow(Model):
     """Expected value percentage relative to fair_probability."""
 
     kelly_fraction: Optional[float] = None
-    """Full Kelly staking fraction for the dislocation."""
+    """Full Kelly fraction for this price."""
 
     liquidity_usd: Optional[float] = None
     """USD size the exchange reports for this price. What it measures depends on the venue,
@@ -2584,13 +2582,13 @@ class DislocationRow(Model):
 
 
 class DislocationsResponse(Model):
-    """Cross-venue dislocations response."""
+    """+EV prices and result metadata."""
 
     meta: Optional[OddsDiscoveryMeta] = None
     """Response source, freshness, result count and diagnostic metadata."""
 
     dislocations: Optional[List[DislocationRow]] = None
-    """Ranked positive-edge dislocation rows."""
+    """Ranked +EV prices."""
 
 
 class OddsSampleUpgradeOption(Model):
@@ -2641,7 +2639,7 @@ class OddsSampleResponse(Model):
     """Sample fair-value sportsbook consensus with exchange cross-checks (Ultra+)."""
 
     dislocations: Optional[List[DislocationRow]] = None
-    """Sample ranked positive-edge cross-venue dislocation rows (Ultra+)."""
+    """Fixed example of +EV prices. The sample is free with any valid API key."""
 
 
 class SteamerResponse(Model):

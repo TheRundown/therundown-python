@@ -14,7 +14,7 @@ resources:
   sports: Sports, the dates that have events, and each sport's teams, divisions and conferences.
   events: Events with their markets and prices, opening and closing lines, play-by-play and event deltas.
   markets: Market definitions, the markets available for a date or an event, price history and market deltas.
-  odds: "Derived odds views: best price, consensus, dislocations, steamers, outliers, sample showcase and same-book parlay prices."
+  odds: "Best prices, consensus, +EV (positive expected value), steamers, outliers, sample odds and same-book parlay prices."
   futures: Futures and outright competitions such as championship and tournament winners.
   promotions: Sportsbook promotions such as boosts.
   teams: A team, its players and its season statistics.
